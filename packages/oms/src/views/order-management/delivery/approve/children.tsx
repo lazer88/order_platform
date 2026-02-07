@@ -159,7 +159,34 @@ export default function index() {
 			formRef?.current?.setValueByPath('baseDelivery', 'N42')
 		}
 	}, [open])
-	const getDetail = async (params: { orderId?: number }) => {
+
+	const initUpdateBatchNum = useMemoizedFn((data: any ,isEditBatchNum?: boolean, deliveryInfoType?: number) => {
+		// 没有权限或者是外仓单，无法更新
+		if (!isEditBatchNum || deliveryInfoType === 2 ) {
+			return data ?? []
+		}
+		
+		const approvalItemDTOList = data?.map((item: any) => {
+				let deliveryBatchNum = item.deliveryBatchNum
+				// 假如黑名单中不存在，且为标准订单，且排产批次号存在，则回填排产批次号到发货批次号,外仓单也不回填
+				if (Number(item.orderType) === 1 && item.productionScheduleBatchNum && !item.deliveryBatchNum) {
+					// 假如排产批次号中包含黑名单中的关键词，则不回填
+					if (!dict.map.order_refb_keyword_blacklist.every((i: {
+						label: string,
+						value: string
+					}) => item.productionScheduleBatchNum?.includes(i.label))) {
+						deliveryBatchNum = item.productionScheduleBatchNum
+					}
+				}
+				return {
+					...item,
+					deliveryBatchNum: deliveryBatchNum
+				}
+			}) ?? []
+		return approvalItemDTOList
+	})
+
+	const getDetail = async (params: { orderId?: number }, isEditBatchNum?: boolean) => {
 		let res: any = await deliveryApproval(params)
 		if (res.code === '00000') {
 			if (res.data.consigneeInfoDTO.selfPickupFile) {
@@ -169,6 +196,7 @@ export default function index() {
 				res.data.consigneeInfoDTO.directFile = JSON.parse(res.data.consigneeInfoDTO?.directFile)
 			}
 			setShowDownloadDeliveryFileButton(res.data.isShowDownloadDeliveryFileButton)
+			const approvalItemDTOList = initUpdateBatchNum(res.data?.approvalItemDTOList, isEditBatchNum, res.data?.deliveryInfoType)
 			setApprovalConfig({
 				supplierOutletsId: res.data?.supplierOutletsId,
 				detail: {
@@ -186,7 +214,7 @@ export default function index() {
 					productLine: res.data?.productLine
 				},
 				consigneeInfoDTO: res.data?.consigneeInfoDTO ? [{ ...res.data.consigneeInfoDTO }] : [],
-				approvalItemDTOList: res.data?.approvalItemDTOList ?? [],
+				approvalItemDTOList: approvalItemDTOList ?? [],
 				invoiceDetailsInfo: res.data?.orderInvoiceInfoDTO ?? {},
 				contractInfoDTO: {
 					businessPartnerCode: res.data?.businessPartnerCode,
@@ -214,7 +242,7 @@ export default function index() {
 				const { name, ossUrl, size } = res.data?.orderFileApprovalVO
 				form.setFieldsValue({ orderFile: [{ name, size, src: ossUrl }] })
 			}
-			form.setFieldsValue({ formArr: res.data?.approvalItemDTOList })
+			form.setFieldsValue({ formArr: approvalItemDTOList })
 			// 实时获取库存数据重新赋值
 			deliveryApprovalStock(state?.businessKey)
 				.then(({ data }) => {
@@ -224,7 +252,7 @@ export default function index() {
 					} else {
 						setIsShowWarehouse(true)
 						setLoading(true)
-						let deliveryInfoDetailDTOList = [...res.data?.approvalItemDTOList]
+						let deliveryInfoDetailDTOList = [...approvalItemDTOList]
 						for (let i in deliveryInfoDetailDTOList) {
 							for (let j in data) {
 								if (deliveryInfoDetailDTOList[i].orderDeliveryInfoDetailId === data[j].id) {
@@ -302,7 +330,7 @@ export default function index() {
 			toggle?.()
 			onAsyncInit?.()
 				.then(() => {
-					getDetail({ orderId: state?.businessKey })
+					// getDetail({ orderId: state?.businessKey })
 				})
 				.finally(() => {
 					toggle?.()
@@ -336,12 +364,17 @@ export default function index() {
 						'partyEName'
 					].filter(i => visibleFieldTags?.includes(i))
 				})
+				let isEditBatchNum = true
 				// 审批人没有审批权限 不出现
 				if (uneditableFieldTags.includes('appointDeliverBaseList')) {
+					isEditBatchNum = false
 					setIsEdit(false)
 					setIsEditBatchNum(false)
 				}
+				getDetail({ orderId: state?.businessKey }, isEditBatchNum)
 			})
+		} else {
+			getDetail({ orderId: state?.businessKey }, false)
 		}
 	}, [processInstanceId])
 
