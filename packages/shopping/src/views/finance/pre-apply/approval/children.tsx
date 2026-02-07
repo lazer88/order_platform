@@ -82,7 +82,7 @@ export default function Approval(props: any) {
     })
 
     const info = useMemoizedFn(async () => {
-        toggle?.()
+        toggle?.(true)
         const ID = { forecastQuotationId: Number(hisPriceId) }
         let isNoPermission = false // 数据权限
         // 简要信息
@@ -130,12 +130,12 @@ export default function Approval(props: any) {
                     }
                 })
                 .catch(err => {
-                    if (err?.response?.data?.msg === '无此数据权限') {
+                    if (err?.response?.data?.msg === '没有此预报单的权限') {
                         isNoPermission = true
                     }
                 }))
         if (isNoPermission) {
-            toggle?.()
+            toggle?.(false)
             return
         }
         // 预报清单
@@ -181,7 +181,7 @@ export default function Approval(props: any) {
 
         // 审批相关权限及数据
         onAsyncInit?.().finally(() => {
-            toggle?.()
+            toggle?.(false)
         })
     })
 
