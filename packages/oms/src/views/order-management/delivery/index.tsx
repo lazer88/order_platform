@@ -37,7 +37,7 @@ interface DataType {
 	isBilled?: boolean
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status,order_billing_status',
 	false,
 	STRUCTURE.OBJECT_MAP
 )
@@ -478,12 +478,14 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					'--'
 				)
 		},
-		// ...(isSecondDelivery ? [{
-		// 	title: '是否已开单',
-		// 	width: 120,
-		// 	dataIndex: 'isBilled',
-		// 	render: (val: any) => (val ? '是' : '否')
-		// }] : []),
+		...(isSecondDelivery ? [{
+			title: '是否已开单',
+			width: 120,
+			dataIndex: 'billingStatus',
+			render: (val: any) => {
+				return val ? dict?.order_billing_status?.[val] === '已开单' ? '是' : '否' : '否'
+			}
+		}] : []),
 		{
 			width: 120,
 			title: '发货单状态',
@@ -639,20 +641,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			placeholder: '请输入订单编号',
 			max: 15
 		},
-		// isBilled: {
-		// 	hidden: !isSecondDelivery,
-		// 	type: 'string',
-		// 	title: '是否已开单',
-		// 	widget: 'select',
-		// 	placeholder: '请选择',
-		// 	props: {
-		// 		allowClear: true,
-		// 		options: [
-		// 			{ label: '是', value: true },
-		// 			{ label: '否', value: false }
-		// 		]
-		// 	}
-		// },
+		isBilled: {
+			hidden: !isSecondDelivery,
+			type: 'string',
+			title: '是否已开单',
+			widget: 'select',
+			placeholder: '请选择',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: true },
+					{ label: '否', value: false }
+				]
+			}
+		},
 		customerNameLike: {
 			type: 'string',
 			title: '客户名称',
