@@ -171,10 +171,11 @@ export default function index() {
 				// 假如黑名单中不存在，且为标准订单，且排产批次号存在，则回填排产批次号到发货批次号,外仓单也不回填
 				if (Number(item.orderType) === 1 && item.productionScheduleBatchNum && !item.deliveryBatchNum) {
 					// 假如排产批次号中包含黑名单中的关键词，则不回填
-					if (!dict.map.order_refb_keyword_blacklist.every((i: {
+					const hasBlackStr = dict.map.order_refb_keyword_blacklist.some((i: {
 						label: string,
 						value: string
-					}) => item.productionScheduleBatchNum?.includes(i.label))) {
+					}) => item.productionScheduleBatchNum?.includes(i.value))
+					if (!hasBlackStr) {
 						deliveryBatchNum = item.productionScheduleBatchNum
 					}
 				}
