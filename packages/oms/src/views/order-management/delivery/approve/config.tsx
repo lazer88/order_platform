@@ -79,7 +79,7 @@ export type InfoType = {
 
 export const dict = await getDictInfo(
 	`order_delivery_status,order_delivery_type,order_warehouse_info,order_type,order_product_line,order_delivery_method,order_delivery_type,finance_invoice_type,order_trade_bill_trade_status,
-    oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type,commodity_attribute`,
+    oppty_participation_mode,oppty_project_type,finance_price_application_scene_type,commodity_price_type,commodity_attribute,order_refb_keyword_blacklist`,
 	false,
 	STRUCTURE.OBJECT_MAP
 )
