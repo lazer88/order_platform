@@ -10,7 +10,7 @@ import { message } from "antd/lib"
 import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
-import { chooseSchema, EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig } from "./config"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig } from "./config"
 import { enableListById, disableListById, getTableInfo, invalidListById } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
@@ -599,7 +599,6 @@ export default () => {
 					title={getChooseCommodity(showTable.type)!.title}
 					type="checkbox"
 					visible={showTable.showModal}
-					headerSchema={chooseSchema()}
 					getData={getChooseCommodity(showTable.type)!.getCommodityList}
 					handleList={getChooseCommodity(showTable.type)!.handleList}
 					getFailRecord={getChooseCommodity(showTable.type)!.getFailRecord}
