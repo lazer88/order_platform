@@ -453,7 +453,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         priceList: (value: any[]) => {
             if (['create'].includes(type)) {
                 if (value?.length > 0) {
-                    const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
+                    const productLineValue = History?.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
                     setState((state: State) => ({ ...state, productLineValue: productLineValue }))
                     formRef.current?.setSchemaByPath('priceList', {
                         props: {

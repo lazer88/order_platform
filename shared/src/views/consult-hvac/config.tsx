@@ -119,7 +119,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     
 ]
 
-export const hvacAdminTableCoulmn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => hvacTableColumn(actionListConf).concat(
+export const hvacAdminTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => hvacTableColumn(actionListConf).concat(
     [{
         title: '申请时间',
         dataIndex: 'applicationTime',
