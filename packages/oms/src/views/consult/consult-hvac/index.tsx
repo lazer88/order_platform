@@ -3,7 +3,7 @@ import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
 import { Button, Dropdown, message, Table, TableRowSelection } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
-import { hvacAdminTableCoulmn, formInputList } from '@shared/src/views/consult-hvac/config'
+import { hvacAdminTableColumn, hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import DetailDrawer from "./components/detail-drawer"
 import ApprovalDrawer from "./components/approval-drawer"
@@ -233,11 +233,11 @@ export default () => {
         <>
             <TableRender
                 ref={formTable}
-                query={{ properties: formInputList(true) }}
+                query={{ properties: formInputList() }}
                 actions={actions}
                 rowKey="id"
-                columns={hvacAdminTableCoulmn(createActionRenderer)}
-                scroll={{ x: 4200 }}
+                columns={hvacTableColumn(createActionRenderer)}
+                scroll={{ x: 2200 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
