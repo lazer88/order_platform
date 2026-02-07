@@ -15,8 +15,9 @@ export default () => {
     const formTable = useRef<TableRefProps>(null)
     const [open, modal] = useBoolean(false)
     const [state, setState] = useState<{ id: number; type: string; processInstanceId?: string;  status?: number}>({ id: 0, type: '',processInstanceId : ''})
-    const [selectedRowKeys, setSelectedRowKeys]= useState<React.Key[]>([])
-    	const [exportLoading, setExportLoading] = useState<boolean>(false)
+    const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+    const [selectedRows, setSelectedRows]= useState<IHVACTableItem[]>([])
+    const [exportLoading, setExportLoading] = useState<boolean>(false)
     const handleReject = (values: any) => {
         rejectHvac({ actionType: 2, actionName: '驳回', ...values }).then(res => {
             if (res.data) {
@@ -137,6 +138,7 @@ export default () => {
             type: 'primary',
             src: `${location.pathname.replaceAll('/admin', '')}/receive`,
             children: "接单",
+            disabled: selectedRows.some(i => i.status != 124),
             onClick: () => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')
         },
         {
@@ -176,8 +178,9 @@ export default () => {
 		columnWidth: 48,
 		selectedRowKeys: selectedRowKeys,
 		type: 'checkbox' as 'checkbox',
-		onChange: (selectedRowKeys: React.Key[]) => {
-			setSelectedRowKeys(selectedRowKeys)
+		onChange: (selectedRowKeys: React.Key[], selectedRows) => {
+            setSelectedRowKeys(selectedRowKeys)
+            setSelectedRows(selectedRows)
 		},
 		// getCheckboxProps: record => {
 		// 	return {
