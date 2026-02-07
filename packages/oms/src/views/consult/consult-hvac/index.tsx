@@ -34,7 +34,7 @@ export default () => {
         const isNumber = typeof list == 'number'
         list && receiveHvac({ hvacDesignIdList: isNumber ? [list] : list }).then(res => {
             if (res.code == '00000') {
-                if (res.data.failConsultList.length > 0) {
+                if (res.data?.failConsultList?.length > 0) {
                     confirmModal.open({
                         title: `接单失败`,
                         width: 600,
