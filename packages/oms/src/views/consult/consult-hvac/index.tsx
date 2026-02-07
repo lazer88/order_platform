@@ -1,7 +1,7 @@
 import { exportHvac, getHvacList, receiveHvac, rejectHvac } from "@/api/consult/hvac"
 import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
-import { Button, Dropdown, message, TableRowSelection } from "@shared/deps/antd"
+import { Button, Dropdown, message, Table, TableRowSelection } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
 import { hvacAdminTableCoulmn, formInputList } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
@@ -10,6 +10,7 @@ import ApprovalDrawer from "./components/approval-drawer"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import dayjs from "@shared/deps/dayjs"
 import { downloadFileFromStream } from "@/utils/common"
+import useConfirmModal from "@/hooks/use-confirm-modal"
 
 export default () => {
     const formTable = useRef<TableRefProps>(null)
@@ -18,6 +19,7 @@ export default () => {
     const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
     const [selectedRows, setSelectedRows]= useState<IHVACTableItem[]>([])
     const [exportLoading, setExportLoading] = useState<boolean>(false)
+    const [confirmModal, ModalDOM] = useConfirmModal()
     const handleReject = (values: any) => {
         rejectHvac({ actionType: 2, actionName: '驳回', ...values }).then(res => {
             if (res.data) {
@@ -31,11 +33,49 @@ export default () => {
     const handleReceive = (list: React.Key[] | number | undefined) => {
         const isNumber = typeof list == 'number'
         list && receiveHvac({ hvacDesignIdList: isNumber ? [list] : list }).then(res => {
-            if (res.data) {
-                message.success('接单成功')
-                modal.off()
-                setSelectedRowKeys([])
-                formTable.current?.tableInit()
+            if (res.code == '00000') {
+                if (res.data?.failConsultList?.length > 0) {
+                    confirmModal.open({
+                        title: `接单失败`,
+                        width: 600,
+                        description: `接单失败`,
+                        content: <>以下咨询单接单失败</>,
+                        warningMsg: '操作失败，请检查',
+                        type: 'table',
+                        tableContent: <Table
+                            columns={[{
+                                title: '序号',
+                                render: (_, record: any, index: number) => index + 1
+                            }, {
+                                title: '咨询单号',
+                                dataIndex: 'consultCode',
+                                render: text => (text ? text : '--')
+
+                            }, {
+                                title: '失败原因',
+                                dataIndex: 'failReason',
+                            }]}
+                            dataSource={res.data.failConsultList} pagination={false}></Table>,
+                        footer: [
+                            {
+                                key: 'submit',
+                                type: 'primary',
+                                onClick: () => {
+                                    modal.off()
+                                    setSelectedRowKeys([])
+                                    formTable.current?.tableInit()
+                                    confirmModal.close()
+                                },
+                                btnText: '确定'
+                            }]
+                    })
+                } else {
+                    message.success('接单成功')
+                    modal.off()
+                    setSelectedRowKeys([])
+                    formTable.current?.tableInit()
+                }
+
             }
         })
     }
@@ -67,7 +107,7 @@ export default () => {
             },
             
     };
-    	const { run: onExport } = useDebounceFn(
+    const { run: onExport } = useDebounceFn(
 		(type) => {
             try {
                 setExportLoading(true)
@@ -138,7 +178,7 @@ export default () => {
             type: 'primary',
             src: `${location.pathname.replaceAll('/admin', '')}/receive`,
             children: "接单",
-            disabled: selectedRows.some(i => i.status != 124),
+            disabled: selectedRows.length == 0 || selectedRows.some(i => i.status != 124),
             onClick: () => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')
         },
         {
@@ -201,6 +241,7 @@ export default () => {
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
+            {ModalDOM}
             {open && state.type == 'view' && <DetailDrawer open={open} status={state.status} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off() }} onReject={handleReject} onReceive={handleReceive} />}
             {open && state.type == 'approval' && <ApprovalDrawer open={open} processInstanceId={state.processInstanceId} id={state.id} onClose={() => { modal.off(); formTable.current?.tableInit()}} onSubmit={handleReceive}/>}
         </>
