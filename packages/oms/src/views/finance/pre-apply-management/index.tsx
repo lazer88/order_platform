@@ -351,7 +351,7 @@ export default () => {
 								]
 							}}
 						>
-							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+							<Button type="primary">
 								批量启用商品
 							</Button>
 						</Dropdown>
@@ -390,7 +390,7 @@ export default () => {
 								]
 							}}
 						>
-							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+							<Button type="primary">
 								批量禁用商品
 							</Button>
 						</Dropdown>
