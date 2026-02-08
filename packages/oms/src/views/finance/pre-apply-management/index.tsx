@@ -254,18 +254,13 @@ export default () => {
 					}
 				})
 				.catch((err: any) => {
-					const popupType = err.popupType
-					const code = err.code
-					if (popupType == 2) {
-						const msgObj: { [key: string]: { description: string; warninText?: string } } = {
-							B0001: {
-								description: err.msg
-							}
-						}
+					const e = err?.response?.data || err
+					if (e?.popupType === 2) {
 						setModalData({
 							title: `操作失败`,
 							onCancel: () => onShowModal.off(),
-							description: msgObj[code].description,
+							description: typeConf[type].successTxt,
+							content: <>{e?.msg}</>,
 							warningMsg: `操作失败，请检查！`,
 							footer: [
 								{
