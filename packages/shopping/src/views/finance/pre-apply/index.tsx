@@ -329,16 +329,17 @@ export default () => {
                 message.success('删除申请单成功')
                 formTable?.current?.tableInit()
             })
-            .catch(({ code, msg }) => {
-                if (msg) {
+            .catch((err) => {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     setModalData({
                         visible: true,
                         loading: false,
                         operateType: ModalTypeEnum.OPERATE_FAIL,
                         failData: {
                             title: '删除失败',
-                            msg: code === 'G2669' ? '此预报申请单已删除' : msg,
-                            warningMsg: code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
+                            msg: e.code === 'G2669' ? '此预报申请单已删除' : e?.msg,
+                            warningMsg: e.code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
                         }
                     })
                 } else {
@@ -356,7 +357,8 @@ export default () => {
                 onClose()
             })
             .catch(err => {
-                if (err.popupType === 2) {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     setModalData({
                         visible: true,
                         loading: false,
@@ -364,7 +366,7 @@ export default () => {
                         failData: {
                             type: '操作',
                             title: '取消预报申请',
-                            msg: err?.msg || err.response?.data?.msg
+                            msg: e?.msg
                         }
                     })
                 } else {
@@ -381,8 +383,9 @@ export default () => {
                 message.success('提交预报单成功')
                 formTable?.current?.tableInit()
             })
-            .catch(({ code, msg, data }) => {
-                if (msg) {
+            .catch((err) => {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     onClose()
                     setModalData({
                         visible: true,
@@ -391,11 +394,11 @@ export default () => {
                         failData: {
                             title: '提交预报申请',
                             type: '操作',
-                            msg: msg,
+                            msg: e?.msg,
                             warningMsg: '',
                             table:
-                                code === 'G2664'
-                                    ? data?.map((i: any, index: number) => {
+                                e?.code === 'G2664'
+                                    ? e?.data?.map((i: any, index: number) => {
                                         return { ...i, id: index }
                                     })
                                     : ''
