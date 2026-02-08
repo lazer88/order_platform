@@ -7,12 +7,12 @@ import HeaderForm from '@/components/header-form'
 import lodash from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 import { downloadFileFromStream } from '@/utils/common'
+import { getCategoryTreeWithinUserProductLinePermissions } from '@/api/finance/price-apply'
 
 interface Props {
 	title: string
 	visible: boolean
 	onClose: Function
-	headerSchema: Schema
 	type: 'checkbox' | 'radio'
 	getData: Function
 	handleList: Function
@@ -37,7 +37,8 @@ export interface CommodityItem {
 }
 
 const ChooseCommodity = (props: Props) => {
-	const { title, visible, headerSchema, getData, handleList, getFailRecord, onClose, type } = props
+	const { title, visible, getData, handleList, getFailRecord, onClose, type } = props
+	const [categoryOptions, setCategoryOptions] = useState([])
 	const [selectedRows, setSelectedRows] = useState<CommodityItem[]>([])
 	const [submitLoading, setSubmitLoading] = useState<boolean>(false)
 	const [state, setState, resetState] = useResetState<state>({ size: 10, page: 1 })
@@ -127,8 +128,48 @@ const ChooseCommodity = (props: Props) => {
 	useEffect(() => {
 		if (visible) {
 			resetState()
+			getCategoryTreeHandler()
 		}
 	}, [visible])
+
+	const getCategoryTreeHandler = useMemoizedFn(async () => {
+		await getCategoryTreeWithinUserProductLinePermissions().then(({ data }) => {
+			setCategoryOptions(data)
+		})
+	})
+
+	const chooseSchema = useMemo(() => {
+		const inputList: Schema = {
+			categoryIdList: {
+				title: '商品类目',
+				type: 'array',
+				widget: 'cascader',
+				cellSpan: 2,
+				placeholder: '请选择商品类目',
+				props: {
+					multiple: true,
+					showSearch: true,
+					fieldNames: {
+						label: 'name',
+						value: 'id',
+						children: 'children'
+					},
+					options: categoryOptions,
+					style: { width: '100%' },
+					showCheckedStrategy: 'SHOW_CHILD',
+					maxTagCount: 'responsive',
+					displayRender: (label: string[]) => label.join('/')
+				}
+			},
+			modelAllLike: {
+				title: '商品型号',
+				type: 'string',
+				max: 100,
+				placeholder: '请输入型号'
+			}
+		}
+		return inputList
+	}, [categoryOptions])
 
 	useEffect(() => {
 		getListData()
@@ -160,6 +201,7 @@ const ChooseCommodity = (props: Props) => {
 	}
 
 	const rowSelection = {
+		selectedRowKeys: selectedRows.map(row => row.id),
 		onChange: onSelectedRowChange
 	}
 	const Footer = () => (
@@ -293,7 +335,7 @@ const ChooseCommodity = (props: Props) => {
 					</>
 				) : (
 					<>
-						<HeaderForm schema={headerSchema} submit={(e: state) => submit(e)} reset={reset} />
+						<HeaderForm schema={chooseSchema} submit={(e: state) => submit(e)} reset={reset} />
 						<Table
 							columns={columns}
 							dataSource={tableData.data}
