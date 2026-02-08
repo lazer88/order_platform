@@ -213,8 +213,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     }
 
                 }
-            }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && showErrorModal(msg)
+            }).catch((err) => {
+                const e = err?.response?.data || err
+                e?.popupType == 2 && showErrorModal(e?.msg)
             }).finally(() => {
                 setSubmitLoading(false)
             })
@@ -229,8 +230,9 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     }
 
                 }
-            }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && showErrorModal(msg)
+            }).catch((err) => {
+                const e = err?.response?.data || err
+                e?.popupType == 2 && showErrorModal(e?.msg)
             }).finally(() => {
                 setSubmitLoading(false)
             })
