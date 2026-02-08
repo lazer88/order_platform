@@ -355,9 +355,10 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 }
             }).finally(() => {
                 setSubmitLoading(false)
-            }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && showSubmitError('保存', code, msg, data)
-             })
+            }).catch((err) => {
+               const e = err?.response?.data || err
+                e?.popupType == 2 && showSubmitError('保存',e?.code, e?.msg,e?.data)
+            })
 
         } else {
             createPreApply(data).then(res => {
