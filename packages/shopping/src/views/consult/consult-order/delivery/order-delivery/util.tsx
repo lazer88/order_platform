@@ -3,6 +3,7 @@ import { CONSULT_ORDER_TEMPLATE_TYPE, CREATE_CONSULT_STATUS } from './config'
 import { getConsultListOrderForSubmit } from '@/api/consult/order-fob'
 import { IDeliveryOrderSubmitFlatGoodsItem } from './interface'
 import { ConfirmProps } from '@/components/confirm-modal'
+import { Button } from '@shared/deps/antd'
 
 /** 检查是哪种咨询模板 */
 export const checkConsultOrderTemplateType = () => {
@@ -33,8 +34,9 @@ export const checkOrderSubmit = async (props: {
 	selectedRows: IConsultFobListItem[]
 	setResultData: (data: any) => void
 	setConfirmData: (data: ConfirmProps) => void
+	submitOrder?: (flatGoods: IDeliveryOrderSubmitFlatGoodsItem[], isSecondOrder: boolean) => void
 }) => {
-	const { selectedRows, setResultData, setConfirmData } = props
+	const { selectedRows, setResultData, setConfirmData, submitOrder } = props
 	let isSecondOrder = false
 	const ids = selectedRows.map(i => {
 		if (i.consultType === CREATE_CONSULT_STATUS.SECOND_ORDER) {
@@ -53,7 +55,7 @@ export const checkOrderSubmit = async (props: {
 		let hasNewCommonGoods = false
 		infoGoods.forEach(i => {
 			if (isSecondOrder) {
-				i.replyDeviceDetailsOrderList?.forEach(j => {
+				i.replyDeviceDetailsOrderList?.forEach((j, index) => {
 					const item = {
 						code: i.code,
 						consultType: i.consultType,
@@ -65,7 +67,8 @@ export const checkOrderSubmit = async (props: {
 						productType: j.productType,
 						file: i.selectionChecklist,
 						num: j.quantity,
-						commodityAttribute: j.commodityAttribute
+						commodityAttribute: j.commodityAttribute,
+						opptyProjectId: selectedRows[0].opptyProjectId
 					}
 					if (!recordMap[item.commodityId]) {
 						recordMap[item.commodityId] = true
@@ -89,7 +92,8 @@ export const checkOrderSubmit = async (props: {
 						model: replyData.applicationModel,
 						productType: replyData.productType,
 						file: replyData.selectionReportFile,
-						commodityAttribute: replyData.commodityAttribute
+						commodityAttribute: replyData.commodityAttribute,
+						opptyProjectId: selectedRows[0].opptyProjectId
 					}
 					// 新的标准机无法下单
 					if (hasRemarkGoods && replyData.productType === 1) {
@@ -129,13 +133,34 @@ export const checkOrderSubmit = async (props: {
 		}
 
 		const noGoodsRows = flatGoods.filter(i => !i.commodityId)
-		if (noGoodsRows.length) {
+		const canGoodsRows = flatGoods.filter(i => i.commodityId)
+		if (noGoodsRows.length && noGoodsRows.length == flatGoods?.length) {
 			setResultData({
 				tableColumns: errorColumns,
 				title: '下单失败',
 				single: true,
 				warnMsg: '以下商品不在商品库中，请联系系统管理员',
-				failList: noGoodsRows
+				failList: noGoodsRows,
+				footer: [
+					<Button type="primary" onClick={() => setResultData(null)}>
+						取消
+					</Button>
+				]
+			})
+			return
+		}
+		if (noGoodsRows.length) {
+			setResultData({
+				tableColumns: errorColumns,
+				title: '下单失败',
+				single: true,
+				warnMsg: '以下商品不在商品库中，无法下单',
+				failList: noGoodsRows,
+				footer: [
+					<Button type="primary" onClick={() => submitOrder?.(canGoodsRows, isSecondOrder)}>
+						确认对其他商品下单
+					</Button>
+				]
 			})
 			return
 		}

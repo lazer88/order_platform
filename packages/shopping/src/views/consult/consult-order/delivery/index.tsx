@@ -12,7 +12,7 @@ import {
 	orderFobTableColumns
 } from './order-delivery/config'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { TabState } from './order-delivery/interface'
+import { IDeliveryOrderSubmitFlatGoodsItem, TabState } from './order-delivery/interface'
 import { useLocation, useNavigate } from 'react-router-dom'
 import ReactBus from '@/utils/react-bus'
 import { MenuInfo } from 'rc-menu/lib/interface'
@@ -544,7 +544,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		const res = await checkOrderSubmit({
 			selectedRows,
 			setResultData,
-			setConfirmData
+			setConfirmData,
+			submitOrder
 		})
 		if (!res) {
 			return
@@ -554,6 +555,11 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			message.error('所选咨询单不存在商品，无法下单，请重试')
 			return
 		}
+		submitOrder(flatGoods, isSecondOrder)
+	})
+	const submitOrder = useMemoizedFn((flatGoods: IDeliveryOrderSubmitFlatGoodsItem[], isSecondOrder: boolean) => {
+		console.log(flatGoods)
+
 		const params = {
 			commodityList: flatGoods.map(i => {
 				let fileList = []
@@ -597,7 +603,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			}),
 			orderType: isSecondOrder ? 4 : 2, // 非标准订单, 二类订单是4
 			placeOrderType: 1, // 1-渠道下单，2-代客下单
-			projectId: selectedRows[0].opptyProjectId // 项目id
+			projectId: flatGoods[0].opptyProjectId // 项目id
 		}
 		orderSettleDeliveryConsult(params).then(res => {
 			navigate('/order-center/order/create', {
@@ -616,7 +622,6 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			})
 		})
 	})
-
 	const handleBatchOrder = useMemoizedFn(() => {
 		handleOrderSubmit(selectedRows)
 	})
