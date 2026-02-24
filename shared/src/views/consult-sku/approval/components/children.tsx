@@ -16,7 +16,7 @@ import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } 
 import { getProjectDetailById } from '@/api/consult/order'
 import { Button, Form, notification, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
-import { deepCopy, downloadFileFromStream } from '@/utils/common'
+import { deepCopy, DictHandler, downloadFileFromStream } from '@/utils/common'
 import { message } from 'antd/lib'
 import { AContext } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -28,6 +28,7 @@ import UploadModal from '../../components/sku-result-import'
 import ResultModal, { ModalState } from '@shared/src/views/consult/components/result-modal'
 import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
+import { STRUCTURE } from '@/utils/dict.handler'
 type PContextProps = {
 	id: number
 	processInstanceId: string
@@ -37,6 +38,9 @@ type PContextProps = {
 	system: 'ordering' | 'oms'
 	showType: string
 }
+const dict = await DictHandler(`oppty_project_type,consult_commodity_unit`, {
+	structure: STRUCTURE.OBJECT_MAP
+})
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
 	const { isErleiApply, isToolApply, id, processInstanceId, system, showType } = props
@@ -319,6 +323,10 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				item.commodityCode = data[key]?.commodityCode ? data[key]?.commodityCode : void 0
 				if (consultType == 'tool') {
 					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
+				} else {
+					item.unit = data[key]?.unit
+						? dict?.map?.consult_commodity_unit?.find(v => v.label == data[key]?.unit)?.value?.toString()
+						: void 0
 				}
 			}
 			item.unit = item.unit ? item.unit?.toString() : obj?.unit || void 0
