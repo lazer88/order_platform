@@ -509,6 +509,7 @@ export const schema = (customImportButton: any) => ({
         },
         projectInfo: {
             type: 'object',
+            hidden: `{{formData.sceneType !== 1}}`,
             properties: {
                 customerName: {
                     type: 'string',

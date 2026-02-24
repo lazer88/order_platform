@@ -81,6 +81,7 @@ export interface TotalType {
     approvedQuantity: number;
     totalApprovedUnitPrice: number;
     totalApprovedConsigneeUnitPrice: number;
+    isDelete: boolean
 }
 
 export interface FileType {

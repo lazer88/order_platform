@@ -98,7 +98,7 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             width: 150,
             render: (value: number, record: any) => {
                 return <div>{isNumber(value) ? value == 1 ? '是' : '否' : '--'} <div>
-                {record.extensionDescription ? `(${showStringByLength(record.extensionDescription, 10)})`: ''}
+                {record.extensionDescription ? showStringByLength(`(${record.extensionDescription})`, 10): ''}
                 </div></div>
             }
         }, {

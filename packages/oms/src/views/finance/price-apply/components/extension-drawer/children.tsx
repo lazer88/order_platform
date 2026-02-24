@@ -20,11 +20,12 @@ import {
 import dayjs from '@shared/deps/dayjs'
 import { getUserTaskState } from '@/api/approval'
 import _, { isNumber } from '@shared/deps/lodash'
-import { downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils/common'
+import { crossSystem, downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/components/inline-upload'
 import { REG_EXP } from '@/const'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+import { getSystemToken } from '@/api/login'
 
 const dict = await getDictInfo(
 	`finance_price_application_extension_classification,finance_price_application_scene_type,finance_price_application_extension_application_extension_mode`,
@@ -343,56 +344,86 @@ const drawerFormRender = (props: props) => {
 				readOnlyWidget: 'SiteInput',
 				props: {
 					render: () => {
-						const { supplementaryContractOption, contractFileVO, contractName } = extensionState ?? {}
+						const { supplementaryContractOption, contractFileVO, contractId, contractName, contractOption } = extensionState ?? {}
 						const { id, name } = contractFileVO ?? {}
-						if (supplementaryContractOption === 3) {
-							return <>{'已有合同'}</>
-						} else {
-							if (supplementaryContractOption === 1) {
-								// 关联合同
-								return (
-									<div>
-										<span>合同名称: </span>
-										<span> {showStringByLength(contractName ?? '', 12)}</span>
+
+						// 创建InlineUpload组件的公共配置
+						const renderInlineUpload = (label: string) => {
+							return id ? (
+								<div style={{ width: '100%' }}>
+									<span>{label}</span>
+									<div style={{ display: 'inline-block', width: '260px' }}>
+										<InlineUpload
+											maxNum={1}
+											singleMaxSize={10}
+											singleDocumentMaxSize={100}
+											allMaxSize={100}
+											value={
+												id
+													? [
+														{
+															name: name ?? '',
+															customName: getFileCustomName(name ?? ''),
+															size: 0,
+															id: id,
+															src: ''
+														}
+													]
+													: undefined
+											}
+											downloadFileFromID={(id: number) => {
+												downloadLargeFilefn(contractFileVO)
+												// financeFileDownLoad(id).then(({ data }) => {
+												// 	downloadFileFromStream(data, name ?? '')
+												// })
+											}}
+											disabled
+										/>
 									</div>
-								)
-							} else {
-								return id ? (
-									<div style={{ width: '100%' }}>
-										<span>合同文件: </span>
-										<div style={{ display: 'inline-block', width: '260px' }}>
-											<InlineUpload
-												maxNum={1}
-												singleMaxSize={10}
-												singleDocumentMaxSize={100}
-												allMaxSize={100}
-												value={
-													id
-														? [
-															{
-																name: name ?? '',
-																customName: getFileCustomName(name ?? ''),
-																size: 0,
-																id: id,
-																src: ''
-															}
-														]
-														: undefined
-												}
-												downloadFileFromID={(id: number) => {
-													downloadLargeFilefn(contractFileVO)
-													// financeFileDownLoad(id).then(({ data }) => {
-													// 	downloadFileFromStream(data, name ?? '')
-													// })
-												}}
-												disabled
-											/>
-										</div>
-									</div>
-								) : (
-									'--'
-								)
-							}
+								</div>
+							) : (
+								'--'
+							)
+						}
+
+						// 渲染合同名称
+						const renderContractName = (label: string) => (
+							<div>
+								<span>{label}</span>
+								<Typography.Link
+									onClick={async () => {
+										try {
+											const systemToken = await getSystemToken(2);
+											crossSystem('crm', systemToken.data, {
+												path: '/contract/sign/contract-detail',
+												options: { state: { id: contractId ?? 0 } }
+											})
+										} catch (error) {
+											message.error('跳转失败，请稍后重试');
+										}
+									}
+									}
+								>
+									<span> {showStringByLength(contractName ?? '', 12)}</span>
+								</Typography.Link>
+							</div>
+						)
+
+						// 根据不同的选项返回不同的渲染结果
+						switch (supplementaryContractOption) {
+							case 3:
+								if (contractOption === 1) {
+									return renderContractName('已有合同: ')
+								} else if (contractOption === 2) {
+									return renderInlineUpload('已有合同: ')
+								}
+								return '--'
+							case 1:
+								return renderContractName('关联合同: ')
+							case 2:
+								return renderInlineUpload('合同文件: ')
+							default:
+								return '--'
 						}
 					}
 				}
