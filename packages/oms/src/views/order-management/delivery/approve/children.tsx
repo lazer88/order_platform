@@ -168,8 +168,8 @@ export default function index() {
 		
 		const approvalItemDTOList = data?.map((item: any) => {
 				let deliveryBatchNum = item.deliveryBatchNum
-				// 假如黑名单中不存在，且为标准订单或者非标订单，且排产批次号存在，则回填排产批次号到发货批次号,外仓单也不回填
-				if ([1, 2].includes(Number(item.orderType)) && item.productionScheduleBatchNum && !item.deliveryBatchNum) {
+				// 假如黑名单中不存在，且为标准订单，且排产批次号存在，则回填排产批次号到发货批次号,外仓单也不回填
+				if (Number(item.orderType) === 1 && item.productionScheduleBatchNum && !item.deliveryBatchNum) {
 					// 假如排产批次号中包含黑名单中的关键词，则不回填
 					const hasBlackStr = dict.map.order_refb_keyword_blacklist.some((i: {
 						label: string,
