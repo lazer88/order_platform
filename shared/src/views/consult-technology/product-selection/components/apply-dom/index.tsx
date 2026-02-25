@@ -176,8 +176,12 @@ export default function Index(props: IProps) {
     const replyeMethodWatch = {
         technologyConsultReplyType: (e: number[]) => {
             if (e?.some(item => [2, 3].includes(item))) {
+                console.log('拉了1')
                 setReplyMethodOpen && setReplyMethodOpen?.(false)
             } else {
+                console.log('拉了2')
+                console.log(setReplyMethodOpen);
+                
                 setReplyMethodOpen && setReplyMethodOpen?.(true)
             }
             // 更新条件变量到审批模板中
@@ -236,7 +240,7 @@ export default function Index(props: IProps) {
     const isThird = (replyType === 3 && technologyReply?.replyContent) || (replyType !== 3)
 
     return <>
-        <TitleBar label={titleName} ></TitleBar>
+        <TitleBar label={titleName} style={{ marginBottom: titleName === '商经部最终答复销售公司' ? '6px' : '16px' }}></TitleBar>
         {
             // 答复方式
             // 商经部答复的时候选否才显示，商技部答复显示
@@ -253,7 +257,7 @@ export default function Index(props: IProps) {
                 technologyReply?.id &&
                 <>
 
-                    <div className={modules.card}>
+                    <div className={modules.card} style={{ margin: '0px 1px 64px 1px' }}>
                         {(replyType !== 1 && replyMethodOpen) && <TitleBar label="产品选型信息"></TitleBar>}
                         <FormDetail
                             labelStyle={{
@@ -311,7 +315,7 @@ export default function Index(props: IProps) {
                 :
                 <>
                     {
-                        replyType === 1 && <div style={{ marginBottom: '24px'}}>
+                        replyType === 1 && <div style={{ margin: '0 16px 24px 16px'}}>
                             {
                                 replyType === 1 && <div style={{ position: 'relative' }}>
                                     <FormRender
@@ -336,7 +340,7 @@ export default function Index(props: IProps) {
                         </div>
                     }
                     {
-                        replyType !== 1 && <div className={modules.card} style={{ marginBottom: replyType === 3 ? '16px' : '44px' }}>
+                        replyType !== 1 && <div className={modules.card} style={{ margin: replyType === 3 ? '0px 1px 16px 1px' : '0px 1px 44px 1px' }}>
 
                             {
                                 replyMethodOpen && <>
@@ -443,6 +447,7 @@ export default function Index(props: IProps) {
                     { name: 'referenceModel', error: [] },
                     { name: 'selectionReport', error: [] },
                 ])
+                setReplyMethodOpen && setReplyMethodOpen?.(true)
                 if (modalChangeReplyData?.newNeedTechReply === 1) {
 
                     setIsShowReply(true)
