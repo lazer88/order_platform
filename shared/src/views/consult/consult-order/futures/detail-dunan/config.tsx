@@ -170,6 +170,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 					columns={historyConsultColumns(checkHistory)}
 					rowKey={record => record?.id}
 					dataSource={value ?? []}
+					pagination={value?.length > 1 ? {} : false}
 				></Table>
 			]
 		}
