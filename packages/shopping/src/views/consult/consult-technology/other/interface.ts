@@ -1,7 +1,7 @@
 export type IOtherBaseData = {
     code: string
     applicationPerson?: string
-    applicationTime?: string
+    applicationTime?: string | number
     replyContent?: string
     file?: string
     categoryName?: string

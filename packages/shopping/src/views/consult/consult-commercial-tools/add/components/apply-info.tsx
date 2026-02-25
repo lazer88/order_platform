@@ -9,6 +9,7 @@ interface IDetailInfo {
     itemCode?: string
     applicationPerson?: string
     applicationPersonPhone?: string
+    applicationTime?: string
 }
 
 interface IProps {

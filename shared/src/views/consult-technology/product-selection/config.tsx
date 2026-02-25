@@ -219,7 +219,7 @@ const projectInfo = (projectValue: IProjectDetail) => {
 									color: '#9D9D9D',
 									justifyContent: 'right',
 									width: 160,
-									fontWeight: 'bold'
+									fontWeight: '500'
 								}
 							}}
 							span={item?.colon}
@@ -255,7 +255,7 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 					color: '#9D9D9D',
 					justifyContent: 'right',
 					width: 160,
-					fontWeight: 'bold'
+					fontWeight: '500'
 				}
 			}}
 			label={label}
