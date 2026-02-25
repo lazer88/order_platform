@@ -174,17 +174,17 @@ export default function index(props: IProps) {
                         {/* 216 217也为完结状态 */}
                         {
                             baseData && (baseData?.replyContent || baseData?.file) && (otherDrawer?.status === 90 || otherDrawer?.status === 216 || otherDrawer?.status === 217) &&
-                            <>
-                                <TitleBar label={'商经部最终答复销售公司'} style={{ marginTop: 40 }}></TitleBar>
+                            <div className="mt-64">
+                                <TitleBar label={'商经部最终答复销售公司'}></TitleBar>
                                 <FormDetail labelStyle={{ fontWeight: 'bold' }} columns={answerColumns()} datas={baseData} />
-                            </>
+                            </div>
                         }
                     </div>
                     {
-                        dataSource?.length > 0 && <>
-                            <TitleBar label={'答复进度'} style={{ marginTop: 40 }}></TitleBar>
+                        dataSource?.length > 0 && <div className="mt-64">
+                            <TitleBar label={'答复进度'}></TitleBar>
                             <AnswerTable tableData={dataSource}></AnswerTable>
-                        </>
+                        </div>
                     }
                     <Template open={showApprovalTable}>
                         <div className="mt-64">

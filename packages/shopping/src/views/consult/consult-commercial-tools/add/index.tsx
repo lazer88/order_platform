@@ -261,7 +261,8 @@ export default function Index() {
                         itemCode: editData?.commercialToolItemDTOS?.[0]?.code,
                         code: editData?.code,
                         applicationPerson: editData?.applicationPerson,
-                        applicationPersonPhone: editData?.applicationPersonPhone
+                        applicationPersonPhone: editData?.applicationPersonPhone,
+                        applicationTime: editData?.applicationTime
                     }} />
                 </div>
                 <TitleBar label={'项目信息'} style={{ marginTop: '64px' }}></TitleBar>
@@ -283,6 +284,8 @@ export default function Index() {
             <Template open>
                 <div className={modules['btns']}>
                     <Button
+                        ghost 
+                        type="primary"
                         onClick={() => {
                             reactBus.$emit('closeCurrentPage')
                         }}

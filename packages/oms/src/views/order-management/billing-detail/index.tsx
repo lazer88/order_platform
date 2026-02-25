@@ -41,8 +41,10 @@ export default () => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total && form?.current?.validateFields) {
 				form?.current?.validateFields().then(formData => {
-					const { orderTime, ..._formData } = formData ?? {}
+					const { orderTime, dispatchDate, inputTime, ..._formData } = formData ?? {}
 					const [beginOrderTime, lastOrderTime] = orderTime ?? []
+					const [dispatchDateStart, dispatchDateEnd] = dispatchDate ?? []
+					const [inputTimeStart, inputTimeEnd] = inputTime ?? []
 					const params = {
 						ofbp: _formData?.switchValue === true ? _formData?.rootOrgId : _formData?.orderCustomer,
 						odats: beginOrderTime ? dayjs(new Date(beginOrderTime)).format('YYYY-MM-DD HH:mm:ss') : void 0,
@@ -54,7 +56,11 @@ export default () => {
 						itemNameAllLike: _formData?.itemNameAllLike ? _formData?.itemNameAllLike : undefined,
 						orderDeliveryInfoCodeAllLike: _formData?.orderDeliveryInfoCodeAllLike ? _formData?.orderDeliveryInfoCodeAllLike : undefined,
 						vehicleLicenseNoAllLike: _formData?.vehicleLicenseNoAllLike ? _formData?.vehicleLicenseNoAllLike : undefined,
-						warehouseCode: _formData?.warehouseCode ? _formData?.warehouseCode : undefined
+						warehouseCode: _formData?.warehouseCode ? _formData?.warehouseCode : undefined,
+						dispatchDateStart: dispatchDateStart ? dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+						dispatchDateEnd: dispatchDateEnd ? dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+						inputTimeStart: inputTimeStart ? dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+						inputTimeEnd: inputTimeEnd ? dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
 					}
 					getDownloadBillingKey(params)
 						.then(res => {
@@ -160,6 +166,8 @@ export default () => {
 				}
 			})
 			const [beginOrderTime, lastOrderTime] = values?.orderTime ?? []
+			const [dispatchDateStart, dispatchDateEnd] = values?.dispatchDate ?? []
+			const [inputTimeStart, inputTimeEnd] = values?.inputTime ?? []
 			const endParams = {
 				item: values?.item ? values?.item : undefined,
 				odate: lastOrderTime ? dayjs(new Date(lastOrderTime)).format('YYYY-MM-DD HH:mm:ss') : void 0,
@@ -171,7 +179,11 @@ export default () => {
 				itemNameAllLike: values?.itemNameAllLike ? values?.itemNameAllLike : undefined,
 				orderDeliveryInfoCodeAllLike: values?.orderDeliveryInfoCodeAllLike ? values?.orderDeliveryInfoCodeAllLike : undefined,
 				vehicleLicenseNoAllLike: values?.vehicleLicenseNoAllLike ? values?.vehicleLicenseNoAllLike : undefined,
-				warehouseCode: values?.warehouseCode ? values?.warehouseCode : undefined
+				warehouseCode: values?.warehouseCode ? values?.warehouseCode : undefined,
+				dispatchDateStart: dispatchDateStart ? dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+				dispatchDateEnd: dispatchDateEnd ? dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+				inputTimeStart: inputTimeStart ? dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+				inputTimeEnd: inputTimeEnd ? dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
 			}
 			// 如果没有客户，则不调用接口查询
 			if (endParams?.ofbp) {

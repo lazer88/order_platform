@@ -121,6 +121,26 @@ const formInputList = (
 			options: dict?.map?.order_warehouse_info
 		}
 	},
+	dispatchDate: {
+        type: 'array',
+        title: '派单日期',
+        widget: 'dateRangePlus',
+        props: {
+            allowClear: true,
+            // cycle: 2,
+            // cycleUnit: 'year'
+        }
+    },
+	inputTime: {
+        type: 'array',
+        title: '出厂日期',
+        widget: 'dateRangePlus',
+        props: {
+            allowClear: true,
+            // cycle: 2,
+            // cycleUnit: 'year'
+        }
+    },
 })
 
 // 分页默认配置
