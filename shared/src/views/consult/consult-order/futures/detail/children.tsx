@@ -785,7 +785,7 @@ export default function index(props: Partial<PContextProps>) {
 			<TitleBar label="项目信息"></TitleBar>
 			<FormDetail
 				columns={getProjectColumns()}
-				labelStyle={{ width: '140px' }}
+				labelStyle={{ width: '156px' }}
 				datas={projectDetail}
 			></FormDetail>
 			<div style={{ marginBottom: '45px' }}></div>

@@ -846,8 +846,10 @@ export default function children(props: Partial<PContextProps>) {
 								<div style={{ display: 'flex', alignItems: 'baseline' }}>
 									<div
 										style={{
-											width: '180px',
+											width: '140px',
 											marginRight: '7px',
+											fontWeight: 'bold',
+											color: '#999',
 											textAlign: 'right'
 										}}
 									>
@@ -913,7 +915,7 @@ export default function children(props: Partial<PContextProps>) {
 													columns={ortherFormColumns(
 														checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
 													)}
-													labelStyle={{ width: '179px' }}
+													labelStyle={{ width: '150px' }}
 													datas={consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO]}
 												></FormDetail>
 											</>
