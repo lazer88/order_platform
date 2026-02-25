@@ -463,9 +463,8 @@ const isReplySchema = (
 ) => {
 	const schema: Schema = {
 		type: 'object',
-		labelCol: 9,
 		fieldCol: 24,
-		column: 3,
+		column: 1,
 		displayType: 'row',
 		labelWidth: 140,
 		properties: {
