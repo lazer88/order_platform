@@ -697,7 +697,7 @@ export default function children(props: Partial<PContextProps>) {
 			<div style={{ display: 'flex', gap: '20px' }}>
 				<div style={{ flex: 1 }}>
 					<TitleBar label="咨询信息"></TitleBar>
-					<div className={modules.card} style={{ marginBottom: '45px' }}>
+					<div className={modules.card} style={{ marginBottom: '64px' }}>
 						<TitleBar label="产品信息"></TitleBar>
 						<FormDetail
 							columns={goodsColumns(consultDetail)}
@@ -747,7 +747,7 @@ export default function children(props: Partial<PContextProps>) {
 								</span>
 							</div>
 						</div>
-						<div className={modules.card} style={{ marginBottom: '45px' }}>
+						<div className={modules.card} style={{ marginBottom: '64px' }}>
 							<TitleBar label="产品信息"></TitleBar>
 							<FormDetail
 								columns={goodsColumns(consultDetail)}
