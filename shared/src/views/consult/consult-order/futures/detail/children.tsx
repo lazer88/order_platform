@@ -785,7 +785,7 @@ export default function index(props: Partial<PContextProps>) {
 			<TitleBar label="项目信息"></TitleBar>
 			<FormDetail
 				columns={getProjectColumns()}
-				labelStyle={{ width: '140px' }}
+				labelStyle={{ width: '156px' }}
 				datas={projectDetail}
 			></FormDetail>
 			<div style={{ marginBottom: '45px' }}></div>
@@ -819,7 +819,7 @@ export default function index(props: Partial<PContextProps>) {
 							}}
 						>
 							<TitleBar label="历史咨询信息"></TitleBar>
-							<div>
+							<div style={{ color: '#999', fontWeight: 'bold' }}>
 								咨询子单号：
 								<span
 									onClick={() => {
@@ -836,7 +836,7 @@ export default function index(props: Partial<PContextProps>) {
 											footer: void 0
 										})
 									}}
-									style={{ color: '#503FA6', cursor: 'pointer' }}
+									style={{ color: '#503FA6', cursor: 'pointer', fontWeight: '500' }}
 								>
 									{consultDetail?.historyDeliveryDetail?.itemCode}
 								</span>
