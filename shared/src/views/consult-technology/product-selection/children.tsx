@@ -701,6 +701,9 @@ export default function Index(props: IProps) {
 									commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
 									commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
 									onVariablesMapChange={onVariablesMapChange}
+									// 答复方式控制显示
+									replyMethodOpen={replyMethodOpen}
+									setReplyMethodOpen={setReplyMethodOpen}
 								></ApplyDom>
 							)}
 
