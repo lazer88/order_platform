@@ -275,7 +275,16 @@ const getPageColumns = ({
 								}
 								placement="topLeft"
 							>
-								<div style={{ fontSize: '12px', color: '#666666' }}>
+								<div
+									style={{
+										fontSize: '12px',
+										color: '#666',
+										width: '100%',
+										whiteSpace: 'nowrap',
+										overflow: 'hidden',
+										textOverflow: 'ellipsis'
+									}}
+								>
 									({record?.todoTasks?.map(v => v.assigneeName).join('，')})
 								</div>
 							</Popover>

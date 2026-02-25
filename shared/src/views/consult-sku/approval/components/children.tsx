@@ -533,32 +533,44 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	}
 	return (
 		<div>
-			{/* <TitleBar label={'申请信息'}></TitleBar>
-			<FormDetail
-				columns={applyDataColumns(user)}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={detail}
-			></FormDetail> */}
-			<div className={modules.boaseData}>
-				<Space size={32}>
-					<div className={modules['boaseData-tit']}>
-						<span>咨询单号：</span>
-						<i>{detail?.consultCode}</i>
+			{isErleiApply || isToolApply ? (
+				<>
+					<TitleBar label={'申请信息'}></TitleBar>
+					<FormDetail
+						columns={applyDataColumns(user)}
+						// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
+						labelStyle={{ width: '140px' }}
+						datas={detail}
+					></FormDetail>
+				</>
+			) : (
+				<>
+					<div className={modules.boaseData}>
+						<Space size={32}>
+							<div className={modules['boaseData-tit']}>
+								<span>咨询单号：</span>
+								<i>{detail?.consultCode}</i>
+							</div>
+						</Space>
+						<div className={modules['boaseData-cont']}>
+							<div className={modules['boaseData-cont-item']}>
+								<span>申请人</span>
+								<i>{detail?.createdByName || user?.nickname}</i>
+							</div>
+							<em></em>
+							<div className={modules['boaseData-cont-item']}>
+								<span>申请时间</span>
+								<i>
+									{detail?.createdTime
+										? dayjs(detail?.createdTime).format('YYYY-MM-DD HH:mm:ss')
+										: '--'}
+								</i>
+							</div>
+						</div>
 					</div>
-				</Space>
-				<div className={modules['boaseData-cont']}>
-					<div className={modules['boaseData-cont-item']}>
-						<span>申请人</span>
-						<i>{detail?.createdByName || user?.nickname}</i>
-					</div>
-					<em></em>
-					<div className={modules['boaseData-cont-item']}>
-						<span>申请时间</span>
-						<i>{detail?.createdTime ? dayjs(detail?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</i>
-					</div>
-				</div>
-			</div>
+				</>
+			)}
+
 			<TitleBar label={'项目信息'}></TitleBar>
 			<div style={{ marginBottom: '64px' }}>
 				<FormDetail
