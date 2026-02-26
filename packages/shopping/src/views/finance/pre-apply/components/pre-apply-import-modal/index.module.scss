@@ -109,3 +109,15 @@
         }
     }
 }
+
+.steps {
+    :global {
+        .ant-steps-item-content{
+            margin-top: 0 !important;
+        }
+        .ant-steps-icon{
+            color: #fff !important;
+            font-weight: bold;
+        }
+    }
+}
