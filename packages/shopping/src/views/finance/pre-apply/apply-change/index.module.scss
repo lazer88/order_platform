@@ -74,59 +74,75 @@
     }
 }
 
-:global {
+.tabs {
+    padding: 0 16px;
+    border: 1px solid #f0f0f0;
+    border-radius: 2px;
 
-    .inline-upload {
-        width: 100%;
+    :global {
+        .ant-tabs-content-holder {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    }
 
-        .upload-body {
-            display: flex;
-            // align-items: center;
+}
+
+.applyChange {
+    :global {
+
+        .inline-upload {
             width: 100%;
-            height: 22px;
-            line-height: 22px;
-            font-size: 14px;
-            border-radius: 2px;
 
-            :global {
-                .file-tag {
-                    flex: auto;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    background-color: #f5f4fb;
-                    padding: 0 8px;
-                    border-radius: 3px;
-                    height: 22px;
-                    line-height: 22px;
-                    color: #333;
+            .upload-body {
+                display: flex;
+                // align-items: center;
+                width: 100%;
+                height: 22px;
+                line-height: 22px;
+                font-size: 14px;
+                border-radius: 2px;
 
-                    >span:first-child {
-                        display: inline-block;
-                        overflow: hidden;
-                        max-width: 350px;
-                        white-space: nowrap;
-                        text-overflow: ellipsis;
+                :global {
+                    .file-tag {
+                        flex: auto;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        background-color: #f5f4fb;
+                        padding: 0 8px;
+                        border-radius: 3px;
+                        height: 22px;
+                        line-height: 22px;
+                        color: #333;
+
+                        >span:first-child {
+                            display: inline-block;
+                            overflow: hidden;
+                            max-width: 350px;
+                            white-space: nowrap;
+                            text-overflow: ellipsis;
+                        }
+
+                        .anticon-close {
+                            margin-left: 16px;
+                            font-size: 14px;
+                            color: #666;
+                        }
                     }
 
-                    .anticon-close {
-                        margin-left: 16px;
+                    .upload-btn {
                         font-size: 14px;
-                        color: #666;
+                        cursor: pointer;
                     }
-                }
-
-                .upload-btn {
-                    font-size: 14px;
-                    cursor: pointer;
                 }
             }
-        }
 
-        .upload-desc {
-            margin-top: 6px;
-            color: #9d9d9d;
-            font-size: 12px;
+            .upload-desc {
+                margin-top: 6px;
+                color: #9d9d9d;
+                font-size: 12px;
+            }
         }
     }
 }

@@ -154,19 +154,21 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 		column: 1,
 		labelWidth: 100,
 		displayType: 'row',
-		colon: true,
+		colon: false,
 		properties: {
 			applicantName: {
 				title: '申请方',
 				type: 'string',
 				widget: 'html',
-				defaultValue: user.outletsName
+				defaultValue: user.outletsName,
+				className: module['form-label']
 			},
 			receiverCompanyName: {
 				title: '受理方',
 				type: 'string',
 				widget: 'html',
-				defaultValue: receiverCompanyName.name
+				defaultValue: receiverCompanyName.name,
+				className: module['form-label']
 			},
 			sceneType: {
 				type: 'string',
@@ -340,7 +342,6 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 						schema={schema}
 						widgets={{ getUpload }}
 						ref={uploadForm}
-						colon={false}
 						watch={{
 							'sceneType': async (val) => {
 								setDownFileState({ disabled: false, sceneType: val })
@@ -471,7 +472,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 			className={module['upload-modal']}
 		>
 			<div style={{ padding: '16px 120px' }}>
-				<Steps current={states.key} labelPlacement="vertical">
+				<Steps className={module['step']} current={states.key} labelPlacement="vertical">
 					{steps.map(item => (
 						<Step key={item.title} title={item.title} />
 					))}

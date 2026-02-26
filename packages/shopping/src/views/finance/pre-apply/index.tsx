@@ -33,6 +33,7 @@ import { StoreState } from "@/store"
 import dayjs from "dayjs"
 import Template from "@/components/template"
 import { PlusOutlined } from '@/assets/images/icons'
+import Style from './index.module.scss'
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -200,11 +201,13 @@ export default () => {
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
             key: 'item-1',
+            className: Style['export-dropdown'],
             onClick: () =>
                 selectedRowKeys?.length >= 1 ? !exportLoading && onExport(EXPORT_TYPE.PART) : message.error('请选择需导出数据')
         }, // 菜单项务必填写 key
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL],
+            className: Style['export-dropdown'],
             key: 'item-2', onClick: () => {
                 !exportLoading && onExport(EXPORT_TYPE.ALL)
             }

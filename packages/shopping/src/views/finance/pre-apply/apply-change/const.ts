@@ -44,19 +44,20 @@ const changeApplySchema = (isView: boolean): Schema => ({
     type: 'object',
     column: 1,
     displayType: 'row',
-    labelWidth: 120,
+    labelWidth: 160,
     properties: {
         applicantName: {
             title: '申请人',
             type: 'string',
             readOnly: true,
-            span: 12,
+            span: 8,
         },
         applicationTime: {
             title: '申请时间',
             type: 'string',
             readOnly: true,
             span: 12,
+            labelWidth: 154
         },
         changeDescription: {
             title: '变更说明',

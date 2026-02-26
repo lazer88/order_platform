@@ -1,5 +1,6 @@
 .upload {
     height: 40px;
+
     .file-page {
         background: #eef4ff;
         border-radius: 2px;
@@ -70,11 +71,12 @@
 
 .exprot-result {
     width: 100%;
-    
+
     &-title {
         font-size: 16px;
         font-weight: bold;
     }
+
     div {
         margin-top: 16px;
     }
@@ -106,6 +108,36 @@
             position: absolute;
             left: 275px;
             top: 0px
+        }
+    }
+}
+
+.form-label {
+    :global {
+        .ant-form-item-no-colon {
+            font-weight: bold;
+            color: #9d9d9d !important;
+
+            &::after {
+                content: ":";
+                position: relative;
+                margin-block: 0;
+                margin-inline-start: 2px;
+                margin-inline-end: 8px;
+            }
+        }
+    }
+
+}
+
+.step{
+    :global {
+        .ant-steps-item-content{
+            margin-top: 0 !important;
+        }
+        .ant-steps-icon{
+            color: #fff !important;
+            font-weight: bold;
         }
     }
 }
