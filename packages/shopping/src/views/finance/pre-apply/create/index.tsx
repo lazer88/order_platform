@@ -540,7 +540,9 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 </Space>
             }
             {
-                type == 'create' ? <FormRender
+                type == 'create' ?
+                    <FormRender
+                        style={{marginBottom: 48}}
                     schema={{
                         type: 'object',
                         column: 3,
@@ -580,7 +582,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         applicantName: user.outletsName,
                         receiverCompanyName: History?.name,
                     }}
-                />: <div className={modules.info}>
+                /> :
+                    <div className={modules.info}>
                         {[{ name: '创建人', value: 'createdByName'}, {name: '申请方',value: 'applicantName'}, {name: '受理方', value: 'receiverCompanyName'}].map((item, index) => {
                 const value = state?.[item.value as keyof State] as any ?? '--'
                 const info = (
