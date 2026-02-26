@@ -1,4 +1,4 @@
-import React, { createRef, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
+import React, { createRef, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 
 import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
@@ -55,10 +55,19 @@ export default function Index() {
 	const childRefs = useRef<{ current: FormInstance | null }[]>([]) //表单实例
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
-	const { state }: TState = useLocation() ?? {}
-	if (state?.orderType) {
-		state.orderType = state?.orderType ? Number(state?.orderType) : 0
-	}
+	const { state: routerState }: TState = useLocation() ?? {}
+	const [state, setState] = useState<TState['state']>()
+	useEffect(() => {
+		console.log(routerState, state)
+
+		if (routerState && !state) {
+			if (routerState?.orderType) {
+				routerState.orderType = routerState?.orderType ? Number(routerState?.orderType) : 0
+			}
+			setState(routerState)
+		}
+	}, [routerState, state])
+
 	const [detail, setDetail] = useState<any>()
 	const baseData = {
 		create_user: user?.nickname,
@@ -85,16 +94,18 @@ export default function Index() {
 		children: <></>
 	}) // 提交错误后的提示弹窗
 	const [saleOutletsOptions, setSaleOutletsOptions] = useState<{ value: number; label: string }[]>([])
-
-	const isMontyly = state?.orderType == 3 ? true : false
+	const isMontyly = useMemo(() => {
+		return state?.orderType == 3
+	}, [state])
 	useEffect(() => {
+		if (!state) return
 		getChannelOutlets()
 		if (state?.isEdit) {
 			getEditDetial()
 		} else {
 			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
 		}
-	}, [])
+	}, [state])
 	// 获取旗下经销商列表
 	const getChannelOutlets = useMemoizedFn(async () => {
 		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
@@ -129,6 +140,7 @@ export default function Index() {
 	// 新增订单获取商品数据
 	const getCreateDetail = useMemoizedFn(async () => {
 		// setPageHandle({ pageLoading: true })
+		if (!state) return
 		let { data }: { data: productColumns[] } = await getOrderSettleData(state?.key)
 		let handFixData = await handleOrderData(data, { state }, dict, childRefs)
 
@@ -157,6 +169,7 @@ export default function Index() {
 	// 订单修改时获取商品数据
 	// const [addressOptions, setAddressOptions] = useState<OptionType[]>()
 	const getEditDetial = useMemoizedFn(async () => {
+		if (!state) return
 		setPageHandle({ pageLoading: true })
 		let { data }: any = await getEditOrderDetail(state?.id!)
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
@@ -195,6 +208,7 @@ export default function Index() {
 	})
 	//月计划获取商品数据
 	const getMonthlyOrderDetail = useMemoizedFn(async () => {
+		if (!state) return
 		let { data }: { data: any } = await getMonthPlanOrderSplitResult({ key: state?.key })
 		let commodityIds: number[] = []
 		let canSubmit = true
@@ -422,7 +436,7 @@ export default function Index() {
 									provinceCode: val?.arriveAddress.code?.[0].value,
 									provinceName: val?.arriveAddress.code?.[0].label,
 									detailedAddress: val?.arriveAddress.detail,
-									orderInfoId: state.isEdit ? state?.id : null
+									orderInfoId: state?.isEdit ? state?.id : null
 							  }
 							: null
 					}
@@ -491,7 +505,7 @@ export default function Index() {
 				})
 				return
 			}
-			if (state.isEdit) {
+			if (state?.isEdit) {
 				editSubmit(params, arr, isSave)
 				return
 			}
@@ -511,6 +525,7 @@ export default function Index() {
 						}
 					})
 				} else {
+					if (!state) return
 					failureModal({
 						errInfo: res.data,
 						arr,
@@ -618,6 +633,7 @@ export default function Index() {
 					closePage()
 					// setLoading(false)
 				} else {
+					if (!state) return
 					failureModal({
 						errInfo: res.data,
 						arr,
@@ -712,19 +728,21 @@ export default function Index() {
 			<Spin spinning={pageHandle.pageLoading}>
 				<ScrollBar autoHide style={{ width: 'calc(100% - 10px)', height: 'calc(100vh - 208px)' }}>
 					<div className={modules.orderType}>
-						<span>{getOrderType(state?.orderType)}</span>
+						<span>{getOrderType(state?.orderType ?? 1)}</span>
 					</div>
 					<Form form={form}>
-						<FormDatas
-							columns={getBaseColumns(
-								{ state },
-								detail,
-								shoopingType,
-								saleOutletsOptions,
-								shoopingTypeChange
-							)}
-							datas={baseData}
-						/>
+						{state && (
+							<FormDatas
+								columns={getBaseColumns(
+									{ state },
+									detail,
+									shoopingType,
+									saleOutletsOptions,
+									shoopingTypeChange
+								)}
+								datas={baseData}
+							/>
+						)}
 					</Form>
 
 					{Boolean(pageHandle.tableData?.length) &&

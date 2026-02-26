@@ -151,7 +151,7 @@ export type TLinkInfo = {
 }
 export type TGetSchema = {
 	linkInfo: TLinkInfo
-	orderType: number
+	orderType?: number
 	chooseBtnShow?: boolean
 	isFromConsult?: boolean
 	FormIndex: number
