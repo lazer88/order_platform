@@ -329,9 +329,11 @@ const BatchExtensionModal = (props: props) => {
 				className={modules['upload-modal']}
 			>
 				<div style={{ paddingLeft: '30px' }}>
-					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-						<div style={{ fontWeight: 600, fontSize: 15 }}>批量延期申请</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
 						<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项</div>
+					</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+						<div style={{ fontWeight: 600, fontSize: 15 }}>批量延期申请</div>
 					</div>
 					<div style={{ fontSize: 13, lineHeight: '28px' }}>已勾选预报单，将以以下原因发起延期申请</div>
 					<div style={{ color: '#FF5F67', position: 'relative', left: '-24px', lineHeight: '28px', marginBottom: '16px' }}>
