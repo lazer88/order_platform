@@ -7,7 +7,7 @@ import { Drawer } from '@shared/deps/antd'
 import { MyDrawerProps, PContextProps, TShowType } from '../interface'
 interface Iprops {
 	drawerConfig?: MyDrawerProps
-	setDrawerConfig: SetState<MyDrawerProps>
+	setDrawerConfig?: SetState<MyDrawerProps>
 	state: TShowType
 	getPageList?: () => void
 }
@@ -15,7 +15,7 @@ const Index: React.FC<Iprops> = props => {
 	const { drawerConfig, setDrawerConfig, getPageList, state } = props
 	const [config, setConfig] = useSetState<Partial<PContextProps>>({})
 	return (
-		<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig({ open: false })}>
+		<Drawer {...drawerConfig} maskClosable={false} onClose={() => setDrawerConfig?.({ open: false })}>
 			<div>
 				<Approval {...config} {...state} isDrawer>
 					{drawerConfig?.open && (

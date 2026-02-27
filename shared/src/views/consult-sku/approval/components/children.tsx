@@ -28,7 +28,6 @@ import UploadModal from '../../components/sku-result-import'
 import ResultModal, { ModalState, ModuleProps } from '@shared/src/views/consult/components/result-modal'
 import dayjs from '@shared/deps/dayjs'
 import modules from './index.module.scss'
-import { STRUCTURE } from '@/utils/dict.handler'
 import { MyDrawerProps } from '../../interface'
 import TransferModal from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
 export interface PContextProps extends AFCP {
@@ -41,10 +40,8 @@ export interface PContextProps extends AFCP {
 	getPageList: () => void
 	system: 'ordering' | 'oms'
 	showType: string
+	businessKey?: string
 }
-const dict = await DictHandler(`oppty_project_type,consult_commodity_unit`, {
-	structure: STRUCTURE.OBJECT_MAP
-})
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
 	const {
@@ -56,7 +53,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		showType,
 		setDrawerConfig,
 		onUpdateConfig,
-		getPageList
+		getPageList,
+		businessKey
 	} = props
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
@@ -176,6 +174,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					setDrawerConfig?.({
 						open: false
 					})
+					getPageList?.()
 				})
 				.catch(error => {
 					setLoading(false)
@@ -184,32 +183,40 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	}
 	const consultType = useMemo(() => {
 		if (detail?.id && showType == 'approval') {
-			onUpdateConfig?.({ footer: false })
-			setDrawerConfig?.({
-				footer: (
-					<Space className={modules['flex-end']} size={16}>
-						<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
-							取消
-						</Button>
-						{allowTransfer && (
-							<Button
-								type="primary"
-								loading={loading}
-								onClick={() =>
-									setTransferModal({
-										open: true
-									})
-								}
-							>
-								转审
+			if (businessKey) {
+				if (system == 'ordering') {
+					setApprovalProps?.('okButtonProps', { onClick: submit })
+				} else {
+					onSetApprovalProps?.('okButtonProps', { onClick: submit })
+				}
+			} else {
+				onUpdateConfig?.({ footer: false })
+				setDrawerConfig?.({
+					footer: (
+						<Space className={modules['flex-end']} size={16}>
+							<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
+								取消
 							</Button>
-						)}
-						<Button type="primary" onClick={submit} loading={loading}>
-							提交
-						</Button>
-					</Space>
-				)
-			})
+							{allowTransfer && (
+								<Button
+									type="primary"
+									loading={loading}
+									onClick={() =>
+										setTransferModal({
+											open: true
+										})
+									}
+								>
+									转审
+								</Button>
+							)}
+							<Button type="primary" onClick={submit} loading={loading}>
+								提交
+							</Button>
+						</Space>
+					)
+				})
+			}
 		}
 		return detail?.consultType === 7 ? 'erlei' : 'tool'
 	}, [detail, tableData])
@@ -349,9 +356,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				if (consultType == 'tool') {
 					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
 				} else {
-					item.unit = data[key]?.unit
-						? dict?.map?.consult_commodity_unit?.find(v => v.label == data[key]?.unit)?.value?.toString()
-						: void 0
+					item.unit = data[key]?.unit ? data[key]?.unit : void 0
 				}
 			}
 			item.unit = item.unit ? item.unit?.toString() : obj?.unit || void 0
