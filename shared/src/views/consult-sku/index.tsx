@@ -93,7 +93,7 @@ export default function index(props: Props) {
 					setSkuDrawerConfig({
 						type: 1,
 						state: { id: e.id, showType: 'see', system, processInstanceId: e?.processInstanceId },
-						title: '查看咨询单',
+						title: '查看成品码申请单',
 						open: true
 					})
 				}
@@ -111,7 +111,7 @@ export default function index(props: Props) {
 							processInstanceId: e?.processInstanceId,
 							consultProjectId: e.consultProjectId
 						},
-						title: '查看咨询单',
+						title: '成品码申请单审批',
 						open: true
 					})
 				}
