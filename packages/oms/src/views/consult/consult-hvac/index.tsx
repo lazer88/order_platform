@@ -3,7 +3,7 @@ import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
 import { Button, Dropdown, message, Table, TableRowSelection } from "@shared/deps/antd"
 import { useRef, useState } from "@shared/deps/react"
-import { hvacAdminTableColumn, hvacTableColumn, formInputList, hvacAdminTableCoulmn } from '@shared/src/views/consult-hvac/config'
+import { formInputList, hvacAdminTableCoulmn } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import DetailDrawer from "./components/detail-drawer"
 import ApprovalDrawer from "./components/approval-drawer"
