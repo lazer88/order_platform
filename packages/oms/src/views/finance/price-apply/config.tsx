@@ -850,62 +850,58 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'consultInfo',
 				render: (text: string, record: any) => {
 					//  项目价 & 二类商品 => --
-					if (![2, 5].includes(record?.sceneType ?? 0)) {
-						return '--'
-					} else {
-						const { supplementaryContractOption, contractFileVO, contractId, contractName, contractOption } = record ?? {}
+					const { supplementaryContractOption, contractFileVO = {}, contractId, contractName, contractOption } = record ?? {}
 
-						// 创建InlineUpload组件的公共配置
-						const renderInlineUpload = (label: string) => {
-							return contractFileVO?.length ? (
-								<div style={{ display: 'flex' }}>
-									<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
-									<ShowLineUpload value={contractFileVO} width={200} len={8}></ShowLineUpload>
-								</div>
-							) : (
-								'--'
-							)
-						}
-
-						// 渲染合同名称
-						const renderContractName = (label: string) => (
-							<div>
+					// 创建InlineUpload组件的公共配置
+					const renderInlineUpload = (label: string) => {
+						return Object.keys(contractFileVO).length ? (
+							<div style={{ display: 'flex' }}>
 								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
-								<Typography.Link
-									onClick={async () => {
-										try {
-											const systemToken = await getSystemToken(2);
-											crossSystem('crm', systemToken.data, {
-												path: '/contract/sign/contract-detail',
-												options: { state: { id: record.contractId ?? 0 } }
-											})
-										} catch (error) {
-											message.error('跳转失败，请稍后重试');
-										}
-									}
-									}
-								>
-									<span> {showStringByLength(contractName ?? '', 12)}</span>
-								</Typography.Link>
+								<ShowLineUpload value={contractFileVO} width={200} len={8}></ShowLineUpload>
 							</div>
+						) : (
+							'--'
 						)
+					}
 
-						// 根据不同的选项返回不同的渲染结果
-						switch (supplementaryContractOption) {
-							case 3:
-								if (contractOption === 1) {
-									return renderContractName('已有合同: ')
-								} else if (contractOption === 2) {
-									return renderInlineUpload('已有合同: ')
+					// 渲染合同名称
+					const renderContractName = (label: string) => (
+						<div>
+							<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
+							<Typography.Link
+								onClick={async () => {
+									try {
+										const systemToken = await getSystemToken(2);
+										crossSystem('crm', systemToken.data, {
+											path: '/contract/sign/contract-detail',
+											options: { state: { id: record.contractId ?? 0 } }
+										})
+									} catch (error) {
+										message.error('跳转失败，请稍后重试');
+									}
 								}
-								return '--'
-							case 1:
-								return renderContractName('关联合同: ')
-							case 2:
-								return renderInlineUpload('合同文件: ')
-							default:
-								return '--'
-						}
+								}
+							>
+								<span> {showStringByLength(contractName ?? '', 12)}</span>
+							</Typography.Link>
+						</div>
+					)
+
+					// 根据不同的选项返回不同的渲染结果
+					switch (supplementaryContractOption) {
+						case 3:
+							if (contractOption === 1) {
+								return renderContractName('已有合同: ')
+							} else if (contractOption === 2) {
+								return renderInlineUpload('已有合同: ')
+							}
+							return '--'
+						case 1:
+							return renderContractName('关联合同: ')
+						case 2:
+							return renderInlineUpload('合同文件: ')
+						default:
+							return '--'
 					}
 				}
 			},

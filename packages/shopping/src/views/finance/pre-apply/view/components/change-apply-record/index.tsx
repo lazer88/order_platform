@@ -84,11 +84,11 @@ const ChangeLog: React.FC<IProps> = props => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '15px',
+                    padding: '16px',
                     width: '100%'
                 }}>
                 <div style={{ display: 'flex' }}>
-                    <div style={{ width: '300px', padding: '2px 10px' }}>
+                    <div style={{ width: '300px', padding: '2px 10px 2px 0px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 版本号：</span>
                         {item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
                     <div style={{ width: '250px', padding: '2px 10px', }}>
