@@ -185,7 +185,7 @@ export default () => {
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/export`,
 				children: (
-					<Dropdown menu={{items: items() }}>
+					<Dropdown menu={{items: items() }} placement="bottom" arrow={{ pointAtCenter: true }}>
 						<Button type="primary" loading={exportLoading?? false}>
 							导出
 						</Button>
@@ -237,7 +237,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={hvacAdminTableColumn(createActionRenderer)}
-                scroll={{ x: 2200 }}
+                scroll={{ x: 4200 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
