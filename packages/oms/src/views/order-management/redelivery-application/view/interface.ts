@@ -33,7 +33,10 @@ interface Result {
 	detailDTOList: Partial<CommodityInfo>[]
 	detailDTORelatedAddressList: Partial<CommodityInfo>[]
 	addressDTOList: Partial<Address>[]
+	deliveryItemDTOList: Partial<DeliveryItem>[]
 }
+
+interface DeliveryItem {}
 
 interface Redevelopment extends Address {
 	deliveryType: string

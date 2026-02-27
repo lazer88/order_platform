@@ -2,6 +2,9 @@ import { Schema } from '@/components/form-render'
 import { ACTION_STATUS, failRecordColumns, headerSchema, ViewContext } from '../../redelivery-application/view/config'
 import { dict, map } from '../config'
 import React from '@shared/deps/react'
+import Template from '@/components/template'
+import { Space, Typography } from 'antd'
+import { BaseType } from '@shared/deps/antd'
 
 interface SchemaHandlerProps {
 	action: ACTION_STATUS
@@ -150,6 +153,147 @@ const schemaFactory: SFC = config => {
 				span: 24,
 				fieldCol: 24,
 				readOnly: false
+			},
+			t10: {
+				type: 'html',
+				readOnlyWidget: 'title',
+				hidden: `{{ !formData.deliveryItemDTOList?.length }}`,
+				span: 24,
+				props: {
+					name: '发货明细'
+				}
+			},
+			deliveryItemDTOList: {
+				type: 'array',
+				readOnlyWidget: 'table',
+				hidden: `{{ !formData.deliveryItemDTOList?.length }}`,
+				span: 24,
+				fieldCol: 24,
+				props: {
+					columns: [
+						{
+							fixed: 'left',
+							align: 'center',
+							width: 70,
+							title: '序号',
+							render: (value: any, record: Partial<{}>, index: number) => index + 1
+						},
+						{
+							title: '发货单号',
+							dataIndex: 'orderDeliveryInfoCode'
+						},
+						{
+							title: '发货单计划明细行号',
+							dataIndex: 'orderDeliveryPlanItemCode'
+						},
+						{
+							title: 'OMS订单行号',
+							dataIndex: 'omsOrderItemCode'
+						},
+						{
+							title: '明细行状态',
+							dataIndex: 'deliveryPlanItemStatus',
+							render: (value: number) => {
+								const TYPE_MAP = {
+									secondary: [81],
+									success: [82, 134, 136, 137],
+									warning: [83, 135, 143],
+									danger: [73],
+									link: [133, 142]
+								}
+								const [type] = (Object.entries(TYPE_MAP).find(([key, list]) => list.includes(value)) ??
+									[]) as unknown as [BaseType]
+								const content = dict.order_delivery_detail_status?.[value]
+								return (
+									<Template
+										open={(type as string) === 'link'}
+										fillers={
+											<Typography.Text type={type} strong>
+												{content}
+											</Typography.Text>
+										}
+									>
+										<Typography.Link strong>{content}</Typography.Link>
+									</Template>
+								)
+							}
+						},
+						{
+							title: '发货基地',
+							dataIndex: 'warehouseCode',
+							render: (value: string) => {
+								return dict.order_warehouse_info?.[value]
+							}
+						},
+						{
+							title: '商品型号',
+							dataIndex: 'commodityModel'
+						},
+						{
+							title: '商品编码',
+							dataIndex: 'commodityCode'
+						},
+						{
+							title: '发货批次号',
+							dataIndex: 'deliveryBatchNum'
+						},
+						{
+							title: '销售单号',
+							dataIndex: 'erpDTOList',
+							render: (
+								value: Partial<{ erpOrderCode: string; orderDeliveryPlanItemId: number }>[],
+								record: Partial<{
+									originalDeliveryPlanItemId: number
+								}>
+							) => {
+								const { originalDeliveryPlanItemId } = record
+								const content = value?.length
+									? value.map((item, index) => {
+											const { orderDeliveryPlanItemId, erpOrderCode } = item
+											return (
+												<Template
+													open={orderDeliveryPlanItemId !== originalDeliveryPlanItemId}
+													fillers={erpOrderCode}
+													key={index}
+												>
+													<Typography.Link>{erpOrderCode}</Typography.Link>
+												</Template>
+											)
+									  })
+									: '--'
+								return <Space direction="vertical">{content}</Space>
+							}
+						},
+						{
+							align: 'right',
+							title: '商品数量',
+							dataIndex: 'commodityQty'
+						},
+						{
+							align: 'right',
+							title: '已下达数',
+							dataIndex: 'releaseQty'
+						},
+						{
+							align: 'right',
+							title: '已排车数量',
+							dataIndex: 'allocatedQty'
+						},
+						{
+							align: 'right',
+							title: '已发货数量',
+							dataIndex: 'shippedQty'
+						},
+						{
+							align: 'right',
+							title: '已签收数量',
+							dataIndex: 'signedQty'
+						}
+					],
+					scroll: {
+						x: 3000
+					}
+				}
 			},
 			t5: {
 				type: 'html',
