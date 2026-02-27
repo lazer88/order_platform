@@ -278,6 +278,7 @@ export default function Index() {
 	//订单提交
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {
 		let arr: TSubmitData = []
+		console.log(state)
 
 		try {
 			// childRefs?.current?.map
