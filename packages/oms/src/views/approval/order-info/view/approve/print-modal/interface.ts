@@ -9,7 +9,7 @@ export const headerData = [
 	{ title: 'orderInfoCode', dataIndex: '订单号' },
 	{ title: 'priceApplicationPriceCode', dataIndex: '特价编号' },
 	{ title: 'deviceName', dataIndex: '设备名称' },
-	{ title: 'commodityModel', dataIndex: '设备型号' },
+	{ title: 'deviceModel', dataIndex: '设备型号' },
 	{ title: 'commodityCode', dataIndex: '物料编码' },
 	{ title: 'deviceCode', dataIndex: '设备编码' },
 	{ title: 'unit', dataIndex: '单位' },
@@ -81,7 +81,7 @@ export const processCommodityList = (data: IprintData) => {
 	const lastObj: ICommodityList = {
 		orderInfoCode: '',
 		priceApplicationPriceCode: '',
-		commodityModel: '合计',
+		deviceModel: '合计',
 		unit: '',
 		commodityTotalQty: data.totalQty,
 		purchasePrice: data.totalPurchasePrice,

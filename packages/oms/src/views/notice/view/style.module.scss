@@ -30,6 +30,7 @@
 			}
 			.content {
 				flex-grow: 1;
+				overflow-wrap: break-word;
 				p {
 					margin-bottom: inherit;
 				}
