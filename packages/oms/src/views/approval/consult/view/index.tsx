@@ -33,12 +33,12 @@ const Index: React.FC<Partial<myColumns>> = React.forwardRef((props, ref) => {
 		consult_hvac_design: <ConsultHvac {...props} id={props.businessKey} />,
 		consult_sku_code_apply:
 			props?.status == 1 ? (
-				<ConsultSkuApplyApproval
+				<ConsultSkuApply
 					{...props}
 					id={props?.businessKey}
 					showType={'approval'}
 					system={'oms'}
-				></ConsultSkuApplyApproval>
+				></ConsultSkuApply>
 			) : (
 				<ConsultSkuApply {...props} id={props?.businessKey} showType={'see'} system={'oms'}></ConsultSkuApply>
 			)

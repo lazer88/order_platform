@@ -40,6 +40,7 @@ export interface PContextProps extends AFCP {
 	getPageList: () => void
 	system: 'ordering' | 'oms'
 	showType: string
+	businessKey?: string
 }
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
@@ -52,7 +53,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		showType,
 		setDrawerConfig,
 		onUpdateConfig,
-		getPageList
+		getPageList,
+		businessKey
 	} = props
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
@@ -172,6 +174,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					setDrawerConfig?.({
 						open: false
 					})
+					getPageList?.()
 				})
 				.catch(error => {
 					setLoading(false)
@@ -180,32 +183,40 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	}
 	const consultType = useMemo(() => {
 		if (detail?.id && showType == 'approval') {
-			onUpdateConfig?.({ footer: false })
-			setDrawerConfig?.({
-				footer: (
-					<Space className={modules['flex-end']} size={16}>
-						<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
-							取消
-						</Button>
-						{allowTransfer && (
-							<Button
-								type="primary"
-								loading={loading}
-								onClick={() =>
-									setTransferModal({
-										open: true
-									})
-								}
-							>
-								转审
+			if (businessKey) {
+				if (system == 'ordering') {
+					setApprovalProps?.('okButtonProps', { onClick: submit })
+				} else {
+					onSetApprovalProps?.('okButtonProps', { onClick: submit })
+				}
+			} else {
+				onUpdateConfig?.({ footer: false })
+				setDrawerConfig?.({
+					footer: (
+						<Space className={modules['flex-end']} size={16}>
+							<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
+								取消
 							</Button>
-						)}
-						<Button type="primary" onClick={submit} loading={loading}>
-							提交
-						</Button>
-					</Space>
-				)
-			})
+							{allowTransfer && (
+								<Button
+									type="primary"
+									loading={loading}
+									onClick={() =>
+										setTransferModal({
+											open: true
+										})
+									}
+								>
+									转审
+								</Button>
+							)}
+							<Button type="primary" onClick={submit} loading={loading}>
+								提交
+							</Button>
+						</Space>
+					)
+				})
+			}
 		}
 		return detail?.consultType === 7 ? 'erlei' : 'tool'
 	}, [detail, tableData])
