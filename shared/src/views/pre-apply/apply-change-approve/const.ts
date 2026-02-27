@@ -25,6 +25,7 @@ const changeApplySchema = (isView: boolean): Schema => ({
     column: 1,
     displayType: 'row',
     labelWidth: 120,
+    colon: true,
     properties: {
         applicantName: {
             title: '申请人',
