@@ -57,10 +57,10 @@ export default () => {
 						orderDeliveryInfoCodeAllLike: _formData?.orderDeliveryInfoCodeAllLike ? _formData?.orderDeliveryInfoCodeAllLike : undefined,
 						vehicleLicenseNoAllLike: _formData?.vehicleLicenseNoAllLike ? _formData?.vehicleLicenseNoAllLike : undefined,
 						warehouseCode: _formData?.warehouseCode ? _formData?.warehouseCode : undefined,
-						dispatchDateStart: dispatchDateStart ? dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-						dispatchDateEnd: dispatchDateEnd ? dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-						inputTimeStart: inputTimeStart ? dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-						inputTimeEnd: inputTimeEnd ? dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+						dispatchDateStart: dispatchDateStart ? `${dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD')}' 00:00:00'`: void 0,
+						dispatchDateEnd: dispatchDateEnd ? `${dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD')}' 23:59:59'` : void 0,
+						inputTimeStart: inputTimeStart ? `${dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD')}' 00:00:00'` : void 0,
+						inputTimeEnd: inputTimeEnd ? `${dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD')}' 23:59:59'` : void 0,
 					}
 					getDownloadBillingKey(params)
 						.then(res => {
@@ -180,10 +180,10 @@ export default () => {
 				orderDeliveryInfoCodeAllLike: values?.orderDeliveryInfoCodeAllLike ? values?.orderDeliveryInfoCodeAllLike : undefined,
 				vehicleLicenseNoAllLike: values?.vehicleLicenseNoAllLike ? values?.vehicleLicenseNoAllLike : undefined,
 				warehouseCode: values?.warehouseCode ? values?.warehouseCode : undefined,
-				dispatchDateStart: dispatchDateStart ? dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-				dispatchDateEnd: dispatchDateEnd ? dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-				inputTimeStart: inputTimeStart ? dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD HH:mm:ss') : void 0,
-				inputTimeEnd: inputTimeEnd ? dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD HH:mm:ss') : void 0,
+				dispatchDateStart: dispatchDateStart ? `${dayjs(new Date(dispatchDateStart)).format('YYYY-MM-DD')}' 00:00:00'`: void 0,
+				dispatchDateEnd: dispatchDateEnd ? `${dayjs(new Date(dispatchDateEnd)).format('YYYY-MM-DD')}' 23:59:59'` : void 0,
+				inputTimeStart: inputTimeStart ? `${dayjs(new Date(inputTimeStart)).format('YYYY-MM-DD')}' 00:00:00'` : void 0,
+				inputTimeEnd: inputTimeEnd ? `${dayjs(new Date(inputTimeEnd)).format('YYYY-MM-DD')}' 23:59:59'` : void 0,
 			}
 			// 如果没有客户，则不调用接口查询
 			if (endParams?.ofbp) {
