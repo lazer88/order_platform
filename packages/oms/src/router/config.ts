@@ -17,6 +17,20 @@ const BASIC_FUNCTIONS_ROUTES = [
 		code: 'file-assistant',
 		type: 3,
 		newPage: true
+	},
+	{
+		menuName: '消息/公告',
+		code: 'notice',
+		type: 3,
+		newPage: true,
+		children: [
+			{
+				menuName: '查看',
+				code: 'view',
+				type: 3,
+				newPage: true
+			}
+		]
 	}
 ]
 
