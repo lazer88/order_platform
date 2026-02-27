@@ -64,7 +64,9 @@ const CHANNEL_ADMIN_API = `${PROJECT_C}-channel/admin-api/v2`
 
 const CONTRACT_API = `${PROJECT_A}-contract/contract-api/v1`
 
-const NOTICE_API = `${PROJECT_A}-notice/admin-api/v1`
+const NOTICE_API = `${PROJECT_B}-notice/admin-api/v1`
+
+const NOTICE_API_V2 = `${PROJECT_B}-notice/admin-api/v2`
 
 const AUTHTOOL_API = `${PROJECT_A}-tool/admin-api/v1`
 
@@ -151,6 +153,7 @@ export {
 	CHANNEL_ADMIN_API,
 	CONTRACT_API,
 	NOTICE_API,
+	NOTICE_API_V2,
 	AUTHTOOL_API,
 	ORDER_API,
 	ORDER_CLIENT_API,

@@ -59,7 +59,7 @@ const ACTIVITI_ADMIN_API = `${PROJECT_C}-activiti/admin-api/v1`
 
 const CONTRACT_API = `${PROJECT_A}-contract/contract-api/v1`
 
-const NOTICE_API = `${PROJECT_A}-notice/admin-api/v1`
+const NOTICE_API = `${PROJECT_B}-notice/admin-api/v1`
 
 const AUTHTOOL_API = `${PROJECT_A}-tool/admin-api/v1`
 
@@ -80,6 +80,8 @@ const ORDER_REPORT_API = `${PROJECT_A}-order-report/order-api/v1/manager`
 const ORDER_REPORT_ADMIN_API = `${PROJECT_A}-order-report/admin-api/v1/manager`
 
 const QUOTA_API = `${PROJECT_B}-quota/admin-api/v1/manager`
+
+const NOTICE_API_V2 = `${PROJECT_B}-notice/admin-api/v2`
 
 // <!-- 通用接口 -->
 // 上传
@@ -154,6 +156,7 @@ export {
 	ORDER_REPORT_ADMIN_API,
 	ORDER_API_V2,
 	QUOTA_API,
+	NOTICE_API_V2,
 	upload,
 	getAddress,
 	getCustomerInfo,
