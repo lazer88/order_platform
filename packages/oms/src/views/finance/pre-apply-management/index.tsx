@@ -437,7 +437,7 @@ export default () => {
 
 	const approvalClose = (update?: boolean) => {
 		update ? tableRef.current?.tableInit() : ''
-		onShowTable({ showModal: false, type: '' })
+		modal.off()
 	}
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
