@@ -386,7 +386,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
     ].filter(Boolean)
 
     return (
-        <>
+        <div className={modules.applyChange}>
             <div className={modules.operation} style={{ marginLeft: '16px' }}>
                 <div>
                     <span className={modules.headName}>预报单号 : {`${summary.code ?? ''}`}
@@ -432,7 +432,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     return item.type === 4 ? ([70, 33, 68, 39].includes(summary.status)) ? info : <></> : info
                 })}
             </div>
-            <div style={{ background: '#fff', padding: '0 16px' }}>
+            <div className={modules.tabs}>
                 <Tabs items={items as any} />
             </div>
             <div style={{ background: '#fff', padding: '16px', marginTop: '16px', marginBottom: 32 }}>
@@ -457,7 +457,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
             />
             {ModalDOM}
 
-        </>
+        </div>
     )
 }
 export default ApplyChange

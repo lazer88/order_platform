@@ -22,6 +22,7 @@ import cls from 'classnames'
 import Styles from './index.module.scss'
 import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 import { disabledUsedQuantityKeys } from './config'
+import Template from '@/components/template'
 
 interface FormApplyListProps {
     form: AntdFormInstance
@@ -237,59 +238,63 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         submit={onSearch}
                         reset={onReset}
                     />
-                    <div style={{ marginBottom: 16 }}>
-                        <Space size={16}>
-                            {todoTask?.editableFieldTags?.includes('adjustPrice') ? (
-                                <Dropdown
-                                    arrow
-                                    trigger={['hover']}
-                                    placement={'bottom'}
-                                    menu={{
-                                        items: menuBtnList,
-                                        onClick: v => {
-                                            if (selectedRowKey?.length > 0) {
-                                                getModal(
-                                                    selectedRowKey.length,
-                                                    '调价',
-                                                    Object.keys(menuBtnType)[Number(v.key) - 1]
-                                                )
-                                            } else {
-                                                message.error('请选择商品数据')
+                    <Template open={todoTask?.editableFieldTags?.includes('adjustPrice') || todoTask?.editableFieldTags?.includes('declarationType') ||
+                        todoTask?.editableFieldTags?.includes('resourceCategory')}>
+                        <div style={{ marginBottom: 16 }}>
+                            <Space size={16}>
+                                {todoTask?.editableFieldTags?.includes('adjustPrice') ? (
+                                    <Dropdown
+                                        arrow
+                                        trigger={['hover']}
+                                        placement={'bottom'}
+                                        menu={{
+                                            items: menuBtnList,
+                                            onClick: v => {
+                                                if (selectedRowKey?.length > 0) {
+                                                    getModal(
+                                                        selectedRowKey.length,
+                                                        '调价',
+                                                        Object.keys(menuBtnType)[Number(v.key) - 1]
+                                                    )
+                                                } else {
+                                                    message.error('请选择商品数据')
+                                                }
                                             }
-                                        }
-                                    }}
-                                >
-                                    <Button type="primary">批量调价</Button>
-                                </Dropdown>
-                            ) : null}
-                            {todoTask?.editableFieldTags?.includes('declarationType') ||
-                                todoTask?.editableFieldTags?.includes('resourceCategory') ? (
-                                <Dropdown
-                                    arrow
-                                    trigger={['hover']}
-                                    placement={'bottom'}
-                                    menu={{
-                                        items: menuBtnFillList,
-                                        onClick: v => {
-                                            if (selectedRowKey?.length > 0) {
-                                                getModal(
-                                                    selectedRowKey.length,
-                                                    '填写',
-                                                    Object.keys(menuBtnFillType)[Number(v.key) - 1]
-                                                )
-                                            } else {
-                                                message.error('请选择商品数据')
+                                        }}
+                                    >
+                                        <Button type="primary">批量调价</Button>
+                                    </Dropdown>
+                                ) : null}
+                                {todoTask?.editableFieldTags?.includes('declarationType') ||
+                                    todoTask?.editableFieldTags?.includes('resourceCategory') ? (
+                                    <Dropdown
+                                        arrow
+                                        trigger={['hover']}
+                                        placement={'bottom'}
+                                        menu={{
+                                            items: menuBtnFillList,
+                                            onClick: v => {
+                                                if (selectedRowKey?.length > 0) {
+                                                    getModal(
+                                                        selectedRowKey.length,
+                                                        '填写',
+                                                        Object.keys(menuBtnFillType)[Number(v.key) - 1]
+                                                    )
+                                                } else {
+                                                    message.error('请选择商品数据')
+                                                }
                                             }
-                                        }
-                                    }}
-                                >
-                                    <Button type="primary">批量填写</Button>
-                                </Dropdown>
-                            ) : (
-                                <></>
-                            )}
-                        </Space>
-                    </div>
+                                        }}
+                                    >
+                                        <Button type="primary">批量填写</Button>
+                                    </Dropdown>
+                                ) : (
+                                    <></>
+                                )}
+                            </Space>
+                        </div>
+                    </Template>
+
                     <div className='mb-16'>产品线: {dict?.commodity_product_line_value?.[productLineValue]}</div>
                     <Form form={form} component={false}>
                         <Form.List rules={[
