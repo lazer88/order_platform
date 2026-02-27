@@ -96,26 +96,6 @@ export default function index(props: Props) {
 						title: '查看咨询单',
 						open: true
 					})
-					return
-					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/view`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'see',
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					} else {
-						navigate(`/consult/consult-sku-apply/view`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'see',
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					}
 				}
 			},
 			审批: {
@@ -134,29 +114,6 @@ export default function index(props: Props) {
 						title: '查看咨询单',
 						open: true
 					})
-					return
-					if (system === 'oms') {
-						return
-						navigate(`/admin/consult/consult-sku-apply/approval`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'approval',
-								consultProjectId: e.consultProjectId,
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					} else {
-						navigate(`/consult/consult-sku-apply/approval`, {
-							state: {
-								id: e.id,
-								system: system,
-								showType: 'approval',
-								consultProjectId: e.consultProjectId,
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					}
 				}
 			},
 			审批进度: {
