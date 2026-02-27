@@ -146,7 +146,7 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 	dispatchDate: {
         type: 'array',
         title: '派单日期',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         props: {
             allowClear: true,
             // cycle: 2,
@@ -156,7 +156,7 @@ const formInputList = (customerValue: ICustomerValue): SchemaBase['properties'] 
 	inputTime: {
         type: 'array',
         title: '出厂日期',
-        widget: 'dateRangePlus',
+        widget: 'dateRange',
         props: {
             allowClear: true,
             // cycle: 2,
