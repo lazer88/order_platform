@@ -5,18 +5,25 @@ import { useMemoizedFn } from 'ahooks'
 import { getNoticeUnreadCount } from '@/api/notice'
 import { getMessageUnreadCount } from '@/api/notice/message'
 import { useNavigate } from 'react-router-dom'
+import { eventBus } from '@/utils/common'
 
 const Index: React.FC = () => {
 	const navigate = useNavigate()
 	const [count, setCount] = useState(0)
-	const init = useMemoizedFn(() => {
+
+	const onCountChange = useMemoizedFn(() => {
 		const list = [getMessageUnreadCount(), getNoticeUnreadCount()]
-		setTimeout(init, 1000 * 60 * 10)
+		setTimeout(onCountChange, 1000 * 60 * 10)
 		Promise.all(list).then(list => {
 			const [message, notice] = list.map(({ data }) => data)
 			const count = (message ?? 0) + (notice ?? 0)
 			setCount(count)
 		})
+	})
+
+	const init = useMemoizedFn(() => {
+		onCountChange()
+		eventBus.$on('notice:count:change', onCountChange)
 	})
 
 	useEffect(init, [])

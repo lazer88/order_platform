@@ -36,6 +36,7 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 			setAllNoticeRead(params)
 				.then(() => {
 					init()
+					eventBus.$emit('notice:count:change')
 					props.onCountChange?.()
 				})
 				.finally(() => setState({ disabled: false }))

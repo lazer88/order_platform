@@ -70,6 +70,7 @@ const Index: React.FC = () => {
 		}
 		Promise.all([getUserNoticeInfo(params), setNoticeRead(params)])
 			.then(([{ data }]) => {
+				eventBus.$emit('notice:count:change')
 				setState({ record: { ...data, status } })
 			})
 			.finally(() => setState({ loading: false }))
