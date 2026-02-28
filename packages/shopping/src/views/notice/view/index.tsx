@@ -66,7 +66,7 @@ const Index: React.FC = () => {
 		const { id = 0, status } = History ?? {}
 		const params = {
 			announcementId: id,
-			platform: 2
+			platform: 3
 		}
 		Promise.all([getUserNoticeInfo(params), setNoticeRead(params)])
 			.then(([{ data }]) => {
