@@ -157,7 +157,7 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 		if (title == '导入审批-延期申请') {
 			return [
 				{ title: '序号', dataIndex: 'id', width: 80, render: (_: any, __: any, idx: number) => idx + 1 },
-				{ title: '预报单号', dataIndex: 'forecastQuotationId' },
+				{ title: '预报单号', dataIndex: 'code' },
 				{ title: '价格编号', dataIndex: 'priceCode' },
 				{
 					title: '导入情况',
