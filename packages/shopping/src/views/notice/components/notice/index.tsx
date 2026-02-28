@@ -21,7 +21,7 @@ const Index: React.FC<Partial<{ onCountChange: () => void }>> = props => {
 
 	const onCountChange = useMemoizedFn(() => {
 		const params = {
-			platform: 3
+			platform: 2
 		}
 		getNoticeTypeCount<Partial<CountColumns>[]>(params).then(({ data }) => {
 			const { notice_announcement_type = [] } = dict.map

@@ -37,7 +37,7 @@ const Index: React.FC = () => {
 		const list = [getMessageUnreadCount(), getNoticeUnreadCount()]
 		Promise.all(list).then(list => {
 			const [message, notice] = list.map(({ data }) => data)
-			setCount({ [ACTION.MESSAGE]: message, [ACTION.NOTICE]: notice })
+			setCount({ [ACTION.MESSAGE]: 0, [ACTION.NOTICE]: notice })
 		})
 	})
 

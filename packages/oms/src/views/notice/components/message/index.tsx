@@ -69,7 +69,7 @@ const Index: React.FC<Partial<{ onCountChange: () => void }>> = props => {
 		getMessagePage(params)
 			.then(({ data }) => {
 				const { records, total } = data ?? {}
-				setState({ records, total })
+				// setState({ records, total })
 			})
 			.finally(() => setState({ loading: false }))
 		eventBus.$emit('update-sub-menu', { ...History, [ACTION.MESSAGE]: history })
