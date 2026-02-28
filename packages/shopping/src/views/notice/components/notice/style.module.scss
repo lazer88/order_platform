@@ -94,6 +94,11 @@
 							font-weight: bold;
 							color: $color-primary;
 							transition: background-color 300ms;
+							.name {
+								overflow: hidden;
+								white-space: nowrap;
+								text-overflow: ellipsis;
+							}
 						}
 						.text {
 							margin: 12px 32px;

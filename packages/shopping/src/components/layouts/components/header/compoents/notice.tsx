@@ -15,7 +15,7 @@ const Index: React.FC = () => {
 		setTimeout(onCountChange, 1000 * 60 * 10)
 		Promise.all(list).then(list => {
 			const [message, notice] = list.map(({ data }) => data)
-			const count = (message ?? 0) + (notice ?? 0)
+			const count = notice ?? 0
 			setCount(count)
 		})
 	})

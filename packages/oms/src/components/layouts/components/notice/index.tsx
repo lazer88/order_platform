@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { State } from './interface'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, Divider, Modal, Typography } from 'antd'
+import { Button, Divider, Modal, Popover, Typography } from 'antd'
 import { getHomePage } from '@/api/notice'
 import ScrollBar from '@/components/scroll-bar'
 import Template from '@/components/template'
@@ -82,7 +82,9 @@ const Index: React.FC = () => {
 		>
 			<div className={style.wrapper}>
 				<ScrollBar>
-					<div className={style.title}>{record.title}</div>
+					<Popover title={record.title}>
+						<div className={style.title}>{record.title}</div>
+					</Popover>
 					<Divider size={'middle'} />
 					<div dangerouslySetInnerHTML={{ __html: record.content ?? '' }} />
 				</ScrollBar>
@@ -104,7 +106,9 @@ const Index: React.FC = () => {
 						</span>
 					</Template>
 				</div>
-				<Typography.Link onClick={onAllView}>更多&gt;&gt;</Typography.Link>
+				<Typography.Link style={{ flexShrink: 0 }} onClick={onAllView}>
+					更多&gt;&gt;
+				</Typography.Link>
 			</div>
 		</Modal>
 	)

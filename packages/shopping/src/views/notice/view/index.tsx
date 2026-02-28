@@ -25,8 +25,10 @@ const Index: React.FC = () => {
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 
 	const tag = useMemo(() => {
-		const { status = STATUS.RELEASE } = state.record ?? {}
-		return <Tag color={STATUS_COLOR[status]}>{dict.notice_announcement_status?.[status]}</Tag>
+		const { status } = state.record ?? {}
+		if (status === STATUS.ENDED) {
+			return <Tag color={STATUS_COLOR[status]}>{dict.notice_announcement_status?.[status]}</Tag>
+		}
 	}, [state.record?.status])
 
 	const onView = useMemoizedFn(async (record: Partial<{ name: string; ossUrl: string }>) => {
@@ -66,7 +68,7 @@ const Index: React.FC = () => {
 		const { id = 0, status } = History ?? {}
 		const params = {
 			announcementId: id,
-			platform: 3
+			platform: 2
 		}
 		Promise.all([getUserNoticeInfo(params), setNoticeRead(params)])
 			.then(([{ data }]) => {

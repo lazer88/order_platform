@@ -61,10 +61,10 @@ const RULES = {
 			}
 		}
 	}),
-    BOOLEAN: (key: number, message: string): RuleItem => ({
+	BOOLEAN: (key: number, message: string): RuleItem => ({
 		// 根据 key 的类型，判断 value 是否符合正则
-		validator: (rule , value: string) => {
-            return !(value && !REG_EXP[key].test(value))
+		validator: (rule, value: string) => {
+			return !(value && !REG_EXP[key].test(value))
 		},
 		message
 	})
@@ -88,7 +88,18 @@ const { VITE_SYSTEM_URL_CRM, VITE_SYSTEM_URL_ORDER } = import.meta.env
 const SYSTEM_URL_MAP = {
 	crm: VITE_SYSTEM_URL_CRM,
 	orderMall: VITE_SYSTEM_URL_ORDER,
-	oms: `${VITE_SYSTEM_URL_ORDER}/admin`
+	oms: `${VITE_SYSTEM_URL_ORDER}`
 }
 
-export { REG_EXP, RULES, CN_RULES, CN_RULES_BOOLEAN, CN_DEFAULT, CN_BOOLEAN, pagination, tenantId, space, SYSTEM_URL_MAP }
+export {
+	REG_EXP,
+	RULES,
+	CN_RULES,
+	CN_RULES_BOOLEAN,
+	CN_DEFAULT,
+	CN_BOOLEAN,
+	pagination,
+	tenantId,
+	space,
+	SYSTEM_URL_MAP
+}

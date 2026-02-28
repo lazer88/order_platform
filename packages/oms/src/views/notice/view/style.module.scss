@@ -19,9 +19,13 @@
 					display: flex;
 					align-items: center;
 					gap: $spacing-lg;
+					max-width: 100%;
 					.name {
 						font-weight: bold;
 						font-size: 20px;
+						overflow: hidden;
+						white-space: nowrap;
+						text-overflow: ellipsis;
 					}
 				}
 				.code {
@@ -33,6 +37,9 @@
 				overflow-wrap: break-word;
 				p {
 					margin-bottom: inherit;
+				}
+				img {
+					max-width: 100%;
 				}
 			}
 			.time {

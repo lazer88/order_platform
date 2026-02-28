@@ -360,7 +360,7 @@ const schemaFactory: SFC = config => {
 				type: 'array',
 				title: '电子发票',
 				readOnlyWidget: 'fileView',
-				hidden: `{{ !formData.paymentProof?.length }}`
+				hidden: `{{ !formData.invoice?.length }}`
 			},
 			t7: {
 				type: 'html',
