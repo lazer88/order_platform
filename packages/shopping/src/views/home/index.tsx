@@ -70,6 +70,7 @@ export default () => {
 					className={modules.header}
 					keywords={locations.state?.keywords}
 					showSearch
+					hideFileCenter
 					onSearch={onKeywordsSearch}
 				/>
 				<MenuSearch

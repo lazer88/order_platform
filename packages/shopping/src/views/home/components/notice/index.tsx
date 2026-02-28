@@ -54,7 +54,7 @@ const Index: React.FC = () => {
 	const init = useMemoizedFn(() => {
 		if (pathname === '/') {
 			const params = {
-				platform: 2,
+				platform: 3,
 				page: 1,
 				size: 10
 			}
