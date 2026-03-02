@@ -32,8 +32,9 @@ const Index: React.FC = () => {
 
 	const onView = useMemoizedFn(() => {
 		const { id = 0 } = record
-		navigate('/notice/view', { state: { id } })
-		setState({ open: false })
+		const params = { path: '/notice/view', options: { state: { id } } }
+		const p = btoa(encodeURIComponent(JSON.stringify(params)))
+		window.open(`/url-handler?p=${p}`, '_blank')
 	})
 
 	const onPrev = useMemoizedFn(() => {
@@ -47,8 +48,9 @@ const Index: React.FC = () => {
 	})
 
 	const onAllView = useMemoizedFn(() => {
-		navigate('/notice', { state: { activeKey: 'notice' } })
-		setState({ open: false })
+		const params = { path: '/notice', options: { state: { activeKey: 'notice' } } }
+		const p = btoa(encodeURIComponent(JSON.stringify(params)))
+		window.open(`/url-handler?p=${p}`, '_blank')
 	})
 
 	const init = useMemoizedFn(() => {
@@ -72,11 +74,12 @@ const Index: React.FC = () => {
 			open={state.open}
 			title={'最新公告'}
 			width={1000}
+			centered
 			footer={null}
 			onCancel={() => setState({ open: false })}
 		>
 			<div className={style.wrapper}>
-				<ScrollBar>
+				<ScrollBar innerStyle={{ maxHeight: 'calc(100vh - 222px)' }}>
 					<Popover>
 						<div className={style.title}>{record.title}</div>
 					</Popover>

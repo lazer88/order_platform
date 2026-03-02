@@ -77,11 +77,12 @@ const Index: React.FC = () => {
 			open={state.open}
 			title={'最新公告'}
 			width={1000}
+			centered
 			footer={null}
 			onCancel={() => setState({ open: false })}
 		>
 			<div className={style.wrapper}>
-				<ScrollBar>
+				<ScrollBar innerStyle={{ maxHeight: 'calc(100vh - 222px)' }}>
 					<Popover title={record.title}>
 						<div className={style.title}>{record.title}</div>
 					</Popover>
