@@ -208,6 +208,11 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 			downloadFailedFile={downloadFailApi}
 			handleFile={executeImportApi}
 			progressConfig={progressConfig}
+			resultOrder={{
+				3: 1, //'导入失败'
+				1: 2, //'导入中'
+				2: 3 //'导入成功'
+			}}
 			getFinalResult={getFinalResult}
 			downloadResultFailedFileName={downloadResultFailedFileName}
 			downloadResultFailedFile={executeDownloadFailApi}

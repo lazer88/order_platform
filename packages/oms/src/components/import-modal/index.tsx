@@ -355,44 +355,52 @@ const UploadModal: React.FC<IProps> = props => {
 				<>
 					{props.progressConfig ? (
 						<div>
-							<div style={{ marginBottom: 16 }}>
-								<Space style={{ fontSize: 14, color: '#666' }}>
-									<div>
-										导入中: 
-										 <Typography.Text type="warning">{importNum.importingNum}</Typography.Text> 条
-									</div>
-									<div>
-										成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text> 条
-									</div>
-									<div>
-										失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text> 条
-									</div>
-									{/* 预报单 延期申请 导入审批 执行导入失败 */}
-									{props?.downloadResultFailedFile &&
-										failTableData?.some(item => item?.importStatus === 3) && (
-											<div style={{ marginTop: 8, marginBottom: 8 }}>
-												<Button
-													type="primary"
-													ghost
-													onClick={() => {
-														handleDownloadFailFile({ successDataKey: file?.successDataKey })
-													}}
-												>
-													<DownloadOutlined /> 下载失败原因说明
-												</Button>
-											</div>
-										)}
-								</Space>
-								<Progress
-									percent={progress}
-									status="active"
-									format={() =>
-										`${importNum.successNum + importNum.failNum}/${
-											importNum.successNum + importNum.failNum + importNum.importingNum
-										}`
-									}
-								/>
+							<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+								<div style={{ marginBottom: 16 }}>
+									<Space style={{ fontSize: 14, color: '#666' }}>
+										<div>
+											导入中
+											<Typography.Text> {importNum.importingNum}</Typography.Text> 条
+										</div>
+										<div>
+											成功
+											<Typography.Text type="success"> {importNum.successNum}</Typography.Text> 条
+										</div>
+										<div>
+											失败<Typography.Text type="danger"> {importNum.failNum}</Typography.Text> 条
+										</div>
+									</Space>
+								</div>
+								{failTableData?.length > 0 && (
+									<Typography.Text type={importNum.importingNum > 0 ? 'danger' : 'success'}>
+										{importNum.importingNum > 0 ? '已终止' : '已完成'}
+									</Typography.Text>
+								)}
 							</div>
+							<Progress
+								percent={progress}
+								status="active"
+								format={() =>
+									`${importNum.successNum + importNum.failNum}/${
+										importNum.successNum + importNum.failNum + importNum.importingNum
+									}`
+								}
+							/>
+							{/* 预报单 延期申请 导入审批 执行导入失败 */}
+							{props?.downloadResultFailedFile &&
+								failTableData?.some(item => item?.importStatus === 3) && (
+									<div style={{ marginTop: 8, marginBottom: 8 }}>
+										<Button
+											type="primary"
+											ghost
+											onClick={() => {
+												handleDownloadFailFile({ successDataKey: file?.successDataKey })
+											}}
+										>
+											<DownloadOutlined /> 下载失败原因说明
+										</Button>
+									</div>
+								)}
 						</div>
 					) : (
 						<>
