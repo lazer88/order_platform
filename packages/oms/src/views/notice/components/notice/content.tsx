@@ -53,11 +53,7 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 			}
 			setAllNoticeRead(params)
 				.then(() => {
-					if (type === void 0) {
-						$emit('notice:count:change')
-					} else {
-						init()
-					}
+					$emit('notice:count:change')
 					eventBus.$emit('notice:count:change')
 					props.onCountChange?.()
 				})
