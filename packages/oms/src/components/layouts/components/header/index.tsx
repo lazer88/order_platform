@@ -12,6 +12,7 @@ import { APP_CHANNEL, APP_TAG_CONFIG } from './config'
 import TimeoutLogout from './components/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'
 import FileAssistant from './components/file-assistant'
+import Notice from './components/notice'
 import style from '@/components/layouts/style.module.scss'
 
 type FCP = {
@@ -224,6 +225,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				{modalContext}
 				<Space>
 					<FileAssistant />
+					<Notice />
 					<Dropdown menu={menu} placement="bottom" arrow overlayStyle={{ minWidth: 70 }}>
 						<div style={{ lineHeight: '18px', fontSize: 14, color: 'white', cursor: 'pointer' }}>
 							<UserOutlined size={16} />

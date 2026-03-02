@@ -355,9 +355,10 @@ export default ({ id, status, type = 'create' }: { id: number; status: number, t
                 }
             }).finally(() => {
                 setSubmitLoading(false)
-            }).catch(({ code, msg, data, popupType }) => {
-                popupType == 2 && showSubmitError('保存', code, msg, data)
-             })
+            }).catch((err) => {
+               const e = err?.response?.data || err
+                e?.popupType == 2 && showSubmitError('保存',e?.code, e?.msg,e?.data)
+            })
 
         } else {
             createPreApply(data).then(res => {
@@ -453,7 +454,7 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
         priceList: (value: any[]) => {
             if (['create'].includes(type)) {
                 if (value?.length > 0) {
-                    const productLineValue = History.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
+                    const productLineValue = History?.type == 'import' ? value?.[value.length - 1].productLineValue : value?.[0]?.productLineValue
                     setState((state: State) => ({ ...state, productLineValue: productLineValue }))
                     formRef.current?.setSchemaByPath('priceList', {
                         props: {
@@ -539,7 +540,9 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                 </Space>
             }
             {
-                type == 'create' ? <FormRender
+                type == 'create' ?
+                    <FormRender
+                        style={{marginBottom: 48}}
                     schema={{
                         type: 'object',
                         column: 3,
@@ -579,7 +582,8 @@ const showSubmitError = (type: string,code: string, msg:string, data: any[]) => 
                         applicantName: user.outletsName,
                         receiverCompanyName: History?.name,
                     }}
-                />: <div className={modules.info}>
+                /> :
+                    <div className={modules.info}>
                         {[{ name: '创建人', value: 'createdByName'}, {name: '申请方',value: 'applicantName'}, {name: '受理方', value: 'receiverCompanyName'}].map((item, index) => {
                 const value = state?.[item.value as keyof State] as any ?? '--'
                 const info = (

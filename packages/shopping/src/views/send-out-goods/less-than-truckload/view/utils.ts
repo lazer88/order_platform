@@ -19,7 +19,12 @@ const getSelfPickupFile = (value?: string) => {
 }
 
 const getDataHandler = (data: Partial<Result> | null) => {
-	const { redevelopmentDTO = {}, detailDTOList = [], detailDTORelatedAddressList = [] } = data ?? {}
+	const {
+		redevelopmentDTO = {},
+		detailDTOList = [],
+		detailDTORelatedAddressList = [],
+		deliveryItemDTOList = []
+	} = data ?? {}
 	const {
 		applyCode,
 		createdName,
@@ -80,7 +85,8 @@ const getDataHandler = (data: Partial<Result> | null) => {
 		consigneePhoneNumber,
 		idCardNumber,
 		consigneeAddress,
-		redevelopmentPlanItemList
+		redevelopmentPlanItemList,
+		deliveryItemDTOList
 	}
 
 	return values

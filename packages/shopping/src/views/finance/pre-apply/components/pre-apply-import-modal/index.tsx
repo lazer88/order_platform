@@ -349,7 +349,7 @@ const PreApplyListUploadModal: React.FC<PAUMIProps> = props => {
 			className={module['upload-modal']}
 		>
 			<div style={{ padding: '32px 120px' }}>
-				<Steps current={states.key} labelPlacement="vertical">
+				<Steps className={module['steps']} current={states.key} labelPlacement="vertical">
 					{steps.map(item => (
 						<Step key={item.title} title={item.title} />
 					))}

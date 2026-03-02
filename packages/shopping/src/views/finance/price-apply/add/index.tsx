@@ -1630,7 +1630,7 @@ export default () => {
 							}
 						},
 						specialApproval: val => {
-							if ( statusData?.sceneType === 5) {
+							if (statusData?.sceneType === 5) {
 								form.resetFields(rowSelect.map(i => [i.key, 'applicationUnitPrice']))
 							}
 						},

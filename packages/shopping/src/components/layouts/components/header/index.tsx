@@ -19,6 +19,7 @@ import TimeoutLogout from './compoents/timeout-logout'
 import PasswordDue from '@shared/src/views/login/compoents/password-due'
 import Template from '@/components/template'
 import FileAssistant from './compoents/file-assistant'
+import Notice from './compoents/notice'
 
 interface FCP {
 	className: string
@@ -27,6 +28,7 @@ interface FCP {
 	hideFileCenter: boolean
 	hideCart?: boolean
 	hidePurchase?: boolean // 隐藏常购清单
+	hideNotice?: boolean
 	onSearch?: (e: string) => void
 }
 
@@ -355,6 +357,9 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 								</Button>
 							</Link>
 						</Badge>
+					</Template>
+					<Template open={!props.hideNotice}>
+						<Notice />
 					</Template>
 					<Dropdown menu={{ items }} placement="bottom" arrow overlayStyle={{ minWidth: 70 }}>
 						<div className="operate-item">

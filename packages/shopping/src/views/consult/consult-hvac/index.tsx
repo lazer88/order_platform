@@ -74,8 +74,8 @@ export default () => {
             const [timeStart, timeEnd] = createdTime ?? []
             const params = {
                 ...rest,
-                createdTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-                createdTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                createdTimeFrom: timeStart ? +new Date(timeStart) : null,
+                createdTimeEnd: timeEnd ? +new Date(timeEnd) : null,
             }
             getHvacList(params)
                 .then(({ data }) => {

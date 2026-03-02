@@ -44,6 +44,8 @@ interface Params extends Pagination {
 	orderDeliveryInfoCodeAllLike?: string
 	vehicleLicenseNoAllLike?: string
 	warehouseCode?: string | number
+	dispatchDate?: Array<string>
+	inputTime?: Array<string>
 }
 
 interface Columns {

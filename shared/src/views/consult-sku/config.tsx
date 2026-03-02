@@ -259,17 +259,32 @@ const getPageColumns = ({
 							<Popover
 								content={
 									<div>
-										<div style={{ borderBottom: '1px solid #ecebf0', lineHeight: '28px' }}>
+										<div
+											style={{
+												borderBottom: '1px solid #ecebf0',
+												lineHeight: '14px',
+												paddingBottom: '10px'
+											}}
+										>
 											审批处理人
 										</div>
-										<span style={{ lineHeight: '28px' }}>
+										<div style={{ lineHeight: '14px', paddingTop: '12px' }}>
 											{record?.todoTasks?.map(v => v.assigneeName).join('，')}
-										</span>
+										</div>
 									</div>
 								}
 								placement="topLeft"
 							>
-								<div style={{ fontSize: '12px', color: '#666666' }}>
+								<div
+									style={{
+										fontSize: '12px',
+										color: '#666',
+										width: '100%',
+										whiteSpace: 'nowrap',
+										overflow: 'hidden',
+										textOverflow: 'ellipsis'
+									}}
+								>
 									({record?.todoTasks?.map(v => v.assigneeName).join('，')})
 								</div>
 							</Popover>

@@ -32,7 +32,7 @@ const Index: React.FC = () => {
 
 	const onSubmit = useMemoizedFn(() => {
 		form.current?.validateFields().then(values => {
-			const { id } = History ?? {}
+			const { id, processInstanceId } = History ?? {}
 			const { paymentProof: paymentProofCopy, invoicingInfo } = values
 			const paymentProof = JSON.stringify(
 				paymentProofCopy?.map(({ name, src }: Partial<{ name: string; src: string }>) => ({
@@ -43,7 +43,8 @@ const Index: React.FC = () => {
 			const params = {
 				redevelopmentId: id,
 				paymentProof,
-				invoicingInfo
+				invoicingInfo,
+				processInstanceId
 			}
 			setState({ loading: true })
 			setUploadPaymentProof(params)

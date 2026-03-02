@@ -4,7 +4,21 @@
             padding: 0;
             border: none;
         }
+
+        .ant-input-group .ant-input-affix-wrapper:not(:last-child) {
+            border-right: none;
+        }
+
+        .ant-input-group-wrapper-outlined .ant-input-group-addon {
+            background: none;
+        }
+
+        .ant-form-item .ant-form-item-label>label {
+            color: rgb(157, 157, 157);
+            font-weight: 500;
+        }
     }
+
     .title {
         font-size: 16px;
         font-weight: 600;
@@ -13,47 +27,48 @@
         padding-top: 0;
         margin-bottom: 16px;
     }
-        .info {
+
+    .info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 64px;
+        padding-bottom: 16px;
+        margin-top: 16px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #ecebf0;
+
+        .layout {
             display: flex;
-            flex-wrap: wrap;
-            gap: 16px 64px;
-            padding-bottom: 16px;
-            margin-top: 16px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid #ecebf0;
-    
-            .layout {
-                display: flex;
-                flex-direction: column;
-                position: relative;
-    
-                &::after {
-                    content: '';
-                    position: absolute;
-                    top: 50%;
-                    left: -32px;
-                    width: 1px;
-                    height: 40px;
-                    background-color: #F0F0F0;
-                    transform: translate(0, -50%);
-                }
+            flex-direction: column;
+            position: relative;
+
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: -32px;
+                width: 1px;
+                height: 40px;
+                background-color: #F0F0F0;
+                transform: translate(0, -50%);
             }
-    
-            .info-name {
-                height: 36px;
-                font-size: 14px;
-                color: #666666;
-                line-height: 14px;
-                min-width: 100px;
-            }
-    
-            .value {
-                font-size: 16px;
-                color: #333333;
-                line-height: 20px;
-                max-width: 350px;
-                // font-weight: bold;
-            }
-    
         }
+
+        .info-name {
+            height: 36px;
+            font-size: 14px;
+            color: #666666;
+            line-height: 14px;
+            min-width: 100px;
+        }
+
+        .value {
+            font-size: 16px;
+            color: #333333;
+            line-height: 20px;
+            max-width: 350px;
+            // font-weight: bold;
+        }
+
+    }
 }

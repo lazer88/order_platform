@@ -668,6 +668,7 @@ export const getDataAndTotal = (rowSelect: RowListType[], total: TotalType, dele
             ...i,
             indexToRender: index + 1,
             showCheckbox: false,
+            isDelete: true
         }
     }) as RowListType[]
     const rawEntriesDel = Object.entries(totalDeL)
@@ -681,6 +682,7 @@ export const getDataAndTotal = (rowSelect: RowListType[], total: TotalType, dele
         key: 'classIIKey',
         indexToRender: '合计',
         showCheckbox: false,
+        isDelete: true
     };
 
     return [

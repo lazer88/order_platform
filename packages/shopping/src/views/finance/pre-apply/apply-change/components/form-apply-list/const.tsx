@@ -242,6 +242,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             <span style={{ color: 'red' }}>*</span>变更单价(元)
         </span>
         ),
+        required: true,
         width: 180,
         render: (_, record, index) => {
             const realIndex = record.key ?? index
@@ -258,6 +259,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             <span style={{ color: 'red' }}>*</span>变更数量
         </span>
         ),
+        required: true,
         width: 180,
         render: (_, record, index) => {
             const realIndex = record.key ?? index
@@ -302,6 +304,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     }, {
         title: '浮动点位(基于基准价)',
         dataIndex: 'standardPrice',
+        width: 160,
         render: (_, record, index) => {
             const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>
@@ -322,6 +325,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             <span style={{ color: 'red' }}>*</span>变更执行方单价(元)
         </span>
         ),
+        required: true,
+        width: 160,
         dataIndex: 'executorUnitPrice',
         render: (_: number, record: any, index: number) => {
             const realIndex = record.key ?? index
@@ -335,6 +340,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         title: '变更执行方总额(元)',
         dataIndex: 'executorTotalAmount',
+        width: 160,
         render: (_: number, record: any, index: number) => {
             const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>
@@ -354,6 +360,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             <span style={{ color: 'red' }}>*</span>变更合同单价(元)
         </span>
         ),
+        required: true,
+        width: 160,
         dataIndex: 'contractUnitPrice',
         render: (_: number, record: any, index: number) => {
             const realIndex = record.key ?? index
@@ -367,6 +375,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         title: '变更合同总额(元)',
         dataIndex: 'contractTotalAmount',
+        width: 160,
         render: (_: number, record: any, index: number) => {
             const realIndex = record.key ?? index
             return <Form.Item shouldUpdate>

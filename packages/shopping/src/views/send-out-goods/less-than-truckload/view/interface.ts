@@ -7,6 +7,7 @@ interface Locations extends Location {
 interface HistoryState {
 	id: number
 	businessKey: string
+	processInstanceId: string
 	action: ACTION_STATUS
 	formData: {
 		[key: string]: any

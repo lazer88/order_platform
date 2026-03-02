@@ -64,7 +64,7 @@ interface Columns {
 
 interface ACP extends Partial<State> {
 	form: RefObject<FormInstance>
-	toggle: () => void
+	toggle: (loading?: boolean) => void
 	onAsyncInit?: () => Promise<Partial<TaskInfo> | undefined>
 	onCancel?: () => void
 	onSetApprovalState?: SetState<Partial<ACP>>

@@ -40,7 +40,7 @@ export interface RowListType {
     standardPrice: number // 基准价
     adjustUnitPrice: number // 调整单价
     adjustConsigneeUnitPrice: number // 调整提货方单价
-
+    isDelete?: boolean // 是否删除
 }
 
 // export type RowListType = RowList[]
@@ -81,6 +81,8 @@ export interface TotalType {
     approvedQuantity: number;
     totalApprovedUnitPrice: number;
     totalApprovedConsigneeUnitPrice: number;
+    isDelete?: boolean // 是否删除
+
 }
 
 export interface FileType {

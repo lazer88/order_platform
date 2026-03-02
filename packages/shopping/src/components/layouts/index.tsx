@@ -19,7 +19,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const scrollSize = useSize(scrollRef.current?.firstChild as HTMLElement | null)
 
-	const MainContextValue:Partial<MainContextProps> = useMemo(() => {
+	const MainContextValue: Partial<MainContextProps> = useMemo(() => {
 		return {
 			...routerContextValue,
 			path: props.path,

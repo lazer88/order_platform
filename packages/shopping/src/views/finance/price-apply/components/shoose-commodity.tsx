@@ -520,7 +520,7 @@ export default (props: props) => {
 								</span>
 							</div>
 							<div style={{ marginLeft: 'auto', color: '#666666' }}>
-								已选择<span style={{ color: '#503FA6' }}>{selectedRowKey.length}</span>项
+								已选择<span style={{ color: '#503FA6', padding: '0 4px'}}>{selectedRowKey.length}</span>项
 							</div>
 						</div>
 					) : null}

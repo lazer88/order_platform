@@ -503,7 +503,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					<TitleBar label={'商机/项目信息'}></TitleBar>
 					<div style={{ padding: '0 24px' }}>
 						<FormDetail
-							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							labelStyle={{ fontWeight: '500', width: '160px' }}
 							valueStyle={{ width: 'calc(100% - 160px)' }}
 							columns={opptyColumns(dict, isOpp)}
 							datas={{ ...opptyData, ...baseData }}
@@ -514,7 +514,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 					<div className={modules['card']}>
 						<TitleBar label={'产品信息'}></TitleBar>
 						<FormDetail
-							labelStyle={{ fontWeight: 'bold', width: '160px' }}
+							labelStyle={{ fontWeight: '500', width: '160px' }}
 							columns={productColumns()}
 							datas={baseData}
 						/>
@@ -523,7 +523,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 								{' '}
 								<TitleBar label={'咨询内容'}></TitleBar>
 								<FormDetail
-									labelStyle={{ fontWeight: 'bold', width: '160px' }}
+									labelStyle={{ fontWeight: '500', width: '160px' }}
 									columns={consultColumns()}
 									datas={baseData?.technologyItem}
 								/>
