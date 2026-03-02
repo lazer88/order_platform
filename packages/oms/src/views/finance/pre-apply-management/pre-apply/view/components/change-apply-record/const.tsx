@@ -447,7 +447,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 170,
             dataIndex: 'consultItemCode',
             render: (text: string, record: any) => {
-                return <Typography.Link>{text ?? '--'}</Typography.Link>
+                return text ?? '--'
             }
         },
         col_34: {
