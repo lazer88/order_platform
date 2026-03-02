@@ -210,8 +210,8 @@ const PreImport: React.FC<Props> = ({ showImportModal, type, onClose }) => {
 			progressConfig={progressConfig}
 			resultOrder={{
 				3: 1, //'导入失败'
-				1: 2, //'导入中'
-				2: 3 //'导入成功'
+				2: 2, //'导入成功'
+				1: 3 //'导入中'
 			}}
 			getFinalResult={getFinalResult}
 			downloadResultFailedFileName={downloadResultFailedFileName}
