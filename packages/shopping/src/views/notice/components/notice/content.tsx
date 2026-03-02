@@ -53,11 +53,7 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 			}
 			setAllNoticeRead(params)
 				.then(() => {
-					if (type === void 0) {
-						$emit('notice:count:change')
-					} else {
-						init()
-					}
+					$emit('notice:count:change')
 					eventBus.$emit('notice:count:change')
 					props.onCountChange?.()
 				})
@@ -77,7 +73,7 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 	})
 
 	const onQuery = useMemoizedFn((value: object, state: Partial<State>, history: object = {}) => {
-		const params = { ...value, platform: 2, type }
+		const params = { ...value, platform: 3, type }
 		setState({ ...state, loading: true })
 		onChange(history)
 		getNoticePage(params)
