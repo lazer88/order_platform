@@ -3,7 +3,7 @@ import { getUserNoticeInfo, setNoticeRead } from '@/api/notice'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { useLocation } from 'react-router-dom'
 import { Location, State } from './interface'
-import { App, Button, Divider, Space, Spin, Tag } from 'antd'
+import { App, Button, Divider, Popover, Space, Spin, Tag } from 'antd'
 import { DownloadOutlined, EyeOutlined } from '@ant-design/icons'
 import { dict } from '../components/notice/config'
 import { MAX_PREVIEW_SIZE } from '@/components/file-preview/config'
@@ -86,7 +86,9 @@ const Index: React.FC = () => {
 				<ScrollBar className={style.scroll} innerClassName={style.inner}>
 					<div className={style.header}>
 						<div className={style.title}>
-							<span className={style.name}>{state.record?.title}</span>
+							<Popover content={state.record?.title}>
+								<span className={style.name}>{state.record?.title}</span>
+							</Popover>
 							{tag}
 						</div>
 						<div className={style.code}>{state.record?.code}</div>
