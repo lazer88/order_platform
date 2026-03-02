@@ -108,7 +108,10 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             render: (_: number, record: any) => {
                 return <div>
                     <span style={{ color: getPriceStatusColor(_), fontWeight: 600 }}>{optionView({ value: _, options: dict.finance_forecast_quotation_extension_application_status, filler: '--' })}</span>
-                    {record.extendTimes > 0 && <div>已延期{record.extendTimes}次</div>}
+                    {record.extendTimes > 0 && <div style={{
+                        fontSize: 12,
+                        color: 'rgb(102, 102, 102)'
+                    }}>(已申请：{record.extendTimes}次)</div>}
                 </div>
             }
         },
