@@ -116,10 +116,15 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
             title: '变更状态',
             width: 150,
             dataIndex: 'changeApplyStatus',
-            render: (_: number) =>
+            render: (_: number, record: any) => <div>
                 <span style={{ color: getPriceStatusColor(_), fontWeight: 600 }}>
                     {optionView({ value: _, options: dict.finance_forecast_quotation_change_apply_status, filler: '--' })}
                 </span>
+                {_ == 22 && <div style={{
+                    fontSize: 12,
+                    color: 'rgb(102, 102, 102)'
+                }}>({record.changeApplyProcessInstanceName})</div>}
+                </div>
         }], {
             title: '是否完结',
             dataIndex: 'isFinished',
