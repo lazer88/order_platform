@@ -571,6 +571,7 @@ const UploadModal: React.FC<IProps> = props => {
 				closable
 				maskClosable={false}
 				onCancel={handleClose}
+				centered
 				footer={steps[current].footer}
 				className={module['upload-modal']}
 			>
