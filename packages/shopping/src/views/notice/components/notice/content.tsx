@@ -48,7 +48,7 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 		} else {
 			setState({ disabled: true })
 			const params = {
-				platform: 2,
+				platform: 3,
 				type
 			}
 			setAllNoticeRead(params)
