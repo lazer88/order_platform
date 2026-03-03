@@ -114,30 +114,43 @@
 
 .form-label {
     :global {
-        .ant-form-item-no-colon {
-            font-weight: bold;
-            color: #9d9d9d !important;
+        // .ant-form-item-no-colon {
+        //     font-weight: bold;
+        //     color: #9d9d9d !important;
 
+        //     &::after {
+        //         display: inline;
+        //         content: ":";
+        //         position: relative;
+        //         top: -0.5px;
+        //         margin: 0 8px 0 2px;
+        //     }
+        // }
+        .ant-form-item-required {
+            font-weight: 400 !important; 
+            color: rgba(0,0,0,0.88) !important;
+            margin-right: 10px;
             &::after {
-                content: ":";
-                position: relative;
-                margin-block: 0;
-                margin-inline-start: 2px;
-                margin-inline-end: 8px;
+                display: none;
             }
         }
     }
 
 }
 
-.step{
+.step {
     :global {
-        .ant-steps-item-content{
+        .ant-steps-item-content {
             margin-top: 0 !important;
         }
-        .ant-steps-icon{
+
+        .ant-steps-icon {
             color: #fff !important;
             font-weight: bold;
+            font-size: 16px;
+        }
+        .ant-steps-item-tail::after {
+            height: 2px !important;
         }
     }
 }

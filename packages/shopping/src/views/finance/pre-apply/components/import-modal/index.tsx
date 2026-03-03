@@ -154,21 +154,20 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 		column: 1,
 		labelWidth: 100,
 		displayType: 'row',
-		colon: false,
+		// colon: false,
 		properties: {
 			applicantName: {
 				title: '申请方',
 				type: 'string',
 				widget: 'html',
 				defaultValue: user.outletsName,
-				className: module['form-label']
+				
 			},
 			receiverCompanyName: {
 				title: '受理方',
 				type: 'string',
 				widget: 'html',
 				defaultValue: receiverCompanyName.name,
-				className: module['form-label']
 			},
 			sceneType: {
 				type: 'string',
@@ -177,6 +176,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				disabled: true,
 				defaultValue: receiverCompanyName.sceneType,
 				placeholder: '请选择场景类型',
+				className: module['form-label'],
 				rules: [
 					{
 						required: true,
@@ -192,6 +192,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				type: 'string',
 				widget: 'select',
 				placeholder: '请选择产品线',
+				className: module['form-label'],
 				rules: [
 					{
 						required: true,
@@ -205,6 +206,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 			uploadRefValue: {
 				title: '预报单',
 				widget: 'getUpload',
+				className: module['form-label'],
 				// width: 250,
 				rules: [
 					{
