@@ -395,6 +395,7 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 		column: 3,
 		displayType: 'row',
 		readOnly: true,
+		colon: true,
 		properties: {
 			title_a: {
 				type: 'html',
@@ -428,7 +429,10 @@ const schema: (config: Partial<SchemaConfig>) => Schema = config => {
 				span: 24,
 				readOnly: false,
 				props: {
-					label: '开票商品'
+					label: '开票商品',
+					style: {
+						marginTop: 64
+					}
 				}
 			},
 			commodityList: {

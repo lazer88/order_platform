@@ -13,6 +13,7 @@ const schema: Schema = {
 	column: 3,
 	displayType: 'row',
 	readOnly: true,
+	colon: true,
 	properties: {
 		t1: {
 			type: 'html',
