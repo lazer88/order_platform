@@ -15,7 +15,7 @@ import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import InvoiceSelect from './invoice-select'
-import empty from './empty'
+import widgets from './widgets'
 import _ from '@shared/deps/lodash'
 
 const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
@@ -26,7 +26,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 	const { selectedRows } = HistoryState?.[CURRENT.SELECT_COMMODITY] ?? {}
 	const { sensitive = true, selectedRowKeys, invoiceId, invoiceSelect } = HistoryState?.[current] ?? {}
 
-	const historyStateHandler = (state: object, key: CURRENT = current) => {
+	const onHistory = (state: object, key: CURRENT = current) => {
 		const values = _.assign(HistoryState?.[key] ?? {}, state)
 		return _.assign(HistoryState ?? {}, { [key]: values })
 	}
@@ -36,7 +36,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 			const { commodityList, ...values } = formData
 			ReactBus.$emit(
 				'update-sub-menu',
-				historyStateHandler({ formData: { ...values, commodityList: commodityList?.filter(Boolean) } })
+				onHistory({ formData: { ...values, commodityList: commodityList?.filter(Boolean) } })
 			)
 		},
 		commodityList: (list: Partial<Columns>[]) => {
@@ -49,8 +49,8 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 					newSelectedRowKeys?.includes(key as number)
 				)
 				const historyState = _.assign(
-					historyStateHandler(values, CURRENT.SELECT_COMMODITY),
-					historyStateHandler({ selectedRowKeys: currentSelectedRowKeys })
+					onHistory(values, CURRENT.SELECT_COMMODITY),
+					onHistory({ selectedRowKeys: currentSelectedRowKeys })
 				)
 				ReactBus.$emit('update-sub-menu', historyState)
 			}
@@ -61,13 +61,13 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 		const [commodityItem] = selectedRows ?? []
 		const { channelOutletsId } = commodityItem ?? {}
 		const onSensitiveChange = () => {
-			ReactBus.$emit('update-sub-menu', historyStateHandler({ sensitive: !sensitive }))
+			ReactBus.$emit('update-sub-menu', onHistory({ sensitive: !sensitive }))
 		}
 		const onInvoiceChange = useMemoizedFn((values: Partial<InvoiceColumns>) => {
 			const { invoiceSelect } = values
 			const formData = fromDataHandler(values, HistoryState, current)
 			form?.current?.setValues(formData)
-			ReactBus.$emit('update-sub-menu', historyStateHandler({ formData, invoiceSelect, invoiceId: values.id }))
+			ReactBus.$emit('update-sub-menu', onHistory({ formData, invoiceSelect, invoiceId: values.id }))
 		})
 
 		return (
@@ -89,7 +89,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 	})
 
 	const onSelectChange = (selectedRowKeys: Key[]) => {
-		ReactBus.$emit('update-sub-menu', historyStateHandler({ selectedRowKeys }))
+		ReactBus.$emit('update-sub-menu', onHistory({ selectedRowKeys }))
 	}
 
 	const rowSelection: TableRowSelection<any> = {
@@ -117,7 +117,7 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 			getDefailtInvoice(channelOutletsId ?? 0)
 				.then(reslut => {
 					form?.current?.setValues({ ...values, ...fromDataHandler(reslut ?? {}, HistoryState, current) })
-					ReactBus.$emit('update-sub-menu', historyStateHandler({ invoiceId: reslut?.id }))
+					ReactBus.$emit('update-sub-menu', onHistory({ invoiceId: reslut?.id }))
 				})
 				.finally(() => {
 					setContext?.({ loading: false })
@@ -130,8 +130,9 @@ const Index = React.forwardRef<FormInstance, FCP>((props, ref) => {
 			<FormRender
 				ref={form}
 				schema={schema({ sensitive, suffix, rowSelection })}
-				widgets={{ empty }}
 				watch={watch}
+				widgets={widgets}
+				globalProps={{ selectedRowKeys, onSelectChange }}
 				onMount={init}
 			/>
 		</Spin>

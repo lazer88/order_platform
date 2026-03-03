@@ -250,7 +250,9 @@ const Index = React.forwardRef<FormInstance, { status: 'create' | 'update' }>((p
 					</ScrollBar>
 				</div>
 				<div className={style.footer}>
-					<Button onClick={onClose}>取消</Button>
+					<Button type="primary" ghost onClick={onClose}>
+						取消
+					</Button>
 					<Template open={current > 0}>
 						<Button type="primary" ghost style={{ margin: '0 8px' }} onClick={() => onPrev()}>
 							上一步
