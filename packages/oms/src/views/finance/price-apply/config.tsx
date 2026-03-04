@@ -854,7 +854,7 @@ const columns = (config: ColumnsConfig) => {
 
 					// 创建InlineUpload组件的公共配置
 					const renderInlineUpload = (label: string) => {
-						return Object.keys(contractFileVO).length ? (
+						return Object.keys(contractFileVO ?? {})?.length ? (
 							<div style={{ display: 'flex' }}>
 								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
 								<ShowLineUpload value={contractFileVO} width={200} len={8}></ShowLineUpload>
