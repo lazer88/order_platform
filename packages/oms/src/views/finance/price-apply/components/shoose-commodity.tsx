@@ -429,7 +429,7 @@ export default (props: props) => {
 			rowSelect,
 			getWidth: true
 		})
-		return { x: widths > 0 ? widths : 2050, }
+		return { x: widths > 0 ? widths : 2050, y: 500 }
 	})
 
 	const uploadApprovalChange = (val: { id: number, purchasePrice: number }[]) => {
