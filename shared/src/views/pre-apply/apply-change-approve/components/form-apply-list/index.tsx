@@ -326,7 +326,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         }}
                                         pagination={false}
                                         scroll={{
-                                            x: sceneType == 1 ? 3400 : 2500
+                                            x: sceneType == 1 ? 3400 : 2500,
+                                            y: 500
                                         }}
                                     />
                                     <Form.ErrorList
