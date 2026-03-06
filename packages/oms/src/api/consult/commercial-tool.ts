@@ -28,3 +28,11 @@ export const consultCommercialTooldetailForInStock = (data: number[]) => post(`$
 
 // 录入商品后调用更新入库状态
 export const updateCommodityInstockStatus = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/updateCommodityInstockStatus`, { data })
+
+// 导出
+export const getconsultCommercialToolExport = (data: object) =>
+	post(`${CONSULT_API}/manager/consultCommercialTool/export`, {
+		data,
+		timeout: 1000 * 60 * 30,
+		responseType: 'arraybuffer'
+	})

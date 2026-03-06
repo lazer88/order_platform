@@ -9,12 +9,12 @@ import { FormDetail } from "@shared/src/views/consult-technology/product-selecti
 import dayjs from '@shared/deps/dayjs'
 import { getOpptyData, getOpptyProjectData, opptyColumns } from '../const'
 import { useBoolean } from '@/hooks'
-import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from '@/api/consult/technical'
+import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList, singleEvaluation } from '@/api/consult/technical'
 import AnswerTable from './answer-table'
 // import { findLastLevel } from '@/views/consult/consult-order/delivery/create/util'
 import useCategoryOptions from '@/views/consult/consult-order/delivery/order-delivery/hooks'
 import Template from '@/components/template'
-import { Table } from '@shared/deps/antd'
+import { Button, message, Table } from '@shared/deps/antd'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { approvalColumns } from '../../product-selection/see/config'
@@ -22,6 +22,9 @@ import { getTaskListPage } from '@/api/approval'
 import { SetState } from '@shared/deps/ahooks'
 import { IOtherDrawer } from '../../product-selection/interface'
 import { IOpptyData, IOtherBaseData, IReplyList, ITodoTasks } from '../interface'
+import FormRender, { FormInstance } from '@/components/form-render'
+// import { rateReadOnly, rateSchema, rateText } from '../../components/rate-modal/config'
+import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 
 // const dict = await getDictDetails(
 //     'oppty_project_type,oppty_project_status,oppty_participation_mode,consult_action_type,consult_order_delivery_root_org_whitelist_config',
@@ -44,7 +47,8 @@ export default function index(props: IProps) {
     const [approvalList, setApprovalList] = useState<ITodoTasks[]>([])
     // const [cateOptions] = useCategoryOptions()
 
-
+    const form = useRef<FormInstance>(null)
+    const [isSave, setIsSave] = useState<boolean>(false)
 
     useEffect(() => {
         otherDrawer.open && onGetDetail(otherDrawer?.id)
@@ -60,14 +64,21 @@ export default function index(props: IProps) {
                 })
                 setDataSource(list)
             })
+            const technologyItemDTOS = data?.technologyItemDTOS?.[0]
             setBaseData({
                 ...data,
                 ...data.technologyReply,
-                categoryName: data?.technologyItemDTOS?.[0].categoryName,
-                model: data?.technologyItemDTOS?.[0].model,
-                technologyFile: data?.technologyItemDTOS?.[0].technologyFile,
-                technologyRequirement: data?.technologyItemDTOS?.[0].technologyRequirement,
-                itemCode: data?.technologyItemDTOS?.[0].code
+                categoryName: technologyItemDTOS.categoryName,
+                model: technologyItemDTOS.model,
+                technologyFile: technologyItemDTOS.technologyFile,
+                technologyRequirement: technologyItemDTOS.technologyRequirement,
+                itemCode: technologyItemDTOS.code,
+                replyTimeliness: technologyItemDTOS.replyTimeliness,
+                technicianAttitude: technologyItemDTOS.technicianAttitude,
+                meetProjectRequirement: technologyItemDTOS.meetProjectRequirement,
+                unsatisfiedReason: technologyItemDTOS.unsatisfiedReason,
+                consultTechnologyId: id,
+                evaluationStatus: technologyItemDTOS.evaluationStatus
             })
 
             const { opptyId, opptyProjectId } = data
@@ -127,6 +138,57 @@ export default function index(props: IProps) {
         }
     }, [showApprovalTable, otherDrawer, whiteTrue])
 
+    const evaluationDom = useMemo(() => {
+        // 有评价按钮，或者已评价
+        const isShow = otherDrawer?.isShowEvaluation || baseData?.evaluationStatus === 2
+        if (baseData?.evaluationStatus === 2) {
+
+            setTimeout(() => {
+                form?.current?.setValues({
+                    replyTimeliness: baseData?.replyTimeliness,
+                    technicianAttitude: baseData?.technicianAttitude,
+                    meetProjectRequirement: baseData?.meetProjectRequirement,
+                    unsatisfiedReason: baseData?.unsatisfiedReason,
+                })
+            }, 500);
+        }
+        return <>
+            {
+                isShow && <div className="mt-64">
+                    <TitleBar
+                        label={'服务评价'}
+                        myChildren={
+                            <>
+                                {(baseData?.evaluationStatus !== 2 && !isSave) && <Button
+                                    type="link"
+                                    onClick={async() => {
+                                        const submitValue = await form?.current?.validateFields()
+                                        const params = {
+                                            ...submitValue,
+                                            consultTechnologyId: baseData?.consultTechnologyId,
+
+                                        }
+                                        singleEvaluation(params).then(({ data }) => {
+                                            setIsSave(true)
+                                            message.success('保存成功')
+                                        })
+                                        
+                                    }}>
+                                    保存
+                                </Button>}
+                            </>}>
+                    </TitleBar>
+                    <FormRender
+                        readOnly={baseData?.evaluationStatus === 2 || isSave}
+                        ref={form}
+                        schema={rateSchema(true)}
+                        widgets={{ rateReadOnly, rateText }}
+                    ></FormRender>
+                </div>
+            }
+        </>
+    }, [baseData, isSave])
+
     return (
         <DrawerView
             width={1232}
@@ -180,6 +242,9 @@ export default function index(props: IProps) {
                             </div>
                         }
                     </div>
+
+                    {evaluationDom}
+
                     {
                         dataSource?.length > 0 && <div className="mt-64">
                             <TitleBar label={'答复进度'}></TitleBar>

@@ -41,6 +41,7 @@ import { applyDomV2Submit } from '../detail/submit-config-v2'
 import { oldSubmit } from '../detail/submit-config'
 import { binaryValueToArray } from '../../product-selection/submit-config-v2'
 import TransferModal, { ModuleProps } from './components/transfer-modal'
+import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 const dict = await DictHandler('oppty_project_type,oppty_project_status,oppty_participation_mode', {
 	structure: STRUCTURE.OBJECT_MAP
 })
@@ -443,6 +444,42 @@ export default function index(props: Partial<PContextProps> & IProps) {
 		}
 	}, [onUpdateConfig, setOtherDrawer, submitLoading, allowTransfer])
 
+	const form = useRef<FormInstance>(null)
+
+	const evaluationDom = useMemo(() => {
+		const technologyItem = baseData?.technologyItem
+        // 有评价按钮，或者已评价
+        const isShow = technologyItem?.evaluationStatus === 2
+        if (isShow) {
+            const value = technologyItem
+
+            setTimeout(() => {
+                form?.current?.setValues({
+                    replyTimeliness: value?.replyTimeliness,
+                    technicianAttitude: value?.technicianAttitude,
+                    meetProjectRequirement: value?.meetProjectRequirement,
+                    unsatisfiedReason: value?.unsatisfiedReason,
+                })
+            }, 500);
+        }
+        return <>
+            {
+                isShow && <div className="mt-64">
+                    <TitleBar
+                        label={'服务评价'}>
+                    </TitleBar>
+                    <FormRender
+						colon
+                        readOnly={true}
+                        ref={form}
+                        schema={rateSchema(true)}
+                        widgets={{ rateReadOnly, rateText }}
+                    ></FormRender>
+                </div>
+            }
+        </>
+    }, [baseData?.technologyItem])
+
 	return (
 		<>
 			<div className={modules['other']}>
@@ -530,6 +567,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 							</>
 						)}
 					</div>
+					
 					{/* 有答复信息的时候可以显示，审批的时候要显示 */}
 					{(baseData?.technologyReply || showType === 'approve') && (
 						<>
@@ -644,6 +682,7 @@ export default function index(props: Partial<PContextProps> & IProps) {
 						</>
 					)}
 				</div>
+				{evaluationDom}
 				<TransferModal
 					width={600}
 					{...transferModal}
