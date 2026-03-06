@@ -76,20 +76,21 @@ const Index: React.FC = () => {
 		<Modal
 			open={state.open}
 			title={'最新公告'}
+			className={style.modal}
 			width={1000}
 			centered
 			footer={null}
 			onCancel={() => setState({ open: false })}
 		>
 			<div className={style.wrapper}>
-				<ScrollBar innerStyle={{ maxHeight: 'calc(100vh - 222px)' }}>
+				<div className={style.scroll}>
 					<Popover title={record.title}>
 						<div className={style.title}>{record.title}</div>
 					</Popover>
 					<Divider size={'middle'} />
 					<div dangerouslySetInnerHTML={{ __html: record.content ?? '' }} />
-				</ScrollBar>
-				<Button type={'primary'} onClick={onView}>
+				</div>
+				<Button className={style.view} type={'primary'} onClick={onView}>
 					详情
 				</Button>
 			</div>
