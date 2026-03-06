@@ -318,7 +318,8 @@ export default () => {
 					type: 'html',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
 					children: (
-						<Dropdown menu={{ items: items(activeTab) }}>
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
 							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
 								财务导出
 							</Button>
@@ -329,7 +330,9 @@ export default () => {
 					type: 'html',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
 					children: (
-						<Dropdown
+                        <Dropdown
+                            placement="bottom"
+                            arrow={{ pointAtCenter: true }}
 							menu={{
 								items: [
 									{
@@ -368,7 +371,9 @@ export default () => {
 					type: 'html',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
 					children: (
-						<Dropdown
+                        <Dropdown
+                            placement="bottom"
+                            arrow={{ pointAtCenter: true }}
 							menu={{
 								items: [
 									{
@@ -404,7 +409,8 @@ export default () => {
 					type: 'html',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
 					children: (
-						<Dropdown menu={{ items: items(activeTab) }}>
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
 							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
 								导出
 							</Button>
@@ -423,7 +429,8 @@ export default () => {
 					type: 'html',
 					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
 					children: (
-						<Dropdown menu={{ items: items(activeTab) }}>
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
 							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
 								财务导出
 							</Button>
