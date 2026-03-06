@@ -8,6 +8,9 @@
 						padding-top: 4px;
 						.ant-badge {
 							color: inherit;
+							.ant-badge-count {
+								transform: translate(100%, -50%);
+							}
 						}
 					}
 				}
@@ -51,7 +54,7 @@
 			.list {
 				display: flex;
 				flex-direction: column;
-				gap: $spacing-lg;
+				gap: 24px;
 				.item {
 					display: flex;
 					justify-content: center;
@@ -61,16 +64,19 @@
 						height: 44px;
 						line-height: 44px;
 						position: relative;
-						&.unread::after {
+						&::after {
 							content: '';
 							width: 10px;
 							height: 10px;
 							border-radius: 50%;
-							background-color: $color-error;
+							background-color: #d7dce4;
 							position: absolute;
 							right: -$spacing-lg;
 							top: 50%;
 							transform: translate(50%, -50%);
+						}
+						&.unread::after {
+							background-color: $color-error;
 						}
 					}
 					.content {

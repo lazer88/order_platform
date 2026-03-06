@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { App, Divider, Empty, Form, Input, Pagination, Popover, Select, Space, Spin, Typography } from 'antd'
+import { App, Divider, Form, Input, Pagination, Popover, Select, Space, Spin, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { State } from './interface'
 import { getNoticePage, setAllNoticeRead } from '@/api/notice'
@@ -10,6 +10,7 @@ import { Location } from '../../interface'
 import { ACTION, CleanUpIcon } from '../../config'
 import Template from '@/components/template'
 import ScrollBar from '@/components/scroll-bar'
+import Empty from '@/components/empty'
 import eventBus from '@/utils/react-bus'
 import style from './style.module.scss'
 import dayjs from 'dayjs'
@@ -88,18 +89,19 @@ const Index: React.FC<Partial<{ type: string; onCountChange: () => void }>> = pr
 		form.validateFields().then(({ filed, value }) => {
 			const pagination = defaultPagination
 			const params = { [filed]: value, ...pagination }
-			onQuery(params, { pagination }, { pagination, params })
+			const history = { ...tabs[type ?? ''], params, pagination }
+			onQuery(params, { pagination }, history)
 		})
 	})
 
 	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
 		const pagination = { page: state.pagination?.size === size ? page : 1, size }
 		const params = { ...tabs[type ?? ''].params, ...pagination }
-		onQuery(params, { pagination }, { pagination, params })
+		const history = { ...tabs[type ?? ''], params, pagination }
+		onQuery(params, { pagination }, history)
 	})
 
 	const onCountChange = useMemoizedFn(() => {
-		console.log('onCountChange', type)
 		const { formData, pagination = defaultPagination, params = pagination } = tabs[type ?? ''] ?? {}
 		form.setFieldsValue(formData)
 		onQuery(params, { pagination }, tabs[type ?? ''])

@@ -27,7 +27,7 @@
 						}
 						&.ant-tabs-tab-active,
 						&:hover {
-							background-image: linear-gradient(90deg, #ffffff, #ebf3ff 51%, #cfe2ff 100%);
+							background-image: linear-gradient(90deg, #ffffff, #eae8f6 100%);
 						}
 						& + .ant-tabs-tab {
 							margin-top: $spacing-sm;
@@ -36,7 +36,7 @@
 							:local {
 								.title {
 									.icon {
-										background-image: linear-gradient(45deg, #0052cc 0%, #7bb0ff 100%);
+										background-image: linear-gradient(45deg, #503fa6 0%, #a18eff 100%);
 									}
 								}
 							}
