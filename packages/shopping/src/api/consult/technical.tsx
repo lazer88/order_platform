@@ -89,3 +89,9 @@ export const checkModelForConsultOrder = (params: object) => get(`${COMMODITY_AP
 // 派单规则校验
 export const checkDispatchRuler = (data: object) => post(`${CONSULT_API}/client/consultDispatchRule/checkDispatchRuler`, { data })
 
+// 单个评价审批单据
+export const singleEvaluation = (data: object) => post(`${CONSULT_API}/client/consultTechnology/singleEvaluation`, { data })
+
+// 批量评价审批单据
+export const batchEvaluation = (data: object) => post(`${CONSULT_API}/client/consultTechnology/batchEvaluation`, { data })
+

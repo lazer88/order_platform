@@ -57,7 +57,7 @@ const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.ALL]: '全部'
 }
 
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode,consult_technology_evaluation_status`
 const dict = await DictHandler(keys, {
 	structure: STRUCTURE.OBJECT_MAP
 })
@@ -241,7 +241,16 @@ export const properties: SchemaBase['properties'] = {
 			options: dict?.map?.oppty_participation_mode
 		}
 	},
-	
+	evaluationStatus: {
+        type: 'number',
+        title: '评价状态',
+        placeholder: '请选择评价状态',
+        widget: 'select',
+        props: {
+            allowClear: true,
+            options: dict?.map?.consult_technology_evaluation_status ?? []
+        }
+    }
 }
 
 // 搜索表单
@@ -487,6 +496,14 @@ any) => {
 			width: 120,
 			render: text => {
 				return dict?.consult_technology_type?.[text]
+			}
+		},
+		{
+			title: '评价状态',
+			dataIndex: 'evaluationStatus',
+			width: 120,
+			render: (text) => {
+				return dict?.consult_technology_evaluation_status?.[text]
 			}
 		},
 		{

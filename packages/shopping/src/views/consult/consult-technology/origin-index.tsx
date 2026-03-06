@@ -268,6 +268,10 @@ export default () => {
 		onClose: () => setApprovalView({ open: false })
 	})
 
+	const openSingleEvaluation = () => {
+		
+	}
+
 	return (
 		<>
 			<div className={modules['index']}>
@@ -311,7 +315,7 @@ export default () => {
 						showTotal: total => `共${total}条`,
 						onChange: onPaginationChange
 					}}
-					columns={tabColumns({ setProjectOpen, setOtherDrawer, onReset, setApprovalView })}
+					columns={tabColumns({ setProjectOpen, setOtherDrawer, onReset, setApprovalView, openSingleEvaluation })}
 					dataSource={table.data}
 				/>
 				<ProdectSelectDraw
