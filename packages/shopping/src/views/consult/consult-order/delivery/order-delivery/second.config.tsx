@@ -23,7 +23,7 @@ const urgentLevelOptions = [
 
 const templateDownLoadList = [
 	{
-		src: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-09-12/15deab4f6907451094bf624adf2814bb.组合柜模板.xlsx',
+		src: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-03-09/e9e1fcc150d24444a7a0beddd9057867.组合柜模板.xlsx',
 		name: '组合柜模板.xlsx'
 	},
 	{
@@ -140,7 +140,7 @@ export const secondaryConsultFormConfig: (dict?: any, idx?: number) => (IFormCon
 				maxNum: 10,
 				multiple: true,
 				upName: '上传文件',
-				description: `项目辅助资料（图纸、技术规格书等），文件格式为${FILE_UPLOAD_JOIN_BLOCK}`,
+				description: `项目辅助资料（图纸、技术规格书等），文件格式为${FILE_UPLOAD_JOIN_BLOCK}`
 				// extra: renderTemplateDownload
 			},
 			render: v => {
