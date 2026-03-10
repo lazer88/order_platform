@@ -26,6 +26,7 @@ export type orderColumns = {
 	createdTime?: number // 创建时间
 	totalAmount?: number | null
 	isNeedPay?: boolean //订单环节是否需要支付
+	reOrder?: boolean
 }
 
 // 搜索栏配置
@@ -227,6 +228,9 @@ export const tabColumns = (
 											</Typography.Link>
 										))
 						})}
+						{/* <Typography.Link onClick={e => typeConf['再来一单']?.func({ ...record, reOrder: true })}>
+							再来一单
+						</Typography.Link> */}
 					</Space>
 				)
 			}

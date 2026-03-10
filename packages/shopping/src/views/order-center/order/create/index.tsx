@@ -304,7 +304,8 @@ export default function Index() {
 				isIgnorePrompt: true,
 				placeOrderType: state?.placeOrderType || 1,
 				orderType: state?.orderType || 1,
-				customerName: state?.customerName || user.outletsName || '珠海格力电器股份有限公司',
+				customerName:
+					state?.customerName || detail?.customerName || user.outletsName || '珠海格力电器股份有限公司',
 				customerArchivesId: state?.customerArchivesId || detail?.customerArchivesId,
 				contractInfoId: state?.contractId || detail?.contractInfoId,
 				consignee: state?.consignee || detail?.consignee || 1,
@@ -506,7 +507,7 @@ export default function Index() {
 				})
 				return
 			}
-			if (state?.isEdit) {
+			if (state?.isEdit && !state?.reOrder) {
 				editSubmit(params, arr, isSave)
 				return
 			}

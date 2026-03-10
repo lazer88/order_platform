@@ -62,7 +62,7 @@ const templateUrl = [
 		fileName: '柜机模板.doc'
 	},
 	{
-		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-09-12/15deab4f6907451094bf624adf2814bb.组合柜模板.xlsx',
+		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-03-09/e9e1fcc150d24444a7a0beddd9057867.组合柜模板.xlsx',
 		name: '组合柜模板',
 		fileName: '组合柜模板.xlsx'
 	}
