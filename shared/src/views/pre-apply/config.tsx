@@ -202,12 +202,14 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         title: '所属组织',
         dataIndex: 'ownerOrgName',
         width: 300,
+        ellipsis: {showTitle: true},
         render: (_: string)=> showStringByLength(_, 12, '--'),
     },
     ...type == 'shopping' ? [{
         title: '创建时间',
         width: 250,
         dataIndex: 'createdTime',
+        ellipsis: {showTitle: true},
         render: (value: number) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
         }
