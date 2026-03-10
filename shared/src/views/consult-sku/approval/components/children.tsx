@@ -572,6 +572,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 						labelStyle={{ width: '140px' }}
 						datas={detail}
 					></FormDetail>
+					<div style={{ marginBottom: '64px' }}></div>
 				</>
 			) : (
 				<>

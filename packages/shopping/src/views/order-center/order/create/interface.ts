@@ -93,6 +93,7 @@ export type TState = {
 	state: TOrderState
 }
 export type TOrderState = {
+	reOrder?: boolean
 	supplierOutletsId: number
 	channelOutletsId: any
 	opptyInfo: any
