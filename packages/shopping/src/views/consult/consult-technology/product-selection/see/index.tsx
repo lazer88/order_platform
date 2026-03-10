@@ -23,6 +23,7 @@ import FormRender, { FormInstance, Schema } from "@/components/form-render";
 // import { rateReadOnly, rateSchema, rateText } from "../../components/rate-modal/config";
 import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 import { message } from "antd/lib";
+import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
 type IProps = {
     projectOpen: { open: boolean; detailValue: IDetailValue | null, type: 'see' | 'approve' }
@@ -277,7 +278,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         </div>}
                 </div>
 
-                {evaluationDom}
+                {showEvaluationDom && evaluationDom}
 
                 {
                     dataSource && dataSource?.length > 0 &&

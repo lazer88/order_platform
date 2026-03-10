@@ -7,6 +7,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
+import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { Link } from 'react-router-dom'
 
 type LocationState = {
@@ -249,6 +250,7 @@ export const properties: SchemaBase['properties'] = {
         type: 'number',
         title: '评价状态',
         placeholder: '请选择评价状态',
+		hidden: !showEvaluationDom,
         widget: 'select',
         props: {
             allowClear: true,
@@ -505,6 +507,7 @@ any) => {
 		{
 			title: '评价状态',
 			dataIndex: 'evaluationStatus',
+			hidden: !showEvaluationDom,
 			width: 120,
 			render: (text) => {
 				return dict?.consult_technology_evaluation_status?.[text]

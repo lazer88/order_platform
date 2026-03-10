@@ -19,6 +19,7 @@ import { StoreState } from '@/store'
 import { setUser, User } from '@/store/features/counter'
 import RateModal, { RateModalProps } from './components/rate-modal'
 import { message } from 'antd/lib'
+import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 
 type SingleValueType = (string | number)[]
 
@@ -181,7 +182,7 @@ const Index: React.FC = () => {
 			children: (
 				<>
 					{
-						isHasSelect ?
+						showEvaluationDom && isHasSelect ?
 							<Button
 								type='primary'
 								onClick={() => {
