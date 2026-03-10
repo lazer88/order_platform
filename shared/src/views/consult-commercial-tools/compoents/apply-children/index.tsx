@@ -435,7 +435,7 @@ export default function Index(props: IProps) {
             } else {
                 onUpdateConfig({
                     footer: (
-                        <Space className={modules['flex-end']}>
+                        <Space className={modules['flex-end']} size={'middle'}>
                             <Button type="primary" ghost onClick={() => props?.setProjectOpen({ open: false })}>
                                 取消
                             </Button>
