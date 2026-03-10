@@ -33,6 +33,7 @@ export interface IOtherDrawer {
 	innerProcessInstanceId?: string
 	processInstanceIdList?: string[]
 	status?: number
+	isShowEvaluation?: boolean
 }
 
 
@@ -51,6 +52,11 @@ export interface TechnologyItemDTO {
 	consultPricingInfo: boolean
 	technologyFile?: string
 	technologyRequirement?: string
+	evaluationStatus?: number	// 销司评价状态（0-默认状态，1-待评价，2-已评价）
+	replyTimeliness?: number
+	technicianAttitude?: number
+	unsatisfiedReason?: string
+	meetProjectRequirement?: number
 }
 
 export type TechnologyReply = {
@@ -123,5 +129,6 @@ export interface IDetailValue {
 	innerProcessInstanceId?: string
 	processInstanceIdList?: string[]
 	applicationPersonPhone?: string 	// 申请人联系电话
+	isShowEvaluation?: boolean
 }
 

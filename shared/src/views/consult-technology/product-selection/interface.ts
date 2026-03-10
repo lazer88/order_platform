@@ -107,6 +107,11 @@ export interface ITechnologyItem {
 	technologyFile?: string
 	technologyRequirement?: string
 	categoryName?: string
+	evaluationStatus?: number	// 销司评价状态（0-默认状态，1-待评价，2-已评价）
+	replyTimeliness?: number
+	technicianAttitude?: number
+	unsatisfiedReason?: string
+	meetProjectRequirement?: number
 }
 
 export type ITechnologyReply = {

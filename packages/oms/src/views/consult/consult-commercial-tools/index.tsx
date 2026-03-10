@@ -10,7 +10,7 @@ import { useCountDown } from "@/hooks"
 import dayjs from "@shared/deps/dayjs"
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal"
 import ProductSelection from './see'
-import { consultCommercialTooldetailForInStock, consultCommercialToolPage, consultCommercialToolReceive } from "@/api/consult/commercial-tool"
+import { consultCommercialTooldetailForInStock, consultCommercialToolPage, consultCommercialToolReceive, getconsultCommercialToolExport } from "@/api/consult/commercial-tool"
 import InputGoodsDrawers from "./compoents/input-goods-drawer"
 import useCategoryOptions from "../consult-order/futures/hooks"
 
@@ -159,26 +159,26 @@ const Index: React.FC = () => {
 				}
 				console.log(param, 'paramparam');
 				
-				// getTechnologyExport(param).then(res => {
-				// 	try {
-				// 		const { data, headers } = res
-				// 		const blob = new Blob([data])
-				// 		const url = window.URL.createObjectURL(blob)
-				// 		const a = document.createElement('a')
+				getconsultCommercialToolExport(param).then(res => {
+					try {
+						const { data, headers } = res
+						const blob = new Blob([data])
+						const url = window.URL.createObjectURL(blob)
+						const a = document.createElement('a')
 
-				// 		a.href = url
-				// 		a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
-				// 			'YYYY-MM-DD-HHmm'
-				// 		)}.xlsx`
-				// 		document.body.appendChild(a)
-				// 		a.click()
-				// 		a.remove()
-				// 		resolve()
-				// 	} catch (err) {
-				// 		message.error(`导出发生错误、请联系管理员`)
-				// 		reject()
-				// 	}
-				// }).catch(() => reject())
+						a.href = url
+						a.download = `商用工具咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
+							'YYYY-MM-DD-HHmm'
+						)}.xlsx`
+						document.body.appendChild(a)
+						a.click()
+						a.remove()
+						resolve()
+					} catch (err) {
+						message.error(`导出发生错误、请联系管理员`)
+						reject()
+					}
+				}).catch(() => reject())
 			} else {
 				message.error('暂无可导出数据')
 				reject()
@@ -276,7 +276,7 @@ const Index: React.FC = () => {
 	})
 
 	const actions = useMemo(() => {
-		return (isHasSelect || showBatchInputBtn) ? [
+		const list = (isHasSelect || showBatchInputBtn) ? [
 			// showBatchInputBtn
 			{
 				type: 'html',
@@ -310,12 +310,19 @@ const Index: React.FC = () => {
 					</AuthWrapper>
 				)
 			},
-			// {
-			// 	type: 'html',
-			// 	src: `${location.pathname.replaceAll('/admin', '')}/export`,
-			// 	children: EXPORT_CONTENT
-			// }
-		] : undefined
+			
+		] : [] 
+		// return [
+		// 	...list,
+		// 	{
+		// 		type: 'html',
+		// 		src: `${location.pathname.replaceAll('/admin', '')}/export`,
+		// 		children: EXPORT_CONTENT
+		// 	}
+		// ]
+		// 月中版本注释，月底版本用上面的
+		return (isHasSelect || showBatchInputBtn) ? [...list] : undefined
+
 	}, [EXPORT_CONTENT, isHasSelect, showBatchInputBtn])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {

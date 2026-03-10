@@ -308,7 +308,7 @@ const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择',
 				footer={renderFooter}
 				destroyOnHidden
 			>
-				<Form form={form} onValuesChange={handleFormValueChange}>
+				<Form form={form} onValuesChange={handleFormValueChange} style={{ maxHeight: `${window.innerHeight - 350}px`, overflow: 'scroll' }}>
 					<Form.Item name="searchName" wrapperCol={{ span: 6 }}>
 						<Input
 							allowClear

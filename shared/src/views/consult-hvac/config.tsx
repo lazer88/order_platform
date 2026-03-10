@@ -232,7 +232,7 @@ export const formInputList = (isAdmin = false) => ({
 })
 export const optionView = (props: any) => {
     const { value, options,filler = '-' } = props
-    return <>{value? options?.find((o: any) => o.value == value)?.label: filler}</>
+    return <div>{value? options?.find((o: any) => o.value == value)?.label: filler}</div>
 }
 
 export const schema =({

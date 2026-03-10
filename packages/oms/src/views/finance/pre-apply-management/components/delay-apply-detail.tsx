@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "@shared/deps/react"
 import { optionView } from "@shared/src/views/consult-hvac/config"
 import { dict } from "@shared/src/views/pre-apply/config"
 import ContractFileRender from '@shared/src/views/pre-apply/components/contract-file-render'
-
+import modules from '../../../consult/consult-hvac/index.module.scss'
 type Props = {
     id: number;
     onClose: () => void;
@@ -37,7 +37,6 @@ export default (({ id, onClose, open }: Props) => {
         type: 'object',
         column: 3,
         labelWidth: 140,
-        colon: true,
         displayType: 'row',
         properties: {
             opptyProjectId: {
@@ -105,12 +104,14 @@ export default (({ id, onClose, open }: Props) => {
     }
 
     return (
-        <DrawerView width={1200} open={open} title='延期申请单' onClose={onClose}>
+        <DrawerView width={1200} open={open} title='延期申请单' onClose={onClose} >
+            <div className={modules['consult-hvac']}>
             <FormRender
-                ref={formRef}
-                schema={delayApplySchema}
-                widgets={{optionView,ContractFileRender}}
-            />
+                    ref={formRef}
+                    schema={delayApplySchema}
+                    widgets={{optionView,ContractFileRender}}
+                />
+                </div>
         </DrawerView>
     )
 })

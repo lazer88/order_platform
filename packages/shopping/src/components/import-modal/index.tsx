@@ -202,11 +202,11 @@ const templateDom = (template: TemplateInfo) => {
 			content: (
 				<div>
 					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
-						<Space>
-							<>
+						<Space size={'small'}>
+							<div>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-							</>
+							</div>
 							<Uploads
 								uploadRef={uploadRef}
 								{...props.uploadConfig}
@@ -218,7 +218,8 @@ const templateDom = (template: TemplateInfo) => {
 						<div
 							style={{
                                 display: 'flex',
-								alignItems: 'center',
+                                alignItems: 'center',
+                                justifyContent: 'center',
 								fontSize: 12,
 								paddingRight: 21,
 								border: '1px solid #503fa6',

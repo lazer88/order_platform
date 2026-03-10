@@ -43,7 +43,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
     const delayApprovalSchema = (todoTask: any) => ({
         type: 'object',
         column: 3,
-        colon: true,
+        // colon: true,
         labelWidth: 140,
         displayType: 'row',
         properties: {
@@ -308,7 +308,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
         init()
     }, [id, processInstanceId])
     const viewDetail = ({ value }: { value: string }) => {
-        return <Typography.Link onClick={() => {
+        return <div><Typography.Link onClick={() => {
             const p = btoa(
                 encodeURIComponent(
                     JSON.stringify({
@@ -323,7 +323,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
                 )
             )
             window.open(`/admin/url-handler?p=${p}`)
-        }}>{value}</Typography.Link>
+        }}>{value}</Typography.Link></div>
     }
 
     return <div className={modules['consult-hvac']}>

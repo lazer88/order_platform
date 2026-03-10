@@ -1,8 +1,20 @@
 .upload-modal {
    :global {
-    .ant-steps-item-content {
-        width: 130px;
-    }
+        .ant-steps-item-content {
+            width: 130px;
+        }
+        .ant-steps .ant-steps-item {
+            flex: 0;
+        }
+        .ant-steps .ant-steps-item-wait .ant-steps-item-icon>.ant-steps-icon {
+            color: #fff;
+        }
+        .ant-steps .ant-steps-item-wait .ant-steps-item-icon {
+            background-color: #d9d7e4;
+        }
+        .ant-steps .ant-steps-item-wait>.ant-steps-item-container>.ant-steps-item-content>.ant-steps-item-title {
+            color: #333333
+        }
     .ant-steps-item-title {
         font-size: 14px;
         font-weight: 500;
