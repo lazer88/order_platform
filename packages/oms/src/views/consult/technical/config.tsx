@@ -49,12 +49,16 @@ interface State {
 
 enum EXPORT_TYPE {
 	PART = 1,
-	ALL = 2
+	ALL = 2,
+	APPROVAL_PART = 3,
+	APPROVAL_ALL = 4
 }
 
 const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.PART]: '已选择',
-	[EXPORT_TYPE.ALL]: '全部'
+	[EXPORT_TYPE.ALL]: '全部',
+	[EXPORT_TYPE.APPROVAL_PART]: '已选择',
+	[EXPORT_TYPE.APPROVAL_ALL]: '全部',
 }
 
 const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode,consult_technology_evaluation_status`
