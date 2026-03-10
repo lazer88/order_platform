@@ -4,7 +4,23 @@
             padding: 0;
             border: none;
         }
-
+                .ant-form-item {
+                    &:has(.ant-form-item-control-input-content > div:not([class])) {
+                        .ant-form-item-label {
+                            label {
+                                color: $color-grey;
+                                font-weight: bold;
+        
+                                &::after {
+                                    margin-inline-end: 8px;
+                                    display: inline-block;
+                                    content: ':';
+                                    margin-inline-end: 4px;
+                                }
+                            }
+                        }
+                    }
+                }
         .ant-input-group .ant-input-affix-wrapper:not(:last-child) {
             border-right: none;
         }
@@ -13,10 +29,10 @@
             background: none;
         }
 
-        .ant-form-item .ant-form-item-label>label {
-            color: rgb(157, 157, 157);
-            font-weight: 500;
-        }
+        // .ant-form-item .ant-form-item-label>label {
+        //     color: rgb(157, 157, 157);
+        //     font-weight: 500;
+        // }
     }
 
     .title {
