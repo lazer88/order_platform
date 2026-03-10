@@ -20,4 +20,7 @@ const projectProgessDict: Record<number | string, string> = {
     18: '取消'
 }
 
-export { projectProgessDict }
+// 展示评价模块内容，月底版本发版再打开
+const showEvaluationDom = false
+
+export { projectProgessDict, showEvaluationDom }

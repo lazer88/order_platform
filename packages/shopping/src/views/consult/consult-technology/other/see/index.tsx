@@ -25,6 +25,7 @@ import { IOpptyData, IOtherBaseData, IReplyList, ITodoTasks } from '../interface
 import FormRender, { FormInstance } from '@/components/form-render'
 // import { rateReadOnly, rateSchema, rateText } from '../../components/rate-modal/config'
 import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 
 // const dict = await getDictDetails(
 //     'oppty_project_type,oppty_project_status,oppty_participation_mode,consult_action_type,consult_order_delivery_root_org_whitelist_config',
@@ -243,7 +244,7 @@ export default function index(props: IProps) {
                         }
                     </div>
 
-                    {evaluationDom}
+                    {showEvaluationDom && evaluationDom}
 
                     {
                         dataSource?.length > 0 && <div className="mt-64">

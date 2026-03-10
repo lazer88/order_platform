@@ -311,15 +311,18 @@ const Index: React.FC = () => {
 				)
 			},
 			
-		] : []
-		return [
-			...list,
-			{
-				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
-				children: EXPORT_CONTENT
-			}
-		]
+		] : [] 
+		// return [
+		// 	...list,
+		// 	{
+		// 		type: 'html',
+		// 		src: `${location.pathname.replaceAll('/admin', '')}/export`,
+		// 		children: EXPORT_CONTENT
+		// 	}
+		// ]
+		// 月中版本注释，月底版本用上面的
+		return (isHasSelect || showBatchInputBtn) ? [...list] : undefined
+
 	}, [EXPORT_CONTENT, isHasSelect, showBatchInputBtn])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[] ) => {

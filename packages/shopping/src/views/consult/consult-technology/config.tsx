@@ -12,6 +12,7 @@ import { IOtherDrawer, IProjectOpen } from "./product-selection/interface";
 import { SetState } from '@shared/deps/ahooks';
 import { IApprovalView } from "./interface";
 import AuthWrapper from "@/components/auth-wrapper";
+import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
 type LocationState = {
     search: any
@@ -182,6 +183,7 @@ export const properties: Record<string, Schema> = {
         type: 'number',
         title: '评价状态',
         placeholder: '请选择评价状态',
+        hidden: !showEvaluationDom,
         widget: 'select',
         props: {
             allowClear: true,
@@ -662,6 +664,7 @@ const tabColumns = ({
         {
             title: '评价状态',
             dataIndex: 'evaluationStatus',
+            hidden: !showEvaluationDom,
             width: 120,
             render: (text) => {
                 return dict?.consult_technology_evaluation_status?.[text]
