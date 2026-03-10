@@ -273,11 +273,11 @@ const UploadModal: React.FC<IProps> = props => {
 			content: (
 				<div>
 					<div style={{ display: 'flex', justifyContent: 'center', width: '80%' }}>
-						<Space>
-							<>
+						<Space size={'small'}>
+							<div>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-							</>
+							</div>
 							<div style={{ display: 'flex' }}>
 								<Uploads
 									uploadRef={uploadRef}
@@ -289,7 +289,8 @@ const UploadModal: React.FC<IProps> = props => {
 								<div
 									style={{
 										display: 'flex',
-										alignItems: 'center',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
 										fontSize: 12,
 										paddingRight: 21,
 										border: '1px solid #503fa6',
