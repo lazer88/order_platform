@@ -35,12 +35,6 @@ export default function Index() {
         commercialToolItemDTOS?: TechnologyItemDTO[]
         applicationPersonPhone?: string
     } | null>()
-    // const { type } = state
-    // 咨询类型,数据字典consult_type, 8-专业工具咨询 9-工程辅材咨询
-    const typeList: Record<string, number> = {
-        'materials': 8,
-        'tools': 9
-    }
 
     // 初始化
     const [isInitialized, setIsInitialized] = useState(false);
@@ -267,7 +261,8 @@ export default function Index() {
                         itemCode: editData?.commercialToolItemDTOS?.[0]?.code,
                         code: editData?.code,
                         applicationPerson: editData?.applicationPerson,
-                        applicationPersonPhone: editData?.applicationPersonPhone
+                        applicationPersonPhone: editData?.applicationPersonPhone,
+                        applicationTime: editData?.applicationTime
                     }} />
                 </div>
                 <TitleBar label={'项目信息'} style={{ marginTop: '64px' }}></TitleBar>
@@ -289,6 +284,8 @@ export default function Index() {
             <Template open>
                 <div className={modules['btns']}>
                     <Button
+                        ghost 
+                        type="primary"
                         onClick={() => {
                             reactBus.$emit('closeCurrentPage')
                         }}

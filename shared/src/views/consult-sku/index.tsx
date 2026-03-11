@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { getConsultPermission, getPageColumns, getProperties } from './config'
-import { Columns } from './interface'
+import { Columns, MyDrawerProps } from './interface'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
 import { skuCodeApplicationList } from '@/api/consult/sku-consult'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Progress from '@/views/approval/components/progress'
 import { useSetState } from '@shared/deps/ahooks'
-import { MyDrawerProps } from '../consult/consult-order/futures/interface'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
+import Approval from './approval'
 type Props = {
 	system: 'ordering' | 'oms'
 }
@@ -21,7 +21,7 @@ const dict = await DictHandler(keys, {
 export default function index(props: Props) {
 	let { system } = props
 	const form = useRef<TableRefProps>(null)
-	// 审批 和查看的弹窗配置
+	// 咨询单查看的弹窗配置
 	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
 		type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
 		state: { id: 0, showType: 'see', consultType: 0 },
@@ -29,6 +29,15 @@ export default function index(props: Props) {
 		open: false,
 		loading: false,
 		width: 1400
+	})
+	//成品码 审批 和查看的弹窗配置
+	const [skuDrawerConfig, setSkuDrawerConfig] = useSetState<MyDrawerProps>({
+		type: 1, // 1是查看 2是审批
+		state: { id: 0, showType: 'see', consultType: 0 },
+		title: '查看咨询单',
+		open: false,
+		loading: false,
+		width: 1233
 	})
 	const [projectOpen, setProjectOpen] = useSetState<{
 		open: boolean
@@ -81,53 +90,30 @@ export default function index(props: Props) {
 				permissionId: getConsultPermission(system).CHECK,
 				fn: (e: Columns) => {
 					console.log(e, system)
-
-					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/view`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'see',
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					} else {
-						navigate(`/consult/consult-sku-apply/view`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'see',
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					}
+					setSkuDrawerConfig({
+						type: 1,
+						state: { id: e.id, showType: 'see', system, processInstanceId: e?.processInstanceId },
+						title: '查看成品码申请单',
+						open: true
+					})
 				}
 			},
 			审批: {
 				key: 'approval',
 				permissionId: getConsultPermission(system).APPROVAL,
 				fn: (e: Columns) => {
-					if (system === 'oms') {
-						navigate(`/admin/consult/consult-sku-apply/approval`, {
-							state: {
-								id: e.id,
-								system,
-								showType: 'approval',
-								consultProjectId: e.consultProjectId,
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					} else {
-						navigate(`/consult/consult-sku-apply/approval`, {
-							state: {
-								id: e.id,
-								system: system,
-								showType: 'approval',
-								consultProjectId: e.consultProjectId,
-								processInstanceId: e?.processInstanceId
-							}
-						})
-					}
+					setSkuDrawerConfig({
+						type: 2,
+						state: {
+							id: e.id,
+							showType: 'approval',
+							system,
+							processInstanceId: e?.processInstanceId,
+							consultProjectId: e.consultProjectId
+						},
+						title: '成品码申请单审批',
+						open: true
+					})
 				}
 			},
 			审批进度: {
@@ -240,6 +226,16 @@ export default function index(props: Props) {
 				processInstanceId={progress?.processInstanceId}
 				onClose={() => setProgress({ open: false })}
 			/>
+			{skuDrawerConfig.open ? (
+				<Approval
+					drawerConfig={skuDrawerConfig}
+					setDrawerConfig={setSkuDrawerConfig}
+					state={{ ...skuDrawerConfig?.state }}
+					getPageList={form.current?.tableInit}
+				></Approval>
+			) : (
+				<></>
+			)}
 			{drawerConfig.type == 3 && drawerConfig.open ? (
 				<DetailDunAn
 					drawerConfig={drawerConfig}

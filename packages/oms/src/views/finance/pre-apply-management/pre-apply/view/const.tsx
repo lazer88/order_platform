@@ -2,7 +2,7 @@ import { message, Switch, Table, Tooltip, Typography } from "antd"
 import { calculateSummary, getStatusColor, totalNumList } from "./config"
 import { PriceListProps, PriceListType } from "./interface"
 import { isBoolean } from "lodash"
-import { getBtnJurisdiction } from "@/utils"
+import { getBtnJurisdiction } from "@/utils/common"
 import { isNumber, round } from "lodash"
 import modules from './index.module.scss'
 import { lodashToFixed, textAlignEnd } from "@/views/finance/price-apply/components/const"
@@ -36,7 +36,7 @@ export const getCol = ({
         col_1: {
             title: '序号',
             width: 70,
-            render: (text: string, record: PriceListType, index: number) => { index + 1 }
+            render: (text: string, record: PriceListType, index: number) => <span style={{color: 'rgba(0, 0, 0, 0.88)'}}>{ index + 1 }</span>
         }
         ,
         col_2: {
@@ -87,14 +87,16 @@ export const getCol = ({
             width: 170,
             render: (text: string, record: PriceListType) => {
                 let tit = ''
-                if (record.propertyPairVOList) {
-                    record.propertyPairVOList?.map((i: { propertyName: string; value: string }, index: number) => {
-                        tit += record.propertyPairVOList?.[index + 1]
-                            ? `${i.propertyName} : ${i.value},`
-                            : `${i.propertyName} : ${i.value}`
+                const list = record.propertyPairVOList || record.commoditySpecificationList
+                if (list) {
+                    
+                    list?.map((i: { propertyName: string; value: string; name?: string }, index: number) => {
+                        tit += list?.[index + 1]
+                            ? `${i.propertyName || i.name} : ${i.value},`
+                            : `${i.propertyName || i.name} : ${i.value}`
                     })
                 }
-                return record.propertyPairVOList?.length > 0 ? (
+                return list?.length > 0 ? (
                     <Tooltip
                         styles={{
                             root: {
@@ -120,7 +122,7 @@ export const getCol = ({
                             : record.displayName}
                     </Tooltip>
                 ) : (
-                   record.displayName || '--'
+                    record.displayName || '--'
                 )
             }
         },
@@ -230,7 +232,7 @@ export const getCol = ({
             align: 'right',
             dataIndex: 'usedQuantity',
             total: true,
-            render: (text: number, record: PriceListType) => getNumtoString(text, 'number')
+            render: (text: number, record: PriceListType) => isNumber(text) ? text : '--'
         },
         col_19: {
             title: '可用数量',
@@ -239,8 +241,8 @@ export const getCol = ({
             dataIndex: 'usedQtys',
             total: true,
             render: (text: number, record: PriceListType) => {
-                const num = record.approvedQuantity - record.usedQuantity
-                return getNumtoString(num, 'number')
+                const num = Number(record.approvedQuantity || 0) - Number(record.usedQuantity || 0)
+                return num > 0 ? num : 0
             }
         },
         col_20: {
@@ -249,14 +251,14 @@ export const getCol = ({
             total: true,
             align: 'right',
             dataIndex: 'applicationQuantity',
-            render: (text: string, record: PriceListType) => getNumtoString(text, 'number')
+            render: (text: string, record: PriceListType) => getNumtoString(text, 'number')    
         },
         col_21: {
             title: '申请单价(元)',
             width: 130,
             align: 'right',
             dataIndex: 'applicationUnitPrice',
-            render: (text: string, record: PriceListType) => getNumtoString(text, 'price')
+            render: (text: string, record: PriceListType) => getNumtoString(text, 'price')        
         },
         col_22: {
             title: '申请总额(元)',
@@ -347,38 +349,45 @@ export const getCol = ({
             title: '相近机型型号',
             width: 160,
             dataIndex: 'similarModel',
+            editTable: todoTask?.editableFieldTags?.includes('similarModel') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_31: {
             title: '相近机型编码',
             width: 160,
             dataIndex: 'similarCode',
+            editTable: todoTask?.editableFieldTags?.includes('similarCode') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
-        col_32: {
+        col_32:todoTask?.visibleFieldTags?.includes('resourceCategory') ?{ 
             title: titleSpan('申报类型', !!(todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId)),
             width: 152,
             dataIndex: 'declarationType',
             align: `${todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId ? 'center' : 'left'}`,
             editTable: todoTask?.editableFieldTags?.includes('declarationType') && todoTask?.taskId,
-            render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
-        },
-        col_33: {
+            render: (text: string, record: PriceListType) => {
+                return text ? `${dict?.finance_price_application_declaration_type?.[text.toString()]}` : '--'
+            }
+        }: {},
+        col_33: todoTask?.visibleFieldTags?.includes('resourceCategory') ?{
             title: <span>资源品类</span>,
             width: 152,
             dataIndex: 'resourceCategory',
             editTable: todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId,
             align: `${todoTask?.editableFieldTags?.includes('resourceCategory') && todoTask?.taskId ? 'center' : 'left'}`,
-            render: (text: string, record: PriceListType) => text ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
-        },
-        col_34: {
+            render: (text: string, record: PriceListType) => {
+                console.log(typeof text, dict?.finance_price_application_resource_category)
+                return !!text &&text!= 'null' ? `${dict?.finance_price_application_resource_category?.[text.toString()]}` : '--'
+            }
+        }: {},
+        col_34: todoTask?.visibleFieldTags?.includes('adjustPrice')? {
             title: titleSpan('调整单价(元)', !!(todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId)),
             width: 145,
             dataIndex: 'adjustPrice',
             editTable: todoTask?.editableFieldTags?.includes('adjustPrice') && todoTask?.taskId,
             align: 'right',
             render: (text: string, record: PriceListType) => text ? `${lodashToFixed(text)}` : '--'
-        },
+        }: {},
         col_35: {
             title: textAlignEnd('调整差价(元)(相比申请单价)'),
             width: 215,
@@ -471,7 +480,7 @@ export const getCol = ({
         col_41: {
             title: textAlignEnd('定价差价(元)(相比申请单价)'),
             width: 215,
-            dataIndex: 'adjustDifferenceApplicationUnitPrice',
+            dataIndex: 'fixedDifferenceApplicationUnitPrice',
             align: 'right',
             render: (text: string, record: any) => {
                 const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
@@ -581,9 +590,7 @@ export const getSummary = (props: any) => {
                     const val = indexs === 0 ?
                         (<div style={{ minWidth: '28px' }}>合计</div>) :
                         totalNumList.includes(is.val) ?
-                            total[`to_${is.val}`] > 0 ?
-                                total[`to_${is.val}`] :
-                                '--' :
+                            total[`to_${is.val}`] :
                             isNumber(total[`to_${is.val}`]) ? (
                                 total[`to_${is.val}`] > 0 ? (
                                     getNumtoString(total[`to_${is.val}`], 'price')

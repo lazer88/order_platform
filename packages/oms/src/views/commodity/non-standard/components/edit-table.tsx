@@ -2,7 +2,7 @@ import { Button, Form, Input, InputNumber, Select, Space, Table, Typography, Swi
 import React, { useEffect, useImperativeHandle, useState } from '@shared/deps/react'
 import { ColumnsType } from '@shared/deps/antd'
 import { CN_DEFAULT } from '@/const'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { NonStandardItem, NonStandardJustifyItem } from '../types'
 import './edit-table.scss'
 

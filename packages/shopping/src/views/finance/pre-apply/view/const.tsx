@@ -74,6 +74,7 @@ export const getCol = ({
         },
         col_7: {
             title: '规格',
+            dataIndex: 'propertyPairVOList',
             width: 170,
             render: (text: string, record: PriceListType) => {
                 let tit = ''
@@ -150,7 +151,7 @@ export const getCol = ({
             render: (text: string, record: PriceListType) => {
                 // return <Typography.Link
                 //         onClick={async () => {
-                            
+
                 //             toNavigate?.({ id: 714, type: 6 })
                 //             // toNavigate?.({ id: 2268, type: 5 })
                 //         }}
@@ -220,7 +221,7 @@ export const getCol = ({
             align: 'right',
             dataIndex: 'usedQuantity',
             total: true,
-            render: (text: number, record: PriceListType) => getNumtoString(text, 'number')
+            render: (text: number, record: PriceListType) => isNumber(text) ? text : '--'
         },
         col_19: {
             title: '可用数量',
@@ -229,8 +230,8 @@ export const getCol = ({
             dataIndex: 'usedQtys',
             total: true,
             render: (text: number, record: PriceListType) => {
-                const num = record.approvedQuantity - record.usedQuantity
-                return getNumtoString(num, 'number')
+                const num = Number(record.approvedQuantity || 0) - Number(record.usedQuantity || 0)
+                return num > 0 ? num : 0
             }
         },
         col_20: {
@@ -337,12 +338,14 @@ export const getCol = ({
             title: '相近机型型号',
             width: 160,
             dataIndex: 'similarModel',
+            editTable: todoTask?.editableFieldTags?.includes('similarModel') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_31: {
             title: '相近机型编码',
             width: 160,
             dataIndex: 'similarCode',
+            editTable: todoTask?.editableFieldTags?.includes('similarCode') && todoTask?.taskId,
             render: (text: string, record: PriceListType) => text ?? '--'
         },
         col_32: {
@@ -461,7 +464,7 @@ export const getCol = ({
         col_41: {
             title: textAlignEnd('定价差价(元)(相比申请单价)'),
             width: 215,
-            dataIndex: 'adjustDifferenceApplicationUnitPrice',
+            dataIndex: 'fixedDifferenceApplicationUnitPrice',
             align: 'right',
             render: (text: string, record: any) => {
                 const num = todoTask?.editableFieldTags?.includes('fixedUnitPrice')
@@ -571,9 +574,7 @@ export const getSummary = (props: any) => {
                     const val = indexs === 0 ?
                         (<div style={{ minWidth: '28px' }}>合计</div>) :
                         totalNumList.includes(is.val) ?
-                            total[`to_${is.val}`] > 0 ?
-                                total[`to_${is.val}`] :
-                                '--' :
+                            total[`to_${is.val}`] :
                             isNumber(total[`to_${is.val}`]) ? (
                                 total[`to_${is.val}`] > 0 ? (
                                     getNumtoString(total[`to_${is.val}`], 'price')

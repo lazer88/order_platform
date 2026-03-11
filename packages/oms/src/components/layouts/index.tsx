@@ -1,4 +1,4 @@
-import React,{ createContext, useContext, useEffect, useMemo, useRef } from '@shared/deps/react'
+import React, { createContext, useContext, useEffect, useMemo, useRef } from '@shared/deps/react'
 import { useLocalStorageState, useSize } from '@shared/deps/ahooks'
 import type { Routes } from '@/router'
 import { RouterContext } from '@/router'
@@ -8,6 +8,7 @@ import Menu from './components/menu'
 import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
+import Notice from './components/notice'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
 import _ from '@shared/deps/lodash'
@@ -29,14 +30,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	const scrollSize = useSize(scrollRef.current?.firstChild as HTMLElement | null)
 
-    const MainContextValue:Partial<MainContextProps> = useMemo(() => {
+	const MainContextValue: Partial<MainContextProps> = useMemo(() => {
 		return {
 			...RouterContextValue,
 			path: props.path,
 			scrollSize,
 			submenu,
 			setSubmenu: setSubmenu as any
-		} 
+		}
 	}, [RouterContextValue, submenu, scrollSize])
 
 	const init = () => {
@@ -67,6 +68,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					<Content ref={scrollRef} path={props.path} />
 				</section>
 			</main>
+			<Notice />
 		</MainContext.Provider>
 	)
 }

@@ -4,15 +4,16 @@ import { ColumnWidgetProps } from './interface'
 import widgets from './widgets'
 
 const Index: React.FC<ColumnWidgetProps> = props => {
-	const { record, editTable, state, detail, dict, todoTask, dataIndex, index, children, ...restProps } =
+	const { record, editTable, state, detail, dict, todoTask, dataIndex, index, children, disabled, namePath, ...restProps } =
 		props
-
 	const RenderView = useMemo(() => widgets[dataIndex] ?? (() => <></>), [dataIndex])
 
 	return (
 		<td {...restProps}>
 			<Template open={editTable} fillers={children}>
 				<RenderView
+					disabled={disabled}
+					namePath={namePath}
 					record={record}
 					state={state}
 					detail={detail}

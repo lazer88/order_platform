@@ -5,7 +5,7 @@ import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import { ModalTypeEnum } from '../modal-type.enum'
 import { getPriceList } from '@/api/finance/price-list'
-import { getBtnJurisdiction, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import {
 	ADJUST_STATUS_COLOR,
 	getPriceListColumns,

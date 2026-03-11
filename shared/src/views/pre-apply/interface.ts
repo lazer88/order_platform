@@ -15,6 +15,7 @@ export interface ITableItem {
     id: number
     isExtendable: number
     isFinished: number
+    forecastQuotationId?:number
     isSpecialApproval: number
     ownerId: number
     ownerName: string
@@ -42,6 +43,7 @@ export interface IDelayTableItem {
     applicationTime: string
     approvedDate: string
     code: string
+    contractOption?: number
     contractFileVO: {
         classification: number
         id: number

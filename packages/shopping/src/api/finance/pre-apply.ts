@@ -1,6 +1,6 @@
 
 import { COMMODITY_API_V2 } from '@oms/api/request'
-import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2, CONSULT_API } from '../request'
+import { FINANCE_API, ORDER_CLIENT_API, get, post, put, del, ORDER_REPORT_API, CHANNEL_ADMIN_API, CHANNEL_API_V2, CONSULT_API, COMMODITY_API } from '../request'
 
 const getTableInfo = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/page`, { data })
 
@@ -57,6 +57,18 @@ const getConsultList = (data: object) => post(`${CONSULT_API}/client/consultOrde
 
 const getConsultCommodity = (data: object) => post(`${COMMODITY_API_V2}/commodity/pageConsultCommodityForForecastQuotation`, { data })
 
+const getProductLineCategoryTree = (params: object) => get(`${COMMODITY_API}/commodityCategory/getCategoryTreeOfForecastQuotation`, { params })
+// 驳回编辑导入预报清单
+const preapplyEditImportTemplate = (sceneType: number) => get(`${FINANCE_API}/financeForecastQuotationPriceList/import/template/${sceneType}`)
+
+const preapplyEditImport = (data: object) =>
+    post(`${FINANCE_API}/financeForecastQuotationPriceList/import`, { data })
+const preapplyEditImportGetSuccessData = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/getSuccessData`, { params })
+
+const preapplyEditImportDownloadFailRecord = (params: object) =>
+    get(`${FINANCE_API}/financeForecastQuotationPriceList/import/downloadFailRecord`, { params, responseType: 'blob' })
+
 const FINANCE_API_APPROVAL = `${FINANCE_API}/financeForecastQuotationApproval`
 // Approval 审批
 // 预报单审批-查看-简要信息
@@ -82,7 +94,6 @@ const getApprovalAdjustPrice = (params: object) => get(`${FINANCE_API_APPROVAL}/
 
 // 预报单审批-执行区域
 const getApprovalRegionScope = (params: object) => get(`${FINANCE_API_APPROVAL}/getRegionScope`, { params })
-
 
 export {
     getApprovalRegionScope,
@@ -115,4 +126,9 @@ export {
     getApprovalAdjustPrice,
     getChangeApplyRecord,
     getChangeApplyItemsById,
+    getProductLineCategoryTree,
+    preapplyEditImportTemplate,
+    preapplyEditImport,
+    preapplyEditImportGetSuccessData,
+    preapplyEditImportDownloadFailRecord
 }

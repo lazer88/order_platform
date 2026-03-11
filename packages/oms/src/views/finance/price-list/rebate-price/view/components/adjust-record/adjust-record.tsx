@@ -5,7 +5,7 @@ import modules from '@/views/finance/price-list/basc-price/view/components/adjus
 import { ADJUST_STATUS_COLOR } from '@/views/finance/price-list/config'
 import dayjs from '@shared/deps/dayjs'
 import { getPriceAdjustApprovalDetailForRebatePrice, listForRebatePrice } from '@/api/finance/price-list'
-import { getBtnJurisdiction, toPrice } from '@/utils'
+import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import AdjustPrice from '../../../components/adjust-price/adjust-price'
 import AdjustCustomer from '../../../components/adjust-customer/index'
 import { useNavigate } from 'react-router-dom'

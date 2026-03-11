@@ -40,21 +40,16 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
     const TYPE = fieldName || "materialDetailList";
 
     // 控制单行编辑状态：key为物料id，value为是否编辑
-    const [editRow, setEditRow] = useState<Record<string, boolean>>({ default: true });
+    // const [editRow, setEditRow] = useState<Record<string, boolean>>({ default: true });
 
     // 点编辑后的列数据
     const [editListData, setEditListData] = useState<Record<string, ExpandedDataType>>()
-
-    useEffect(() => {
-        console.log(editRow, 'eee');
-
-    }, [editRow])
 
     const columns = ({ remove, fieldsData }: any): TableColumnsType<ExpandedDataType> => {
         return type == "edit"
             ? [
                 {
-                    width: 70,
+                    width: 60,
                     fixed: 'left',
                     title: '序号',
                     dataIndex: 'index',
@@ -64,29 +59,29 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 },
                 {
                     title: '操作',
-                    width: 80,
+                    width: 60,
                     render: (_, record, index) => {
-                        const status = editRow[record.key as any]
+                        // const status = editRow[record.key as any]
                         const endRemove = () => {
-                            if(fieldsData?.length > 1){
+                            if (fieldsData?.length > 1) {
                                 remove(index)
-                            }else{
+                            } else {
                                 message.error('至少要有一条数据')
                             }
                         }
                         // 设置数据和是否编辑
-                        const setItemData = () => {
-                            setEditRow((prev: any) => ({
-                                ...prev,
-                                [record.key as any]: !prev[record.key as any]
-                            }))
-                            setEditListData((prev) => ({
-                                ...prev,
-                                [record.key as keyof string]: record
-                            }))
-                        }
+                        // const setItemData = () => {
+                        //     setEditRow((prev: any) => ({
+                        //         ...prev,
+                        //         [record.key as any]: !prev[record.key as any]
+                        //     }))
+                        //     setEditListData((prev) => ({
+                        //         ...prev,
+                        //         [record.key as keyof string]: record
+                        //     }))
+                        // }
                         return <Space size={'small'}>
-                            <Typography.Link
+                            {/* <Typography.Link
                                 onClick={async () => {
                                     // 辅助函数：获取当前行的所有字段路径
                                     const getCurrentRowFields = (index: number) => {
@@ -106,8 +101,8 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                 }}
                             >
                                 {status ? '保存' : '编辑'}
-                            </Typography.Link>
-                            <Popconfirm 
+                            </Typography.Link> */}
+                            {/* <Popconfirm 
                                 title={'此为新增数据，取消则会移除该条数据，请确认'} 
                                 disabled={!status || !!editListData?.[record.key as any]}
                                 // open={status && !editListData?.[record.key as any]}
@@ -129,25 +124,29 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     }}>
                                     {status ? '取消' : '移除'}
                                 </Typography.Link>
-                            </Popconfirm>
-                            
+                            </Popconfirm> */}
+                            <Typography.Link
+                                type={'danger'}
+                                onClick={() => { endRemove() }}>
+                                {'移除'}
+                            </Typography.Link>
+
+
                         </Space>
                     }
                 },
                 {
                     title: <div><span style={{ color: 'red' }}>*</span>商品品类</div>,
                     dataIndex: 'categoryId',
-                    width: 200,
+                    width: 240,
                     render: (value, record, index) => {
-                        console.log(value, 'vv');
-                        
                         return (
-                             <Form.Item
+                            <Form.Item
                                 name={[index, "categoryId"]}
                                 rules={[{ required: true, message: "请选择类型" }]}
                             >
-                                <Cascader 
-                                    disabled={editRow[record.key as any] ? false : true}
+                                <Cascader
+                                    // disabled={editRow[record.key as any] ? false : true}
                                     showSearch
                                     fieldNames={{ label: 'name', value: 'id' }}
                                     options={captions?.filter((item => item.name === '专用工具' || item.name === '工程辅材'))?.map(item => {
@@ -162,39 +161,53 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                             // 第二层也要禁用
                                             children: item?.children?.map(item => {
                                                 return {
-                                                    ...item, 
+                                                    ...item,
                                                     disabled: isShowName !== item.name,
                                                 }
                                             })
                                         }
-                                    })} 
-                                    placeholder='请选择'/>
-                            </Form.Item> 
+                                    })}
+                                    placeholder='请选择' />
+                            </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>商品型号</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>商品型号</div>,
                     dataIndex: 'model',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
-                        return (
-                            editRow[record.key as any] ? <Form.Item
+                        return ( <Form.Item
                                 name={[index, "model"]}
-                                rules={[{ required: true, message: "请输入" }]}
+                                rules={[
+                                    { required: true, message: "请输入" },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.model === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('商品型号重复')
+                                            }
+
+                                            return Promise.resolve();
+                                        },
+                                    }),
+                                ]}
                             >
-                                <Input placeholder="请输入" max={100}/>
-                            </Form.Item> : value
+                                <Input placeholder="请输入" max={100} />
+                            </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>数量</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>数量</div>,
                     dataIndex: 'qty',
-                    width: 120,
+                    width: 100,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "qty"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
@@ -205,109 +218,128 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     precision={2}
                                     placeholder="请输入"
                                 />
-                            </Form.Item> : value
+                            </Form.Item> 
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>单位</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>单位</div>,
                     dataIndex: 'unit',
-                    width: 120,
+                    width: 100,
                     render: (value, record, index) => {
                         return (
                             <Form.Item
                                 name={[index, "unit"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
-                                <Select 
-                                    disabled={editRow[record.key as any] ? false : true}
-                                    placeholder="请选择" 
-                                    options={dict?.map?.consult_commodity_unit}/>
+                                <Select
+                                    // disabled={editRow[record.key as any] ? false : true}
+                                    placeholder="请选择"
+                                    options={dict?.map?.consult_commodity_unit} />
                             </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
+                    title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "commodityCode"]}
                                 dependencies={[[index, 'purchaseCode']]}
                                 rules={[
-                                    ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
-                                        // 如果 采购编码 有值，则 商品编码 必填
-                                        if (fieldAValue && !value) {
-                                        return Promise.reject(new Error('请输入'));
-                                        }
-                                        return Promise.resolve();
-                                    },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
+
+                                            // 如果 采购编码 有值，则 商品编码 必填
+                                            if (fieldAValue && !value) {
+                                                return Promise.reject(new Error('请输入'));
+                                            }
+
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.commodityCode === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('商品编码重复')
+                                            }
+
+                                            return Promise.resolve();
+                                        },
                                     }),
                                 ]}
                             >
-                                <Input placeholder="请输入" max={100}/>
-                            </Form.Item> : value
+                                <Input placeholder="请输入" max={100} />
+                            </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
+                    title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
-                    width: 120,
+                    width: 140,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "purchaseCode"]}
                                 dependencies={[[index, 'commodityCode']]}
                                 rules={[
-                                    ({ getFieldValue }) => ({
-                                    validator(_, value) {
-                                        const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
-                                        // 如果 采购编码 有值，则 商品编码 必填
-                                        if (fieldAValue && !value) {
-                                        return Promise.reject(new Error('请输入'));
-                                        }
-                                        return Promise.resolve();
-                                    },
+                                    ({ getFieldValue, setFields }) => ({
+                                        validator(_, value) {
+                                            const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
+                                            // 如果 商品编码 有值，则 采购编码 必填
+                                            if (fieldAValue && !value) {
+                                                return Promise.reject(new Error('请输入'));
+                                            }
+
+                                            const values = getFieldValue(TYPE)
+                                            const hasRepeatValue = values.some(
+                                                (i: any, idx: number) => idx !== index && i.purchaseCode === value
+                                            )
+                                            if (hasRepeatValue && value) {
+                                                return Promise.reject('采购编码重复')
+                                            }
+
+                                            return Promise.resolve();
+                                        },
                                     }),
                                 ]}
                             >
-                                <Input 
+                                <Input
                                     max={100}
-                                    placeholder="请输入" 
-                                    // onChange={e => {
-                                    //     form.setFields([{
-                                    //         name: [TYPE, index, 'purchaseCode'],
-                                    //         rules: 
-                                    //     }])
-                                    // }}
+                                    placeholder="请输入"
+                                // onChange={e => {
+                                //     form.setFields([{
+                                //         name: [TYPE, index, 'purchaseCode'],
+                                //         rules: 
+                                //     }])
+                                // }}
                                 />
-                            </Form.Item> : value
+                            </Form.Item>
                         )
                     }
                 },
                 {
-                    title:  <div><span style={{ color: 'red' }}>*</span>厂家</div>,
+                    title: <div><span style={{ color: 'red' }}>*</span>厂家</div>,
                     dataIndex: 'brand',
                     width: 120,
                     render: (value, record, index) => {
                         return (
-                            editRow[record.key as any] ? <Form.Item
+                            <Form.Item
                                 name={[index, "brand"]}
                                 rules={[{ required: true, message: "请输入" }]}
                             >
-                                <Input placeholder="请输入" max={100}/>
-                            </Form.Item> : value
+                                <Input placeholder="请输入" max={100} />
+                            </Form.Item>
                         )
                     }
                 }
             ] : [
                 {
-                    width: 70,
+                    width: 60,
                     fixed: 'left',
                     title: '序号',
                     dataIndex: 'index',
@@ -318,22 +350,22 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {
                     title: '商品品类',
                     dataIndex: 'categoryPathName',
-                    width: 200,
+                    width: 240,
                 },
                 {
                     title: '商品型号',
                     dataIndex: 'model',
-                    width: 120,
+                    width: 200,
                 },
                 {
                     title: '数量',
                     dataIndex: 'qty',
-                    width: 120,
+                    width: 60,
                 },
                 {
                     title: '单位',
                     dataIndex: 'unit',
-                    width: 120,
+                    width: 60,
                     render: (value, record) => {
                         return dict?.consult_commodity_unit?.[value]
                     }
@@ -341,17 +373,17 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {
                     title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
-                    width: 120,
+                    width: 140,
                 },
                 {
                     title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
-                    width: 120,
+                    width: 140,
                 },
                 {
                     title: '厂家',
                     dataIndex: 'brand',
-                    width: 120,
+                    width: 200,
                 },
             ]
     }
@@ -362,15 +394,15 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                 {(fields, { add, remove }) => {
                     const addList = () => {
                         const key = Math.random()
-                        add({ 
+                        add({
                             key,
                             // 默认赋值
-                            categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' :'专用工具')
+                            categoryId: captions && findPathByName(captions, consultType === 8 ? '工程辅材' : '专用工具')
                         })
-                        setEditRow((prev: any) => ({
-                            ...prev,
-                            [key]: true
-                        }))
+                        // setEditRow((prev: any) => ({
+                        //     ...prev,
+                        //     [key]: true
+                        // }))
                     }
                     const fieldsData: ExpandedDataType[] | undefined = form.getFieldValue(TYPE);
                     return (
@@ -383,7 +415,7 @@ export default ({ form, fieldName, type, dict, captions, consultType }: IProps) 
                                     columns={columns({ remove: remove, fieldsData })}
                                     dataSource={fieldsData}
                                     pagination={false}
-                                    scroll={{ x: 1600 }}
+                                    scroll={{ x: 1200 }}
                                 />
                                 {type == "edit" && (
                                     <div

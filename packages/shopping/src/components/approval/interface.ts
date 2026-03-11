@@ -67,7 +67,7 @@ interface Columns {
 interface ACP extends Partial<State> {
 	form: RefObject<FormInstance>
 	scrollRef: RefObject<HTMLDivElement>
-	toggle: () => void
+	toggle: (loading?: boolean) => void
 	onAsyncInit?: () => Promise<Partial<TaskInfo> | undefined>
 	onCancel?: () => void
 	getTaskInfo?: () => void

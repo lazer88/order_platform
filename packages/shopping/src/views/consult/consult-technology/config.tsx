@@ -12,6 +12,7 @@ import { IOtherDrawer, IProjectOpen } from "./product-selection/interface";
 import { SetState } from '@shared/deps/ahooks';
 import { IApprovalView } from "./interface";
 import AuthWrapper from "@/components/auth-wrapper";
+import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
 type LocationState = {
     search: any
@@ -22,7 +23,21 @@ type Columns = {
     categoryName?: string
     model?: string
     id: number
-    todoTasks?: any
+    todoTasks?: {
+		id: number
+		taskId: string
+		taskKey: string
+		taskName: string
+		processInstanceId: string
+		assignee: number
+		assigneeName: string
+		formKey: string
+	}[]
+    processInstanceId: string
+    consultType: number
+    statusActionList?: string[]
+    status?: number
+    itemCode?: string
 }
 
 interface OperationsProps {
@@ -31,8 +46,9 @@ interface OperationsProps {
     setOtherDrawer: SetState<IOtherDrawer>
     onReset: () => void
     setApprovalView: SetState<IApprovalView>
+    openSingleEvaluation: (consultTechnologyId?: number | undefined) => void
 }
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_technology_root_org_whitelist_config,consult_adjustment_type`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_project_type,consult_action_type,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_technology_root_org_whitelist_config,consult_adjustment_type,consult_technology_evaluation_status`
 const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
@@ -163,6 +179,17 @@ export const properties: Record<string, Schema> = {
         type: 'string',
         max: 255
     },
+    evaluationStatus: {
+        type: 'number',
+        title: '评价状态',
+        placeholder: '请选择评价状态',
+        hidden: !showEvaluationDom,
+        widget: 'select',
+        props: {
+            allowClear: true,
+            options: dict?.map?.consult_technology_evaluation_status ?? []
+        }
+    }
 }
 
 // 搜索表单
@@ -271,6 +298,7 @@ const linkCheck = (props: OperationsProps) => {
             // detailValue.processInstanceId = "6b42b81c-76fe-11ef-bb59-3e0e681124e0"
             detailValue.status = +record?.status
             detailValue.innerProcessInstanceId = record?.innerProcessInstanceId
+            detailValue.isShowEvaluation = record?.statusActionList?.includes('服务评价')
             setProjectOpen({ open: true, detailValue: detailValue, type: 'see' })
         })
     } else {
@@ -280,13 +308,14 @@ const linkCheck = (props: OperationsProps) => {
             processInstanceId: record?.processInstanceId, 
             innerProcessInstanceId: record?.innerProcessInstanceId, 
             processInstanceIdList: record?.processInstanceIdList,
-            status: +record?.status 
+            status: +record?.status,
+            isShowEvaluation: record?.statusActionList?.includes('服务评价')
         })
     }
 }
 
 const Operations: React.FC<OperationsProps> = props => {
-    const { record, setProjectOpen, setOtherDrawer, onReset, setApprovalView } = props
+    const { record, setProjectOpen, setOtherDrawer, onReset, setApprovalView, openSingleEvaluation } = props
     const navigate = useNavigate()
     // 待接单 已接单 答复中 已驳回 已完结
     const seeList = [124, 130, 165, 23, 90]
@@ -445,6 +474,13 @@ const Operations: React.FC<OperationsProps> = props => {
             onClick: () => {
                 linkDelivery(4)
             }
+        },
+        {
+            title: '服务评价',
+            show: getBtnJurisdiction('/consult/consult-technology/evaluation'),
+            onClick: () => {
+                openSingleEvaluation(record?.id)
+            }
         }
     ].filter(e => e.show && record?.statusActionList?.includes(e.title))
 
@@ -479,12 +515,14 @@ const tabColumns = ({
     setProjectOpen,
     setOtherDrawer,
     onReset,
-    setApprovalView
+    setApprovalView,
+    openSingleEvaluation
 }: {
     setProjectOpen: SetState<IProjectOpen>
     setOtherDrawer: SetState<IOtherDrawer>
     onReset: () => void
     setApprovalView: SetState<IApprovalView>
+    openSingleEvaluation: (consultTechnologyId?: number | undefined) => void
 }) => {
     const tabColumnss: ColumnsType<Columns> = [
         {
@@ -497,11 +535,17 @@ const tabColumns = ({
         {
             title: '操作',
             dataIndex: "oper",
-            width: 340,
+            width: 400,
             fixed: 'left',
             render: (_, record, i) => {
                 return (
-                    <Operations record={record} setProjectOpen={setProjectOpen} setOtherDrawer={setOtherDrawer} onReset={onReset} setApprovalView={setApprovalView}/>
+                    <Operations 
+                        record={record} 
+                        setProjectOpen={setProjectOpen} 
+                        setOtherDrawer={setOtherDrawer} 
+                        onReset={onReset} 
+                        setApprovalView={setApprovalView}
+                        openSingleEvaluation={openSingleEvaluation}/>
                 )
             }
         },
@@ -591,7 +635,7 @@ const tabColumns = ({
 					<Typography.Link
 						onClick={e => {
 							e.stopPropagation()
-							linkCheck({record, setProjectOpen, setOtherDrawer, onReset, setApprovalView})
+							linkCheck({record, setProjectOpen, setOtherDrawer, onReset, setApprovalView, openSingleEvaluation})
 						}}
 					>
 						{text ? text : '/'}
@@ -615,6 +659,15 @@ const tabColumns = ({
             width: 120,
             render: (text) => {
                 return dict?.consult_technology_type?.[text]
+            }
+        },
+        {
+            title: '评价状态',
+            dataIndex: 'evaluationStatus',
+            hidden: !showEvaluationDom,
+            width: 120,
+            render: (text) => {
+                return dict?.consult_technology_evaluation_status?.[text]
             }
         },
         {
@@ -672,6 +725,7 @@ const tabColumns = ({
             title: '预计金额（万）',
             width: 140,
             dataIndex: 'estimatedAmount',
+            align: 'right',
             ellipsis: {
                 showTitle: false
             },

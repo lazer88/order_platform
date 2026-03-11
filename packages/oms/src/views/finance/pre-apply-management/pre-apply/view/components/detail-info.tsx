@@ -10,7 +10,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
-import { downloadFileFromStream, showStringByLength } from '@/utils'
+import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 
 interface props {
     detailState: { [key: string]: any }
@@ -143,7 +143,7 @@ export default (props: props) => {
                                     // })
                                     downloadLargeFilefn(record.specialFileVO)
                                 }}
-                                disable={true} />
+                                disabled={true} />
                         </div> : ''
                     }
                 },
@@ -199,7 +199,7 @@ export default (props: props) => {
                                     // const file = record?.attachmentFileVOList.find((i: any) => i?.id === id)
                                     // downloadLargeFilefn(file)
                                 }}
-                                disable={true}
+                                disabled={true}
                             />
                         </div> : ''
                     }

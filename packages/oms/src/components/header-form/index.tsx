@@ -44,7 +44,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 				}
 			}
 		}),
-		[]
+		[props.schema]
 	)
 	const setInitValues = () => {
 		props.fields?.map(v => {

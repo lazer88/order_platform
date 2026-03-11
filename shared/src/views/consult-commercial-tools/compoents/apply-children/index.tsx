@@ -192,7 +192,8 @@ export default function Index(props: IProps) {
         // 当前节点没有物料内容，则取采购部的覆盖显示
         const materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
         
-        if(taskName === '商技服答复' && !materialItemVOList){
+        // 审批页面才默认添加一条数据
+        if(taskName === '商技服答复' && !materialItemVOList && openType === 'approve'){
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
@@ -434,7 +435,7 @@ export default function Index(props: IProps) {
             } else {
                 onUpdateConfig({
                     footer: (
-                        <Space className={modules['flex-end']}>
+                        <Space className={modules['flex-end']} size={'middle'}>
                             <Button type="primary" ghost onClick={() => props?.setProjectOpen({ open: false })}>
                                 取消
                             </Button>
@@ -484,6 +485,7 @@ export default function Index(props: IProps) {
                     if (!showSJBReplyRender) return null;
 
                     return <ApplyDom
+                        key={value}
                         openType={openType}
                         replyType={replyTypeValue}
                         pricingingform={value ? totalReplyForm?.[value]?.pricingingform : pricingingform}

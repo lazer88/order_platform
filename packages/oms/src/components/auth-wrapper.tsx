@@ -1,5 +1,5 @@
 import React from '@shared/deps/react';
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 
 interface IProps {
     children: JSX.Element

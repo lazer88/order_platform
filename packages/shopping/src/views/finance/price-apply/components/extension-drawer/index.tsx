@@ -698,7 +698,7 @@ const applyDrawer = (props: {
 			<OperateModal
 				{...modalData}
 				submit={goSave}
-				onClose={() => setModalData({ visible: false, operateType: '' })}
+				onClose={() => setModalData({ visible: false, operateType: '', num: undefined })}
 			/>
 		</div>
 	)

@@ -69,6 +69,7 @@ interface FailData {
 	descriptionTitle?: string
 	cancelButtonProps?: { value?: string, show: boolean }
 	okButtonProps?: { value?: string, show: boolean }
+	delButtonProps?: { value?: string, show: boolean }
 	type?: string
 	table?: { [key: string]: string | number }[]
 	tableContent?: JSX.Element

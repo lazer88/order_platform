@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Flex, message, Modal, Space, Steps, Table, Typography } from 'antd'
 import { failColumns, items, request, STATUS, TITLE_NAME } from './config'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import ScrollBar from '@/components/scroll-bar'
 import Template from '@/components/template'
 import { Location, State, FailCommodityColumns, SubmitResult } from './interface'
@@ -233,12 +233,14 @@ const Index: React.FC = () => {
 				current={History?.active}
 				items={items}
 				size={'small'}
-				style={{ maxWidth: 800, margin: '0 auto 32px' }}
+				style={{ maxWidth: 520, margin: '0 auto 32px' }}
 			/>
 			<ScrollBar>{content}</ScrollBar>
 			<Divider size="middle" />
 			<Space size={'middle'} style={{ justifyContent: 'center' }}>
-				<Button onClick={onCancel}>取消</Button>
+				<Button type="primary" ghost onClick={onCancel}>
+					取消
+				</Button>
 				<Template open={active > 0}>
 					<Button type="primary" ghost onClick={prev}>
 						上一步

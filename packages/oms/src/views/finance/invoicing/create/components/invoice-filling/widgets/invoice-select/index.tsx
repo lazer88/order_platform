@@ -8,7 +8,7 @@ import Content from './content'
 import { useMemoizedFn } from 'ahooks'
 import { getInvoiceInfoHander } from '../../util'
 import { getInvoiceInfoById } from '@/api/finance/invoicing'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import { useLocation } from 'react-router-dom'
 import { Location } from '../../../../interface'
 

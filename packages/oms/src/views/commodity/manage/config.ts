@@ -1,4 +1,4 @@
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 
 const options = await getDictInfo(
 	'commodity_status,commodity_data_type,commodity_support_authorization_status,commodity_source,commodity_machine_type,commodity_attribute,commodity_application_dimension,commodity_manual_entry_status',

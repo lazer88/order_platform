@@ -10,7 +10,7 @@ import {
 	getInvoiceInfoHander,
 	getInvoiceReceiveAccountListByChannelOptions
 } from './util'
-import { eventBus } from '@/utils'
+import { eventBus } from '@/utils/common'
 import widgets from './widgets'
 import { getDefaultInvoiceInfoByChannelId } from '@/api/finance/invoicing'
 import { Spin } from 'antd'

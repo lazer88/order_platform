@@ -1,7 +1,7 @@
 import dayjs from '@shared/deps/dayjs'
 import { FormDatasColumns } from '../../../consult/components/form-detail'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../../config'
-import { DictHandler, toPrice } from '@/utils'
+import { DictHandler, toPrice } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, Form, FormInstance, Input, InputNumber, Select, Typography } from '@shared/deps/antd'
 import { TProductColumns } from './interface'
@@ -27,7 +27,7 @@ const applyDataColumns = (user: User) => {
 			value: 'createdTime',
 			label: '申请时间:',
 			span: 8,
-			render: value => (value ? dayjs().format('YYYY-MM-DD HH:mm:ss') : '--')
+			render: value => (value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--')
 		}
 	]
 	return columns
@@ -394,7 +394,7 @@ const getToolColumns = ({
 											(row: { commodityCode: any }, key: number) =>
 												index !== key && row?.commodityCode === value
 										)
-										if (duplicates.length > 0) {
+										if (duplicates.length > 0 && value) {
 											return Promise.reject(new Error('商品编码已存在，不可重复'))
 										}
 										if (value && record.commercialCodeMsg) {
@@ -439,11 +439,8 @@ const getToolColumns = ({
 										)
 										console.log(duplicates, record)
 
-										if (duplicates.length > 0) {
+										if (duplicates.length > 0 && value) {
 											return Promise.reject(new Error('采购编码已存在，不可重复'))
-										}
-										if (duplicates.length == 0) {
-											return Promise.resolve()
 										}
 										if (value && record.purchaseCodeMsg) {
 											return Promise.reject(new Error(record.purchaseCodeMsg))

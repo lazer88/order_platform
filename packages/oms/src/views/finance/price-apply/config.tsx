@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { crossSystem, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, message } from '@shared/deps/antd'
 import { Columns, ColumnsConfig } from './interface'
@@ -101,7 +101,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_status ?? []
+					options: dict?.map?.finance_price_application_status ?? []
 				}
 			},
 			codeAllLike: {
@@ -134,7 +134,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict?.map?.finance_price_application_advance_delivery_application_status
+					options: dict?.map?.finance_price_application_advance_delivery_application_status ?? []
 				}
 			},
 			specialApproval: {
@@ -160,7 +160,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_scene_type ?? []
+					options: dict?.map?.finance_price_application_scene_type ?? []
 				}
 			},
 			applicantNameAllLike: {
@@ -221,7 +221,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict?.map?.finance_price_application_extension_application_status
+					options: dict?.map?.finance_price_application_extension_application_status ?? []
 				}
 			},
 			ownerNameAllLike: {
@@ -258,7 +258,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_extension_application_status ?? []
+					options: dict?.map?.finance_price_application_extension_application_status ?? []
 				}
 			},
 			applicationTime: {
@@ -305,7 +305,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				props: {
 					mode: 'multiple',
 					allowClear: true,
-					options: dict.map.finance_price_application_scene_type ?? []
+					options: dict?.map?.finance_price_application_scene_type ?? []
 				}
 			},
 			applicantNameAllLike: {
@@ -332,7 +332,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_extension_application_status ?? []
+					options: dict?.map?.finance_price_application_extension_application_status ?? []
 				}
 			},
 			estimateStatusList: {
@@ -388,7 +388,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_scene_type ?? []
+					options: dict?.map?.finance_price_application_scene_type ?? []
 				}
 			},
 			priceApplicationApplicantNameAllLike: {
@@ -410,7 +410,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict.map.finance_price_application_status ?? []
+					options: dict?.map?.finance_price_application_status ?? []
 				}
 			},
 			codeAllLike: {
@@ -443,7 +443,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict?.map?.finance_price_application_advance_delivery_application_status
+					options: dict?.map?.finance_price_application_advance_delivery_application_status ?? []
 				}
 			},
 			specialApproval: {
@@ -517,7 +517,7 @@ const properties: (tabs: string) => Schema = tabs => {
 					maxTagCount: 'responsive',
 					optionFilterProp: 'label',
 					allowClear: true,
-					options: dict?.map?.finance_price_application_extension_application_status
+					options: dict?.map?.finance_price_application_extension_application_status ?? []
 				}
 			},
 			ownerNameAllLike: {
@@ -575,7 +575,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number, record) => (
 					<div>
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_status[text]}
+							{dict?.finance_price_application_status?.[text ?? '']}
 						</span>
 						{text == 22 ? (
 							<div style={{ fontSize: '12px', color: '#666666' }}>
@@ -589,7 +589,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '产品线',
 				width: 100,
 				dataIndex: 'productLineValue',
-				render: (text: number, record) => dict?.commodity_product_line_value[text]
+				render: (text: number, record) => dict?.commodity_product_line_value?.[text ?? '']
 			},
 			{
 				title: <span>价格单号</span>,
@@ -640,7 +640,7 @@ const columns = (config: ColumnsConfig) => {
 						{record.extensionApplicationStatus ? (
 							<div>
 								<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-									{dict?.finance_price_application_extension_application_status[text]}
+									{dict?.finance_price_application_extension_application_status?.[text ?? '']}
 								</div>
 								<div style={{ color: '#666666', fontSize: '12px' }}>
 									{`(已申请: ${record.extendTimes ?? 0}次)`}
@@ -688,7 +688,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number) =>
 					text ? (
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_advance_delivery_application_status?.[text] ?? ''}
+							{dict?.finance_price_application_advance_delivery_application_status?.[text ?? ''] ?? ''}
 						</span>
 					) : (
 						'--'
@@ -704,7 +704,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '场景类型',
 				width: 110,
 				dataIndex: 'sceneType',
-				render: (text: number) => dict?.finance_price_application_scene_type[text]
+				render: (text: number) => dict?.finance_price_application_scene_type?.[text ?? '']
 			},
 			{
 				title: '项目编号',
@@ -799,7 +799,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number, record) => (
 					<div>
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_extension_application_status[text]}
+							{dict?.finance_price_application_extension_application_status?.[text ?? '']}
 						</span>
 						{text == 22 ? (
 							<div style={{ fontSize: '12px', color: '#666666' }}>
@@ -815,7 +815,7 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'extensionMode',
 				render: (text: string) =>
 					text
-						? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS
+						? dict?.finance_price_application_extension_application_extension_mode?.[text ?? ''] ?? EX_MODE.DAYS
 						: EX_MODE.DAYS
 			},
 			{
@@ -824,7 +824,7 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'extensionMode',
 				render: (text: string, record: any) => {
 					const extensionModeval = text
-						? dict?.finance_price_application_extension_application_extension_mode[text] ?? EX_MODE.DAYS
+						? dict?.finance_price_application_extension_application_extension_mode?.[text ?? ''] ?? EX_MODE.DAYS
 						: EX_MODE.DAYS
 					if (extensionModeval === EX_MODE.DAYS) {
 						return `延期${record.extensionDays ?? 60}天`
@@ -850,46 +850,58 @@ const columns = (config: ColumnsConfig) => {
 				dataIndex: 'consultInfo',
 				render: (text: string, record: any) => {
 					//  项目价 & 二类商品 => --
-					if (![2, 5].includes(record?.sceneType ?? 0)) {
-						return '--'
-					} else if (record?.supplementaryContractOption == 1 && record.contractName) {
-						// 关联合同
-						return (
+					const { supplementaryContractOption, contractFileVO = {}, contractId, contractName, contractOption } = record ?? {}
+
+					// 创建InlineUpload组件的公共配置
+					const renderInlineUpload = (label: string) => {
+						return Object.keys(contractFileVO ?? {})?.length ? (
 							<div style={{ display: 'flex' }}>
-								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
-									关联合同:
-								</span>
-								<Typography.Link
-									onClick={async () => {
-										try {
-											const systemToken = await getSystemToken(2);
-											crossSystem('crm', systemToken.data, {
-												path: '/contract/contract-manage/contract-detail',
-												options: { state: { id: record.contractId ?? 0 } }
-											})
-										} catch (error) {
-											message.error('跳转失败，请稍后重试');
-										}
-									}
-									}
-								>
-									{showStringByLength(record.contractName, 12)}
-								</Typography.Link>
+								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
+								<ShowLineUpload value={contractFileVO} width={200} len={8}></ShowLineUpload>
 							</div>
+						) : (
+							'--'
 						)
-					} else if (record?.supplementaryContractOption == 2 && record.contractFileVO) {
-						return (
-							<div style={{ display: 'flex' }}>
-								<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>
-									合同文件:{' '}
-								</span>
-								<ShowLineUpload value={record.contractFileVO} width={200} len={8}></ShowLineUpload>
-							</div>
-						)
-					} else if (record?.supplementaryContractOption == 3) {
-						return <div style={{ color: '#9D9D9D', fontWeight: 'bold' }}>{'已有合同'}</div>
-					} else {
-						return '--'
+					}
+
+					// 渲染合同名称
+					const renderContractName = (label: string) => (
+						<div>
+							<span style={{ color: '#9D9D9D', fontWeight: 'bold', marginRight: '4px' }}>{label}</span>
+							<Typography.Link
+								onClick={async () => {
+									try {
+										const systemToken = await getSystemToken(2);
+										crossSystem('crm', systemToken.data, {
+											path: '/contract/sign/contract-detail',
+											options: { state: { id: record.contractId ?? 0 } }
+										})
+									} catch (error) {
+										message.error('跳转失败，请稍后重试');
+									}
+								}
+								}
+							>
+								<span> {showStringByLength(contractName ?? '', 12)}</span>
+							</Typography.Link>
+						</div>
+					)
+
+					// 根据不同的选项返回不同的渲染结果
+					switch (supplementaryContractOption) {
+						case 3:
+							if (contractOption === 1) {
+								return renderContractName('已有合同: ')
+							} else if (contractOption === 2) {
+								return renderInlineUpload('已有合同: ')
+							}
+							return '--'
+						case 1:
+							return renderContractName('关联合同: ')
+						case 2:
+							return renderInlineUpload('合同文件: ')
+						default:
+							return '--'
 					}
 				}
 			},
@@ -972,7 +984,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '场景类型',
 				width: 110,
 				dataIndex: 'sceneType',
-				render: (text: number) => dict?.finance_price_application_scene_type[text]
+				render: (text: number) => dict?.finance_price_application_scene_type?.[text ?? '']
 			},
 			{
 				title: '价格申请方',
@@ -1026,7 +1038,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number, record) => (
 					<div>
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_advance_delivery_application_status[text]}
+							{dict?.finance_price_application_advance_delivery_application_status?.[text ?? '']}
 						</span>
 						{text == 22 ? (
 							<div style={{ fontSize: '12px', color: '#666666' }}>
@@ -1043,7 +1055,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number, record) => (
 					<div>
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{text ? dict?.finance_price_application_status[text] : '--'}
+							{text ? dict?.finance_price_application_status?.[text ?? ''] : '--'}
 						</span>
 					</div>
 				)
@@ -1115,7 +1127,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '场景类型',
 				width: 110,
 				dataIndex: 'sceneType',
-				render: (text: number) => dict?.finance_price_application_scene_type[text]
+				render: (text: number) => dict?.finance_price_application_scene_type?.[text ?? '']
 			},
 			{
 				title: '价格申请方',
@@ -1147,7 +1159,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number, record) => (
 					<div>
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_status[text]}
+							{dict?.finance_price_application_status?.[text ?? ''] ?? ''}
 						</span>
 						{text == 22 ? (
 							<div style={{ fontSize: '12px', color: '#666666' }}>
@@ -1161,7 +1173,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '产品线',
 				width: 100,
 				dataIndex: 'productLineValue',
-				render: (text: number, record) => dict?.commodity_product_line_value[text]
+				render: (text: number, record) => dict?.commodity_product_line_value?.[text ?? ''] ?? ''
 			},
 			{
 				title: <span>价格单号</span>,
@@ -1212,7 +1224,7 @@ const columns = (config: ColumnsConfig) => {
 						{record.extensionApplicationStatus ? (
 							<div>
 								<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-									{dict?.finance_price_application_extension_application_status[text]}
+									{dict?.finance_price_application_extension_application_status?.[text ?? ''] ?? ''}
 								</div>
 								<div style={{ color: '#666666', fontSize: '12px' }}>
 									{`(已申请: ${record.extendTimes ?? 0}次)`}
@@ -1260,7 +1272,7 @@ const columns = (config: ColumnsConfig) => {
 				render: (text: number) =>
 					text ? (
 						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict?.finance_price_application_advance_delivery_application_status?.[text] ?? ''}
+							{dict?.finance_price_application_advance_delivery_application_status?.[text ?? ''] ?? ''}
 						</span>
 					) : (
 						'--'
@@ -1276,7 +1288,7 @@ const columns = (config: ColumnsConfig) => {
 				title: '场景类型',
 				width: 110,
 				dataIndex: 'sceneType',
-				render: (text: number) => dict?.finance_price_application_scene_type[text]
+				render: (text: number) => dict?.finance_price_application_scene_type?.[text ?? ''] ?? ''
 			},
 			{
 				title: '项目编号',

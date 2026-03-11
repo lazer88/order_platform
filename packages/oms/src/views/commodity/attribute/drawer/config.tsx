@@ -1,7 +1,7 @@
 import { setAttribute, updateAttribute } from '@/api/commodity/attribute'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { AxiosResponse } from 'axios'
 import { RefObject } from '@shared/deps/react'
 import { dict } from '../config'

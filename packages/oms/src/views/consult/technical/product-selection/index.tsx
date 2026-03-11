@@ -12,7 +12,7 @@ import ReceivePeople from './compoments/receive-people'
 import { listOrgUserTree } from '@/api/approval'
 import store from '@/store'
 // import { buildResultTree, findPaths } from "./config";
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { Columns, CONSULT_TECHNICAL_PERMISSION } from '../config'
 // import { listHandle, ListProps } from '@/views/consult/consult-order/futures/detail/config'
@@ -53,9 +53,9 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
 		try {
 			let res: any
 			if (assign) {
-				res = await assignReceiverOrder({ assignTechnologyId: projectOpen?.detailId?.id, assignUserId: assign })
+				res = await assignReceiverOrder({ assignId: projectOpen?.detailId?.id, assignUserId: assign })
 			} else {
-				res = await receiveOrder({ technologyIdList: [projectOpen?.detailId?.id] })
+				res = await receiveOrder({ idList: [projectOpen?.detailId?.id] })
 			}
 			setLoading.off()
 			// console.log(res.data.failConsultList)

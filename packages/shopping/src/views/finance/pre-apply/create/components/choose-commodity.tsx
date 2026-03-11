@@ -4,16 +4,16 @@ import { deepCopy } from "@/utils/common"
 import { lodashToFixed, ModalTypeEnum } from "@/views/finance/price-apply/components/const"
 import { MinusSquareOutlined, PlusSquareOutlined } from "@ant-design/icons"
 import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
-import { Button, Checkbox, CheckboxChangeEvent, Modal, Space, Table, TableColumnsType } from "@shared/deps/antd"
+import { Button, Checkbox, CheckboxChangeEvent, Modal, Space, Table, TableColumnsType, TableRowSelection } from "@shared/deps/antd"
 import { useContext, useEffect, useRef, useState, useMemo } from "@shared/deps/react"
 import OverLine from "@shared/src/components/overLine"
 import { useLocation } from "react-router-dom"
 import { MainContext } from '@/components/layouts'
-import { getConsultCommodity, mallCommoditySearch } from "@/api/finance/pre-apply"
+import { getConsultCommodity, getProductLineCategoryTree, mallCommoditySearch } from "@/api/finance/pre-apply"
 import { StoreState } from "@/store"
 import { useSelector } from "react-redux"
 
-interface commodityType {
+interface Commodity {
     applicationDimension: number
     attribute: number
     businessClassification: number
@@ -26,6 +26,7 @@ interface commodityType {
     isCustomization: number
     specificationList: specificationListType[]
     standardPrice: string
+    key: any
     unit: string
 }
 interface specificationListType {
@@ -39,21 +40,270 @@ interface specificationListType {
     standardPrice: string
     disabledLine?: boolean
 }
-export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type, disabledLine }: any) => {
+// 类型定义
+interface PropertyItem {
+  propertyName: string;
+  propertyValue: string;
+}
+
+interface Specification {
+  productionCodeId: number;
+  displayName: string;
+  productionCode: string;
+  standardPrice: number | null;
+  propertyList: PropertyItem[];
+}
+interface CheckedData {
+  // 没有规格列表的商品
+  commodities: Commodity[];
+  // 有规格列表的商品，以规格形式存储
+  specifications: Array<Commodity & Specification>;
+}
+// 禁用的数据类型
+interface DisabledData {
+  // 禁用的无规格商品
+  disabledCommodities: number[];
+  // 禁用的规格
+  disabledSpecifications: number[];
+}
+// 勾选状态管理 Hook
+const useSelectionManager = (data: Commodity[], initialDisabledData?: DisabledData) => {
+  const [selectedParentKeys, setSelectedParentKeys] = useState<number[]>([]);
+  const [selectedSpecKeys, setSelectedSpecKeys] = useState<number[]>([]);
+    const [expandedRowKeys, setExpandedRowKeys] = useState<number[]>([]);
+    const [disabledParentKeys, setDisabledParentKeys] = useState<number[]>([]);
+  const [disabledSpecKeys, setDisabledSpecKeys] = useState<number[]>([]);
+      useEffect(() => {
+    if (initialDisabledData) {
+        const { disabledCommodities, disabledSpecifications } = initialDisabledData;
+        setDisabledParentKeys(disabledCommodities)
+        setDisabledSpecKeys(disabledSpecifications)
+      // 自动选中已禁用的数据
+    }
+  }, [initialDisabledData]);
+
+  // 获取有规格列表的商品ID
+  const specParentIds = useMemo(() => {
+    return data
+      .filter(item => item.specificationList && item.specificationList.length > 0)
+      .map(item => item.key);
+  }, [data]);
+
+  // 获取无规格列表的商品ID
+  const nonSpecParentIds = useMemo(() => {
+    return data
+      .filter(item => !item.specificationList || item.specificationList.length === 0)
+      .map(item => item.key);
+  }, [data]);
+    // 检查是否已禁用
+  const isParentDisabled = (key: number) => disabledParentKeys.includes(key);
+  const isSpecDisabled = (id: number) => disabledSpecKeys.includes(id);
+
+  // 处理父级商品的勾选
+  const handleParentSelect = (record: Commodity, checked: boolean) => {
+    const hasSpecs = record.specificationList && record.specificationList.length > 0;
+    
+    if (hasSpecs) {
+      // 有规格的商品
+      const specIds = record.specificationList!.map(spec => spec.productionCodeId);
+      
+      if (checked) {
+        // 勾选父级，自动勾选所有规格
+        setSelectedSpecKeys(prev => {
+          const otherSpecs = prev.filter(id => !specIds.includes(id));
+          return [...otherSpecs, ...specIds];
+        });
+        setSelectedParentKeys(prev => [...prev, record.key]);
+      } else {
+        // 取消勾选父级，取消勾选所有规格
+        setSelectedSpecKeys(prev => prev.filter(id => !specIds.includes(id)));
+        setSelectedParentKeys(prev => prev.filter(key => key !== record.key));
+      }
+    } else {
+      // 无规格的商品
+      if (checked) {
+        setSelectedParentKeys(prev => [...prev, record.key]);
+      } else {
+        setSelectedParentKeys(prev => prev.filter(key => key !== record.key));
+      }
+    }
+  };
+
+  // 处理全选/全不选
+  const handleSelectAll = (selected: boolean, selectedRows: Commodity[], changeRows: Commodity[]) => {
+    if (selected) {
+      // 全选
+      const allParentKeys = data.map(item => item.key);
+      const allSpecKeys = data.reduce<number[]>((acc, item) => {
+        if (item.specificationList) {
+          return [...acc, ...item.specificationList.map(spec => spec.productionCodeId)];
+        }
+        return acc;
+      }, []);
+      
+      setSelectedParentKeys(allParentKeys);
+      setSelectedSpecKeys(allSpecKeys);
+    } else {
+      // 全不选
+      setSelectedParentKeys([]);
+      setSelectedSpecKeys([]);
+    }
+  };
+
+  // 父级表格的勾选状态计算
+  const parentSelection = {
+    selectedRowKeys: selectedParentKeys,
+      onSelectAll: handleSelectAll,
+    onSelect: handleParentSelect,
+    getCheckboxProps: (record: Commodity) => {
+      const hasSpecs = record.specificationList && record.specificationList.length > 0;
+      
+      if (hasSpecs) {
+        const specIds = record.specificationList!.map(spec => spec.productionCodeId);
+        const allSpecsSelected = specIds.every(id => selectedSpecKeys.includes(id));
+        const someSpecsSelected = specIds.some(id => selectedSpecKeys.includes(id)) && !allSpecsSelected;
+        
+        return {
+          indeterminate: someSpecsSelected,
+            checked: allSpecsSelected,
+         disabled: isParentDisabled(record.key)
+        };
+      }
+      
+      return {
+        indeterminate: false,
+          checked: selectedParentKeys.includes(record.key),
+         disabled: isParentDisabled(record.key)
+      };
+    }
+  };
+
+  // 子表格（规格列表）的勾选状态计算
+  const getChildSelection: any = (parentRecord: Commodity) => {
+    if (!parentRecord.specificationList) return null;
+    
+    const specIds = parentRecord.specificationList.map(spec => spec.productionCodeId);
+    const selectedSpecIds = selectedSpecKeys.filter(id => specIds.includes(id));
+    
+    return {
+      selectedRowKeys: selectedSpecIds,
+      onChange: (selectedKeys: React.Key[]) => {
+        const keys = selectedKeys as number[];
+        
+        // 更新规格选中状态
+        setSelectedSpecKeys(prev => {
+          const otherSpecs = prev.filter(id => !specIds.includes(id));
+          return [...otherSpecs, ...keys];
+        });
+        
+        // 更新父级选中状态
+        const allSelected = keys.length === specIds.length;
+        if (allSelected && !selectedParentKeys.includes(parentRecord.key)) {
+          setSelectedParentKeys(prev => [...prev, parentRecord.key]);
+        } else if (!allSelected && selectedParentKeys.includes(parentRecord.key)) {
+          setSelectedParentKeys(prev => prev.filter(key => key !== parentRecord.key));
+        }
+        },
+       getCheckboxProps: (spec: Specification) => ({
+        disabled: isSpecDisabled(spec.productionCodeId)
+      })
+    };
+  };
+
+  // 监听规格选中状态变化，更新对应的父级选中状态
+  useEffect(() => {
+    // 对于有规格的父级，检查其规格是否全部选中
+    specParentIds.forEach(parentId => {
+      const parentItem = data.find(item => item.key === parentId);
+      if (!parentItem?.specificationList) return;
+      
+      const specIds = parentItem.specificationList.map(spec => spec.productionCodeId);
+      const allSpecsSelected = specIds.every(id => selectedSpecKeys.includes(id));
+      
+      if (allSpecsSelected && !selectedParentKeys.includes(parentId)) {
+        // 如果所有规格都选中，但父级未选中，则选中父级
+        setSelectedParentKeys(prev => [...prev, parentId]);
+      } else if (!allSpecsSelected && selectedParentKeys.includes(parentId)) {
+        // 如果不是所有规格都选中，但父级已选中，则取消选中父级
+        setSelectedParentKeys(prev => prev.filter(key => key !== parentId));
+      }
+    });
+  }, [selectedSpecKeys, specParentIds, data]);
+
+  // 获取最终提交的数据
+  const getCheckedData = (): CheckedData => {
+    const result: CheckedData = {
+      commodities: [],
+      specifications: []
+    };
+
+    data.forEach(item => {
+      if (item.specificationList && item.specificationList.length > 0) {
+        // 有规格列表的商品
+        const selectedSpecs = item.specificationList.filter(spec => 
+          selectedSpecKeys.includes(spec.productionCodeId)
+        );
+        
+        selectedSpecs.forEach(spec => {
+          const { specificationList, ...commodityWithoutSpecs } = item;
+          result.specifications.push({
+            ...commodityWithoutSpecs,
+            ...spec
+          } as any);
+        });
+      } else {
+        // 没有规格列表的商品
+        if (selectedParentKeys.includes(item.key)) {
+          result.commodities.push(item);
+        }
+      }
+    });
+
+    return result;
+  };
+
+  // 获取所有选中的数据（合并格式）
+  const getAllCheckedData = () => {
+    const { commodities, specifications } = getCheckedData();
+    return [...commodities, ...specifications];
+  };
+
+  // 展开/收起行
+  const handleExpand = (expanded: boolean, record: Commodity) => {
+    if (expanded) {
+      setExpandedRowKeys(prev => [...prev, record.key]);
+    } else {
+      setExpandedRowKeys(prev => prev.filter(key => key !== record.key));
+    }
+  };
+
+  return {
+    parentSelection,
+    getChildSelection,
+    getCheckedData,
+    getAllCheckedData,
+    expandedRowKeys,
+    handleExpand,
+    selectedSpecKeys,
+    selectedParentKeys,
+    handleParentSelect
+  };
+};
+export default (({ dict, open, close, onSubmit, productLineValue, projectId, value, type, disabledLine, sceneType }: any) => {
     const { state } = useLocation()
     const { user } = useSelector((store: StoreState) => store.counter)
     const formRef = useRef<FormInstance>(null)
     const [categoryOptions, setCategoryOptions] = useState()
     const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
     const [expandedRows, setExpandedRows] = useState<number[]>([])
-    const [selectedRows, setSelectedRows] = useState<commodityType[]>([])
+    const [selectedRows, setSelectedRows] = useState<Commodity[]>([])
     const [selectedRowExpendKeys, setSelectedRowExpendKeys] = useState<Record<number, React.Key[]>>({})
     const [selectedRowKeyOptions, setSelectedRowKeyOptions] = useState<Record<number, { indeterminate: boolean, checked: boolean }>>({})
     const [allList, setAllList] = useState<{ [key: string]: any }>({})
     const { scrollSize } = useContext(MainContext)
     const [productTypeList, setProductTypeList] = useState([])
 
-    const expandedRowRender = useMemoizedFn((myprops: commodityType, selectedRows, setSelectedRows) => {
+    const expandedRowRender = useMemoizedFn((myprops: Commodity, selectedRows, setSelectedRows) => {
         const columns: TableColumnsType<specificationListType> = [
             {
                 title: '商品规格',
@@ -79,7 +329,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         ]
         return <div >
             <Table
-                rowSelection={rowSelections(myprops)}
+                rowSelection={getChildSelection(myprops)}
                 columns={columns}
                 rowKey={'productionCodeId'}
                 dataSource={myprops?.specificationList ?? []}
@@ -87,7 +337,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         </div>
     })
     const [tableData, setTableData] = useSetState<{
-        data: commodityType[]
+        data: Commodity[]
         loading: boolean
         total: number
         page: number
@@ -101,53 +351,38 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         size: 10,
         param: {}
     })
-    const rowSelections = useMemoizedFn((myprops: commodityType) => {
-        return {
-            selectedRowKeys: selectedRowExpendKeys[myprops.commodityId],
-            getCheckboxProps: (record: any) => ({
-                disabled: disabledIds?.specs?.includes(record.productionCodeId),
-            }),
-            onChange: (selectedRowKeys: React.Key[], selectedChildRows: any[]) => {
-                setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [myprops.commodityId]: selectedRowKeys })
-                if (myprops.specificationList.length == selectedChildRows?.length) {
-                    // 全选规格
-                    setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: true } })
-                    setSelectedRowKey([...selectedRowKey, myprops.commodityId])
-                } else if (selectedChildRows?.length == 0) {
-                    setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: false, checked: false } })
-                    setSelectedRowKey(selectedRowKey.filter((i) => i !== myprops.commodityId))
-                } else {
-                    if (!selectedRows || !selectedRows?.some(i => i.commodityId !== myprops.commodityId)) {
-                        console.log('----')
-                        setSelectedRows([...selectedRows, myprops])
-                    } 
-                    setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [myprops.commodityId]: { indeterminate: true, checked: false } })
-                }
-            },
-            hideSelectAll: true
-        }
-    })
-    const disabledIds = useMemo(() => {
-        const disabledIds: { list: number[]; specs: number[] } = {
-            list: [], // 存储 commodityId
-            specs: [] // 存储 productionCodeId
+        const disabledIds = useMemo(() => {
+            const disabledIds: { disabledCommodities: number[]; disabledSpecifications: number[] } = {
+             disabledCommodities:[],
+                // 禁用的规格
+                disabledSpecifications:[],
         };
         function addToDisabledIds(item: any) {
             if (!item) return;
 
             // 添加 commodityId 到 list（去重）
-            if (item.commodityId && !disabledIds.list.includes(item.commodityId)) {
-                disabledIds.list.push(item.commodityId);
+            if (item.commodityId && !disabledIds.disabledCommodities.includes(item.commodityId)) {
+                disabledIds.disabledCommodities.push(item.consultId?`${item.commodityId}+${item.consultId}`:item.commodityId);
             }
 
             // 添加 productionCodeId 到 specs（如果存在）
-            if (item.productionCodeId && !disabledIds.specs.includes(item.productionCodeId)) {
-                disabledIds.specs.push(item.productionCodeId);
+            if (item.productionCodeId && !disabledIds.disabledSpecifications.includes(item.productionCodeId)) {
+                disabledIds.disabledSpecifications.push(item.productionCodeId);
             }
         }
         value?.forEach((item: any) => addToDisabledIds(item))
         return disabledIds
     }, [value])
+
+          const {
+    parentSelection,
+    getChildSelection,
+    getCheckedData,
+    getAllCheckedData,
+    expandedRowKeys,
+    handleExpand
+  } = useSelectionManager(tableData.data, disabledIds);
+
 
     const handleExpandedRowsChange = useMemoizedFn((id: number, num: number) => {
         let list: number[] = deepCopy(expandedRows)
@@ -178,6 +413,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     commodityModelFuzzy: '',
                     commodityCodeFuzzy: ''
                 })
+                
             }
             setSelectedRowKey([])
             getPageCommoditiesForUniversal({ productLineValue: value }, 1, 10)
@@ -185,33 +421,9 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
             cleanSelectKey()
         }
     }
-    const rowSelection = {
-        selectedRowKeys: selectedRowKey,
-        preserveSelectedRowKeys: true,
-        onChange: (selectedRowKeys: React.Key[], newSelectedRows: commodityType[]) => {
-            setSelectedRowKey(selectedRowKeys)
-            setSelectedRows(Array.from(new Set([...selectedRows,...newSelectedRows])))
-        },
-        getCheckboxProps: (record: commodityType) => ({
-            disabled: disabledIds?.list?.includes(record.commodityId),
-            indeterminate: selectedRowKeyOptions?.[record.commodityId]?.indeterminate,
-            selectedRowKeys: selectedRowKeyOptions?.[record.commodityId]?.checked
-        }),
-        onSelect: (record: commodityType, selected: boolean) => {
-            setSelectedRowKeyOptions({ ...selectedRowKeyOptions, [record.commodityId]: { indeterminate: false, checked: selected } })
-            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, [record.commodityId]: selected ? record.specificationList?.map(o => o.productionCodeId) ?? [] : [] })
-        },
-        onSelectAll: (selected: boolean, selectedRows: commodityType[], changeRows: commodityType[]) => {
-            const expendKeyList: any = {}
-            changeRows?.forEach((i) => {
-                expendKeyList[i.commodityId] = selected ? i.specificationList?.map(o => o.productionCodeId) : []
-            })
-            // console.log(expendKeyList)
-            setSelectedRowExpendKeys({ ...selectedRowExpendKeys, ...expendKeyList })
-        }
-    }
+
     const _getDeliveryCategoryTree = useMemoizedFn(async (productType: string) => {
-        await getProductLineDeliveryCategoryTree(productType).then(({ data }) => {
+        await getProductLineCategoryTree({ productLineValue: productType }).then(({ data }) => {
             setCategoryOptions(data)
         })
     })
@@ -236,7 +448,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         const list: any = {}
         setTableData({
             loading: false,
-            data: data.records,
+            data: data.records.map((o: any) => ({...o,key: o.consultId?`${o.commodityId}+${o.consultId}`: o.commodityId})),
             total: data.total,
             page: page,
             size: size,
@@ -320,7 +532,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         {
             title: <div style={{ marginLeft: '45px' }}>序号</div>,
             ailgn: 'end',
-            width: '100px',
+            width: '130px',
             render: (text: string, record: any, index: number) => <div>
                 {record.specificationList?.length > 0 ?
                     record.expand ? (
@@ -342,11 +554,11 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 title: '状态',
                 width: 120,
                 dataIndex: 'consultStatus',
-                render: (_: number) => dict?.consult_order_delivery_status?.[_]
+                render: (_: number) =><span style={{color: '#45AF2E',fontWeight: 600}}>{ dict?.consult_order_delivery_status?.[_] }</span> 
             }
         ]:[
         { title: '商品类目', dataIndex: 'categoryPathName', width: '300px', render: (text: string, record: any) => text ? text : '--' }],
-        { title: '商品型号', dataIndex: 'commodityModel', width: '150px', render: (text: string) => text ? text : '--' },
+        { title: '商品型号', dataIndex: 'commodityModel', width: '200px', render: (text: string) => text ? text : '--' },
         { title: '商品编码', dataIndex: 'commodityCode', width: '150px', render: (text: string, record: any) => text ? text : '--' },
         {
             title: '是否标品',
@@ -367,12 +579,14 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 columns={columns}
                 dataSource={tableData.data}
                 loading={tableData.loading}
-                rowKey="commodityId"
-                rowSelection={rowSelection}
+                rowKey="key"
+                rowSelection={parentSelection}
                 expandable={{
+                    // childrenColumnName: 'specificationList',
+                    // expandedRowKeys: expandedRows,
                     expandedRowKeys: expandedRows,
-                    expandedRowRender,
-                    showExpandColumn: false
+					expandedRowRender,
+					showExpandColumn: false
                 }}
                 scroll={{ y: (scrollSize?.height ?? 0) - 448 }}
                 pagination={{
@@ -457,7 +671,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                         children: 'children'
                     },
                     options: categoryOptions,
-                    showSearch: true,
+                    showSearch: {limit: 10000},
                     showCheckedStrategy: 'SHOW_CHILD',
                     maxTagCount: 1
                 }
@@ -497,42 +711,19 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
         }
     }
     const runAsync = () => {
-        const list: commodityType[] = selectedRows.map((i, index) => {
-            return {
-                ...i,
-                id: i?.commodityId,
-                productLineValue: formRef.current?.getValues()['productLineValue'],
-                specificationList: i.specificationList?.filter(o => selectedRowExpendKeys[i.commodityId].includes(o.productionCodeId))
-            }
-        })
-        const result = list.reduce((acc: commodityType[], item) => {
-            // 如果 specificationList 有值
-            if (item.specificationList && item.specificationList.length > 0) {
-                // 为每个规格生成新的对象
-                item.specificationList.forEach(spec => {
-                    // 创建新对象，保留原始属性（排除specificationList）
-                    const { ...rest } = item;
-                    const newObj = {
-                        ...rest,
-                        // 将规格的属性添加到新对象中
-                        ...spec,
-                        // 明确设置 productionCodeId 为主键属性
-                        productionCodeId: spec.productionCodeId
-                    };
-                    acc.push(newObj);
-                });
-            } else {
-                // specificationList 没有值，保留原对象
-                acc.push(item);
-            }
-            return acc;
-        }, []);
-        onSubmit(result.map((i: any) => ({
+        const checkedData = getAllCheckedData();
+        console.log('提交数据:', checkedData);
+        onSubmit(checkedData.map((i: any) => ({
             ...i,
-            commoditySource: type =='consult'? 2:1,
+            commoditySource: type == 'consult' ? 2 : 1,
+            productLineValue: formRef?.current?.getValues().productLineValue,
             key: `${i.commodityId}+${i.productionCodeId || ''}`,
         })))
+        
     }
+    const countArraylength = useMemo(() => {
+        return Array.from(new Set(getAllCheckedData()?.map(i => i.commodityId))).length
+    }, [getAllCheckedData()])
     const Footer = useMemoizedFn(() => (
         <div
             style={{
@@ -541,14 +732,14 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                 alignItems: 'center'
             }}
         >
-            <span>已选择{selectedRowKey.length}项</span>
+            <span>已选择 {countArraylength} 项</span>
             <Space size={16}>
                 <Button type="primary" ghost onClick={() => close()}>
                     取消
                 </Button>
                 <Button
                     type="primary"
-                    disabled={selectedRows.length ? false : true}
+                    disabled={countArraylength != 0 ? false : true}
                     onClick={() => {
                         runAsync()
                     }}
@@ -571,7 +762,7 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
                     // className={modules.content}
                     style={{ width: '100%' }}
                     ref={formRef}
-                    colon={true}
+                    colon={false}
                     schema={formList}
                     watch={watch}
                     widgets={{ FormFooter, FormTable }}

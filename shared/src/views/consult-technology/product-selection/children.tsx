@@ -49,6 +49,8 @@ import { oldSubmit } from './submit-config'
 import { applyDomV2Submit, binaryValueToArray } from './submit-config-v2'
 import TransferModal, { ModuleProps } from '../other-technology/detail/components/transfer-modal'
 import ApplyDetailInfo from '@shared/src/views/consult-commercial-tools/compoents/apply-detail-info'
+import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { showEvaluationDom } from '../config'
 
 interface Item {
 	key: string
@@ -619,6 +621,41 @@ export default function Index(props: IProps) {
 		}
 	}, [onUpdateConfig, btnLoading, allowTransfer])
 
+	const form = useRef<FormInstance>(null)
+
+	const evaluationDom = useMemo(() => {
+        // 有评价按钮，或者已评价
+        const isShow = technologyItem?.evaluationStatus === 2
+        if (isShow) {
+            const value = technologyItem
+
+            setTimeout(() => {
+                form?.current?.setValues({
+                    replyTimeliness: value?.replyTimeliness,
+                    technicianAttitude: value?.technicianAttitude,
+                    meetProjectRequirement: value?.meetProjectRequirement,
+                    unsatisfiedReason: value?.unsatisfiedReason,
+                })
+            }, 500);
+        }
+        return <>
+            {
+                isShow && <div className="mt-64">
+                    <TitleBar
+                        label={'服务评价'}>
+                    </TitleBar>
+                    <FormRender
+						colon
+                        readOnly={true}
+                        ref={form}
+                        schema={rateSchema(true)}
+                        widgets={{ rateReadOnly, rateText }}
+                    ></FormRender>
+                </div>
+            }
+        </>
+    }, [technologyItem])
+
 	return (
 		<div className={modules['right']}>
 			<ApplyDetailInfo
@@ -701,6 +738,9 @@ export default function Index(props: IProps) {
 									commodityPageForConsultOrderV2={commodityPageForConsultOrderV2}
 									commodityPageForConsultOrderV3={commodityPageForConsultOrderV3}
 									onVariablesMapChange={onVariablesMapChange}
+									// 答复方式控制显示
+									replyMethodOpen={replyMethodOpen}
+									setReplyMethodOpen={setReplyMethodOpen}
 								></ApplyDom>
 							)}
 
@@ -796,6 +836,7 @@ export default function Index(props: IProps) {
 					</>
 				)}
 			</div>
+			{showEvaluationDom && evaluationDom}
 			<TransferModal
 				width={600}
 				{...transferModal}

@@ -1,0 +1,56 @@
+.modal {
+	:global {
+		.ant-modal-body {
+			display: flex;
+			flex-direction: column;
+			max-height: calc(100vh - 103px);
+			:local {
+				.wrapper {
+					flex-grow: 1;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					gap: $spacing-lg;
+					min-height: 0;
+					.scroll {
+						width: 100%;
+						flex-grow: 1;
+						min-height: 0;
+						overflow: auto;
+						.title {
+							text-align: center;
+							font-weight: bold;
+							font-size: 20px;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
+						}
+						img {
+							max-width: 100%;
+						}
+					}
+					.view {
+						flex-shrink: 0;
+					}
+				}
+				.actions {
+					display: flex;
+					justify-content: space-between;
+					gap: $spacing-lg;
+					.change {
+						display: flex;
+						flex-direction: column;
+						gap: $spacing-sm;
+						min-width: 0;
+						.item {
+							cursor: pointer;
+							overflow: hidden;
+							white-space: nowrap;
+							text-overflow: ellipsis;
+						}
+					}
+				}
+			}
+		}
+	}
+}

@@ -7,9 +7,10 @@ import { useBoolean } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {DbCheckContent, TxtContent} from './const'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import useConfirmModal from '@/hooks/use-confirm-modal'
+import warningIcon from '@/assets/images/icons/warning.png'
 
 const UploadModal: React.FC<IProps> = props => {
 	const {
@@ -18,8 +19,9 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
 		textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
 		hasTip = false,
+		hasDangerTxt = false,
 		columns,
-		maxSize = 2000,
+		maxSize = 2000
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
@@ -150,6 +152,11 @@ const UploadModal: React.FC<IProps> = props => {
 	})
 	const [failTableData, setFailTableData] = useState<FailList[]>([])
 
+	const [result, setResult] = useState({
+		executeFailKey: '',
+		failNum: 0
+	})
+
 	const setFileSuccess = (file: File) => {
 		setFile(file)
 	}
@@ -203,10 +210,13 @@ const UploadModal: React.FC<IProps> = props => {
                     props.getSuccessData(data)
                 } else {
                     setImportNum(data)
-					setFailTableData(data.failList)
+
+					setFailTableData(data?.failList || data?.failPriceCodes)
+					setResult({ executeFailKey: data?.executeFailKey, failNum: data?.failNum })
+
                     setCurrent(2)
-                    setIsImporting(true)
-                    startPollingProgress()
+                    props.progressConfig?.getImportProgress && setIsImporting(true)
+                  	props.progressConfig?.getImportProgress &&  startPollingProgress()
                 }
 			})
 		
@@ -235,39 +245,63 @@ const UploadModal: React.FC<IProps> = props => {
 			modal.close()
 		}
 	}, [])
+
+	const handleDownloadFailFile = (params: object) => {
+		if (!props?.downloadResultFailedFile) return
+		props
+			.downloadResultFailedFile(params)
+			.then(res => {
+				const { data, headers } = res
+				const nameFromHeader = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll(
+					'attachment; filename=',
+					''
+				)
+				const fileName = props?.downloadResultFailedFileName
+					? `${props.downloadResultFailedFileName}-${dayjs().format('YYYY-MM-DD')}.xlsx`
+					: nameFromHeader
+
+				downloadFileFromStream(data, fileName)
+			})
+			.catch(error => {
+				console.error('下载失败:', error)
+			})
+	}
+
 	const steps = [
 		{
 			title: stepsTitle[0],
 			content: (
 				<div>
 					<div style={{ display: 'flex', justifyContent: 'center', width: '80%' }}>
-						<Space>
-							<>
+						<Space size={'small'}>
+							<div>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-                            </>
-                            <div style={{ display: 'flex' }}>
-							<Uploads
-								uploadRef={uploadRef}
-                                {...props.uploadConfig}
-                                filelist={fileSave}
-								getFile={(type: boolean) => setHasFile(type)}
-								setFile={setFileSuccess}
-                            />
-                            <div
-							style={{
-                                display: 'flex',
-								alignItems: 'center',
-								fontSize: 12,
-								paddingRight: 21,
-								border: '1px solid #503fa6',
-								padding: '2px 6px',
-								width: 88
-							}}
-						>
-							{templateDom(props.template)}
-                                </div>
-                        </div>
+							</div>
+							<div style={{ display: 'flex' }}>
+								<Uploads
+									uploadRef={uploadRef}
+									{...props.uploadConfig}
+									filelist={fileSave}
+									getFile={(type: boolean) => setHasFile(type)}
+									setFile={setFileSuccess}
+								/>
+								<div
+									style={{
+										display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+										fontSize: 12,
+										paddingRight: 21,
+										border: '1px solid #503fa6',
+										padding: '2px 6px',
+										width: 88,
+										marginLeft: 18
+									}}
+								>
+									{templateDom(props.template)}
+								</div>
+							</div>
 						</Space>
 					</div>
 					{hasTip && (
@@ -283,6 +317,7 @@ const UploadModal: React.FC<IProps> = props => {
 				<Button key="back" ghost type="primary" onClick={() => onClose()}>
 					取消
 				</Button>,
+
 				<Button key="submit" type="primary" disabled={!hasFile} loading={loading} onClick={() => next()}>
 					下一步
 				</Button>
@@ -290,17 +325,22 @@ const UploadModal: React.FC<IProps> = props => {
 		},
 		{
 			title: stepsTitle[1],
-            content: <>{TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName)}
-                {props.dbCheckConfig?.columns && dbCheckData.length>0 && DbCheckContent(dbCheckData,props.dbCheckConfig.columns)}
-            </>,
+			content: (
+				<>
+					{TxtContent(props.downloadFailedFile, file, props?.downloadFailedFileName)}
+					{props.dbCheckConfig?.columns &&
+						dbCheckData.length > 0 &&
+						DbCheckContent(dbCheckData, props.dbCheckConfig.columns)}
+				</>
+			),
 			footer: [
 				<Button
 					key="back"
 					ghost
 					type="primary"
 					onClick={() => {
-                        setCurrent(0);
-                        setDbCheckData([])
+						setCurrent(0)
+						setDbCheckData([])
 					}}
 				>
 					上一步
@@ -313,35 +353,88 @@ const UploadModal: React.FC<IProps> = props => {
 		{
 			title: stepsTitle[2],
 			content: (
-                <>{
-                    props.progressConfig ? (
-                    <div>
-                        <div style={{ marginBottom: 16 }}>
-                            <Space style={{ fontSize: 14, color: '#666' }}>
-                                <div>导入中: <Typography.Text type="warning">{importNum.importingNum}</Typography.Text>条</div>
-                                <div>成功: <Typography.Text type="success">{importNum.successNum}</Typography.Text>条</div>
-                                <div>失败: <Typography.Text type="danger">{importNum.failNum}</Typography.Text>条</div>
-                            </Space>
-                            <Progress percent={progress} status="active" format={() => `${importNum.successNum+importNum.failNum}/${importNum.successNum+importNum.failNum+importNum.importingNum}`}/>
-                        </div>
-                    </div>
-                ) :  
-					<div>
-						成功
-						<Typography.Text style={{ fontWeight: 700 }} type="success">
-							{importNum.successNum}
-						</Typography.Text>
-						条 失败
-						<Typography.Text style={{ fontWeight: 700 }} type="danger">
-							{importNum.failNum}
-						</Typography.Text>
-						条
-                        </div>
-                }
-                    
+				<>
+					{props.progressConfig ? (
+						<div>
+							<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+								<div style={{ marginBottom: 16 }}>
+									<Space style={{ fontSize: 14, color: '#666' }}>
+										<div>
+											导入中
+											<Typography.Text> {importNum.importingNum}</Typography.Text> 条
+										</div>
+										<div>
+											成功
+											<Typography.Text type="success"> {importNum.successNum}</Typography.Text> 条
+										</div>
+										<div>
+											失败<Typography.Text type="danger"> {importNum.failNum}</Typography.Text> 条
+										</div>
+									</Space>
+								</div>
+								{failTableData?.length > 0 && (
+									<Typography.Text type={importNum.importingNum > 0 ? 'danger' : 'success'}>
+										{importNum.importingNum > 0 ? '已终止' : '已完成'}
+									</Typography.Text>
+								)}
+							</div>
+							<Progress
+								percent={progress}
+								status="active"
+								format={() =>
+									`${importNum.successNum + importNum.failNum}/${
+										importNum.successNum + importNum.failNum + importNum.importingNum
+									}`
+								}
+							/>
+							{/* 预报单 延期申请 导入审批 执行导入失败 */}
+							{props?.downloadResultFailedFile &&
+								failTableData?.some(item => item?.importStatus === 3) && (
+									<div style={{ marginTop: 8, marginBottom: 8 }}>
+										<Button
+											type="primary"
+											ghost
+											onClick={() => {
+												handleDownloadFailFile({ successDataKey: file?.successDataKey })
+											}}
+										>
+											<DownloadOutlined /> 下载失败原因说明
+										</Button>
+									</div>
+								)}
+						</div>
+					) : (
+						<>
+							<div>
+								成功
+								<Typography.Text style={{ fontWeight: 700 }} type="success">
+									{importNum.successNum}
+								</Typography.Text>
+								条 失败
+								<Typography.Text style={{ fontWeight: 700 }} type="danger">
+									{importNum.failNum}
+								</Typography.Text>
+								条
+							</div>
+							{props?.downloadResultFailedFile && result.failNum > 0 && (
+								<div style={{ marginTop: 8, marginBottom: 8 }}>
+									<Button
+										type="primary"
+										ghost
+										onClick={() => {
+											handleDownloadFailFile({ failKey: result.executeFailKey })
+										}}
+									>
+										<DownloadOutlined /> 下载失败原因说明
+									</Button>
+								</div>
+							)}
+						</>
+					)}
+
 					{failTableData?.length > 0 && (
 						<Table
-							dataSource={props.resultOrder? sortedData(failTableData): failTableData}
+							dataSource={props.resultOrder ? sortedData(failTableData) : failTableData}
 							columns={columns}
 							rowKey={record => JSON.stringify(record)}
 							scroll={{ y: 400 }}
@@ -366,33 +459,29 @@ const UploadModal: React.FC<IProps> = props => {
 					></div>
 				</>
 			),
-			footer: isImporting ? [
-				// 导入中显示终止按钮
-				<Button 
-					key="stop" 
-                    danger 
-                    type='default'
-					loading={isStopping}
-					onClick={()=> showStopConfirm()}
-				>
-					终止导入
-				</Button>
-			] : [
-				<Button ghost type="primary" onClick={handleClose}>
-					关闭
-				</Button>
-			]
+			footer: isImporting
+				? [
+						// 导入中显示终止按钮
+						<Button key="stop" danger type="default" loading={isStopping} onClick={() => showStopConfirm()}>
+							终止导入
+						</Button>
+				  ]
+				: [
+						<Button ghost type="primary" onClick={handleClose}>
+							关闭
+						</Button>
+				  ]
 		}
 	]
 
 	return (
 		<>
 			<Modal
-				title={'导入' + title}
+				title={title?.includes('导入') ? title : `导入${title}`}
 				width={props.width || 720}
 				open={visible}
 				closable
-                maskClosable={false}
+				maskClosable={false}
 				onCancel={handleClose}
 				footer={steps[current].footer}
 				className={module['upload-modal']}
@@ -405,8 +494,19 @@ const UploadModal: React.FC<IProps> = props => {
 						{steps[current].content}
 					</Col>
 				</Row>
-            </Modal>
-            {ModalDOM}
+				{hasDangerTxt && props?.dangerTxt && [0, 1].includes(current) && (
+					<div style={{ width: props.width || 720 }} className={module.rowWarning}>
+						<img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>
+						<span>{props.dangerTxt}</span>
+					</div>
+				)}
+			</Modal>
+			{ModalDOM}
 		</>
 	)
 }

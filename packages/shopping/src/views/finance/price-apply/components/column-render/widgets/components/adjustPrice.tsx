@@ -4,7 +4,7 @@ import { editRowProps } from '../interface'
 
 const Index: React.FC<editRowProps> = props => {
 
-	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
+	const { record, dataIndex, state, status, detail, sceneType, namePath, disabled } = props
 	console.log(record);
 	const adjustPrice = Form.useWatch(namePath ? [namePath, record.key, 'adjustPrice'] : [record.key, 'adjustPrice'])
 	const required = useMemo(() => {
@@ -19,13 +19,15 @@ const Index: React.FC<editRowProps> = props => {
 						detail?.nature === 1
 							? record.formalFactoryPrice ?? 0
 							: record.estimateFactoryPrice ?? 0
-					if (detail?.nature && adjustPrice && detail?.specialApproval !== true && sceneType === 5 && adjustPrice < price) {
+					const noSpecialApproval = detail?.cachesData?.formRefValue_c?.specialApproval != null ? detail?.cachesData?.formRefValue_c?.specialApproval !== 1 :
+						detail?.specialApproval != null && detail?.specialApproval == false
+					if (detail?.nature && adjustPrice && noSpecialApproval && sceneType === 5 && adjustPrice < price) {
 						throw new Error('不能小于出厂价')
 					}
 				}
 			}
 		]
-	}, [record.adjustPrice, adjustPrice])
+	}, [record.adjustPrice, adjustPrice, detail?.cachesData?.formRefValue_c?.specialApproval, detail?.specialApproval])
 
 
 	return (
@@ -34,6 +36,7 @@ const Index: React.FC<editRowProps> = props => {
 			initialValue={record.adjustPrice}
 			rules={required}>
 			<InputNumber
+				disabled={disabled}
 				controls={false}
 				placeholder='请输入'
 				precision={2}

@@ -10,6 +10,17 @@ export const dict = await DictHandler('finance_forecast_quotation_status,commodi
 const disabledDate: RangePickerProps['disabledDate'] = current => {
     return current && current < dayjs().subtract(1, 'days').endOf('day')
 }
+
+export enum EXPORT_TYPE {
+	PART = 2,
+	ALL = 3
+}
+
+export const EXPORT_TYPE_MAP = {
+	[EXPORT_TYPE.PART]: '已选择',
+	[EXPORT_TYPE.ALL]: '全部'
+}
+
 const UpdateNum = ({ value, onChange, num }: { value?: number; onChange?: (e: string) => void; num:string}) => {
     useEffect(() => {onChange?.(num)}, [num])
     return <span>{num}</span>
@@ -47,12 +58,12 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
     {
         dataIndex: 'commodityModel',
         title: '商品型号',
-        width: 120,
+        width: 260,
     },
     {
         dataIndex: 'commodityCode',
         title: '商品编码',
-        width: 120,
+        width: 160,
         render: (_) => _ || '--'
     }, {
         dataIndex: 'displayName',
@@ -108,7 +119,11 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         dataIndex: 'attribute',
         title: '是否标品',
         width: 120,
-        render: (_) => _ == 1 ? '标品' : '非标品'
+        render: (_) => {
+            return <span style={{ color: _ == 1 ? '#503FA6' : '#F1761C', fontWeight: 'bold' }}>
+                {_ == 1 ? '标品' :_ == 2 ? '非标品': '--'}
+            </span>
+        } 
     },
     {
         dataIndex: 'isCustomizable',
@@ -121,8 +136,8 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         title: '询价单号',
         width: 210,
         render: (_, record, index) => {
-            return <>
-                <Form.Item name={[index, 'inquiryId']} rules={[{ required: false, message: '请选择' }]}>
+            return <Form.Item shouldUpdate>
+                <Form.Item name={[index, 'inquiryItemId']} rules={[{ required: false, message: '请选择' }]}>
                     <ConsultSelect
                         isCustomize={record.commoditySource == 1 ? 0 : 1}
                         model={record.commodityModel}
@@ -130,7 +145,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
                         commodityProductionId={record.productionCodeId}
                     />
                 </Form.Item>
-            </>
+            </Form.Item>
         }
 
     },
@@ -170,13 +185,13 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         width: 180,
         render: (_, record, index) => {
             return <Form.Item shouldUpdate={(prevValues, curValues) => {
-                const prevItem = prevValues.priceList[index];
-                const curItem = curValues.priceList[index];
+                const prevItem = prevValues.priceList?.[index];
+                const curItem = curValues.priceList?.[index];
                 return prevItem?.applicationQuantity !== curItem?.applicationQuantity || 
                     prevItem?.applicationUnitPrice !== curItem?.applicationUnitPrice
             }}>
                 {({ getFieldValue, setFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.applicationUnitPrice, item?.applicationQuantity)
                     // setFieldValue(['priceList', index, 'applyTotalAmount'], num)
                     return num
@@ -190,7 +205,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_, record, index) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = _ && item?.applicationUnitPrice ? ((Number(item.applicationUnitPrice) - Number(_)) / Number(_)) * 100 : '--'
                     return !record.isCustomizable && record.standardPrice
                                         ? isNumber(num)
@@ -221,7 +236,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                const item = getFieldValue('priceList')[index]
+                const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.executorUnitPrice, item?.applicationQuantity)
                     return num
                 }}
@@ -249,7 +264,7 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
         render: (_: number, record: any, index: number) => {
             return <Form.Item shouldUpdate>
                 {({ getFieldValue }) => {
-                    const item = getFieldValue('priceList')[index]
+                    const item = getFieldValue('priceList')?.[index]
                     const num = getNum(item?.contractUnitPrice, item?.applicationQuantity)
                     return num
                 }}
@@ -296,37 +311,38 @@ export const commodityListColumns: (param: any) => ColumnsType<any> = ({ delFn, 
             )
         }
     }]
-export const schema = (customImportButton: any, onChangeContract: any) => ({
+export const schema = (customImportButton: any) => ({
     type: 'object',
     column: 3,
     labelWidth: 140,
-    colon: true,
+    colon: false,
     displayType: 'row',
     properties: {
-        opptyProjectId1: {
-            type: 'string',
-            widget: 'titleBar',
-            readOnlyWidget: 'titleBar',
-            span: 24,
-            props: {
-                label: '基本信息'
-            }
-        },
-        createdByName: {
-            title: '创建人',
-            type: 'string',
-            widget: 'html',
-        },
-        applicantName: {
-            title: '申请方',
-            type: 'string',
-            widget: 'html',
-        },
-        receiverCompanyName: {
-            title: '受理方',
-            type: 'string',
-            widget: 'html',
-        },
+        // opptyProjectId1: {
+        //     type: 'string',
+        //     widget: 'titleBar',
+        //     readOnlyWidget: 'titleBar',
+        //     span: 24,
+        //     props: {
+        //         label: '基本信息'
+        //     }
+        // },
+        // createdByName: {
+        //     title: '创建人',
+        //     type: 'string',
+            
+        //     widget: 'html',
+        // },
+        // applicantName: {
+        //     title: '申请方',
+        //     type: 'string',
+        //     widget: 'html',
+        // },
+        // receiverCompanyName: {
+        //     title: '受理方',
+        //     type: 'string',
+        //     widget: 'html',
+        // },
         opptyProjectId: {
             type: 'string',
             widget: 'titleBar',
@@ -359,8 +375,9 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         correspondingBusinessDeptId: {
             title: '业务科室',
             type: 'number',
-            required: `{{formData.sceneType != '1'}}`,
-            widget: `{{formData.sceneType == '1' ? 'html': 'treeSelect' }}`,
+            required: `{{formData.sceneType != 1}}`,
+            widget: 'treeSelect',
+            disabled: `{{formData.sceneType == 1}}`,
             placeholder: '请选择',
             props: {
                 treeNodeFilterProp: 'name',
@@ -381,6 +398,12 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             props: {
                 options: dict.finance_forecast_quotation_scene_type
             }
+        },
+        blank: {
+            title: '',
+            span: 16,
+            hidden: '{{formData.sceneType != 1}}',
+            widget: 'blank'
         },
         isSpecialApproval:{
             title: '申请特批',
@@ -427,11 +450,10 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
             placeholder: '请选择',
             hidden: `{{formData.contractOption !== 1}}`,
             props: {
-                onSelect: (value: number, options: { label: string; value: number }) => {
-                    onChangeContract({
-                        contractName: options.label
-                    })
-                }
+                fieldNames: {
+                    label: 'contractName',
+                    value: 'id',
+                },
             }
         },
         relateContractUpload: {
@@ -487,6 +509,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
         },
         projectInfo: {
             type: 'object',
+            hidden: `{{formData.sceneType !== 1}}`,
             properties: {
                 customerName: {
                     type: 'string',
@@ -504,6 +527,11 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                     props: {
                         options: [{ label: '是', value: 1 }, { label: '否', value: 0 }]
                     }
+                },
+                blank: {
+                    title: '',
+                    span: 8,
+                    widget: 'blank'
                 },
                 engineeringContractTotalCost: {
                     title: '工程合同总造价(元)',
@@ -557,7 +585,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                         properties: {
                             termType: {
                                 title: '条款',
-                                widget: 'select',
+                                widget: 'termSelect',
                                 type: 'string',
                                 options: dict.contract_terms_type,
                                 required: true,
@@ -574,13 +602,16 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                             settlementMethod: {
                                 title: '结算方式',
                                 widget: 'select',
-                                options: dict.contract_performance_clause_settlement_method,
+                                options: dict.contract_performance_clause_settlement_method?.map(o => ({...o,value: o.value.toString()})),
                                 type: 'string',
                                 required: true,
                             },
                         },
                     },
                     props: {
+                        rowKey: 'key',
+                        addBtnName: '添加',
+                        deleteConfirm: false,
                         showImport: false,
                     }
                 },
@@ -608,7 +639,7 @@ export const schema = (customImportButton: any, onChangeContract: any) => ({
                 options: dict.finance_forecast_quotation_region_scope_config
             }
         },
-        customerList: {
+        channelIdList: {
             widget: 'enhancedTableList',
             span: 24,
             hidden: `{{formData.sceneType == 1}}`,
@@ -659,7 +690,8 @@ export const opptyListColumns = (dict: any) => [
 	{
 		width: 250,
 		title: '项目名称',
-		dataIndex: 'name'
+        dataIndex: 'name',
+        render: (_: string) => showStringByLength(_, 12)
 	},
 	{
 		title: '项目编号',
@@ -673,7 +705,7 @@ export const opptyListColumns = (dict: any) => [
 	{
 		title: '项目状态',
 		dataIndex: 'projectStatus',
-		render: (_: number) => dict['oppty_project_status']?.[_]
+		render: (_: number) =><span style={{fontWeight: 600, color: _ == 4?'#503FA6':'#45AF2E'}}> {dict['oppty_project_status']?.[_]}</span>
     },
     {
         title: '业务科室',

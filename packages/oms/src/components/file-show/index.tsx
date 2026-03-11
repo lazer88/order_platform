@@ -1,7 +1,7 @@
 import React from '@shared/deps/react'
 import { Popover, Tooltip } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
-import { downLoadFileFromID, downloadFileFromStream } from '@/utils'
+import { downLoadFileFromID, downloadFileFromStream } from '@/utils/common'
 import { downloadFile, financeFileDownLoad } from '@/api/request'
 import modules from './fileshow.module.scss'
 import axios from 'axios'

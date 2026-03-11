@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { getHistoryVersionInfo, getNewVersionInfo } from '@/api/system/line-config'
 import { customerList } from '../create/config'
 

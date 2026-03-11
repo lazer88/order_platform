@@ -16,7 +16,8 @@ type props = {
 	setFile: Function
 	getFile: Function
 	style?: 'inline' | 'block'
-	postName?: string
+    postName?: string
+    extraPostObject?:object
 	importFile: (data: object) => Promise<IResponseData<any>>
 }
 
@@ -62,6 +63,7 @@ export default ({
 	setFile,
 	getFile,
 	postName = 'file',
+    extraPostObject,
 	uploadRef,
 	importFile
 }: props) => {
@@ -101,8 +103,14 @@ export default ({
 			const files = state.file
 			if (files[0].size < state.maxFileSize * 1024) {
 				const formData = new FormData()
-				formData.append(postName, files[0])
-				if (formData) {
+                formData.append(postName, files[0])
+                if (extraPostObject) {
+                    Object.entries(extraPostObject).forEach(([key, value]) => {
+                    formData.append(key, value.toString());
+                });
+                }
+                if (formData) {
+                    console.log(formData, importFile(formData))
 					importFile(formData)
 						.then((res: any) => {
 							message.success('上传成功')

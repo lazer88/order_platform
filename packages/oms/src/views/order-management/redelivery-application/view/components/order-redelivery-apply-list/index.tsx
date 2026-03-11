@@ -4,12 +4,13 @@ import sortProperties from 'form-render/es/models/sortProperties'
 import style from './style.module.scss'
 import { Schema } from '@/components/form-render'
 import { FCP } from './interface'
+import cx from 'classnames'
 
 const Index: React.FC<FCP> = props => {
 	const { fields, schema, rootPath, renderCore } = props
 	const itemSchema = useMemo(() => schema?.items?.properties ?? {}, [schema])
 	return (
-		<div className={style.list}>
+		<div className={cx(style.list, 'ant-form-item')}>
 			{fields?.map((field: { name: number }, index: number) => {
 				return (
 					<div className={style.list_item} key={index}>

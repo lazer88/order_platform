@@ -1,5 +1,5 @@
 import React from 'react'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import { FCP } from './interface'
 
 const Index: React.FC<Partial<FCP>> = props => {

@@ -7,7 +7,7 @@ import { deliveryInfoDetail } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
 import dayjs from '@shared/deps/dayjs'
 import modules from '../../index.module.scss'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromUrl } from '@/utils/common'
 import TableConfig from '@/components/table-config'
 
 type TState = {

@@ -1,7 +1,7 @@
 import { Button, Form, Input, FormInstance, message } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
 import { ChangeEvent } from '@shared/deps/react'
-import { customRegExp } from '@/utils'
+import { customRegExp } from '@/utils/common'
 
 import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"

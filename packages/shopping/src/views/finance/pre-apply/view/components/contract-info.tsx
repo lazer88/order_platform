@@ -138,13 +138,14 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
         {
             title: '合同情况',
             dataIndex: 'contractOption',
-            render: (text: string) => dict?.finance_price_application_contract_option?.[text] ?? ''
+            render: (text: string) => text ? dict?.finance_price_application_contract_option?.[text] ?? '--' : '--'
         },
         {
             title: '合同信息',
             dataIndex: 'info',
             render: (text: string, record: any) => {
                 const fn = () => {
+                    if (![1, 2, 3].includes(record?.contractOption)) return '--'
                     if (record?.contractOption == 1) { // 关联合同
                         return <div>
                             <span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同名称:</span>
@@ -201,7 +202,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 
     return (
         <>
-            {(detail?.contractOption == 2 || detail?.contractOption == 3) ? <>
+            {(Number(detail?.contractOption) !== 1) ? <>
                 <TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同概况</span>} />
                 <Descriptions column={3} colon>
                     <Descriptions.Item
@@ -213,12 +214,15 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                                 fontWeight: 'bold'
                             }
                         }}
-                        label={'合同文件'}
+                        label={detail?.contractOption ? '合同文件' : '合同信息'}
                         span={3}
                     >
                         <div style={{ width: '100%' }}>
                             <div style={{ width: '260px' }}>
-                                {getInlineUpload(detail?.contractOption == 2 ? detail?.contractFile : detail?.explainFile)}
+                                {detail?.contractOption ?
+                                    getInlineUpload(Number(detail?.contractOption) === 2 ? detail?.contractFile : detail?.explainFile)
+                                    : '--'
+                                }
                             </div>
                         </div>
                     </Descriptions.Item>
@@ -236,6 +240,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                                             label: {
                                                 color: '#9D9D9D',
                                                 justifyContent: 'right',
+                                                fontWeight: 'bold',
                                                 width: 160,
                                             }
                                         }}

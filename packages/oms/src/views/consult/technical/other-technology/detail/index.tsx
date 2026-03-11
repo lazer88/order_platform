@@ -5,7 +5,7 @@ import Drawer, { DrawerProps } from '@/components/drawer'
 import modules from './index.module.scss'
 import { Button, message, Table } from '@shared/deps/antd'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
-import { DictHandler, getBtnJurisdiction } from '@/utils'
+import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { MyDrawerProps } from '../..'
 import { TShowType } from '@/views/consult/consult-order/futures'
 import Children from './children'
@@ -58,9 +58,9 @@ export default function index(props: Iprops) {
 		try {
 			let res: any
 			if (assign) {
-				res = await assignReceiverOrder({ assignTechnologyId: state?.id, assignUserId: assign })
+				res = await assignReceiverOrder({ assignId: state?.id, assignUserId: assign })
 			} else {
-				res = await receiveOrder({ technologyIdList: [state.id] })
+				res = await receiveOrder({ idList: [state.id] })
 			}
 			setLoading.off()
 			console.log(res.data.failConsultList)

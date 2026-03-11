@@ -1,4 +1,4 @@
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType } from 'antd/es/table'
 import { Columns } from './interface'

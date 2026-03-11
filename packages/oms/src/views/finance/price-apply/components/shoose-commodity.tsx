@@ -22,7 +22,7 @@ import { getPriceListDisable, getPriceListDisableContract, getPriceListEnable, g
 // import CheckDrawer from '@/views/consult/consult-order/futures/approval'
 import CheckDrawer from '@shared/src/views/consult/consult-order/futures/approval'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import ResultModal, { IProps } from '@/components/result-modal'
 import TableConfig from '@/components/table-config'
 import UploadApproval from './upload-approval'
@@ -54,7 +54,7 @@ export default (props: props) => {
 	const { state } = useLocation()
 	const disableFn = state?.tabKey === 'contract' ? getPriceListDisableContract : getPriceListDisable
 	const enableFn = state?.tabKey === 'contract' ? getPriceListEnableContract : getPriceListEnable
-	
+
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
 	const { menuBtnList, menuBtnFillList } = getMenuBtnList(
 		detail?.sceneType,
@@ -429,10 +429,7 @@ export default (props: props) => {
 			rowSelect,
 			getWidth: true
 		})
-		return {
-			x: widths > 0 ? widths : 2050,
-			y: window.innerHeight - Number(['approve'].includes(state?.type) ? 367 : 257)
-		}
+		return { x: widths > 0 ? widths : 2050, y: 500 }
 	})
 
 	const uploadApprovalChange = (val: { id: number, purchasePrice: number }[]) => {

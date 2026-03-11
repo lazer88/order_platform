@@ -24,6 +24,7 @@
             }
 
             .ant-form-item-no-colon::after {
+                display: contents !important;
                 content: ':' !important;
             }
         }

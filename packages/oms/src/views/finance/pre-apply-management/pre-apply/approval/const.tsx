@@ -1,5 +1,5 @@
 import { Table, Tooltip } from "antd"
-import { getStatusColor } from "../view/config"
+import { getStatusColor, totalNumList } from "../view/config"
 import { PriceListProps, PriceListType } from "../view/interface"
 import modules from './const.module.scss'
 import { ColumnsProps, PreApplyListType } from "./interface"
@@ -7,6 +7,7 @@ import { getCol } from "../view/const"
 import { isNumber } from "lodash"
 import { lodashToFixed } from "@/views/finance/price-apply/components/const"
 import { todoTaskType } from "@/views/approval/finance-price-application/view/interface"
+import { round } from "@shared/deps/lodash"
 
 
 const fieldTags = [
@@ -111,9 +112,9 @@ export const getTabColumns = ({
         // 合同单价/总额
         ...(status.type_1 && todoTask?.visibleFieldTags?.includes('contractUnitPrice') ? [col.col_28, col.col_29] : []),
         // 相近机型
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel')? [col.col_30] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarModel') ? [col.col_30] : []),
         // 相近编码
-        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode')? [col.col_31] : []),
+        ...(status.typeAll && todoTask?.visibleFieldTags?.includes('similarCode') ? [col.col_31] : []),
     ] as any
 }
 
@@ -167,9 +168,20 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
         to_totalExecutorUnitPrice: 0, // 执行方总额
         to_totalContractPrice: 0, // 合同总额
 
+        // 毛利率
+        to_grossMarginPrice: 0, // 申请毛利率
+        to_grossMarginExecutorUnitPrice: 0, // 执行方毛利率
+        to_grossMarginAdjustPrice: 0, // 调整后毛利率
+        to_grossMarginApproved: 0, // 批复毛利率
+
+        show_approvedQuantity: false, // 展示批复数量
+        show_applicationQuantity: false, // 展示申请数量
+
     }
+    let showExecutorUnitPrice = false
     const getSummaryList = async (list: PreApplyListType[]) => {
         list?.forEach((item: PreApplyListType, index: number) => {
+            item.executorUnitPrice && item.executorUnitPrice > 0 ? (showExecutorUnitPrice = true) : null
             // const item = { ...rowSelect[index], ...e }
             const num = {
                 approvedQuantity: Number(item?.approvedQuantity ?? ''), // 批复数量
@@ -207,6 +219,8 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             total.to_totalExecutorUnitPrice += num.executorUnitPrice * num.applicationQuantity
             total.to_totalContractPrice += num.contractUnitPrice * num.applicationQuantity
 
+            total.show_approvedQuantity = isNumber(item.approvedQuantity) ? true : false
+            total.show_applicationQuantity = isNumber(item.applicationQuantity) ? true : false
         })
 
     }
@@ -256,10 +270,42 @@ export const calculateSummary = (currentData: PreApplyListType[], todoTask: todo
             total.to_totalfixedPriceStand,
             total.to_fixedStand
         )
+    // 毛利率
+    total.to_grossMarginPrice = getNumToString(
+        !!total.to_totalPrice && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalPrice,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
+    )
+
+    total.to_grossMarginExecutorUnitPrice = getNumToString(
+        total.to_totalExecutorUnitPrice && total.to_totalContractPrice,
+        total.to_totalExecutorUnitPrice,
+        total.to_totalContractPrice
+    )
+
+    total.to_grossMarginAdjustPrice = getNumToString(
+        !!total.to_totalAdjustPrice && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalAdjustPrice,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
+    )
+
+    total.to_grossMarginApproved = getNumToString(
+        !!total.to_totalApproved && showExecutorUnitPrice ? !!total.to_totalExecutorUnitPrice : !!total.to_totalContractPrice,
+        total.to_totalApproved,
+        showExecutorUnitPrice ? total.to_totalExecutorUnitPrice : total.to_totalContractPrice
+    )
+
+    total.to_approvedQuantity = total.show_approvedQuantity ? total.to_approvedQuantity : '--'
+    total.to_applicationQuantity = total.show_applicationQuantity ? total.to_applicationQuantity : '--'
 
     return total
 }
 
+const getNumtoString = (num: any, type: 'number' | 'price') => {
+    if (Number(num) > 0) return type === 'number' ? num : round(num, 2).toFixed(2)
+    if (isNumber(num)) return '--'
+    return num ?? '--'
+}
 
 export const getSummary = (props: any) => {
     const { columns, todoTask, currentData, state, detail } = props
@@ -300,6 +346,7 @@ export const getSummary = (props: any) => {
     }
 
     const total = calculateSummary(currentData, todoTask)
+    // console.log("** ~~ total:", total)
     // 毛利率相关-配置权限
     // 涉及合同单价-执行方单价的权限
     const objectTotal: Record<string, boolean | undefined> = {
@@ -312,20 +359,18 @@ export const getSummary = (props: any) => {
         <Table.Summary fixed>
             <Table.Summary.Row>
                 {keyList.map((is: any, indexs: number) => {
-                    const val =
-                        indexs === 0 ? (
-                            <div style={{ minWidth: '28px' }}>合计</div>
-                        ) : !is.val ? (
-                            ''
-                        ) : isNumber(total[`to_${is.val}`]) ? (
-                            total[`to_${is.val}`] > 0 ? (
-                                lodashToFixed(total[`to_${is.val}`])
-                            ) : (
-                                '--'
-                            )
-                        ) : (
-                            total[`to_${is.val}`]
-                        )
+                    const val = indexs === 0 ?
+                        (<div style={{ minWidth: '28px' }}>合计</div>) :
+                        totalNumList.includes(is.val) ?
+                            total[`to_${is.val}`] :
+                            isNumber(total[`to_${is.val}`]) ? (
+                                total[`to_${is.val}`] > 0 ? (
+                                    getNumtoString(total[`to_${is.val}`], 'price')
+                                ) : (
+                                    '--'
+                                )
+                            ) :
+                                (total[`to_${is.val}`])
                     const colSpan = indexs === 0 ? 2 : indexs === 1 ? 0 : 1
                     const marginRight = indexs == keyList.length - 1 ? 32 : 0
                     const color = [
@@ -383,7 +428,7 @@ export const getSummary = (props: any) => {
                                                 </span>
                                                 <span style={{ color: '#333333', marginRight }}>
                                                     {grossMarginTitle[keyIndex]?.value && total[grossMarginTitle[keyIndex]?.value]
-                                                        ? `${total[grossMarginTitle[keyIndex]?.value]}%`
+                                                        ? `${total[grossMarginTitle[keyIndex]?.value]}`
                                                         : '--'}
                                                 </span>
                                             </span>

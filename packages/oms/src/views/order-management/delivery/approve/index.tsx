@@ -1,6 +1,6 @@
 import { createContext } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
-import { getDictInfo, showFileStringByLength } from '@/utils'
+import { getDictInfo, showFileStringByLength } from '@/utils/common'
 import Approval from '@/components/approval'
 import Children from './children'
 import { PContextProps } from './interface'

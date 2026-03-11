@@ -1,7 +1,7 @@
 import modules from '../index.module.scss'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
-import { getBtnJurisdiction, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 export default (props: BriefProps) => {
@@ -36,9 +36,9 @@ export default (props: BriefProps) => {
                     </span>
                 )}
             </div>
-            {btn? btn: <div>{getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/approval`) && briefInfo.hasAssociatedApproval && (
+            {getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/approval`) && briefInfo.hasAssociatedApproval && (
                 <a
-                    style={{ color: '#503FA6' }}
+                    style={{ color: '#503FA6', lineHeight: '26px' }}
                     onClick={() => {
                         navigate(`/admin/finance/pre-apply-management/pre-apply/approval`, {
                             state: {
@@ -51,7 +51,7 @@ export default (props: BriefProps) => {
                 >
                     审批单
                 </a>
-            )}</div>}
+            )}
         </div>
         <div className={modules.info}>
             {detailsInfo.map((item, index) => {

@@ -93,6 +93,7 @@ export type TState = {
 	state: TOrderState
 }
 export type TOrderState = {
+	reOrder?: boolean
 	supplierOutletsId: number
 	channelOutletsId: any
 	opptyInfo: any
@@ -151,7 +152,7 @@ export type TLinkInfo = {
 }
 export type TGetSchema = {
 	linkInfo: TLinkInfo
-	orderType: number
+	orderType?: number
 	chooseBtnShow?: boolean
 	isFromConsult?: boolean
 	FormIndex: number

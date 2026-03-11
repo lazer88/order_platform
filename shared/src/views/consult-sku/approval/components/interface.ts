@@ -18,6 +18,9 @@ export type TProductColumns = {
     purchaseCode: string // 采购编码（998编码）
 }
 export type TSkuDetail = {
+    createdByName?: string
+    createdTime?: number
+    salesCompany?: string
     code: string
     id: number
     commercialToolCommodityListVOList: TProductColumns[]

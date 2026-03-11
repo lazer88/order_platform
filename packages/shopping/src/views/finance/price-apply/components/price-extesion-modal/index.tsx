@@ -396,7 +396,7 @@ const UploadModal = (props: props) => {
 				<OperateModal
 					{...modalData}
 					onClose={() => {
-						setModalData({ visible: false })
+						setModalData({ visible: false, num: undefined })
 						setLoading(false)
 					}} />
 			}

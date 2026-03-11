@@ -8,6 +8,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import {TxtContent} from './const'
 import { downloadFileFromUrl } from '@/utils/common'
+import warningIcon from '@/assets/images/icons/warning.png'
 import dayjs from '@shared/deps/dayjs'
 
 const UploadModal: React.FC<IProps> = props => {
@@ -17,8 +18,10 @@ const UploadModal: React.FC<IProps> = props => {
 		title,
         textData = { labelText: title, stepsTitle: ['上传文件', '导入文件', '执行导入'] },
         maxSize = 2000,
-		hasTip = false,
-		columns
+        hasTip = false,
+        hasExcute = true,
+        columns,
+        warnMsg
 	} = props
 	const { labelText, stepsTitle } = textData
 	const uploadRef = useRef<any>()
@@ -199,11 +202,11 @@ const templateDom = (template: TemplateInfo) => {
 			content: (
 				<div>
 					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
-						<Space>
-							<>
+						<Space size={'small'}>
+							<div>
 								<span style={{ color: 'red' }}>*</span>
 								{labelText}
-							</>
+							</div>
 							<Uploads
 								uploadRef={uploadRef}
 								{...props.uploadConfig}
@@ -215,7 +218,8 @@ const templateDom = (template: TemplateInfo) => {
 						<div
 							style={{
                                 display: 'flex',
-								alignItems: 'center',
+                                alignItems: 'center',
+                                justifyContent: 'center',
 								fontSize: 12,
 								paddingRight: 21,
 								border: '1px solid #503fa6',
@@ -263,7 +267,7 @@ const templateDom = (template: TemplateInfo) => {
 				</Button>
 			]
 		},
-		{
+		...hasExcute ? [{
 			title: stepsTitle[2],
 			content: (
 				<>
@@ -321,7 +325,7 @@ const templateDom = (template: TemplateInfo) => {
 					关闭
 				</Button>
 			]
-		}
+		}]:[]
 	]
 
 	return (
@@ -343,7 +347,18 @@ const templateDom = (template: TemplateInfo) => {
 					<Col span={current == 2 ? 24 : 22} offset={current == 2 ? 0 : 2}>
 						{steps[current].content}
 					</Col>
-				</Row>
+                </Row>
+                {warnMsg && <div className={module['warn']}>
+                    <img
+							src={warningIcon}
+							style={{ marginRight: '5px', marginBottom: '2px' }}
+							height={14}
+							width={14}
+						/>
+                    {
+                    warnMsg ?? ''
+                }
+                </div>}
 			</Modal>
 		</>
 	)

@@ -15,7 +15,7 @@ import { batchColumns, getApprovalColumns, getPageColumns, getProperties, pagina
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { downloadFileFromStream, getBtnJurisdiction } from '@/utils'
+import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
 import style from './style.module.scss'
@@ -116,7 +116,7 @@ const Index: React.FC = () => {
 		title: '查看咨询单',
 		open: false,
 		loading: false,
-		width: 1400
+		width: 1233
 	})
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '接单失败',
@@ -149,6 +149,7 @@ const Index: React.FC = () => {
 			setDrawerConfig({
 				open: true,
 				type: 1,
+				title: '查看咨询单',
 				state: {
 					id: HistoryState?.id ?? 0,
 					showType: 'see',
@@ -449,6 +450,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: e?.processInstanceId ? 2 : 1,
+			title: '查看咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -465,6 +467,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: 2,
+			title: '审批咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -482,6 +485,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: e?.consultType == 7 ? 3 : 1,
+			title: '查看咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: e?.processInstanceId,
@@ -498,6 +502,7 @@ const Index: React.FC = () => {
 		setDrawerConfig({
 			open: true,
 			type: 4,
+			title: '查看咨询单',
 			state: {
 				id: e.id,
 				processInstanceId: void 0,
@@ -680,6 +685,7 @@ const Index: React.FC = () => {
 				cateOptions={cateOptions}
 				open={inputDrawerOpen.open}
 				list={inputDrawerOpen.list}
+				getPageList={form?.current?.tableInit}
 				onClose={() => setInputDrawerOpen({ open: false })}
 			/>
 			<ResultModal

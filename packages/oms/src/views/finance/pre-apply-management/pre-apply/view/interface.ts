@@ -23,14 +23,19 @@ interface BriefInfoType {
 interface PriceListType {
 	id: number;
 	key: string;
-	propertyPairVOList: { propertyName: string, value: string }[];
+    propertyPairVOList: { propertyName: string, value: string }[];
+    commoditySpecificationList?: { name: string, value: string }[];
 	displayName: string;
 	inquiryItemCode: string;
-	inquiryId: number;
+    inquiryId: number;
+    changeType?: number;
 	isCustomizable: boolean;
 	approvedUnitPrice: number;
-	approvedQuantity: number;
-	approvedConsignorUnitPrice: number;
+    approvedQuantity: number;
+    originApprovedQuantity?: number;
+    approvedConsignorUnitPrice: number;
+    originApprovedUnitPrice?: number;
+    originExecutorUnitPrice?: number;
 	usedQuantity: number;
 	applicationUnitPrice: number;
 	applicationQuantity: number;
@@ -50,7 +55,8 @@ interface PriceListType {
 }
 interface PriceListProps {
 	state?: any
-	dict: any
+    dict: any
+    type?: string
 	detail?: any
 	setRowSelect?: (rowSelect: PriceListType[]) => void
 	rowSelect?: PriceListType[]

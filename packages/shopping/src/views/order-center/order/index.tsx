@@ -395,9 +395,11 @@ export default function index() {
 	}
 	const editOrder = (e: orderColumns) => {
 		console.log('去修改订单', e)
-		navigate('/order-center/order/edit', {
+		let url = e.reOrder ? '/order-center/order/create' : '/order-center/order/edit'
+		navigate(url, {
 			state: {
 				isEdit: true,
+				reOrder: e?.reOrder,
 				isDraft: e.orderStatus == 92,
 				orderType: e.orderType,
 				id: e.id,
@@ -453,6 +455,10 @@ export default function index() {
 			permission: getBtnJurisdiction('/order-center/order/delete'),
 			showPopconfirm: true,
 			color: '#ff4d4f'
+		},
+		再来一单: {
+			func: editOrder,
+			permission: getBtnJurisdiction('/order-center/order/edit')
 		}
 	}
 

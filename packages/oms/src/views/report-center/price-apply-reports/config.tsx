@@ -3,13 +3,13 @@ import { ColumnsType } from '@shared/deps/antd'
 import { ItemType } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from '@/views/finance/price-apply/config'
 import OverLine from '@/components/overLine'
 const dict = await getDictInfo(
 	`finance_price_application_scene_type,finance_price_application_status,finance_price_application_scene_type,finance_price_application_resource_category,
-    oppty_project_type,oppty_cross_regional_approval_result
+    oppty_project_type,oppty_cross_regional_approval_result,finance_price_application_advance_delivery_application_status
     `,
 	false,
 	STRUCTURE.OBJECT_MAP
@@ -123,7 +123,22 @@ const getProperties: (tabs: string) => Schema = tabs => {
 			type: 'string',
 			hidden: true, // 0820 暂时屏蔽
 			widget: 'UsedQty'
-		}
+		},
+		advanceDeliveryApplicationStatusList: {
+			title: '提前发货申请',
+			widget: 'select',
+			type: 'array',
+			placeholder: '请选择提前发货申请状态',
+			hidden: tabs !== 'order-tracking',
+			colon: false,
+			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
+				allowClear: true,
+				options: dict.map.finance_price_application_advance_delivery_application_status ?? []
+			}
+		},
 	}
 	return inputList
 }
@@ -465,7 +480,7 @@ const getColumns = (tabs: string) => {
 				align: 'right',
 				render: (text: number, record) => {
 					return isNumber(text) ? (
-						<span style={{ color: text > 0 ? '#45AF2E' : '#F03C3C' }}>{text}</span>
+						<span style={{ color: Number(text) === 0 ? '' : text > 0 ? '#45AF2E' : '#F03C3C' }}>{text}</span>
 					) : (
 						'--'
 					)
@@ -475,6 +490,20 @@ const getColumns = (tabs: string) => {
 				title: '整单批复总额(元)',
 				width: 200,
 				dataIndex: 'approvedTotalAmount',
+				align: 'right',
+				render: (text: string, record) => (isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
+			},
+			{
+				title: '整单已用数量',
+				width: 200,
+				dataIndex: 'usedTotalQuantity',
+				align: 'right',
+				render: (text: string, record) => text
+			},
+			{
+				title: '整单已用金额(元)',
+				width: 200,
+				dataIndex: 'usedTotalAmount',
 				align: 'right',
 				render: (text: string, record) => (isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
 			},
@@ -532,7 +561,7 @@ const getColumns = (tabs: string) => {
 			},
 			{
 				title: '工程合同总造价(元)',
-				width: 150,
+				width: 180,
 				align: 'right',
 				dataIndex: 'engineeringContractTotalCost',
 				render: (text: string, record) => (isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
@@ -567,11 +596,32 @@ const getColumns = (tabs: string) => {
 				title: '状态',
 				width: 120,
 				dataIndex: 'status',
-				render: (text: number) => {
+				render: (text: number, record: any) => {
 					const span = text ? (
-						<span style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
-							{dict.finance_price_application_status[text]}
-						</span>
+						<div>
+							<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+								{dict.finance_price_application_status[text]}
+							</div>
+							{
+								Number(text) === 22 ?
+									record.processInstanceName ? <span style={{ color: '#9D9D9D' }}>({showStringByLength(record.processInstanceName, 8)})</span> : '--' : ''
+							}
+						</div>
+					) : (
+						'--'
+					)
+					return span
+				}
+			},
+			{
+				title: '提前发货申请',
+				width: 140,
+				dataIndex: 'advanceDeliveryApplicationStatus',
+				render: (text: number, record: any) => {
+					const span = text ? (
+						<div style={{ color: getPriceStatusColor(text), fontWeight: 'bold' }}>
+							{dict.finance_price_application_advance_delivery_application_status[text]}
+						</div>
 					) : (
 						'--'
 					)

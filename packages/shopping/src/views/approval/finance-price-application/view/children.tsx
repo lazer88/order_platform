@@ -666,6 +666,7 @@ export default (props: Partial<PContextProps>) => {
 						modalData: {
 							...statusData.modalData,
 							visible: false,
+							num: undefined,
 							operateType: ''
 						}
 					})

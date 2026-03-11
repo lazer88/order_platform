@@ -7,18 +7,20 @@ import { preApplyTableColumn, formInputList, dalayApplyTableColumn } from '@shar
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
 import { useNavigate } from "react-router-dom"
 import { message } from "antd/lib"
-import { downloadFileFromStream, getBtnJurisdiction } from "@/utils"
+import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
 import Template from "@/components/template"
-import { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig } from "./config"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig } from "./config"
 import { enableListById, disableListById, getTableInfo, invalidListById } from "@/api/finance/forecast/pre-apply"
 import OperationFactory from "./operationFactory"
 import DelayApplyDetail from "./components/delay-apply-detail"
 import DelayApplyApproval from "./components/delay-apply-approval"
 import  CompConfirmModal,{ ConfirmProps } from "@shared/src/components/confirm-modal"
 import dayjs from "@shared/deps/dayjs"
-import PreImport from "./components/pre-import"
+import PreImport, { ImportType } from "./components/pre-import"
 import Progress from "@/views/approval/components/progress"
+import ChooseCommodity from "./components/choose-commodity"
+
 export type TabType = 'pre-apply' | 'delay-apply' | 'change-apply';
 
 export default () => {
@@ -46,7 +48,15 @@ export default () => {
 		description: '',
 		onCancel: () => {}
 	})
-	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: 'enable' | 'disable' | '' }>( //批量导入
+
+	const [showTable, onShowTable] = useSetState<{ showModal: boolean; type: 'enableCommodityPage' | 'disableCommodityPage' | '' }>( //批量启用禁用商品-系统操作
+		{
+			showModal: false,
+			type: ''
+		}
+	)
+
+	const [importModal, setImportModal] = useSetState<{ showImportModal: boolean; type: '' | ImportType }>( //批量导入
 		{
 			showImportModal: false,
 			type: ''
@@ -54,7 +64,7 @@ export default () => {
 	)
 
     const navigateToView = (tabType: TabType, record: ITableItem) => {
-        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status } })
+        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, status: record.status, type: 'view' } })
     }
     const navigateToApprove = (tabType: TabType , record: ITableItem) => {
             navigate(`${location.pathname}/${tabType}/approval`, {
@@ -66,14 +76,14 @@ export default () => {
             view: {
                 title: '查看',
                 permission: 'view',
-                func: (id: number, record: ITableItem) => {
-                    if (tabType === 'pre-apply') {
-                        navigate(`${location.pathname}/${tabType}/view`, { state: { id: record.id, type: 'view', } })
-                    } else if (tabType == 'delay-apply') {
+                func: (id: number, record: ITableItem, type = tabType) => {
+                    if (type === 'pre-apply') {
+                        navigate(`${location.pathname}/${type}/view`, { state: { id: record.id, type: 'view', } })
+                    } else if (type == 'delay-apply') {
                         setState({ id: record.id, type: 'view', })
                         modal.on()
                     } else {
-                        navigateToView(tabType, record)
+                        navigateToView(type, record)
                     }
                 }
             },
@@ -106,12 +116,12 @@ export default () => {
 
             enable:{
                 title: '启用',
-                permission: 'enable',
+                permission: 'able',
                 func: (id: number, record: ITableItem) => showConfirmModal(id, record,'enable')
             },
              disable:{
                 title: '禁用',
-                permission: 'disable',
+                permission: 'able',
                 func: (id: number, record: ITableItem) => showConfirmModal(id, record,'disable')
             },
              cancel:{
@@ -244,18 +254,13 @@ export default () => {
 					}
 				})
 				.catch((err: any) => {
-					const popupType = err.popupType
-					const code = err.code
-					if (popupType == 2) {
-						const msgObj: { [key: string]: { description: string; warninText?: string } } = {
-							B0001: {
-								description: err.msg
-							}
-						}
+					const e = err?.response?.data || err
+					if (e?.popupType === 2) {
 						setModalData({
 							title: `操作失败`,
 							onCancel: () => onShowModal.off(),
-							description: msgObj[code].description,
+							description: typeConf[type].successTxt,
+							content: <>{e?.msg}</>,
 							warningMsg: `操作失败，请检查！`,
 							footer: [
 								{
@@ -298,7 +303,7 @@ export default () => {
 		return (
 			<Space size={16}>
 				<Template open={!!selectedRowKeys?.[key]?.length}>
-					已选择 <Typography.Link>{selectedRowKeys?.[key]?.length} </Typography.Link>项
+					已选择 <Typography.Link style={{fontWeight: 600}}>{selectedRowKeys?.[key]?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
 					<Checkbox>仅看待我审批</Checkbox>
@@ -308,84 +313,140 @@ export default () => {
 	}
     const actions = (activeTab: TabType) => {
         const conf = {
-            'pre-apply': [{
-                type: 'html',
-                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
-                children: (
-                    <Dropdown menu={{ items: items(activeTab) }}>
-                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
-                            财务导出
-                        </Button>
-                    </Dropdown>
-                )
-            },
-            //  {
-            //     type: 'primary',
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     text: '批量延期设置',
-            //     onClick: () => { }
-            // },
-            //  {
-            //     type: 'primary',
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     text: '批量启用整单',
-            //     onClick: () => setImportModal({ showImportModal: true, type: 'enable' })
-            // },
-            //  {
-            //     type: 'default',
-            //     danger: true,
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     text: '批量禁用整单',
-            //     onClick: () => setImportModal({ showImportModal: true, type: 'disable' })
-            // }, 
-            // {
-            //     type: 'primary',
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     text: '批量启用商品',
-            //     onClick: () => { }
-            // }, 
-            // {
-            //     type: 'default',
-            //     danger: true,
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     text: '批量禁用商品',
-            //     onClick: () => { }
-            // }
-        ],
-            'delay-apply': [{
-                type: 'html',
-                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
-                children: (
-                    <Dropdown menu={{ items: items(activeTab) }}>
-                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
-                            导出
-                        </Button>
-                    </Dropdown>
-                )
-            },
-            // {
-            //     type: 'primary',
-            //     src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}`,
-            //     children: '导入审批',
-            //     onClick: () => {
-            //     }
-            // }
-            ],
-            'change-apply': [{
-                type: 'html',
-                src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
-                children: (
-                    <Dropdown menu={{ items: items(activeTab) }}>
-                        <Button type="primary" loading={exportLoading[activeTab] ?? false}>
-                            财务导出
-                        </Button>
-                    </Dropdown>
-                )
-            }]
-        }
+			'pre-apply': [
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
+					children: (
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
+							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+								财务导出
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					children: (
+                        <Dropdown
+                            placement="bottom"
+                            arrow={{ pointAtCenter: true }}
+							menu={{
+								items: [
+									{
+										label: '系统操作',
+										key: 'enable-1',
+										onClick: () => onShowTable({ showModal: true, type: 'enableCommodityPage' })
+									},
+									{
+										label: '批量导入',
+										key: 'enable-2',
+										onClick: () =>
+											setImportModal({ showImportModal: true, type: 'enableCommodity' })
+									}
+								]
+							}}
+						>
+							<Button type="primary">
+								批量启用商品
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					text: '批量启用整单',
+					onClick: () => setImportModal({ showImportModal: true, type: 'enableList' })
+				},
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/batch-delay`,
+					text: '批量延期设置',
+					onClick: () => setImportModal({ showImportModal: true, type: 'batchDelay' })
+				},
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					children: (
+                        <Dropdown
+                            placement="bottom"
+                            arrow={{ pointAtCenter: true }}
+							menu={{
+								items: [
+									{
+										label: '系统操作',
+										key: 'disable-1',
+										onClick: () => onShowTable({ showModal: true, type: 'disableCommodityPage' })
+									},
+									{
+										label: '批量导入',
+										key: 'disable-2',
+										onClick: () =>
+											setImportModal({ showImportModal: true, type: 'disableCommodity' })
+									}
+								]
+							}}
+						>
+							<Button type="primary">
+								批量禁用商品
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'default',
+					danger: true,
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					text: '批量禁用整单',
+					onClick: () => setImportModal({ showImportModal: true, type: 'disableList' })
+				}
+			],
+			'delay-apply': [
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
+					children: (
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
+							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+								导出
+							</Button>
+						</Dropdown>
+					)
+				},
+				{
+					type: 'primary',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/import`,
+					children: '导入审批',
+					onClick: () => setImportModal({ showImportModal: true, type: 'delayApproval' })
+				}
+			],
+			'change-apply': [
+				{
+					type: 'html',
+					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
+					children: (
+						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
+                            arrow={{ pointAtCenter: true }}>
+							<Button type="primary" loading={exportLoading[activeTab] ?? false}>
+								财务导出
+							</Button>
+						</Dropdown>
+					)
+				}
+			]
+		}
         return conf[activeTab]
     }
 
+	const approvalClose = (update?: boolean) => {
+		update ? tableRef.current?.tableInit() : ''
+		onShowTable({ showModal: false, type: '' })
+		modal.off()
+	}
     const onRequest = (key: any, values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
             const { startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } = values
@@ -397,7 +458,7 @@ export default () => {
 							applicationTimeStart: delayApplyTime ? +new Date(delayApplyTime[0] + ' 00:00:00') : null,
 							applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
 							endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
-							endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+							endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null,
 					  }
 					: {
 							...rest,
@@ -421,8 +482,6 @@ export default () => {
 			try {
 				console.log(key, type, 'onExport')
 				setExportLoading({ [key]: true })
-				const index = key === 'pre-apply' ? 0 : key === 'delay-apply' ? 1 : 2
-				// const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
 				const { page, size, startTime, applyTime, endTime, delayApplyTime, delayTime, ...rest } =
 					tableRef.current?.getParams() || {}
 				const [timeStart, timeEnd] = startTime ?? []
@@ -430,12 +489,10 @@ export default () => {
 					key == 'delay-apply'
 						? {
 								...rest,
-								applicationTimeStart: delayApplyTime
-									? +new Date(delayApplyTime[0] + ' 00:00:00')
-									: null,
-								applicationTimeEnd: delayApplyTime ? +new Date(delayApplyTime[1] + ' 23:59:59') : null,
-								endTimeBeforeExtensionStart: delayTime ? +new Date(delayTime[0] + ' 00:00:00') : null,
-								endTimeBeforeExtensionEnd: delayTime ? +new Date(delayTime[1] + ' 23:59:59') : null
+								applicationTimeStart: delayApplyTime ? delayApplyTime[0] : null,
+								applicationTimeEnd: delayApplyTime ? delayApplyTime[1] : null,
+								endTimeBeforeExtensionStart: delayTime ? delayTime[0] : null,
+								endTimeBeforeExtensionEnd: delayTime ? delayTime[1] : null
 						  }
 						: {
 								...rest,
@@ -476,7 +533,7 @@ export default () => {
 					})
 			} catch (err) {
 				console.log(err)
-				message.error(`导出发生错误、请联系管理员`)
+				// message.error(`导出发生错误、请联系管理员`)
 			}
 		},
 		{
@@ -511,15 +568,17 @@ export default () => {
                     actions: actions(item.key as TabType),
                     columns: item.key != 'delay-apply' ? preApplyTableColumn(item.key, createActionRenderer(item.key as TabType)) : dalayApplyTableColumn(createActionRenderer(item.key as TabType),navigateToView),
                     onRequest: values => onRequest(item.key, values),
-                    rowSelection: getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ?
-                        {
-                            type: 'checkbox',
-                            selectedRowKeys: selectedRowKeys[item.key],
-                            onChange: (selectedRowKeys1: React.Key[]) => {
-                                setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
-                            }
-                        }
-                        : undefined,
+					rowSelection:
+						getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/export`) ||
+						getBtnJurisdiction(`/finance/pre-apply-management/${item.key}/finance-export`)
+							? {
+									type: 'checkbox',
+									selectedRowKeys: selectedRowKeys[item.key],
+									onChange: (selectedRowKeys1: React.Key[]) => {
+										setSelectedRowKeys({ [item.key]: selectedRowKeys1 })
+									}
+							  }
+							: undefined,
                     onQueryChange: () => {
                         setSelectedRowKeys({ ...selectedRowKeys,[item.key]: [] })
                     }
@@ -527,6 +586,8 @@ export default () => {
             })
         }
     }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
+
+
     return (
         <>
             <TableRender
@@ -534,15 +595,28 @@ export default () => {
                 tabs={tabs}
             />
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
-            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={() => modal.off()} />}
+            {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={approvalClose} />}
             {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
+			{showTable.showModal && (
+				<ChooseCommodity
+					title={getChooseCommodity(showTable.type)!.title}
+					type="checkbox"
+					visible={showTable.showModal}
+					getData={getChooseCommodity(showTable.type)!.getCommodityList}
+					handleList={getChooseCommodity(showTable.type)!.handleList}
+					getFailRecord={getChooseCommodity(showTable.type)!.getFailRecord}
+					onClose={approvalClose}
+				/>
+			)}
             {importModal.showImportModal && (
-                <PreImport
-                    {...importModal}
-                    handleClose={() => tableRef.current?.tableInit()}
-                    onClose={() => setImportModal({ showImportModal: false, type: '' })}
-                ></PreImport>
-            )}
+				<PreImport
+					{...importModal}
+					onClose={() => {
+						setImportModal({ showImportModal: false, type: '' })
+						tableRef.current?.tableInit()
+					}}
+				></PreImport>
+			)}
             {progressState?.open && (
 				<Progress
 					{...progressState}

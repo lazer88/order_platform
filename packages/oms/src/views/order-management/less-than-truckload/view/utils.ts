@@ -6,7 +6,7 @@ import {
 	getRedevelopmentFailRecordById
 } from '@/api/order-management/redelivery-application'
 import _ from '@shared/deps/lodash'
-import { deepOmitBy, toPrice } from '@/utils'
+import { deepOmitBy, toPrice } from '@/utils/common'
 import { getCommodityInfo } from '../../redelivery-application/view/utils'
 import { getLtlInfo } from '@/api/order-management/less-than-truckload'
 import { ACTION_STATUS } from './config'
@@ -20,7 +20,12 @@ const getSelfPickupFile = (value?: string) => {
 }
 
 const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) => {
-	const { redevelopmentDTO = {}, detailDTOList = [], detailDTORelatedAddressList = [] } = data ?? {}
+	const {
+		redevelopmentDTO = {},
+		detailDTOList = [],
+		detailDTORelatedAddressList = [],
+		deliveryItemDTOList
+	} = data ?? {}
 	const {
 		applyCode,
 		createdName,
@@ -83,7 +88,8 @@ const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) =>
 		idCardNumber,
 		consigneeAddress,
 		redevelopmentPlanItemList,
-		finalProductStorageRemark
+		finalProductStorageRemark,
+		deliveryItemDTOList
 	}
 
 	return values

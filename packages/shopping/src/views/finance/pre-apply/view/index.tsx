@@ -174,7 +174,7 @@ export default () => {
         if (detail.projectId) {
             list.push(list_C)
         }
-        if ([1, 3].includes(detail?.sceneType) && detail.contractId) {
+        if ([1, 3].includes(detail?.sceneType)) {
             list.push(list_D)
         }
         if (detail.isApprovalPass) {
@@ -187,7 +187,7 @@ export default () => {
             list.push(list_F)
         }
         return list
-    }, [loading, detail, recordData, rowSelect, dict])
+    }, [loading, detail, recordData, rowSelect, dict, querySelect])
 
     useEffect(() => {
         // 获取数据

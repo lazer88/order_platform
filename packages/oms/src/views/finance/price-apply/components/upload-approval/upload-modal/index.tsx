@@ -5,11 +5,13 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { checkCorrespondingBusinessDeptChange, executeImportForBatchDisable, executeImportForBatchDisableContract, executeImportForBatchEnable, executeImportForBatchEnableContract, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingContract, executeImportForBatchOperation, executeImportForBatchOperationContract, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
+import { checkCorrespondingBusinessDeptChange, downloadExecuteFailRecord, executeImportForBatchDisable, executeImportForBatchDisableContract, executeImportForBatchEnable, executeImportForBatchEnableContract, executeImportForBatchExtensionSetting, executeImportForBatchExtensionSettingContract, executeImportForBatchOperation, executeImportForBatchOperationContract, extensionDownloadExecuteFailRecord, getSecondClassCommodityPurchasePriceImportList, handleApproval, importApprovalResult, importApprovalStop, priceHandleApproval, priceImportApprovalResult, priceImportApprovalStop, priceProgressSummary, progressSummary } from '@/api/finance/price-apply'
 import { TxtContent, templateDom, columns, modalTitle, fileTitle, operateType, } from './const'
 import { IResponseData } from '@/interface/api'
 import { IProps, File, ImportNum, List, ResultList, ParamsObject, importType } from './interface'
 import warningIcon from '@/assets/images/icons/warning.png'
+import { DownloadOutlined } from '@ant-design/icons/lib/icons'
+import { downloadFileFromStream } from '@/utils/common'
 
 const { Step } = Steps
 const modalWidth = 720
@@ -67,6 +69,11 @@ const UploadModal: React.FC<IProps> = props => {
 	const progressSummaryPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
 		prices: priceProgressSummary,
 		extension: progressSummary,
+	}
+
+	const downloadExecuteFailRecordPromise: Record<string, (data: object) => Promise<IResponseData<any>>> = {
+		prices: downloadExecuteFailRecord,
+		extension: extensionDownloadExecuteFailRecord,
 	}
 
 	const fetchData = async () => {
@@ -176,7 +183,7 @@ const UploadModal: React.FC<IProps> = props => {
 				}))
 				importConfig?.change && importConfig?.change(data)
 				setCurrent(2)
-			} else if (['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity','pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '')) {
+			} else if (['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity', 'pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '')) {
 				const { successNum = 0, failNum = 0 } = data
 				setImportNum((res) => ({
 					...res,
@@ -324,7 +331,7 @@ const UploadModal: React.FC<IProps> = props => {
 			title: stepsTitle[0],
 			content: (
 				<div>
-					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
+					<div style={{ display: 'flex' }}>
 						<Space>
 							<>
 								<span style={{ color: 'red' }}>*</span>
@@ -340,11 +347,13 @@ const UploadModal: React.FC<IProps> = props => {
 						</Space>
 						<div
 							style={{
+								marginLeft: 130,
 								textAlign: 'center',
 								fontSize: 12,
 								paddingRight: 21,
 								border: '1px solid #503fa6',
-								padding: '2px 6px',
+								padding: '3px 6px',
+								borderRadius: 2,
 								width: 88
 							}}
 						>
@@ -361,7 +370,7 @@ const UploadModal: React.FC<IProps> = props => {
 				</div>
 			),
 			footer: [
-				<Button style={{marginRight: '8px'}} key="back" ghost type="primary" onClick={() => onClose()}>
+				<Button style={{ marginRight: '8px' }} key="back" ghost type="primary" onClick={() => onClose()}>
 					取消
 				</Button>,
 				<Button key="submit" type="primary" disabled={!hasFile} loading={loading} onClick={() => next()}>
@@ -377,7 +386,7 @@ const UploadModal: React.FC<IProps> = props => {
 					key="back"
 					ghost
 					type="primary"
-					style={{marginRight: '8px'}}
+					style={{ marginRight: '8px' }}
 					onClick={() => {
 						setCurrent(0)
 					}}
@@ -392,7 +401,7 @@ const UploadModal: React.FC<IProps> = props => {
 		{
 			title: stepsTitle[2],
 			content:
-				!['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity','pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '') ?
+				!['pricesDisableOrder', 'contractDisableOrder', 'pricesEnableOrder', 'contractEnableOrder', 'pricesExtensionSetting', 'contractExtensionSetting', 'pricesDisableCommodity', 'contractDisableCommodity', 'pricesEnableCommodity', 'contractEnableCommodity'].includes(type ?? '') ?
 					<>
 						<div className={module.statusSpan}>
 							<span>
@@ -428,6 +437,18 @@ const UploadModal: React.FC<IProps> = props => {
 									</>
 								)}
 							</span>
+							{
+								importNum?.failNum > 0 && ['prices', 'extension'].includes(type) &&
+								<Button style={{ marginLeft: '16px', position: 'absolute', top: '-8px' }} type="primary" ghost onClick={() => {
+									downloadExecuteFailRecordPromise?.[type ?? ''](type === 'prices' ? { id: file.id } : { successDataKey: file.successDataKey }).then((res) => {
+										const { data, headers } = res
+										const name = decodeURIComponent(headers?.['content-disposition'] ?? '').replaceAll('attachment; filename=', '')
+										downloadFileFromStream(data, name)
+									})
+								}}>
+									<DownloadOutlined /> 下载失败原因说明
+								</Button>
+							}
 						</div>
 						<Progress
 							style={{ marginBottom: 8 }}
@@ -550,6 +571,7 @@ const UploadModal: React.FC<IProps> = props => {
 				closable
 				maskClosable={false}
 				onCancel={handleClose}
+				centered
 				footer={steps[current].footer}
 				className={module['upload-modal']}
 			>

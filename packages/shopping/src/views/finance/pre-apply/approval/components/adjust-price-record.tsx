@@ -7,6 +7,7 @@ import { tableDataType } from '@/views/approval/finance-price-application/view/i
 import dayjs from '@shared/deps/dayjs'
 import { lodashToFixed } from '@/views/finance/price-apply/components/const'
 import { getApprovalAdjustPrice } from '@/api/finance/pre-apply'
+import { isNumber } from '@shared/deps/lodash'
 
 
 export default function Index(props: { type: string, hisPriceId: number }) {
@@ -47,13 +48,24 @@ export default function Index(props: { type: string, hisPriceId: number }) {
         setExpandedRows(list)
     }
 
+    const getNumVal = (text: number) => {
+        if (!isNumber(text) && !text) return '--'
+        if (isNumber(text) && text === 0) return '0'
+        if (isNumber(text) && text) return lodashToFixed(text)
+        return text
+    }
     const getInfo = () => {
         setTableData({
             loading: true,
         })
         getApprovalAdjustPrice({ forecastQuotationId: Number(hisPriceId ?? 0) }).then(({ data }) => {
             setTableData({
-                data: data,
+                data: data?.map((item: { id?: number }, index: number) => {
+                    return {
+                        ...item,
+                        id: item.id ?? index,
+                    }
+                }),
                 loading: false,
             })
             // setAdjustPriceInfo(data)
@@ -145,21 +157,28 @@ export default function Index(props: { type: string, hisPriceId: number }) {
                 title: '申请价格(元)',
                 dataIndex: 'applicationUnitPrice',
                 width: 150,
+                align: 'right',
+                render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整前单价(元)',
                 dataIndex: 'adjustBeforePrice',
                 width: 150,
+                align: 'right',
+                render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整后单价(元)',
                 dataIndex: 'adjustAfterPrice',
                 width: 150,
+                align: 'right',
+                render: (text: number) => getNumVal(text)
             },
             {
                 title: '调整差额(元)(相比申请单价)',
                 width: 220,
                 dataIndex: 'productionCode',
+                align: 'right',
                 render: (text: string, record: any) => {
                     const num = Number(record.adjustAfterPrice) - Number(record.applicationUnitPrice)
                     return <span style={{ color: num === 0 ? '#000000' : num > 0 ? '#45AF2E' : '#F03C3C' }}>{num > 0 ? `+${lodashToFixed(num)}` : lodashToFixed(num)}</span>
@@ -177,7 +196,7 @@ export default function Index(props: { type: string, hisPriceId: number }) {
             rowKey={record => record.id}
             dataSource={tableData.data}
             loading={tableData.loading}
-            scroll={{ x: 1500 }}
+            scroll={{ x: 1300 }}
             expandable={{
                 expandedRowRender,
                 showExpandColumn: false,

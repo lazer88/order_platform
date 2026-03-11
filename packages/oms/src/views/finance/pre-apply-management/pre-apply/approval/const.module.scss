@@ -1,25 +1,27 @@
 .priceApply_DescriptionsItem_after {
-	:global {
-		.ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
-			content: ':';
-			position: relative;
-			top: -0.5px;
-			margin: 0 8px 0 2px;
-		}
-	}
+    :global {
+        .ant-descriptions-item-label.ant-descriptions-item-no-colon::after {
+            content: ':';
+            position: relative;
+            top: -0.5px;
+            margin: 0 8px 0 2px;
+        }
+    }
 }
+
 .span::after {
-	display: inline-block;
-	margin-right: 4px;
-	color: #ff4d4f;
-	font-size: 14px;
-	font-family: SimSun, sans-serif;
-	// line-height: 32px;
-	content: '*';
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    // line-height: 32px;
+    content: '*';
 }
 
 .approves {
     :global {
+
         // .approval_class .title-left {
         // margin-top: 64px;
         // }
@@ -41,7 +43,8 @@
             display: flex;
             justify-content: center;
         }
-                .ant-table-wrapper .ant-table-summary>tr>td {
+
+        .ant-table-wrapper .ant-table-summary>tr>td {
             background: #ffffff;
         }
 
@@ -59,4 +62,47 @@
             border: 1px solid #f0f0f0 !important;
         }
     }
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+
+    &+&::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: -32px;
+        width: 1px;
+        height: 40px;
+        background-color: #F0F0F0;
+        transform: translate(0, -50%);
+    }
+}
+
+.info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 64px;
+    margin-left: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #F4F4F4;
+
+    .info-name {
+        height: 36px;
+        font-size: 14px;
+        color: #666666;
+        line-height: 14px;
+        min-width: 100px;
+    }
+
+    .value {
+        font-size: 16px;
+        color: #333333;
+        line-height: 20px;
+        // font-weight: bold;
+    }
+
 }

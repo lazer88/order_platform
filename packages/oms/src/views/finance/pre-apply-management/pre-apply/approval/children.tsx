@@ -21,6 +21,7 @@ import OperateModal from "@/views/finance/price-apply/components/operate-modal";
 import { isNumber } from "lodash";
 import TitleBar from "@/components/title-bar";
 import ExecutionArea from "../view/components/execution-area";
+import dayjs from "dayjs";
 
 export default function Approval(props: any) {
     const { onUpdateConfig } = props
@@ -73,7 +74,7 @@ export default function Approval(props: any) {
     })
 
     const info = useMemoizedFn(async () => {
-        toggle?.()
+        toggle?.(true)
         const ID = { forecastQuotationId: Number(hisPriceId) }
         let isNoPermission = false // 数据权限
         // 简要信息
@@ -94,6 +95,9 @@ export default function Approval(props: any) {
                             sceneType: data?.sceneType || '',
                             priceSceneType: res?.data?.sceneType || '',
                             applicationReason: data?.applicationReason || '',
+                            productLineValues: data.productLineValue ? dict.commodity_product_line_value?.[data.productLineValue] : ' ',
+                            applicationTimes: data.applicationTime ? dayjs(data.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '',
+                            createdTimes: data.createdTime ? dayjs(data.createdTime).format('YYYY-MM-DD HH:mm:ss') : '',
                         }
                     })
                     if (res.data.projectId) {
@@ -118,12 +122,12 @@ export default function Approval(props: any) {
                     }
                 })
                 .catch(err => {
-                    if (err?.response?.data?.msg === '无此数据权限') {
+                    if (err?.response?.data?.msg === '没有此预报单的权限') {
                         isNoPermission = true
                     }
                 }))
         if (isNoPermission) {
-            toggle?.()
+            toggle?.(false)
             return
         }
         // 预报清单
@@ -169,7 +173,7 @@ export default function Approval(props: any) {
 
         // 审批相关权限及数据
         onAsyncInit?.().finally(() => {
-            toggle?.()
+            toggle?.(false)
         })
     })
 
@@ -195,12 +199,14 @@ export default function Approval(props: any) {
                     />
                 )
             },
-            {
+        ]
+        if (todoTask?.visibleFieldTags?.includes('modificationLog')) {
+            list.push({
                 key: '2',
                 label: '修改记录',
                 children: <ModifyRecord recordData={queryData?.recordData} dict={dict} />
-            }
-        ]
+            })
+        }
         if (queryData?.data?.projectId) {
             list.push({
                 key: '5',
@@ -208,7 +214,7 @@ export default function Approval(props: any) {
                 children: <ProjectInfo detailState={queryData?.projectDetailState} dict={dict} />
             })
         }
-        if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.contractId) {
+        if ([1, 3].includes(queryData?.data?.sceneType) && queryData?.data?.contractId && todoTask?.visibleFieldTags?.includes('contractOption')) {
             list.push({
                 key: '6',
                 label: '合同信息',
@@ -505,9 +511,8 @@ export default function Approval(props: any) {
                     fontSize: '16px',
                     color: '#333',
                     fontWeight: '600',
-                    borderBottom: '1px solid #f0f0f0',
-                    paddingBottom: '16px',
-                    marginBottom: '16px'
+                    marginBottom: '16px',
+                    marginLeft: '16px',
                 }}
             >
                 预报单号: {queryData?.data?.code ?? ''}

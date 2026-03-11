@@ -1,7 +1,7 @@
-import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
+import { Tabs, Form, Button, Space, Table } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
-import { commodityListColumns, commodityListColumnsForApprove, getProperties, getApproveDataAndTotal, notShowDelKeyMap } from './const'
+import { commodityListColumns, getProperties } from './const'
 import TableConfig from '@/components/table-config'
 import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
@@ -9,25 +9,21 @@ import { FormInstance as FormRenderInstance } from '@/components/form-render'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseCommodity from '../../../create/components/choose-commodity'
 import { useLocation } from 'react-router-dom'
-import Template from '@/components/template'
-import { ApplyChangeType } from '../../const'
-import columnRender from '@/views/finance/price-apply/components/column-render'
+import { ApplyChangeType, renderSelectKey } from '../../const'
 import useConfirmModal from '@/hooks/use-confirm-modal'
-import AdjustPriceRecord from '../adjust-price-record'
-import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../../../approval/config'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
 import OperateModal from '../../../components/operate-modal'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { ModalTypeEnum } from '../../../components/const'
 import { excelRoundType } from '../../../components/interface'
-import { getAdjustRowPrice, lodashToFixed, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice } from '@/views/finance/price-apply/components/const'
 import { IForecastQuotationChangeApplyItemVO } from '@/interface/finance/apply-change-approve'
 import PreApplyListUploadModal from '../../../components/pre-apply-import-modal'
 import { getPriceCatalogForAddChangeApply } from '@/api/finance/apply-change-approve'
 import cls from 'classnames'
 import Styles from './index.module.scss'
-import list from '@oms/views/file-assistant/components/export/list'
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 type commodityItem = {
     productLineValue?: number
@@ -46,10 +42,11 @@ interface FormApplyListProps {
     productLineValue?: any
     hasExecutorUnitPrice?: boolean
     sceneType?: number
-    todoTask?: any
     detail?: any
     id?: number
 }
+
+
 
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     type,
@@ -59,7 +56,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     productLineValue,
     hasExecutorUnitPrice,
     sceneType,
-    todoTask,
     detail,
     id
 }, ref) => {
@@ -75,13 +71,9 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         if (filterParams.commodityCode) {
             list = list.filter((item: any) => item.commodityCode?.includes(filterParams.commodityCode))
         }
-        if (type === ApplyChangeType.Approve) {
-            return getApproveDataAndTotal(list)
-        }
         return list
     }, [applyList, filterParams, type])
     const [showUpload, upload] = useBoolean()
-    const { menuBtnList, menuBtnFillList } = getPreMenuBtnList(detail?.sceneType, todoTask ?? {}, detail?.nature ?? 0)
 
     const [modalData, setModalData] = useSetState<ModalData>({
         visible: false,
@@ -124,7 +116,9 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     }))
 
     const handleCommodity = useMemoizedFn(async (e: commodityItem[]) => {
+
         const currentList = form.getFieldValue('priceList') || []
+        const commoditySource = open.type === 'consult' ? 2 : 1
         const res = await getPriceCatalogForAddChangeApply(id!, {
             commodityKeyList: e.map((i) => {
                 return {
@@ -132,111 +126,202 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     productCodeId: i.productionCodeId
                 }
             }),
-            commoditySource: open.type === 'consult' ? 2 : 1,
+            commoditySource: commoditySource,
             forecastQuotationId: id,
             operationType: state?.changeType === 'edit' ? 2 : 1,
         })
+
+        // 需要排除本次添加的commoditySource不一致的商品，再去比较key是否一样
         const applyListMap = res.data?.reduce<Record<string, any>>((prev, cur) => {
-            const key = cur.forecastQuotationPriceListId ?? cur.commodityId
+            const key = renderSelectKey(cur)
             prev[key!] = {
                 ...cur,
-                selectedKey: cur.forecastQuotationPriceListId ?? cur.commodityId
+                selectedKey: key
             }
             return prev
         }, {})
 
         const newDataSource = [...currentList, ...e].map((item => {
-            // TODO: key检测
-            const matchKey = item.forecastQuotationPriceListId ?? item.commodityId
+            const matchKey = renderSelectKey(item)
             if (!item.selectedKey) {
-                item.selectedKey = item.key ?? item.matchKey
+                item.selectedKey = matchKey
             }
             if (applyListMap[matchKey]) {
                 return { ...applyListMap[matchKey] }
             }
             return item
         }))
-
         form.setFieldValue('priceList', newDataSource)
         setOpen({ show: false })
     })
 
-    const handleBatchDelete = () => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = currentList.filter((item: any) => {
-            return !selectedRowKey.includes(item.selectedKey)
-        });
-        // setDataSource(newDataSource)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey([])
-        setSelectedRowList([])
-    }
-
-    const handleDelete = useMemoizedFn((index: number) => {
-        const currentList = form.getFieldValue('priceList') || []
-        const newDataSource = [...currentList]
-        const delData = newDataSource.splice(index, 1)
-        const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
-        const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
-        form.setFieldValue('priceList', newDataSource)
-        setSelectedRowKey(filterRowKeys)
-        setSelectedRowList(filterRows)
-    })
-
-    const getModal = useMemoizedFn((num: number, title: string, type: string) => {
-        setModalData({
-            num,
-            visible: true,
-            loading: false,
-            operateType: ModalTypeEnum.NEW_BATCH_DEL,
-            failData: {
-                title
-            },
-            type
+    const delCommodityComfirm = useMemoizedFn((nextFn, isBatch?: boolean) => {
+        modal.open({
+            title: isBatch ? '批量-删除确认' : '删除确认',
+            description: '删除商品',
+            content: '删除后，数据不可恢复，',
+            warningMsg: '请确认，是否继续？',
+            num: isBatch ? selectedRowKey?.length : undefined,
+            footer: [
+                {
+                    key: 'cancel',
+                    type: 'default',
+                    onClick: () => {
+                        modal.close()
+                    },
+                    btnText: '取消'
+                },
+                {
+                    key: 'submit',
+                    type: 'default',
+                    danger: true,
+                    onClick: () => { nextFn?.(); modal.close() },
+                    btnText: '删除'
+                }]
         })
     })
 
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const handleBatchDelete = () => {
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = currentList.filter((item: any) => {
+                return !selectedRowKey.includes(item.selectedKey)
+            });
+            // setDataSource(newDataSource)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey([])
+            setSelectedRowList([])
+        }
+        delCommodityComfirm(next, true)
+    }
+
+    const handleDelete = useMemoizedFn((index: number) => {
+        const next = () => {
+            const currentList = form.getFieldValue('priceList') || []
+            const newDataSource = [...currentList]
+            const delData = newDataSource.splice(index, 1)
+            const filterRowKeys = selectedRowKey.filter((item: React.Key) => item !== delData[0].selectedKey)
+            const filterRows = selectedRowList.filter((item: IForecastQuotationChangeApplyItemVO) => item.selectedKey !== delData[0].selectedKey)
+            form.setFieldValue('priceList', newDataSource)
+            setSelectedRowKey(filterRowKeys)
+            setSelectedRowList(filterRows)
+        }
+        delCommodityComfirm(next)
+    })
+
+    const summaryColumns = [
+        'originApprovedQuantity',
+        'alreadyUsedQuantity',
+        'originApprovedUnitPriceTotal',
+        'originExecutorUnitPriceTotal',
+        'originContractUnitPriceTotal',
+        'applicationQuantity',
+        'applyTotalAmount',
+        'executorTotalAmount',
+        'contractTotalAmount'
+    ]
 
     const summaryData = useMemo(() => {
-        const sums: Record<string, number> = {};
-        summaryColumns.forEach(col => {
-            sums[col] = 0;
-            dataSource?.forEach((item: any) => {
-                const value = parseFloat(item[col]);
-                if (!isNaN(value)) {
-                    sums[col] += value;
+        const sums: Record<string, number | null> = {};
+        summaryColumns.forEach(col => sums[col] = null);
+
+        if (dataSource && dataSource.length > 0) {
+            dataSource.forEach((item: any) => {
+                const getVal = (key: string) => {
+                    const v = parseFloat(item[key]);
+                    return isNaN(v) ? 0 : v;
+                }
+
+                const updateSum = (col: string, val: number) => {
+                    if (sums[col] === null) sums[col] = 0;
+                    sums[col] = (sums[col] || 0) + val;
+                }
+
+                const originQty = getVal('originApprovedQuantity');
+                const appQty = getVal('applicationQuantity');
+
+                // originApprovedQuantity
+                if (item.originApprovedQuantity != null && item.originApprovedQuantity !== '') {
+                    updateSum('originApprovedQuantity', originQty);
+                }
+                // alreadyUsedQuantity
+                if (item.alreadyUsedQuantity != null && item.alreadyUsedQuantity !== '') {
+                    updateSum('alreadyUsedQuantity', getVal('alreadyUsedQuantity'));
+                }
+                // applicationQuantity
+                if (item.applicationQuantity != null && item.applicationQuantity !== '') {
+                    updateSum('applicationQuantity', appQty);
+                }
+
+                // originApprovedUnitPriceTotal
+                if (item.originApprovedQuantity && item.originApprovedUnitPrice) {
+                    updateSum('originApprovedUnitPriceTotal', originQty * getVal('originApprovedUnitPrice'));
+                }
+                // originExecutorUnitPriceTotal
+                if (item.originApprovedQuantity && item.originExecutorUnitPrice) {
+                    updateSum('originExecutorUnitPriceTotal', originQty * getVal('originExecutorUnitPrice'));
+                }
+                // originContractUnitPriceTotal
+                if (item.originApprovedQuantity && item.originContractUnitPrice) {
+                    updateSum('originContractUnitPriceTotal', originQty * getVal('originContractUnitPrice'));
+                }
+
+                // applyTotalAmount
+                if (item.applicationQuantity && item.applicationUnitPrice) {
+                    updateSum('applyTotalAmount', appQty * getVal('applicationUnitPrice'));
+                }
+                // executorTotalAmount
+                if (item.applicationQuantity && item.executorUnitPrice) {
+                    updateSum('executorTotalAmount', appQty * getVal('executorUnitPrice'));
+                }
+                // contractTotalAmount
+                if (item.applicationQuantity && item.contractUnitPrice) {
+                    updateSum('contractTotalAmount', appQty * getVal('contractUnitPrice'));
                 }
             });
-        });
+        }
         return sums;
-    }, [dataSource, summaryColumns]);
+    }, [dataSource]);
 
-    const SummaryRow = useCallback(() => {
+    const SummaryRow = useMemoizedFn((_pageData?: any[], currentColumns?: any[]) => {
+        const cols = currentColumns && currentColumns.length > 0 ? currentColumns : commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' });
+        const operateIndex = cols.findIndex((c: any) => c.dataIndex === 'operate');
+
         // 默认统计渲染
         return (
             <Table.Summary fixed>
                 <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 'bold' }}>
-                    <Table.Summary.Cell index={1} colSpan={3} >合计</Table.Summary.Cell>
-                    {commodityListColumns({ delFn: () => { }, sceneType, hasExecutorUnitPrice, fieldName: 'priceList' }).filter((i, index) => index > 1).map((field: any, index) => {
-                        if (summaryColumns.includes(field.dataIndex)) {
-                            const sum = summaryData?.[field.dataIndex] || 0;
-                            return (
-                                <Table.Summary.Cell key={field.dataIndex} index={index - 2}>
-                                    <div>
-                                        {sum.toFixed(2)}
-                                    </div>
-                                </Table.Summary.Cell>
-                            );
+                    <Table.Summary.Cell index={0} />
+                    {cols.map((col: any, index: number) => {
+                        const visualIndex = index + 1;
+
+                        if (operateIndex !== -1) {
+                            if (index === operateIndex) {
+                                return <Table.Summary.Cell key={col.dataIndex || index} index={visualIndex} colSpan={3}>合计</Table.Summary.Cell>;
+                            }
+                            if (index > operateIndex && index <= operateIndex + 2) {
+                                return null;
+                            }
+                        } else {
+
                         }
-                        return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
+
+                        if (summaryColumns.includes(col.dataIndex)) {
+                            const sum = summaryData[col.dataIndex];
+                            const isNull = sum === null || sum === undefined;
+                            let val: string | number = '--';
+                            if (!isNull) {
+                                const isQuantity = ['applicationQuantity', 'originApprovedQuantity', 'alreadyUsedQuantity'].includes(col.dataIndex);
+                                val = isQuantity ? sum! : sum!.toFixed(2);
+                            }
+                            return <Table.Summary.Cell key={col.dataIndex} index={visualIndex}>{val}</Table.Summary.Cell>
+                        }
+                        return <Table.Summary.Cell key={col.dataIndex || index} index={visualIndex} />
                     })}
-
-
                 </Table.Summary.Row>
             </Table.Summary>
         );
-    }, [summaryData]);
+    });
 
     const onSearch = useMemoizedFn((params) => {
         setFilterParams(params)
@@ -248,7 +333,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         onSearch({})
     })
 
-    const actions = type !== 'approve' ? [
+    const actions = [
         {
             text: '选择商品',
             type: 'primary',
@@ -270,69 +355,13 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         {
             text: '批量删除',
             danger: true,
-            // disabled: selectedRowKey.length === 0, // Button disabled style or just hide?
-            // commodity-table hides it if length 0.
-            // form-apply-list shows it.
-            // I'll keep it but maybe only work if selected.
             onClick: () => { handleBatchDelete() }
         }
-    ] : []
+    ]
 
     const columns = useMemo(() => {
-        if (type === ApplyChangeType.Change) {
-            return commodityListColumns({ delFn: handleDelete, hasExecutorUnitPrice, sceneType, fieldName: 'priceList' })
-        } else {
-            const columns = commodityListColumnsForApprove({
-                hasExecutorUnitPrice,
-                sceneType,
-                dict,
-                todoTask,
-                approvalPass: true
-            })
-            const newColumns = columns?.map((item: any) => {
-                const { editTable, dataIndex, ...restProps } = item
-                if (editTable) {
-                    return {
-                        ...restProps,
-                        editTable,
-                        dataIndex,
-                        onCell: (record: Partial<any>, index: number) => {
-                            let editTable = true
-                            if (record.indexToRender === '合计') {
-                                editTable = false
-                            }
-                            if (record.changeType === 3 && notShowDelKeyMap[dataIndex]) {
-                                editTable = false
-                            }
-                            return {
-                                index,
-                                dataIndex,
-                                editTable,
-                                record,
-                                detail,
-                                dict,
-                                disabled: record.changeType === 3,
-                                namePath: 'priceList'
-                            }
-                        }
-                    }
-                }
-                return item
-            })
-            return newColumns
-        }
-    }, [hasExecutorUnitPrice, sceneType, todoTask])
-
-
-    const rowSelection: any = {
-        selectedRowKeys: selectedRowKey,
-        onChange: (selectedRowKeys: React.Key[], selectedRows: []) => {
-            setSelectedRowKey(selectedRowKeys)
-        },
-        getCheckboxProps: (record: any) => ({
-            disabled: record.changeType === 3 || record.isSummary
-        })
-    }
+        return commodityListColumns({ delFn: handleDelete, hasExecutorUnitPrice, sceneType, fieldName: 'priceList' })
+    }, [hasExecutorUnitPrice, sceneType])
 
     const items = [
         {
@@ -347,75 +376,23 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         reset={onReset}
                     />
                     <div style={{ marginBottom: 16 }}>
-                        <Template open={type === ApplyChangeType.Change} fillers={<Space size={16}>
-                            {todoTask?.editableFieldTags?.includes('adjustPrice') ? (
-                                <Dropdown
-                                    arrow
-                                    trigger={['hover']}
-                                    placement={'bottom'}
-                                    menu={{
-                                        items: menuBtnList,
-                                        onClick: v => {
-                                            if (selectedRowKey?.length > 0) {
-                                                getModal(
-                                                    selectedRowKey.length,
-                                                    '调价',
-                                                    Object.keys(menuBtnType)[Number(v.key) - 1]
-                                                )
-                                            } else {
-                                                message.error('请选择商品数据')
-                                            }
-                                        }
-                                    }}
-                                >
-                                    <Button type="primary">批量调价</Button>
-                                </Dropdown>
-                            ) : null}
-                            {todoTask?.editableFieldTags?.includes('declarationType') ||
-                                todoTask?.editableFieldTags?.includes('resourceCategory') ? (
-                                <Dropdown
-                                    arrow
-                                    trigger={['hover']}
-                                    placement={'bottom'}
-                                    menu={{
-                                        items: menuBtnFillList,
-                                        onClick: v => {
-                                            if (selectedRowKey?.length > 0) {
-                                                getModal(
-                                                    selectedRowKey.length,
-                                                    '填写',
-                                                    Object.keys(menuBtnFillType)[Number(v.key) - 1]
-                                                )
-                                            } else {
-                                                message.error('请选择商品数据')
-                                            }
-                                        }
-                                    }}
-                                >
-                                    <Button type="primary">批量填写</Button>
-                                </Dropdown>
-                            ) : (
-                                <></>
-                            )}
-                        </Space>}>
-                            <Space>
-                                {actions.map((action, index) => {
-                                    if (action.text === '批量删除' && selectedRowKey.length === 0) return null;
-                                    if (action.text === '选择咨询单商品' && sceneType !== 1) return null; // Logic from commodity-table: sceneType == 1 check
-                                    return (
-                                        <Button
-                                            key={index}
-                                            type={action.type as any}
-                                            danger={action.danger}
-                                            disabled={action.disabled}
-                                            onClick={action.onClick}
-                                        >
-                                            {action.text}
-                                        </Button>
-                                    )
-                                })}
-                            </Space>
-                        </Template>
+                        <Space>
+                            {actions.map((action, index) => {
+                                if (action.text === '批量删除' && selectedRowKey.length === 0) return null;
+                                if (action.text === '选择咨询单商品' && sceneType !== 1) return null; // Logic from commodity-table: sceneType == 1 check
+                                return (
+                                    <Button
+                                        key={index}
+                                        type={action.type as any}
+                                        danger={action.danger}
+                                        disabled={action.disabled}
+                                        onClick={action.onClick}
+                                    >
+                                        {action.text}
+                                    </Button>
+                                )
+                            })}
+                        </Space>
                     </div>
                     <div className='mb-16'>产品线: {dict?.commodity_product_line_value?.[productLineValue]}</div>
                     <Form form={form} component={false}>
@@ -435,7 +412,8 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                         columns={columns}
                                         dataSource={dataSource}
                                         rowKey={'selectedKey'}
-                                        rowSelection={type !== ApplyChangeType.Approve ? {
+                                        virtual={dataSource?.length > 20}
+                                        rowSelection={{
                                             selectedRowKeys: selectedRowKey,
                                             onChange: (selectedRowKeys: any[]) => {
                                                 setSelectedRowKey(selectedRowKeys)
@@ -445,20 +423,12 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                                                     disabled: record.alreadyUsedQuantity > 0
                                                 }
                                             },
-                                        } : todoTask?.taskId && (todoTask?.editableFieldTags?.includes('adjustPrice') ||
-                                            todoTask?.editableFieldTags?.includes('declarationType') ||
-                                            todoTask?.editableFieldTags?.includes('resourceCategory'))
-                                            ? rowSelection
-                                            : undefined}
-                                        components={{
-                                            body: {
-                                                cell: columnRender
-                                            }
                                         }}
                                         pagination={false}
-                                        summary={type === ApplyChangeType.Change ? SummaryRow : undefined}
+                                        summary={SummaryRow as any}
                                         scroll={{
-                                            x: sceneType == 1 ? 3400 : 2500
+                                            x: sceneType == 1 ? 3400 : 2500,
+                                            y: 500
                                         }}
                                     />
                                     <Form.ErrorList
@@ -483,11 +453,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                     {ModalDOM}
                 </div>
             )
-        },
-        type === ApplyChangeType.Approve && todoTask?.visibleFieldTags?.includes('adjustPriceRecord') && { //调价记录
-            key: '2',
-            label: '调价记录',
-            children: <AdjustPriceRecord id={id} />
         }
     ].filter(Boolean)
 
@@ -501,7 +466,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         setModalData({ loading: true })
         const errorList: any[] = []
         const newList = applyList?.map((i: IForecastQuotationChangeApplyItemVO) => {
-            if (selectedRowKey.includes(i.forecastQuotationPriceListId as any)) {
+            if (selectedRowKey.includes(renderSelectKey(i))) {
                 if (type === 'default-standard' && !i.standardPrice) {
                     errorList.push({ ...i, failReason: '商品没有基准价' })
                     return i
@@ -549,7 +514,7 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
         const lists = data?.map((i: any, index: number) => {
             const data = {
                 ...i,
-                selectedKey: `${i.commodityId} + ${i.productionCodeId}`,
+                selectedKey: renderSelectKey(i),
             }
             // 有forecastQuotationPriceListId则是预报单商品
             if (i.forecastQuotationPriceListId) {

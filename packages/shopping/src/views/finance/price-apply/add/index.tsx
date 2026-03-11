@@ -193,6 +193,7 @@ export default () => {
 					...requestDataObject
 				})
 			}
+			form?.resetFields()
 			setRowSelect([])
 		} else {
 			const list: PAItem[] = []
@@ -695,12 +696,13 @@ export default () => {
 					setOrderCommodityModal={(val: orderCommodityModalType) =>
 						setModalStatus({ orderCommodityModal: val })
 					}
+					cachesData={cachesData}
 					detail={requestData?.summary}
 					outletsList={requestData?.outletsList}
 					projectDetailState={requestData?.projectDetailState}
 				/>
 			)
-		}, [rowSelect, statusData])
+		}, [rowSelect, statusData, cachesData])
 		const children_ShooseCommodityModal = useMemo(() => {
 			return (
 				<ShooseCommodityModal
@@ -785,6 +787,7 @@ export default () => {
 		setModalStatus({
 			operateModal: {
 				...modalStatus.operateModal,
+				num: undefined,
 				operateType: '',
 				visible: false
 			}
@@ -932,6 +935,7 @@ export default () => {
 		const modelErrList: string[] = []
 		const applicationErrList: string[] = []
 		const applicationUnitPriceErrList: string[] = []
+		const forecastQuotationList: string[] = []
 		data.map((i: { reason: string; commodityId: number; productionCodeId: number; orderLineId: number }) => {
 			const comKey = i.productionCodeId
 				? `${i.productionCodeId}-${i.commodityId}`
@@ -947,6 +951,9 @@ export default () => {
 			}
 			if (i.reason == '申请单价不能小于出厂价') {
 				applicationUnitPriceErrList.push(comKey)
+			}
+			if (i.reason == '预报单可用数量不足') {
+				forecastQuotationList.push(comKey)
 			}
 		})
 		const datList: any = []
@@ -971,6 +978,11 @@ export default () => {
 						errors: ['不能小于出厂价'],
 						name: [i.key, 'applicationUnitPrice']
 					})
+				} else if (forecastQuotationList.includes(comKey)) {
+					datList.push({
+						errors: ['不能大于预报单可用数量'],
+						name: [i.key, 'applicationQuantity']
+					})
 				}
 				if (modelErrList.includes(comKey)) {
 					return { ...i, commodityModelErr: '无有效的商品价格' }
@@ -979,6 +991,7 @@ export default () => {
 				}
 			})
 		)
+		form.setFields(datList)
 		setModalStatus({ loading: false })
 	})
 
@@ -1289,7 +1302,7 @@ export default () => {
 		const msg = err?.response?.data?.msg || err?.msg
 		const data = err?.response?.data?.data || err?.data
 		const popupType = err?.response?.data?.popupType || err?.popupType
-	    return { code, msg, data, popupType }
+		return { code, msg, data, popupType }
 	})
 
 	const onClickSubmit = useMemoizedFn(() => {
@@ -1358,6 +1371,7 @@ export default () => {
 												? (okk = true)
 												: null
 											return {
+												no: i.key,
 												forecastQuotationPriceListId, // 预算报价id
 												applicationQuantity: i.applicationQuantity,
 												applicationUnitPrice: i.applicationUnitPrice,
@@ -1615,6 +1629,11 @@ export default () => {
 								)
 							}
 						},
+						specialApproval: val => {
+							if (statusData?.sceneType === 5) {
+								form.resetFields(rowSelect.map(i => [i.key, 'applicationUnitPrice']))
+							}
+						},
 						'#': (val: any) => {
 							setCachesData({
 								formRefValue_c: val
@@ -1818,7 +1837,7 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
-					<Button onClick={() => setStateToMenu(true)}>取消</Button>
+					<Button type="primary" ghost onClick={() => setStateToMenu(true)}>取消</Button>
 					<Button
 						type="primary"
 						disabled={rowSelect.length == 0}
@@ -1856,15 +1875,23 @@ export default () => {
 					})
 				}}
 				onAdd={(val: any) => {
+					console.log(val);
+
 					const { priceCode, forecastQuotationPriceListInfos, sceneType } = val ?? {}
-					const { forecastQuotationPriceListId, availableQuantity, approvedUnitPrice } = forecastQuotationPriceListInfos?.[0] ?? {}
-					const forecastCode = `${priceCode}_${forecastQuotationPriceListId}_${sceneType}_${availableQuantity}_${approvedUnitPrice}`
 					const formList: Record<string, object> = {}
-					val?.keyList?.map((i: string) => {
-						formList[`${i}`] = { forecastCode }
+
+					const forecastList: Record<string, string> = {}
+					forecastQuotationPriceListInfos?.map((i: any, index: number) => {
+						const { forecastQuotationPriceListId, availableQuantity, approvedUnitPrice, productionCodeId, commodityId } = i ?? {}
+						const forecastCode = `${priceCode}_${forecastQuotationPriceListId}_${sceneType}_${availableQuantity}_${approvedUnitPrice}`
+						const key = productionCodeId ? productionCodeId : commodityId ? commodityId : index
+						forecastList[`${key}`] = forecastCode
 					})
 					setRowSelect(rowSelect?.map((i: PAItem) => {
 						if (val?.keyList?.includes(i.key)) {
+							const key = i.productionCodeId ? i.productionCodeId : i.commodityId ? i.commodityId : ''
+							const forecastCode = forecastList[`${key}`]
+							formList[`${i.key}`] = { forecastCode }
 							return {
 								...i,
 								forecastCode,
@@ -1872,6 +1899,7 @@ export default () => {
 						}
 						return i
 					}))
+
 					form?.setFieldsValue(formList)
 					setModalStatus({
 						...modalStatus,

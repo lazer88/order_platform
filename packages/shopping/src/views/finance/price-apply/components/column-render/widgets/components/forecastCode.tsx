@@ -14,6 +14,7 @@ const Index: React.FC<editRowProps> = props => {
 
 
 	const forecastCode = Form.useWatch(namePath ? [namePath, record.key, 'forecastCode'] : [record.key, 'forecastCode'])
+	const form = Form.useFormInstance()
 
 	const [loading, setLoading] = React.useState(true)
 	const [options, setOptions] = React.useState<any>([])
@@ -21,7 +22,6 @@ const Index: React.FC<editRowProps> = props => {
 
 	const fetchOptions = async () => {
 		const projectId = detail.projectId || detail.projectDetailState?.id || null
-
 		listForecastQuotationForPriceApplicationUsed({
 			priceApplicationSceneType: sceneType,
 			projectId,
@@ -29,7 +29,7 @@ const Index: React.FC<editRowProps> = props => {
 			commodityKey: {
 				commodityId: record.commodityId,
 				productionCodeId: record.productionCodeId,
-				isCustomization: (record.isCustomizable || record.customization) ? 1 : 0,
+				isCustomization: (record.isCustomizable || record.customization || record.isCustomize) ? 1 : 0,
 			},
 			excludePriceApplicationId: detail.id ?? null
 
@@ -50,11 +50,16 @@ const Index: React.FC<editRowProps> = props => {
 	}
 
 
-
 	useEffect(() => {
-		if (forecastCode) {
-			const { priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(forecastCode)
-			forecastQuotationPriceListId && setOptions([{ key: forecastCode, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+		const value = record.forecastCode || forecastCode
+		if (value) {
+			const { availableQuantity, priceCode, forecastQuotationPriceListId, sceneType: preSceneType } = getOptionsValue(value)
+			if (options.length === 0 && forecastQuotationPriceListId) {
+				setOptions([{ key: value, label: `${dict?.finance_forecast_quotation_scene_type?.[preSceneType ?? 0]}(${priceCode})` }])
+			}
+			if (Number(availableQuantity) > 0) {
+				form.validateFields([[record.key, 'applicationQuantity']])
+			}
 		}
 	}, [forecastCode, dict])
 
@@ -86,7 +91,7 @@ const Index: React.FC<editRowProps> = props => {
 						}}
 					>
 						<div style={{
-							width: 320,
+							width: 300,
 							display: 'block',
 							whiteSpace: 'normal',
 							wordBreak: 'break-all',

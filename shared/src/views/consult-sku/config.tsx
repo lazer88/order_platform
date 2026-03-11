@@ -3,7 +3,7 @@ import { ColumnsType, Popover, Space, Typography } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { Columns } from './interface'
 import AuthWrapper from '@/components/auth-wrapper'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 const dict = await DictHandler(
 	`oppty_project_status,consult_sku_code_application_type,consult_sku_code_application_status`,
@@ -40,7 +40,7 @@ const getProperties = () => {
 			type: 'string',
 			title: '咨询单号',
 			placeholder: '请输入单号',
-			max: 15,
+			max: 20,
 			props: {
 				allowClear: true
 				// onInput: (e: ChangeEvent<HTMLInputElement>) => {
@@ -101,7 +101,7 @@ const getProperties = () => {
 	return properties
 }
 const statusColor: Record<number, string> = {
-	123: '#B0AEB9', //待确认
+	123: '#f3b617', //待审批
 	22: '#503FA6', //审批中
 	23: '#F03C3C', //已驳回
 	90: '#45AF2E' //已完结
@@ -259,13 +259,32 @@ const getPageColumns = ({
 							<Popover
 								content={
 									<div>
-										<div style={{ borderBottom: '1px solid #ecebf0' }}>审批处理人</div>
-										<span>{record?.todoTasks?.map(v => v.assigneeName).join('，')}</span>
+										<div
+											style={{
+												borderBottom: '1px solid #ecebf0',
+												lineHeight: '14px',
+												paddingBottom: '10px'
+											}}
+										>
+											审批处理人
+										</div>
+										<div style={{ lineHeight: '14px', paddingTop: '12px' }}>
+											{record?.todoTasks?.map(v => v.assigneeName).join('，')}
+										</div>
 									</div>
 								}
 								placement="topLeft"
 							>
-								<div style={{ fontSize: '12px', color: '#666666' }}>
+								<div
+									style={{
+										fontSize: '12px',
+										color: '#666',
+										width: '100%',
+										whiteSpace: 'nowrap',
+										overflow: 'hidden',
+										textOverflow: 'ellipsis'
+									}}
+								>
 									({record?.todoTasks?.map(v => v.assigneeName).join('，')})
 								</div>
 							</Popover>

@@ -11,7 +11,7 @@ import {
 import Detail from './detail'
 import { useSetState } from '@shared/deps/ahooks'
 import { PlusOutlined } from '@/assets/images/icons'
-import { showStringByLength, getDictInfo } from '@/utils'
+import { showStringByLength, getDictInfo } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
 import AuthWrapper from '@/components/auth-wrapper'
 import HeadForm from '@/components/header-form'

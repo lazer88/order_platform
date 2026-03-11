@@ -23,7 +23,7 @@ import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from '@shared/src/views/consult-technology/product-selection/config'
-import { getBtnJurisdiction, ReactBus } from '@/utils'
+import { getBtnJurisdiction, ReactBus } from '@/utils/common'
 import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
@@ -93,10 +93,10 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = useMemoizedFn((exportType: 1 | 2, ids?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2 | 3 | 4, ids?: React.Key[]) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
-				if (exportType === 1 && (ids?.length ?? 0) === 0) {
+				if ([1, 3]?.includes(exportType) && (ids?.length ?? 0) === 0) {
 					message.error('请选择需要导出的咨询单！')
 					reject()
 					return false
@@ -118,7 +118,7 @@ const Index: React.FC = () => {
 				}
 				const param = {
 					exportType,
-					...(exportType === 1
+					...([1, 3]?.includes(exportType)
 						? {
 								ids
 						  }
@@ -135,7 +135,7 @@ const Index: React.FC = () => {
 							const a = document.createElement('a')
 
 							a.href = url
-							a.download = `技术咨询单-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(
+							a.download = `${[1, 2]?.includes(exportType) ? '技术咨询单' : '项目技术咨询单审批记录'}-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(
 								headers?.date ?? ''
 							).format('YYYY-MM-DD-HHmm')}.xlsx`
 							document.body.appendChild(a)
@@ -156,6 +156,8 @@ const Index: React.FC = () => {
 	})
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
+
+	const { timeRemain: approvalTimeRemain, loading: approvalLoading, disabled: approvalDisabled, onStart: approvalOnStart } = useCountDown({ onRequest: onExport, key: 'approval' })
 
 	const see = (e: Columns) => {
 		if (e.consultType == 1) {
@@ -293,7 +295,7 @@ const Index: React.FC = () => {
 		try {
 			// 增加可以接单判断
 			let takeArr = state?.selectedRows?.filter(v => v.status === 124)
-			let res: any = await receiveOrder({ technologyIdList: takeArr?.map(v => v.id) })
+			let res: any = await receiveOrder({ idList: takeArr?.map(v => v.id) })
 			// console.log(res.data.failConsultList)
 			if (res.data.failConsultList && res.data.failConsultList?.length) {
 				setResultModalConfig({
@@ -361,6 +363,30 @@ const Index: React.FC = () => {
 		)
 	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
 
+	const EXPORT_APPROVAL_CONTENT = useMemo(() => {
+		return (
+			<Dropdown
+				disabled={approvalDisabled}
+				menu={{
+					items: [
+						{
+							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
+							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
+							onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_PART, state.selectedRowKeys),
+							key: 1
+						},
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_ALL), key: 2 }
+					]
+				}}
+			>
+				<Button type="primary" loading={approvalLoading || state.loading}>
+					导出审批记录
+					{approvalTimeRemain}
+				</Button>
+			</Dropdown>
+		)
+	}, [state.selectedRowKeys, approvalTimeRemain, approvalLoading, approvalDisabled, state.loading])
+
 	const actions = useMemo(() => {
 		return [
 			{
@@ -383,9 +409,14 @@ const Index: React.FC = () => {
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/export`,
 				children: EXPORT_CONTENT
+			},
+			{
+				type: 'html',
+				src: `${location.pathname.replaceAll('/admin', '')}/approval-export`,
+				children: EXPORT_APPROVAL_CONTENT
 			}
 		]
-	}, [EXPORT_CONTENT, isHasSelect])
+	}, [EXPORT_CONTENT, isHasSelect, EXPORT_APPROVAL_CONTENT])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[]) => {
 		setState({ selectedRowKeys, selectedRows })

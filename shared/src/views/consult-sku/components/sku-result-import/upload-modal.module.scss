@@ -1,9 +1,8 @@
 .upload {
 	display: flex;
 	justify-content: space-between;
-	border: 1px solid #d7dce4;
-	border-radius: 2px;
-	height: 34px;
+
+	height: 32px;
 	font-size: 12px;
 	width: 100%;
 
@@ -24,7 +23,9 @@
 		display: flex;
 		flex: 1;
 		height: 100%;
-
+		border: 1px solid #d7dce4;
+		border-radius: 2px;
+		margin-right: 4px;
 		> li {
 			width: 100%;
 			height: 20px;

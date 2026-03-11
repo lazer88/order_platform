@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Tabs, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { CateNode, State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'

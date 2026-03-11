@@ -16,7 +16,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 // 	getCurrentOrgProductLine
 // } from '@/api/finance/quotation'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { downloadFileFromUrl, downloadFileFromStream } from '@/utils'
+import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import {
 	downloadCommercialFailResult,
 	downloadSecondFailResult,
@@ -191,6 +191,9 @@ const UploadModal: React.FC<IProps> = props => {
 		return (
 			<div className={module['upload']}>
 				<input type="file" ref={inputRef} accept={accept} onChange={onChange} style={{ display: 'none' }} />
+				<div style={{ color: '#333333', lineHeight: '32px', fontSize: '14px', marginRight: '4px' }}>
+					结果文件
+				</div>
 				<div className={module['upload-input']}>
 					{states.list.length ? (
 						states.list.map(({ name }: { name: string }, index: number) => {
@@ -277,7 +280,8 @@ const UploadModal: React.FC<IProps> = props => {
 					<div>
 						<span className={module['exprot-result-span']}>共有</span>
 						<span>
-							<span style={{ color: '#5443a7', fontWeight: 'bold' }}> {file.totalNum}条记录 </span>待导入
+							<span style={{ color: '#5443a7', fontWeight: 'bold' }}> {file.successNum}条记录 </span>
+							待导入
 						</span>
 					</div>
 					{/* <div>
@@ -381,7 +385,7 @@ const UploadModal: React.FC<IProps> = props => {
 					))}
 				</Steps>
 			</div>
-			<Row>
+			<Row style={{ margin: '0 16px' }}>
 				<Col span={22} offset={2}>
 					{steps[states.key].content}
 				</Col>

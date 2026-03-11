@@ -20,7 +20,7 @@ interface BriefInfoType {
 
 interface PriceListType {
 	id: number;
-
+	key: string;
 	propertyPairVOList: { propertyName: string, value: string }[];
 	displayName: string;
 	inquiryItemCode: string;

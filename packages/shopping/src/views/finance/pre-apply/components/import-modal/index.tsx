@@ -45,9 +45,9 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 	})
 	const { stepsTitle, hasTip = false } = props
 
-	const [downFileState, setDownFileState, resetDownFileState] = useResetState({
+	const [downFileState, setDownFileState, resetDownFileState] = useResetState<{ disabled: boolean; sceneType?: number }>({
 		disabled: true,
-		sceneType: ''
+		sceneType: undefined
 	})
 
 	const [nextDisabled, setNextDisabled] = useState(true)
@@ -68,6 +68,13 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 		} else {
 			message.error('无可导入数据')
 		}
+	})
+
+	const getLineValueToDict = useMemoizedFn((data: any) => {
+		const list = dict?.commodity_product_line_value?.filter((i: { value: string }) =>
+			data.includes(Number(i.value))
+		)
+		setProductTypeList(list)
 	})
 
 	const reset = useMemoizedFn(() => {
@@ -101,37 +108,75 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 		})
 	})
 
-	const [receiverCompanyName, setReceiverCompanyName] = useState({ name: '', id: 0 })
+	const [receiverCompanyName, setReceiverCompanyName] = useState<{ name: string; id: number; sceneType?: number }>({ name: '', id: 0, sceneType: undefined })
 	const getReceiverCompanyNames = useMemoizedFn(() => {
 		getReceiverCompanyName().then(({ data }) => {
 			!data.id ? message.error('不存在受理方，无法导入！') : null
-			setReceiverCompanyName({ name: data?.name ?? '--', id: data?.id ?? 0 })
+			setReceiverCompanyName({ name: data?.name ?? '--', id: data?.id ?? 0, sceneType: 1 })
+			setDownFileState({ disabled: false, sceneType: 1 })
 		})
 	})
+
+	useEffect(() => {
+		if (visible) {
+			// 格力
+			if (Number(user.outletsId) === 1) {
+				setReceiverCompanyName({ name: user.outletsName as string, id: Number(user.outletsId), sceneType: 2 })
+				setDownFileState({ disabled: false, sceneType: 2 })
+			} else {
+				// 非格力
+				getReceiverCompanyNames()
+			}
+			getCurrentOrgProductLine({
+				orgId: user.currentOrgId ?? 0
+			}).then(({ data }) => {
+				getLineValueToDict(data?.productLineValueList)
+			})
+		} else {
+			uploadForm.current?.resetFields()
+			setStates((states: PAUMstates) => ({
+				...states,
+				list: [],
+				file: null
+			}))
+			resetDownFileState()
+			setNextDisabled(true)
+		}
+
+		return () => {
+			setStates({ key: 0, data: {} })
+			setFile({ failKey: '', failNum: 0, successDataKey: '', successNum: 0, totalNum: 0 })
+		}
+	}, [visible])
+
 	const schema: Schema = {
 		type: 'object',
 		column: 1,
 		labelWidth: 100,
 		displayType: 'row',
-		colon: true,
+		// colon: false,
 		properties: {
 			applicantName: {
 				title: '申请方',
 				type: 'string',
 				widget: 'html',
-				defaultValue: user.outletsName
+				defaultValue: user.outletsName,
+				
 			},
 			receiverCompanyName: {
 				title: '受理方',
 				type: 'string',
 				widget: 'html',
-				defaultValue: receiverCompanyName.name
+				defaultValue: receiverCompanyName.name,
 			},
 			sceneType: {
 				type: 'string',
 				title: '场景类型',
 				widget: 'select',
+				disabled: true,
+				defaultValue: receiverCompanyName.sceneType,
 				placeholder: '请选择场景类型',
+				className: module['form-label'],
 				rules: [
 					{
 						required: true,
@@ -147,6 +192,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				type: 'string',
 				widget: 'select',
 				placeholder: '请选择产品线',
+				className: module['form-label'],
 				rules: [
 					{
 						required: true,
@@ -158,8 +204,9 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 				}
 			},
 			uploadRefValue: {
-				title: '价格申请单',
+				title: '预报单',
 				widget: 'getUpload',
+				className: module['form-label'],
 				// width: 250,
 				rules: [
 					{
@@ -226,8 +273,8 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 						onClick={() => {
 							if (!downFileState.disabled) {
 								// console.log('下载',);
-								financeForecastQuotationImportTemplate(downFileState.sceneType).then(({ data }) => {
-									const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => i.value === downFileState.sceneType)?.label ?? ''
+								financeForecastQuotationImportTemplate(downFileState.sceneType as number).then(({ data }) => {
+									const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => Number(i.value) === downFileState.sceneType)?.label ?? ''
 									downloadFileFromUrl(
 										data,
 										`【${label}】预报申请-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
@@ -297,24 +344,9 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 						schema={schema}
 						widgets={{ getUpload }}
 						ref={uploadForm}
-						colon={false}
 						watch={{
 							'sceneType': async (val) => {
 								setDownFileState({ disabled: false, sceneType: val })
-
-								// 产品线
-								setNextDisabled(true)
-								const getLineValueToDict = (data: any, type: string) => {
-									const list = dict?.commodity_product_line_value.filter((i: { value: string }) =>
-										type === 'default' ? data.includes(Number(i.value)) : data.productLineValueList.includes(Number(i.value))
-									)
-									setProductTypeList(list)
-									uploadForm?.current?.setValues({ productLineValue: undefined })
-									uploadForm?.current?.validateFields(['productLineValue'])
-								}
-								await getLineValue().then(res => {
-									getLineValueToDict(res.data, 'default')
-								})
 							},
 							'productLineValue': (val) => {
 								if (val && states.file?.length > 0 && uploadForm.current?.getValueByPath('sceneType')) {
@@ -382,7 +414,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 								onClick={() => {
 									financeForecastQuotationImportDownloadFailRecord({ failKey: file.failKey, sceneType: downFileState.sceneType }).then((res: any) => {
 										const { data, headers } = res
-										const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => i.value === downFileState.sceneType)?.label ?? ''
+										const label = dict?.finance_forecast_quotation_scene_type?.find((i: { value: string }) => Number(i.value) === downFileState.sceneType)?.label ?? ''
 										downloadFileFromStream(
 											data,
 											`【${label}】预报申请-导入失败原因说明-${dayjs().format('YYYY-MM-DD')}.xlsx`
@@ -419,26 +451,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 			</>
 		}
 	]
-	useEffect(() => {
 
-		if (visible) {
-			getReceiverCompanyNames()
-		} else {
-			uploadForm.current?.resetFields()
-			setStates((states: PAUMstates) => ({
-				...states,
-				list: [],
-				file: null
-			}))
-			resetDownFileState()
-			setNextDisabled(true)
-		}
-
-		return () => {
-			setStates({ key: 0, data: {} })
-			setFile({ failKey: '', failNum: 0, successDataKey: '', successNum: 0, totalNum: 0 })
-		}
-	}, [visible])
 
 	useEffect(() => {
 		if (states.key == 0 && Object.keys(states.data).length) {
@@ -461,7 +474,7 @@ const ImportModal: React.FC<PAUMIProps> = props => {
 			className={module['upload-modal']}
 		>
 			<div style={{ padding: '16px 120px' }}>
-				<Steps current={states.key} labelPlacement="vertical">
+				<Steps className={module['step']} current={states.key} labelPlacement="vertical">
 					{steps.map(item => (
 						<Step key={item.title} title={item.title} />
 					))}

@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { Typography } from '@shared/deps/antd'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import { ICustomerScopeData } from './interface'
 
 export const searchSchema: Schema = {

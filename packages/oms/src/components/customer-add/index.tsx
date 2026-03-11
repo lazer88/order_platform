@@ -1,5 +1,5 @@
 import { useBoolean } from '@/hooks'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { Button, Descriptions, Form, Input, InputNumber, message, Modal, Select, Space, Table, Typography } from '@shared/deps/antd'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '../form-render'

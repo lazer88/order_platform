@@ -1,6 +1,6 @@
 import { message, Space, Table, Tooltip, Typography, MenuItemType } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
-import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
+import { downloadFileFromStream, getBtnJurisdiction, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
@@ -8,8 +8,11 @@ import modules from './const.module.scss'
 import { DataType, excelRoundType, PAItem } from './interface'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import warningIcon from '@/assets/images/icons/warning.png'
-import { QuestionCircleOutlined } from '@ant-design/icons'
-
+import { DownloadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+import { useMemoizedFn } from '@shared/deps/ahooks'
+import { useState } from '@shared/deps/react'
+import { financeFileDownLoad } from '@/api/finance/price-apply'
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -23,6 +26,60 @@ export const getOrderStatusColor = (status: number) => {
 		73: '#B0AEB9' // 已取消
 	}
 	return obj[status]
+}
+export const ShowLineUpload = (props: { value: { id: number, name: string, ossUrl: string }, width?: number, len?: number }) => {
+	const width = props.width ?? 220
+	const len = props.len ?? 12
+	const { id, name, ossUrl } = props.value ?? {}
+	const key: number = name?.lastIndexOf('.')
+	const fileName = key > 0 ? name?.slice(0, name?.lastIndexOf('.')) : name
+	const fileType = key > 0 ? name?.slice(name?.lastIndexOf('.')) : ''
+	const [fileDownStatus, setFileDownStatus] = useState(true)
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+		if (fileDownStatus) {
+			setFileDownStatus(false)
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
+				.finally(() => {
+					setFileDownStatus(true)
+				})
+		} else {
+			message.warning('文件下载中，请稍后')
+		}
+	})
+	return id ? <div
+		style={{
+			width: width,
+			lineHeight: '22px',
+			padding: '0px 8px',
+			display: 'flex',
+			justifyContent: 'space-between',
+			backgroundColor: '#f5f4fb',
+			borderRadius: '3px',
+		}}
+	>
+		<div style={{ maxWidth: `${width - 36}` }}>
+			<Tooltip style={{ maxWidth: `${width - 36}` }} title={name} color="white" styles={{ body: { color: '#333' } }}>
+				<span style={{ maxWidth: `${width - 60}`, color: '#333333', }}>{key > 0 ?
+					fileName.length > len ? `...${fileName.slice(fileName.length - len)}` : fileName ?? ''
+					: name}</span>
+				<span style={{ color: '#aaa' }}>{fileType}</span>
+			</Tooltip>
+		</div>
+		<div style={{ width: '15px', marginLeft: '5px' }}>
+			<DownloadOutlined
+				onClick={() => {
+					if (ossUrl) {
+						downloadLargeFilefn(props.value)
+					} else {
+						financeFileDownLoad(id).then(({ data }) => {
+							downloadFileFromStream(data, name ?? '')
+						})
+					}
+				}}
+				title='文件下载'
+			/>
+		</div>
+	</div> : <></>
 }
 export const statusColor = (status: number | string) => {
 	const obj: { [key: number | string]: string } = {
@@ -623,29 +680,6 @@ export const getMenuBtnList = (sceneType: number, todoTask: todoTaskType, natrue
 	return { menuBtnList, menuBtnFillList }
 }
 
-export const tabColumnsResultToShoose = [
-	{
-		title: '商品型号',
-		dataIndex: 'commodityModel',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '商品编号',
-		dataIndex: 'commodityCode',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '生产用编码',
-		dataIndex: 'productionCode',
-		render: (text: string) => (text ? text : '--')
-	},
-	{
-		title: '失败原因',
-		dataIndex: 'failReason',
-		render: (text: string) => (text ? text : '--')
-	}
-]
-
 const excelRound = (val: excelRoundType, num: number) => {
 	const factor = Math.pow(10, Number(val.roundNumber))
 	const totalNum =
@@ -751,8 +785,25 @@ const getCol = (props: any) => {
 									setOperateRowId([record.key])
 									setModalData({
 										visible: true,
-										operateType: ModalTypeEnum.DELETE
+										operateType: ModalTypeEnum.CURRENT,
+										failData: {
+											title: '删除确认',
+											descriptionTitle: '删除商品',
+											msg: '删除后，数据不可恢复',
+											warningMsg: '请确认，是否继续',
+											cancelButtonProps: {
+												show: true
+											},
+											delButtonProps: {
+												show: true,
+												value: '删除'
+											}
+										}
 									})
+									// setModalData({
+									// 	visible: true,
+									// 	operateType: ModalTypeEnum.CURRENT
+									// })
 								}}
 							>
 								删除

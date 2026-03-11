@@ -4,7 +4,7 @@ import { useMemoizedFn, useSetState } from 'ahooks'
 import { useCallback, useEffect, useState } from 'react'
 import { PriceListType } from './interface'
 import { getContractInfo, getContractInfoDetails, getProjectInfoByParam } from '@/api/finance/price-apply'
-import { formatTime, getBtnJurisdiction } from '@/utils'
+import { formatTime, getBtnJurisdiction } from '@/utils/common'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
 import PriceList from './components/preapply-list'
@@ -145,6 +145,7 @@ export default () => {
                 key: '1',
                 label: '预报清单',
                 children: <PriceList
+                    type='view'
                     dict={dict}
                     detail={detail}
                     rowSelect={rowSelect}
@@ -205,7 +206,7 @@ export default () => {
         if (detail.projectId) {
             list.push(list_C)
         }
-        if ([1, 3].includes(detail?.sceneType) && detail.contractId) {
+        if ([1, 3].includes(detail?.sceneType)) {
             list.push(list_D)
         }
         if (detail.isApprovalPass) {
@@ -214,14 +215,14 @@ export default () => {
         if ([2].includes(detail?.sceneType)) {
             list.push(list_E)
         }
-        if (getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/admin/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
+        if (getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/view`) && getBtnJurisdiction(`/finance/pre-apply-management/pre-apply/adjust-price-records`)) {
             list.push(list_F)
         }
         if (detail.isApprovalPass) {
             list.push(list_G)
         }
         return list
-    }, [loading, detail, recordData, rowSelect, dict])
+    }, [loading, detail, recordData, rowSelect, dict, querySelect])
 
     useEffect(() => {
         // 获取数据

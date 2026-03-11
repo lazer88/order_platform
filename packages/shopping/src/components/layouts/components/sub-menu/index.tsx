@@ -74,6 +74,10 @@ const Index: React.FC = () => {
 					}
 				}
 			}
+		} else {
+			const { path } = routes[0]
+			setSubmenu?.([])
+			navigate(path)
 		}
 	}
 

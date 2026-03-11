@@ -79,6 +79,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	return (
 		<>
 			<FormRender
+				className={modules['header-form']}
 				colon={colon}
 				ref={formRef}
 				disabled={disabled}

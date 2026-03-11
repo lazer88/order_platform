@@ -26,7 +26,7 @@ import ReactBus from '@/utils/react-bus'
 import AddTeam from '@/components/organ-drawer-tree/addTeam'
 import { authSchema, schemaSearch, tabColumns } from './config'
 import type { productColumns } from './config'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import {
 	createAuth,
 	delProductAuth,

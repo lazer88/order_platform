@@ -1,5 +1,5 @@
 import HeaderForm from "@/components/header-form"
-import { showStringByLength } from "@/utils"
+import { showStringByLength } from "@/utils/common"
 import { ColumnsType, Table} from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { useEffect, useState } from '@shared/deps/react'

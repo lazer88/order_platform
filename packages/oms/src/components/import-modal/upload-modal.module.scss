@@ -7,5 +7,39 @@
         font-size: 14px;
         font-weight: 500;
     }
+        .ant-steps .ant-steps-item {
+            flex: 0;
+        }
+    
+        .ant-steps .ant-steps-item-wait .ant-steps-item-icon>.ant-steps-icon {
+            color: #fff;
+        }
+    
+        .ant-steps .ant-steps-item-wait .ant-steps-item-icon {
+            background-color: #d9d7e4;
+        }
+    
+        .ant-steps .ant-steps-item-wait>.ant-steps-item-container>.ant-steps-item-content>.ant-steps-item-title {
+            color: #333333
+        }
    }
+   .rowWarning {
+    background-color: #ffe1e4;
+    padding: 4px 10px;
+    position: relative;
+    left: -16px;
+    bottom: -28px;
+
+    .img {
+        font-size: 15px;
+        color: #ff5f67;
+        display: inline-block;
+        margin-right: 10px;
+    }
+
+    >span {
+        color: #ff5f67;
+        font-size: 14px;
+    }
+    }
 }

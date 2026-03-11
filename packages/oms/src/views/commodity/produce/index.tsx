@@ -17,7 +17,7 @@ import {
 
 import { batchEditProduce, getCommodityDetail, getCommodityPage, updateCommodity } from '@/api/commodity/produce'
 import { getCategoryTree } from '@/api/commodity'
-import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import CompDrawer from '@/components/drawer'
 import CompConfirmModal from '@/components/confirm-modal'

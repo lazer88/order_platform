@@ -7,6 +7,7 @@ import { TableRowSelection } from 'antd/lib/table/interface'
 import HeaderForm from '../header-form';
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { useResetState } from '@shared/deps/ahooks';
+import TermSelect from '@/views/finance/pre-apply/create/components/term-select';
 
 interface OpenTableListProps {
     value?: any[];
@@ -15,6 +16,8 @@ interface OpenTableListProps {
     disabled?: boolean;
     readOnly?: boolean;
     id: string
+    addBtnName?: string
+    deleteConfirm?: boolean;
     // 功能开关配置
     showBatchDelete?: boolean;
     showAdd?: boolean;
@@ -36,7 +39,7 @@ interface OpenTableListProps {
     tableProps?: any;
     rowKey?: string
     // 行操作自定义渲染
-    actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key) => void) => React.ReactNode;
+    actionRenderer?: (record: any, index: number, handleDelete: (key: React.Key, index: number) => void) => React.ReactNode;
 
     // 单元格自定义渲染
     cellRenderer?: (field: string, value: any, record: any, handleChange: (key: React.Key, field: string, value: any) => void) => React.ReactNode;
@@ -145,7 +148,9 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         rowKey='key',
         showBatchDelete = false,
         showAdd = true,
+        addBtnName,
         showImport = false,
+        deleteConfirm = true,
         showSummary = false,
         summaryColumns = [],
         summaryRenderer,
@@ -208,17 +213,18 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
     // 新增行
     const handleAdd = useCallback(() => {
         const newData = {
-            key: `row-${Date.now()}`,
+            key: '',
         };
         const newDataSource = [...dataSource, newData];
         updateDataSource(newDataSource);
     }, [dataSource, schema, updateDataSource]);
 
     // 删除单行
-    const handleDelete = useCallback((key: React.Key) => {
-        const newDataSource = dataSource.filter(item => item.key !== key);
+    const handleDelete = useCallback((key: React.Key, index:number) => {
+        console.log(key, dataSource)
+        const newDataSource = key? dataSource.filter(item => item[rowKey] != key): dataSource.filter((item, idx) => idx!= index);
         updateDataSource(newDataSource);
-        setSelectedRowKeys(selectedRowKeys.filter(k => k !== key));
+        setSelectedRowKeys(key? selectedRowKeys.filter(k => k !== key):selectedRowKeys.filter((k, i) => i !== index));
     }, [dataSource, selectedRowKeys, updateDataSource]);
 
     // 批量删除
@@ -307,7 +313,19 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
         if (fieldSchema.widget === 'html') {
             return value
         }
-
+        if (fieldSchema.widget === 'termSelect') {
+            return <Form.Item shouldUpdate>
+                {({ getFieldValue, setFieldValue }) => {
+                return <Form.Item required={fieldSchema.required} name={id.split('_').concat([index.toString(), field])} rules={[{ required: fieldSchema.required, message: '请输入' }]}>
+                        <TermSelect
+                            tableData={getFieldValue('projectInfo').paymentTermList}
+                            rowIndex={index}
+                            {...fieldSchema}
+                        />
+                    </Form.Item>
+                    }}
+                </Form.Item>
+        }
         return (
             <Form.Item required={fieldSchema.required} name={[index,field]} rules={[{required:fieldSchema.required,message: '请输入' }]}>
             <Input
@@ -357,8 +375,9 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                         <Typography.Link
                             type='danger'
                             onClick={() =>
-                                modal.open({
+                            deleteConfirm ? modal.open({
                                     title: '删除确认',
+                                    description: '删除客户',
                                     content: '删除后，数据不可恢复，',
                                     warningMsg: '请确认，是否继续？',
                                     footer: [
@@ -374,10 +393,10 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             key: 'submit',
                                             type: 'default',
                                             danger: true,
-                                            onClick: () => { handleDelete(record.key);modal.close() },
+                                            onClick: () => { handleDelete(record[rowKey], index);modal.close() },
                                             btnText: '删除'
                                         }]
-                                })}
+                                }):handleDelete(record[rowKey], index) }
                             disabled={disabled || readOnly}
                         >删除</Typography.Link>
                     );
@@ -488,18 +507,19 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                             type="primary"
                             onClick={handleAdd}
                         >
-                            新增
+                    {addBtnName || '新增'}
                         </Button>
                             )}
                 </Space>
                     
-                    {showBatchDelete && !readOnly && !disabled && (
+                    {showBatchDelete && !readOnly && !disabled && selectedRowKeys.length > 0&& (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexGrow: 1 }}>
                         <Button
                             danger
                             onClick={
-                                () => {modal.open({
+                                () => {deleteConfirm ? modal.open({
                                     title: '批量-删除确认',
+                                    description: '删除客户',
                                     num: selectedRowKeys.length,
                                     content: '删除后，数据不可恢复，',
                                     warningMsg: '请确认，是否继续？',
@@ -517,9 +537,9 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
                                             type: 'default',
                                             danger: true,
                                             onClick: () => { handleBatchDelete();modal.close() },
-                                            btnText: '删除'
+                                            btnText: '批量删除'
                                         }]
-                                })}}
+                                }): handleBatchDelete()}}
                         >
                             批量删除
                         </Button>
@@ -562,11 +582,12 @@ const OpenTableList: React.FC<OpenTableListProps> = (props) => {
              <Table
                         columns={columns}
                         dataSource={filteredDataSource}
-                rowKey={rowKey||"key"}
+                rowKey={rowKey || "key"}
+                
                         pagination={false}
                         scroll={{ x: 'max-content' }}
                         size="small"
-                        bordered
+                bordered={false}
                         rowSelection={showBatchDelete ? rowSelection : null}
                         summary={SummaryRow}
                         {...tableProps}

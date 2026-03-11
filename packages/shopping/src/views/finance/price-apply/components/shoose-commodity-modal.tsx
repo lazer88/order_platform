@@ -562,7 +562,9 @@ export default (props: props) => {
 						children: 'children'
 					},
 					options: categoryOptions,
-					showSearch: true,
+					showSearch: {
+						limit: 100
+					},
 					showCheckedStrategy: 'SHOW_CHILD',
 					maxTagCount: 1
 				}
@@ -741,7 +743,7 @@ export default (props: props) => {
 						className={modules.content}
 						style={{ width: '100%' }}
 						ref={formRef}
-						colon={true}
+						colon={false}
 						schema={formList}
 						watch={watch}
 						widgets={{ getTitleBarOne, getTitleBarTwo, FormFooter, FormTable }}
@@ -751,7 +753,7 @@ export default (props: props) => {
 			<OperateModal
 				{...modalData}
 				AddProduct={AddProduct}
-				onClose={() => setModalData({ visible: false, operateType: '' })}
+				onClose={() => setModalData({ visible: false, operateType: '',num: undefined })}
 			/>
 		</>
 	)

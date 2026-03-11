@@ -4,7 +4,7 @@ import HeadForm from '@/components/header-form'
 import { useMemoizedFn } from 'ahooks'
 import { PriceListType } from '../interface'
 import { useRef, useState } from 'react'
-import { formatTime } from '@/utils'
+import { formatTime } from '@/utils/common'
 
 export default ({ recordData, dict, detailState }: { recordData: any, dict: any, detailState: any }) => {
     const headFormRef = useRef<any>(null)
@@ -177,6 +177,7 @@ export default ({ recordData, dict, detailState }: { recordData: any, dict: any,
                     }}
                     reset={() => resetParamss()}
                     hasDivider={false}
+                    colon={false}
                     ref={headFormRef}
                 ></HeadForm>
                 <Table

@@ -1,11 +1,12 @@
-import { SchemaBase } from '@/components/form-render'
+import { Schema, SchemaBase } from '@/components/form-render'
 import { formInputList } from '@shared/src/views/pre-apply/config'
-import { DictHandler, showStringByLength } from '@/utils'
+import { DictHandler, showStringByLength } from '@/utils/common'
 import { changeApplyListItem } from './interface'
 import { ColumnsType, Tag, Tooltip, Typography } from '@shared/deps/antd'
 import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
 import { RowListType } from '../price-apply/components/change-apply-record/interface'
+import * as applyApi from '@/api/finance/forecast/pre-apply'
 
 export const dict = await DictHandler('finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
@@ -37,14 +38,36 @@ const itemsList = [
 // 导出类型 1-待我审批 2-已选择 3-全部
 const getExportName = (key: string, type: number) => {
 	const text = itemsList?.find(item => item.key == key)?.label
+    const exportTxt = key == 'delay-apply' ? '导出' : '财务导出'
 	const typeTxt = EXPORT_TYPE_MAP[type as 1 | 2 | 3]
-	return `${text}-导出-${typeTxt}`
+
+	return `${text}-${exportTxt}-${typeTxt}`
 }
 
 const EXPORT_TYPE_MAP = {
     [EXPORT_TYPE.APPROVAL]: '待我审批',
     [EXPORT_TYPE.PART]: '已选择',
     [EXPORT_TYPE.ALL]: '全部',
+}
+
+const getChooseCommodity = (type: 'enableCommodityPage' | 'disableCommodityPage' | '') => {
+	const obj = {
+		enableCommodityPage: {
+			title: '启用',
+			getCommodityList: applyApi.pageForBatchEnable,
+			handleList: applyApi.handleBatchEnable,
+			getFailRecord: applyApi.getPageBatchEnableDownloadFailRecord
+		},
+		disableCommodityPage: {
+			title: '禁用',
+			getCommodityList: applyApi.pageForBatchDisable,
+			handleList: applyApi.handleBatchDisable,
+			getFailRecord: applyApi.getPageBatchDisableDownloadFailRecord
+		}
+	} as const
+	if (type === '') return undefined
+
+	return obj[type]
 }
 
 const schemaConfig: any = {
@@ -54,7 +77,7 @@ const schemaConfig: any = {
 	'delay-apply': {
 		statusList: {
 			title: '状态',
-			placeholder: '请选择',
+			placeholder: '请选择状态',
 			widget: 'select',
 			props: {
 				mode: 'multiple',
@@ -65,7 +88,7 @@ const schemaConfig: any = {
 		delayApplyTime: {
 			type: 'array',
 			title: '申请时间',
-			widget: 'dateRangePlus',
+			widget: 'dateRange',
 			props: {
 				allowClear: true
 			}
@@ -90,7 +113,7 @@ const schemaConfig: any = {
 		},
 		sceneTypeList: {
 			title: '场景类型',
-			placeholder: '请选择',
+			placeholder: '请选择场景类型',
 			widget: 'select',
 			type: 'number',
 			props: {
@@ -119,8 +142,8 @@ const schemaConfig: any = {
 		},
 		delayTime: {
 			type: 'array',
-			title: '延期有效时间',
-			widget: 'dateRangePlus',
+			title: '延期前有效期',
+			widget: 'dateRange',
 			props: {
 				allowClear: true
 			}
@@ -560,4 +583,5 @@ const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType< 
     ]
 }
 
-export { EXPORT_TYPE, EXPORT_TYPE_MAP, getExportName, schemaConfig, changeApplyTableColumns }
+
+export { EXPORT_TYPE, EXPORT_TYPE_MAP, getChooseCommodity, getExportName, schemaConfig, changeApplyTableColumns }

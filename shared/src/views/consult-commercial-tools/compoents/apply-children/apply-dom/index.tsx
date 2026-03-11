@@ -46,6 +46,7 @@ export default function Index(props: IProps) {
     //     2: '采购部答复',
     //     3: '商经部答复',
     // }
+    const readOnlyValue = isAllDisabled || openType === 'check'
     const titleName = dict?.consult_reply_module_type?.[replyType]
 
     const listDom = useMemo(() => {
@@ -82,7 +83,8 @@ export default function Index(props: IProps) {
             {listDom}
             
             <FormRender
-                readOnly={(isAllDisabled || openType === 'check')}
+                colon={readOnlyValue}
+                readOnly={readOnlyValue}
                 ref={replyForm}
                 widgets={{ fileShowDom }}
                 schema={addConsultFormConfig(checkEditPermission, 'deliveryReply', isAllDisabled)}

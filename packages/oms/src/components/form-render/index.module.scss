@@ -29,11 +29,12 @@
 		}
 
 		.ant-form-item {
-			&:has(.ant-form-item-no-colon) {
+			&:has(.ant-form-item-control-input-content .ant-select, .ant-form-item-no-colon) {
 				.ant-form-item-label {
 					min-width: 90px;
 					label {
 						padding-right: calc($space-sm / 2);
+						color: $color-base;
 						&::after {
 							display: none;
 						}
@@ -43,7 +44,7 @@
 			.ant-form-item-label {
 				min-width: 100px;
 				label:not(.ant-form-item-no-colon) {
-					font-weight: 500;
+					font-weight: bold;
 					color: $color-grey;
 				}
 			}

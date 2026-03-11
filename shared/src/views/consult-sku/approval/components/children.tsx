@@ -16,29 +16,46 @@ import { applyDataColumns, getErleiColumns, getProjectColumns, getToolColumns } 
 import { getProjectDetailById } from '@/api/consult/order'
 import { Button, Form, notification, Space, Spin, Table } from '@shared/deps/antd'
 import { TPermissionKey, TProductColumns, TSkuDetail } from './interface'
-import { deepCopy, downloadFileFromStream } from '@/utils'
+import { deepCopy, DictHandler, downloadFileFromStream } from '@/utils/common'
 import { message } from 'antd/lib'
-import { AContext } from '@/components/approval'
+import { AContext, FCP as AFCP } from '@/components/approval'
 import { SetState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { queryTaskFormFieldPermission } from '@/api/order-management/order/approve'
 import store from '@/store'
 import { setUserTaskComplete } from '@/api/approval'
 import UploadModal from '../../components/sku-result-import'
-import ResultModal, { ModalState } from '@shared/src/views/consult/components/result-modal'
+import ResultModal, { ModalState, ModuleProps } from '@shared/src/views/consult/components/result-modal'
 import dayjs from '@shared/deps/dayjs'
-type PContextProps = {
+import modules from './index.module.scss'
+import { MyDrawerProps } from '../../interface'
+import TransferModal from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
+export interface PContextProps extends AFCP {
 	id: number
 	processInstanceId: string
 	isErleiApply?: boolean
 	isToolApply?: boolean
 	onUpdateConfig: SetState<Partial<PContextProps>>
+	setDrawerConfig: SetState<MyDrawerProps>
+	getPageList: () => void
 	system: 'ordering' | 'oms'
 	showType: string
+	businessKey?: string
 }
 export default forwardRef(function children(props: Partial<PContextProps>, ref: any) {
 	console.log(6666, props)
-	const { isErleiApply, isToolApply, id, processInstanceId, system, showType } = props
+	const {
+		isErleiApply,
+		isToolApply,
+		id,
+		processInstanceId,
+		system,
+		showType,
+		setDrawerConfig,
+		onUpdateConfig,
+		getPageList,
+		businessKey
+	} = props
 	const [form] = Form.useForm()
 	const { user } = store.getState()?.counter ?? {}
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
@@ -52,17 +69,22 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	const [detail, setDetail] = useState<Partial<TSkuDetail>>()
 	const [tableData, setTableData] = useState<TProductColumns[]>([])
 	const [oppoData, setOppoData] = useState<any>()
+	const [loading, setLoading] = useState(false)
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '导入确认',
 		open: false,
 		loading: false,
 		contTxt: undefined
 	})
+	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
+		open: false
+	})
 	let {
+		taskId,
 		toggle,
 		onAsyncInit,
 		onParamsHandler,
-		onCancel,
+		allowTransfer,
 		onSetApprovalState,
 		setApprovalState,
 		setApprovalProps,
@@ -70,7 +92,6 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		getApprovalParams
 	} = useContext(AContext)
 	console.log(useContext(AContext))
-
 	useEffect(() => {
 		if (id && processInstanceId && toggle) {
 			toggle?.()
@@ -94,8 +115,6 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				})
 			// .finally(toggle)
 		} else if (id) {
-			console.log('获取数据', id)
-
 			init()
 		}
 	}, [id])
@@ -140,24 +159,63 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			})
 			params.businessDataJson = params.actionType === 1 ? businessDataJson : params.businessDataJson
 			// return console.log(params)
-			setApprovalState?.({ submit: true })
-			// return
-			setUserTaskComplete(params)
+			setLoading(true)
+			// return console.log(params)
+			setUserTaskComplete({
+				...params,
+				variablesMap: {
+					salesCompany: detail?.salesCompany,
+					participationMode: oppoData?.participationMode,
+					consultType: detail?.consultType
+				}
+			})
 				.then(() => {
 					message.success('审批成功')
-					onCancel?.()
+					setDrawerConfig?.({
+						open: false
+					})
+					getPageList?.()
 				})
 				.catch(error => {
-					setApprovalState?.({ submit: false })
+					setLoading(false)
 				})
 		})
 	}
 	const consultType = useMemo(() => {
 		if (detail?.id && showType == 'approval') {
-			if (system == 'ordering') {
-				setApprovalProps?.('okButtonProps', { onClick: submit })
+			if (businessKey) {
+				if (system == 'ordering') {
+					setApprovalProps?.('okButtonProps', { onClick: submit })
+				} else {
+					onSetApprovalProps?.('okButtonProps', { onClick: submit })
+				}
 			} else {
-				onSetApprovalProps?.('okButtonProps', { onClick: submit })
+				onUpdateConfig?.({ footer: false })
+				setDrawerConfig?.({
+					footer: (
+						<Space className={modules['flex-end']} size={16}>
+							<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
+								取消
+							</Button>
+							{allowTransfer && (
+								<Button
+									type="primary"
+									loading={loading}
+									onClick={() =>
+										setTransferModal({
+											open: true
+										})
+									}
+								>
+									转审
+								</Button>
+							)}
+							<Button type="primary" onClick={submit} loading={loading}>
+								提交
+							</Button>
+						</Space>
+					)
+				})
 			}
 		}
 		return detail?.consultType === 7 ? 'erlei' : 'tool'
@@ -177,32 +235,49 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		setTableData(data[data?.consultType === 7 ? 'secondCommodityListVOList' : 'commercialToolCommodityListVOList'])
 		let res: any = await getProjectDetailById({ id: data?.consultProjectId })
 		setOppoData(res.data)
+		onUpdateConfig?.({ footer: false })
 		if (showType == 'see') {
 			if (system == 'ordering') {
-				if (detail?.status && [123, 22].includes(detail?.status)) {
+				if (data?.status && [123, 22].includes(data?.status)) {
 					setApprovalProps?.('showTaskInfo', false)
 				}
-				setApprovalProps?.('cancelButtonProps', { show: false })
 				setApprovalState?.({ taskName: void 0 })
-				setApprovalProps?.(
-					'footer',
-					<>
-						<Button type="primary" ghost onClick={onCancel}>
-							关闭
-						</Button>
-					</>
-				)
+				setDrawerConfig?.({
+					footer: (
+						<Space className={modules['flex-end']}>
+							<Button
+								type="primary"
+								ghost
+								onClick={() =>
+									setDrawerConfig?.({
+										open: false
+									})
+								}
+							>
+								关闭
+							</Button>
+						</Space>
+					)
+				})
 			} else {
-				onSetApprovalProps?.('cancelButtonProps', { show: false })
 				onSetApprovalState?.({ taskName: void 0 })
-				onSetApprovalProps?.(
-					'footer',
-					<>
-						<Button type="primary" ghost onClick={onCancel}>
-							关闭
-						</Button>
-					</>
-				)
+				setDrawerConfig?.({
+					footer: (
+						<Space className={modules['flex-end']}>
+							<Button
+								type="primary"
+								ghost
+								onClick={() =>
+									setDrawerConfig?.({
+										open: false
+									})
+								}
+							>
+								关闭
+							</Button>
+						</Space>
+					)
+				})
 			}
 		}
 		toggle?.()
@@ -218,34 +293,6 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 
 		if (haveImportApplyResult) {
 			form.setFieldsValue({ [consultType]: list })
-		}
-		if (showType == 'see') {
-			if (system == 'ordering') {
-				if (detail?.status && [123, 22].includes(detail?.status)) {
-					setApprovalProps?.('showTaskInfo', false)
-				}
-				setApprovalProps?.('cancelButtonProps', { show: false })
-				setApprovalState?.({ taskName: void 0 })
-				setApprovalProps?.(
-					'footer',
-					<>
-						<Button type="primary" ghost onClick={onCancel}>
-							关闭
-						</Button>
-					</>
-				)
-			} else {
-				onSetApprovalProps?.('cancelButtonProps', { show: false })
-				onSetApprovalState?.({ taskName: void 0 })
-				onSetApprovalProps?.(
-					'footer',
-					<>
-						<Button type="primary" ghost onClick={onCancel}>
-							关闭
-						</Button>
-					</>
-				)
-			}
 		}
 		toggle?.()
 	}
@@ -308,6 +355,8 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				item.commodityCode = data[key]?.commodityCode ? data[key]?.commodityCode : void 0
 				if (consultType == 'tool') {
 					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
+				} else {
+					item.unit = data[key]?.unit ? data[key]?.unit : void 0
 				}
 			}
 			item.unit = item.unit ? item.unit?.toString() : obj?.unit || void 0
@@ -370,7 +419,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			return
 		}
 		let result = form.getFieldsValue()
-		console.log(result)
+		console.log(result, list)
 
 		let params = {
 			consultType: detail?.consultType,
@@ -385,13 +434,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 							if (name == 'commodityCode') {
 								v.purchaseCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.purchaseCode || v.purchaseCode
+										?.purchaseCode ||
+									v.purchaseCode ||
+									''
 							} else {
 								v.commodityCode =
 									result?.[consultType]?.find((val: { id: number }) => val.id == v.id)
-										?.commodityCode || v.commodityCode
+										?.commodityCode ||
+									v.commodityCode ||
+									''
 							}
-							return v.commodityCode && v.id == id
+							return v[name] && v.id == id
 					  })
 					: void 0,
 			secondCommodityListDTOList:
@@ -510,29 +563,75 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 	}
 	return (
 		<div>
-			<TitleBar label={'申请信息'}></TitleBar>
-			<FormDetail
-				columns={applyDataColumns(user)}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={detail}
-			></FormDetail>
+			{isErleiApply || isToolApply ? (
+				<>
+					<TitleBar label={'申请信息'}></TitleBar>
+					<FormDetail
+						columns={applyDataColumns(user)}
+						// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
+						labelStyle={{ width: '140px' }}
+						datas={detail}
+					></FormDetail>
+					<div style={{ marginBottom: '64px' }}></div>
+				</>
+			) : (
+				<>
+					<div className={modules.boaseData}>
+						<Space size={32}>
+							<div className={modules['boaseData-tit']}>
+								<span>咨询单号：</span>
+								<i>{detail?.consultCode}</i>
+							</div>
+						</Space>
+						<div className={modules['boaseData-cont']}>
+							<div className={modules['boaseData-cont-item']}>
+								<span>申请人</span>
+								<i>{detail?.createdByName || user?.nickname}</i>
+							</div>
+							<em></em>
+							<div className={modules['boaseData-cont-item']}>
+								<span>申请时间</span>
+								<i>
+									{detail?.createdTime
+										? dayjs(detail?.createdTime).format('YYYY-MM-DD HH:mm:ss')
+										: '--'}
+								</i>
+							</div>
+						</div>
+					</div>
+				</>
+			)}
+
 			<TitleBar label={'项目信息'}></TitleBar>
-			<FormDetail
-				columns={getProjectColumns()}
-				// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
-				labelStyle={{ width: '140px' }}
-				datas={oppoData}
-			></FormDetail>
-			<TitleBar label={'商品列表'}></TitleBar>
-			<Space
-				style={{
-					marginBottom: 10
-				}}
-			>
+			<div style={{ marginBottom: '64px' }}>
+				<FormDetail
+					columns={getProjectColumns()}
+					// labelStyle={{ width: consultDetail?.deliveryReply?.deliveryCycle !== void 0 ? '140px' : '130px' }}
+					labelStyle={{ width: '140px' }}
+					datas={oppoData}
+				></FormDetail>
+			</div>
+			<TitleBar label={'商品列表'} style={{ marginBottom: '10px' }}></TitleBar>
+			<div style={{ display: 'flex', gap: '10px' }}>
+				{permissionKey?.editableFieldTags?.includes('secondConsultExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(1)}>
+						导出成品码申请模板
+					</Button>
+				)}
+				{permissionKey?.editableFieldTags?.includes('commercialToolConsult400ExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(2)}>
+						导出400商品编码申请模板
+					</Button>
+				)}
+				{permissionKey?.editableFieldTags?.includes('commercialToolConsult998ExportTemplate') && (
+					<Button type="primary" style={{ marginBottom: '16px' }} onClick={() => downloadTemplateFile(3)}>
+						导出998商品编码申请模板
+					</Button>
+				)}
 				{permissionKey?.editableFieldTags?.includes('importApplyResult') && (
 					<Button
 						type="primary"
+						style={{ marginBottom: '16px' }}
 						ghost
 						onClick={() => {
 							setShowUpload.on()
@@ -541,27 +640,12 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 						导入成品码申请结果
 					</Button>
 				)}
-				{permissionKey?.editableFieldTags?.includes('secondConsultExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(1)}>
-						导出成品码申请模板
-					</Button>
-				)}
-				{permissionKey?.editableFieldTags?.includes('commercialToolConsult400ExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(2)}>
-						导出400商品编码申请模板
-					</Button>
-				)}
-				{permissionKey?.editableFieldTags?.includes('commercialToolConsult998ExportTemplate') && (
-					<Button type="primary" onClick={() => downloadTemplateFile(3)}>
-						导出998商品编码申请模板
-					</Button>
-				)}
 				{Boolean(selectedRowKeys?.length) && (isErleiApply || isToolApply) && (
-					<Button ghost danger onClick={batchDel}>
+					<Button ghost style={{ marginBottom: '16px' }} danger onClick={batchDel}>
 						批量删除
 					</Button>
 				)}
-			</Space>
+			</div>
 			<Form form={form}>
 				{consultType === 'erlei' ? (
 					<Table
@@ -594,6 +678,16 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 					></Table>
 				)}
 			</Form>
+			<TransferModal
+				width={600}
+				{...transferModal}
+				onCancel={() => setTransferModal({ open: false })}
+				closeDrawer={() => {
+					setDrawerConfig && setDrawerConfig({ open: false })
+					getPageList && getPageList()
+				}}
+				taskId={taskId ?? ''}
+			></TransferModal>
 			<ResultModal
 				onCancel={() => {
 					setModal_obj({ open: false })

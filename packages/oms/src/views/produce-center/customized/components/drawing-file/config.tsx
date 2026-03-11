@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 
 const dict = await DictHandler('order_type,order_production_task_detail_production_type,', {

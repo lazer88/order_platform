@@ -1,5 +1,6 @@
 .upload {
     height: 40px;
+
     .file-page {
         background: #eef4ff;
         border-radius: 2px;
@@ -70,11 +71,12 @@
 
 .exprot-result {
     width: 100%;
-    
+
     &-title {
         font-size: 16px;
         font-weight: bold;
     }
+
     div {
         margin-top: 16px;
     }
@@ -106,6 +108,49 @@
             position: absolute;
             left: 275px;
             top: 0px
+        }
+    }
+}
+
+.form-label {
+    :global {
+        // .ant-form-item-no-colon {
+        //     font-weight: bold;
+        //     color: #9d9d9d !important;
+
+        //     &::after {
+        //         display: inline;
+        //         content: ":";
+        //         position: relative;
+        //         top: -0.5px;
+        //         margin: 0 8px 0 2px;
+        //     }
+        // }
+        .ant-form-item-required {
+            font-weight: 400 !important; 
+            color: rgba(0,0,0,0.88) !important;
+            margin-right: 10px;
+            &::after {
+                display: none;
+            }
+        }
+    }
+
+}
+
+.step {
+    :global {
+        .ant-steps-item-content {
+            margin-top: 0 !important;
+        }
+
+        .ant-steps-icon {
+            color: #fff !important;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .ant-steps-item-tail::after {
+            height: 2px !important;
         }
     }
 }

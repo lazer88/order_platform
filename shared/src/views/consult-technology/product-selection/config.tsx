@@ -11,7 +11,7 @@ import { IProjectDetail, IReplyType, ISeriesTree, ITechnologyReply, ITechnologyR
 import { InfoCircleOutlined } from '@ant-design/icons'
 import { IResponseData } from '../../login/interface'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 
 type ProjectInfo = {
 	label: string
@@ -219,7 +219,7 @@ const projectInfo = (projectValue: IProjectDetail) => {
 									color: '#9D9D9D',
 									justifyContent: 'right',
 									width: 160,
-									fontWeight: 'bold'
+									fontWeight: '500'
 								}
 							}}
 							span={item?.colon}
@@ -255,7 +255,7 @@ const DescripItem = (label: JSX.Element | string, children: JSX.Element) => {
 					color: '#9D9D9D',
 					justifyContent: 'right',
 					width: 160,
-					fontWeight: 'bold'
+					fontWeight: '500'
 				}
 			}}
 			label={label}
@@ -463,9 +463,8 @@ const isReplySchema = (
 ) => {
 	const schema: Schema = {
 		type: 'object',
-		labelCol: 9,
 		fieldCol: 24,
-		column: 3,
+		column: 1,
 		displayType: 'row',
 		labelWidth: 140,
 		properties: {

@@ -385,7 +385,20 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				</div>
                 {showModal && <ChooseModal
                     visible={showModal}
-                    schemaList={chooseOpptyList}
+                    schemaList={{
+                        projectNameLike: {
+                            type: 'string',
+                            title: '项目名称',
+                            max: 100,
+                            placeholder: '请输入项目名称'
+                        },
+                        projectCodeLike: {
+                            type: 'string',
+                            title: '项目编号',
+                            max: 100,
+                            placeholder: '请输入项目编号'
+                        }
+                    }}
                     title="选择项目"
                     searchObj={{
                         userId: user.id,

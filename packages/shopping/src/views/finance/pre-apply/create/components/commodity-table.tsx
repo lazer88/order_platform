@@ -8,6 +8,10 @@ import HeaderForm from "@/components/header-form";
 import { useLocation } from "react-router-dom";
 import { useBoolean, useResetState } from "@shared/deps/ahooks";
 import PreApplyListUploadModal from "../../components/pre-apply-import-modal";
+import UploadModal from "@/components/import-modal";
+import { financeForecastQuotationImport, financeForecastQuotationImportDownloadFailRecord, financeForecastQuotationImportGetSuccessData, financeForecastQuotationImportTemplate } from "@/api/finance/apply-extension";
+import dayjs from "@shared/deps/dayjs";
+import { preapplyEditImport, preapplyEditImportDownloadFailRecord, preapplyEditImportGetSuccessData, preapplyEditImportTemplate } from "@/api/finance/pre-apply";
 
 type Props = {
     onChange: any;
@@ -37,7 +41,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     const [param, setParam, resetParam] = useResetState<object|undefined>({})
     
     const handleCommodity = (e: commodityItem[]) => {
-        if (!!productLineValue && e[0].productLineValue !== productLineValue && state?.type != 'edit') {
+        if (!!productLineValue && e[e.length -1].productLineValue != productLineValue && state?.type != 'edit') {
                 modal.open({
                         title: '选择确认',
                         content: '当前选择商品与已选商品产品线不一致，',
@@ -67,7 +71,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             setOpen({ show: false })
         }
     }
-    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice']
+    const summaryColumns = ['applicationQuantity', 'applyTotalAmount', 'contractTotalAmount', 'executorTotalAmount', 'standardPrice', 'standardPriceTotalAmount']
     useEffect(() => {
         if (value && value.length > 0) {
         //     const dataWithKeys = (value || []).map((item, index) => ({
@@ -96,6 +100,10 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                             if (!isNaN(parseFloat(item.standardPrice))) {
                             sums[col] += parseFloat(item.standardPrice) * item.applicationQuantity;
                             }
+                        } else if (col == 'standardPriceTotalAmount') { 
+                            if (!isNaN(parseFloat(item.standardPrice))) {
+                                sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
+                            }
                         } else if (col == 'applyTotalAmount') { 
                             sums[col] += parseFloat(item.applicationUnitPrice) * item.applicationQuantity;
                         } else if(col =='contractTotalAmount') { 
@@ -123,7 +131,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 // const sum = 
                                 return <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {summaryData['standardPrice'] ? `${(((summaryData['applyTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
+                                        {summaryData['standardPrice'] ? `${(((summaryData['standardPriceTotalAmount'] / summaryData['standardPrice']) - 1) * 100).toFixed(2)}%`: '--'}
                                     </div>
                                 </Table.Summary.Cell>
                             } else {
@@ -131,7 +139,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                                 return (
                                 <Table.Summary.Cell key={field.dataIndex} index={index -2}>
                                     <div>
-                                        {field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
+                                        {sum == 0 ? '--':field.dataIndex == 'applicationQuantity'?sum :sum.toFixed(2)}
                                     </div>
                                 </Table.Summary.Cell>
                             );
@@ -148,9 +156,13 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
     }, [summaryData]);
     
     const handleBatchDelete = (list: string[] | React.Key[]) => {
-        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.id));
+        const newDataSource = filteredDataSource?.filter(item => !list.includes(item.key));
         onChange?.(newDataSource)
         setSelectedRowKey([])
+    }
+    const handleImportItems = (data:any) => {
+        onChange?.(data)
+        upload.setFalse()
     }
     const multiFilter = (filters: any, array?: any) => {
 		const filterKeys = Object.keys(filters)
@@ -207,7 +219,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                     }))}
 				reset={() => resetParam()}
 				colon={false}
-				hasDivider={false}
+				hasDivider={true}
 			></HeaderForm>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <Button
@@ -232,12 +244,37 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
             {
                 selectedRowKey.length > 0 && 
                 <div style={{ display: 'flex',alignItems: 'center',justifyContent: 'space-between',flexGrow:1}}>
-                <Button
-                    type="default"
-                    danger
-                    onClick={() => { handleBatchDelete(selectedRowKey) }}
-                >
-                    批量删除
+                    <Button
+                        type="default"
+                        danger
+                        onClick={() => {
+                            modal.open({
+                                    title: '批量-删除确认',
+                                    description: '删除商品',
+                                    num: selectedRowKey.length,
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'primary',
+                                            ghost: true,
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { handleBatchDelete(selectedRowKey); modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                })
+                            }}
+                        >
+                            批量删除
                         </Button>
                         <div>
                             已选择
@@ -258,12 +295,34 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 return (
                     <>
                         <TableConfig
-                            columns={commodityListColumns({ delFn: remove, hasExecutorUnitPrice, sceneType })}
+                            columns={commodityListColumns({ delFn:(index:number)=> modal.open({
+                                title: '删除确认',
+                                description:'删除商品',
+                                    content: '删除后，数据不可恢复，',
+                                    warningMsg: '请确认，是否继续？',
+                                    footer: [
+                                        {
+                                            key: 'cancel',
+                                            type: 'primary',
+                                            ghost: true,
+                                            onClick: () => {
+                                                modal.close()
+                                            },
+                                            btnText: '取消'
+                                        },
+                                        {
+                                            key: 'submit',
+                                            type: 'default',
+                                            danger: true,
+                                            onClick: () => { remove(index);modal.close() },
+                                            btnText: '删除'
+                                        }]
+                                }), hasExecutorUnitPrice, sceneType })}
                             dataSource={filteredDataSource}
                             scroll={{
                                 x: sceneType == 1?3400: 2500
                             }}
-                            rowKey='id'
+                            rowKey='key'
                             rowSelection={{
                                 selectedRowKeys: selectedRowKey,
                                 onChange: (selectedRowKeys: React.Key[]) => {
@@ -279,6 +338,7 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
         {
             open.show &&
             <ChooseCommodity
+                sceneType={sceneType}
                 open={open}
                 type={open.type}
                 dict={dict}
@@ -288,36 +348,30 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                 projectId={projectId}
                 close={() => { setOpen({ show: false }) }}
             />}
-        {showUpload && <PreApplyListUploadModal
-            visible={showUpload}
-            hasTip={true}
-            onClose={() => upload.setFalse()}
-            stepsTitle={['上传文件', '导入文件']}
-            title={'导入预报清单'}
-            uploadConfig={{
-                accept: '.xlsx', // 文件类型
-                postName: 'file', // 属性值
-                max: 1,
-                maxFileSize: 1024 * 1024,
-                sceneType: sceneType,
-                productLineValue: productLineValue
-            }}
-            confirmUpload={() => {
-                console.log('下载上传模版')
-            }} // 上传模板
-            onSuccess={(data: any) => {
-                const lists = data?.map((i: any, index: number) => {
-                    return {
-                        ...i,
-                        selectedKey: i.commodityId + i.productionCodeId,
-                    }
-                })
-                onChange?.(lists);
-                upload.setFalse()
-            }} // 成功
-            dict={dict}
-        />}
         {ModalDOM}
-        
+        {showUpload && <UploadModal
+            visible={showUpload}
+            title={'预报清单'}
+            hasTip={true}
+            template={{
+                api: () => preapplyEditImportTemplate(sceneType as number),
+                name: `【${dict?.finance_forecast_quotation_scene_type?.[sceneType ?? 0]}】预报清单-导入模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
+            }}
+            warnMsg='注意：执行导入后，【预报清单】将整个被覆盖'
+            maxSize={1000}
+            hasExcute={false}
+            columns={[]}
+            uploadConfig={{
+                accept: '.xlsx',
+                postName: 'file',
+                extraPostObject: { forecastQuotationId: state?.id },
+                max: 1,
+                importFile: preapplyEditImport
+            }}
+            handleFile={(data) => preapplyEditImportGetSuccessData({ sceneType, ...data })}
+            getSuccessData={data => handleImportItems(data)}
+            downloadFailedFile={data => preapplyEditImportDownloadFailRecord({ sceneType, ...data })}
+            onClose={() => upload.setFalse()}
+        />}
     </>
 })

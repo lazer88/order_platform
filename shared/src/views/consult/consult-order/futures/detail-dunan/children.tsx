@@ -45,7 +45,7 @@ import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import FormRender, { FormInstance } from '@/components/form-render'
 import UploadModal from '../../../components/device-import'
 import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
-import { deepCopy } from '@/utils'
+import { deepCopy } from '@/utils/common'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
 import TransferModal, {
@@ -175,7 +175,7 @@ export default function children(props: Partial<PContextProps>) {
 						state?.status === 124 ? (
 							void 0
 						) : (
-							<Space className={modules['flex-end']}>
+							<Space className={modules['flex-end']} size={16}>
 								<Button type="primary" ghost onClick={() => setDrawerConfig({ open: false })}>
 									取消
 								</Button>
@@ -697,7 +697,7 @@ export default function children(props: Partial<PContextProps>) {
 			<div style={{ display: 'flex', gap: '20px' }}>
 				<div style={{ flex: 1 }}>
 					<TitleBar label="咨询信息"></TitleBar>
-					<div className={modules.card} style={{ marginBottom: '45px' }}>
+					<div className={modules.card} style={{ marginBottom: '64px' }}>
 						<TitleBar label="产品信息"></TitleBar>
 						<FormDetail
 							columns={goodsColumns(consultDetail)}
@@ -747,7 +747,7 @@ export default function children(props: Partial<PContextProps>) {
 								</span>
 							</div>
 						</div>
-						<div className={modules.card} style={{ marginBottom: '45px' }}>
+						<div className={modules.card} style={{ marginBottom: '64px' }}>
 							<TitleBar label="产品信息"></TitleBar>
 							<FormDetail
 								columns={goodsColumns(consultDetail)}
@@ -846,8 +846,10 @@ export default function children(props: Partial<PContextProps>) {
 								<div style={{ display: 'flex', alignItems: 'baseline' }}>
 									<div
 										style={{
-											width: '180px',
+											width: '140px',
 											marginRight: '7px',
+											fontWeight: 'bold',
+											color: '#999',
 											textAlign: 'right'
 										}}
 									>
@@ -913,7 +915,7 @@ export default function children(props: Partial<PContextProps>) {
 													columns={ortherFormColumns(
 														checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
 													)}
-													labelStyle={{ width: '179px' }}
+													labelStyle={{ width: '150px' }}
 													datas={consultDetail?.[REPLY_TYPE.REPLYDEVICEDETAILSVO]}
 												></FormDetail>
 											</>

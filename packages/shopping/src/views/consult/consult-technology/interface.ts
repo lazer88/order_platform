@@ -1,3 +1,5 @@
+import { Columns } from "./config"
+
 export interface IApprovalView {
     businessKey?: string
     open: boolean
@@ -7,4 +9,9 @@ export interface IApprovalView {
     onClose: () => void
     innerProcessInstanceId?: string
     todoTasks?: any
+}
+
+export interface ISelectData{
+    selectedRowKeys: React.Key[]
+	selectedRows: Columns[]
 }

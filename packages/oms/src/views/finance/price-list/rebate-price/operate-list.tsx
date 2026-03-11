@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { Space, Typography, Dropdown } from 'antd'
-import { getBtnJurisdiction } from '@/utils'
+import { getBtnJurisdiction } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ITableItem } from '../interface'
 

@@ -25,7 +25,7 @@ import {
 	associationsContract,
 	getPriceApplicationUsageContract
 } from '@/api/finance/price-apply'
-import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils'
+import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import ProjectInformation from '../components/project-information'
 import ContractInformation from '../components/contract-information'
 import { STRUCTURE } from '@/utils/dict.handler'

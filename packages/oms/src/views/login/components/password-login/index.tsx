@@ -1,7 +1,7 @@
 import { Button, Checkbox, Form, FormInstance, Input, Spin } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
 import { ChangeEvent } from '@shared/deps/react'
-import { customRegExp } from "@/utils"
+import { customRegExp } from "@/utils/common"
 import { LoadingOutlined, LeftOutlined } from '@ant-design/icons'
 import { CodeObject, passwordExp } from "../../config"
 import { SetState } from '@shared/deps/ahooks'

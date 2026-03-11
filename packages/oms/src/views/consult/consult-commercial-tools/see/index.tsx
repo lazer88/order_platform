@@ -2,7 +2,7 @@ import { SetState, useSetState } from "@shared/deps/ahooks";
 import { Columns, CONSULT_COMMERCIAL_TOOLS_PERMISSION } from "../config";
 import DrawerView from "@/components/drawer";
 import { useMemo } from "@shared/deps/react";
-import { getBtnJurisdiction } from "@/utils";
+import { getBtnJurisdiction } from "@/utils/common";
 import { Button, message } from "@shared/deps/antd";
 import { listOrgUserTree } from "@/api/approval";
 import store from "@/store";
@@ -230,7 +230,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset = () => {},
             {
                 projectOpen.open && (
                     <DrawerView
-                        width={1232}
+                        width={1350}
                         open={projectOpen.open}
                         footer={foot}
                         maskClosable={false}

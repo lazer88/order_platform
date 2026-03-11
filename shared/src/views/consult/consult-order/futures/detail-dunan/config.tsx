@@ -4,7 +4,7 @@ import { Form, Input, InputNumber, Popconfirm, Popover, Space, Table, Typography
 import { ColumnsType } from '@shared/deps/antd'
 import { ConsultData, THistoryColumns, TProductColumns } from './interface'
 import FileShow from '@/components/file-show'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { TShowType } from '../interface'
 const historyConsultColumns = (getConsultColumns?: (e: THistoryColumns) => void) => {
@@ -62,7 +62,7 @@ const templateUrl = [
 		fileName: '柜机模板.doc'
 	},
 	{
-		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2025-09-12/15deab4f6907451094bf624adf2814bb.组合柜模板.xlsx',
+		url: 'https://yxythpt.oss-cn-shenzhen.aliyuncs.com/2026-03-09/e9e1fcc150d24444a7a0beddd9057867.组合柜模板.xlsx',
 		name: '组合柜模板',
 		fileName: '组合柜模板.xlsx'
 	}
@@ -170,6 +170,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 					columns={historyConsultColumns(checkHistory)}
 					rowKey={record => record?.id}
 					dataSource={value ?? []}
+					pagination={value?.length > 1 ? {} : false}
 				></Table>
 			]
 		}

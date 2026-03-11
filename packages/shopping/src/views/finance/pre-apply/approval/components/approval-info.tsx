@@ -33,6 +33,15 @@ export default (props: ApprovalInfoProps) => {
         },
     })
 
+    const detailsInfo = [
+        { name: '创建人', value: 'createdByName', type: 1, len: 5 },
+        { name: '申请方', value: 'applicantName', type: 2, len: 12 },
+        { name: '受理方', value: 'receiverCompanyName', type: 2, len: 12 },
+        { name: '创建时间', value: 'createdTimes', type: 4 },
+        { name: '申请时间', value: 'applicationTimes', type: 4 },
+        { name: '产品线', value: 'productLineValues', type: 3 }
+    ]
+
     const getFileCustomName = useMemoizedFn((val?: string) => {
         const name = val ?? ''
         const newName = [name.slice(0, name.lastIndexOf('.')), name.slice(name.lastIndexOf('.'))]
@@ -82,42 +91,6 @@ export default (props: ApprovalInfoProps) => {
     })
 
     const detailConf = [
-        {
-            title: '基本信息',
-            list: [
-                {
-                    label: '创建人',
-                    key: 'createdByName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.createdByName, 5)
-                },
-                {
-                    label: '申请方',
-                    key: 'applicantName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.applicantName, 12)
-                },
-                {
-                    label: '受理方',
-                    key: 'receiverCompanyName',
-                    render: (record: { [key: string]: string }) => showStringByLength(record?.receiverCompanyName, 12)
-                },
-                {
-                    label: '创建时间',
-                    key: 'createdTime',
-                    render: (record: { [key: string]: string }) => <>{record?.createdTime ? dayjs(record?.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-
-                },
-                {
-                    label: '申请时间',
-                    key: 'applicationTime',
-                    render: (record: { [key: string]: string }) => <>{record?.applicationTime ? dayjs(record?.applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
-                },
-                {
-                    label: '产品线',
-                    key: 'productLineValue',
-                    render: (record: { [key: string]: string }) => (dict?.commodity_product_line_value && record?.productLineValue) ? dict?.commodity_product_line_value?.[record?.productLineValue] : ''
-                },
-            ]
-        },
         {
             title: '申请信息',
             list: [
@@ -237,12 +210,12 @@ export default (props: ApprovalInfoProps) => {
                     render: (record: { [key: string]: string }) => showStringByLength(record?.projectName ?? '', 12)
                 },
                 {
-                    label: <><span className={modules.span}></span>合同信息</>,
+                    label: '合同信息',
                     key: 'contractOption',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType),
                     getTitColor: !todoTask?.editableFieldTags?.includes('contractOption') ? false : detailState?.contractOption !== 1,
                     render: (record: { [key: string]: string }) => {
-                        let disabled = !todoTask?.editableFieldTags?.includes('contractOption') ? true : detailState?.contractOption == 1
+                        let disabled = !todoTask?.editableFieldTags?.includes('contractOption') || Number(detailState?.contractOption) === 1 || !detailState?.contractOption ? true : false
                         let options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })
                         return <div style={{ position: 'relative' }}>
                             <div style={{ position: 'absolute', width: '300px' }}>
@@ -271,7 +244,14 @@ export default (props: ApprovalInfoProps) => {
                     key: 'contractFile',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType) || changeInput.contractOption.val != 2,
                     render: (record: { contractFile: { id: number }, explainFile: {} }) => {
-                        return getInlineUpload(record?.contractFile)
+                        // return getInlineUpload(record?.contractFile)
+                        let list = {}
+                        if ([1, 3].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+                            list = record.contractFile?.id ? record.contractFile : record.explainFile
+                        } else {
+                            list = record.contractFile
+                        }
+                        return getInlineUpload(list)
                     }
                 },
                 {
@@ -279,7 +259,15 @@ export default (props: ApprovalInfoProps) => {
                     key: 'explainFile',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || ![1, 3].includes(detailState?.sceneType) || changeInput.contractOption.val != 3,
                     render: (record: { contractFile: {}, explainFile: { id: number } }) => {
-                        return getInlineUpload(record?.explainFile)
+                        // return getInlineUpload(record?.explainFile)
+                        let list = {}
+                        if ([1, 3].includes(detailState?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && detailState.contractOption !== 1) {
+                            list = record.explainFile?.id ? record.explainFile : record.contractFile
+                        } else {
+                            list = record.explainFile
+                        }
+                        return getInlineUpload(list)
+
                     }
                 },
                 {
@@ -378,6 +366,21 @@ export default (props: ApprovalInfoProps) => {
 
     return (
         <>
+            <div className={modules.info}>
+                {detailsInfo.map((item, index) => {
+                    const info = (
+                        <div className={modules.layout} key={index}>
+                            <span className={modules['info-name']}>{item.name}</span>
+                            <div style={{ maxWidth: '350px' }} className={modules.value}>
+                                {item.len
+                                    ? showStringByLength(detailState[item.value], item.len ?? 12)
+                                    : detailState[item.value] ?? ''}
+                            </div>
+                        </div>
+                    )
+                    return info
+                })}
+            </div>
             {
                 detailConf.map((i, index: number) => {
                     const detailTitle = <div key={index} style={{ marginTop: index > 0 ? '64px' : '' }}>

@@ -5,6 +5,7 @@ interface FCP {
 	innerClassName: string
 	children: React.ReactNode
 	style: React.CSSProperties
+	innerStyle: React.CSSProperties
 	onScroll: (e: React.UIEvent<HTMLElement, UIEvent>) => void
 	onReachBottom: (e: React.UIEvent<HTMLElement, UIEvent>) => void
 }

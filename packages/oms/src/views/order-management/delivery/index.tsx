@@ -2,7 +2,7 @@ import React, { useRef, useMemo, useState } from '@shared/deps/react'
 import { Space, Tooltip, Button, message } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { useSetState } from '@shared/deps/ahooks'
-import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils'
+import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -34,10 +34,11 @@ interface DataType {
 	isNotNeedToPay: boolean
 	cancelProcessInstanceId?: string
 	isHaveErpOrder?: number // 是否已开单 1:是 0:否
-	isBilled?: boolean
+	// isBilled?: boolean
+	billingStatus?: number
 }
 let dict = await getDictInfo(
-	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status',
+	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status,order_billing_status',
 	false,
 	STRUCTURE.OBJECT_MAP
 )
@@ -130,7 +131,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			message.warning('单次最大可选择20个发货单进行批量下载')
 			return
 		}
-		const allHaveBilling = selectedRows.every(row => row.isBilled)
+		const allHaveBilling = selectedRows.every(row => row?.billingStatus ? dict?.order_billing_status?.[row?.billingStatus] === '已开单' : false)
 		if (!allHaveBilling) {
 			message.warning('仅当选择的发货单全部是处于 已开单时展现')
 			return
@@ -189,9 +190,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				todoTasks: {
 					processInstanceId: string
 				}[]
-				isBilled?: boolean
+				billingStatus?: number
 			}) => {
-				const isHaveBilling = record.isBilled // 是否开单来判断是否有下载发货函
+				const isHaveBilling = record?.billingStatus ? dict?.order_billing_status?.[record?.billingStatus] === '已开单' ? true : false : false // 是否开单来判断是否有下载发货函
 				const actionList = [...(record.statusActionList ?? [])]
 				if (isHaveBilling) {
 					actionList.push('下载发货函')
@@ -238,10 +239,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`,
 																	...(i === '审批'
 																		? {
-																				businessKey: record.id,
-																				processKey:
-																					'order_delivery_info_commercial_receive'
-																		  }
+																			businessKey: record.id,
+																			processKey:
+																				'order_delivery_info_commercial_receive'
+																		}
 																		: {})
 																}
 															})
@@ -322,40 +323,39 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						<div style={{ width: '150px' }}>
 							{record?.orderInfoDTOList?.length
 								? record?.orderInfoDTOList.map((v: { code: number; id: number }, index: number) => {
-										return (
-											<div key={v.id}>
-												<span
-													onClick={() => {
-														if (
-															getBtnJurisdiction(
-																ORDER_PERMISSION_URL?.[
-																	listType ? listType : 'normalDelivery'
-																]
-															)
-														) {
-															navigate(
-																`/admin${
-																	ORDER_PERMISSION_URL?.[
-																		listType ? listType : 'normalDelivery'
-																	]
-																}`,
-																{
-																	state: {
-																		id: v.id,
-																		businessKey: v.id,
-																		path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
-																	}
+									return (
+										<div key={v.id}>
+											<span
+												onClick={() => {
+													if (
+														getBtnJurisdiction(
+															ORDER_PERMISSION_URL?.[
+															listType ? listType : 'normalDelivery'
+															]
+														)
+													) {
+														navigate(
+															`/admin${ORDER_PERMISSION_URL?.[
+															listType ? listType : 'normalDelivery'
+															]
+															}`,
+															{
+																state: {
+																	id: v.id,
+																	businessKey: v.id,
+																	path: `${DELIVERY_PERMISSION_URL?.[endListType]}`
 																}
-															)
-														}
-													}}
-													style={{ color: '#333', cursor: 'pointer' }}
-												>
-													{v.code}
-												</span>
-											</div>
-										)
-								  })
+															}
+														)
+													}
+												}}
+												style={{ color: '#333', cursor: 'pointer' }}
+											>
+												{v.code}
+											</span>
+										</div>
+									)
+								})
 								: '--'}
 						</div>
 					}
@@ -381,8 +381,7 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 												)
 											) {
 												navigate(
-													`/admin${
-														ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
+													`/admin${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
 													}`,
 													{
 														state: {
@@ -478,12 +477,14 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					'--'
 				)
 		},
-		// ...(isSecondDelivery ? [{
-		// 	title: '是否已开单',
-		// 	width: 120,
-		// 	dataIndex: 'isBilled',
-		// 	render: (val: any) => (val ? '是' : '否')
-		// }] : []),
+		...(isSecondDelivery ? [{
+			title: '是否已开单',
+			width: 120,
+			dataIndex: 'billingStatus',
+			render: (val: any) => {
+				return val ? dict?.order_billing_status?.[val] === '已开单' ? '是' : '否' : '否'
+			}
+		}] : []),
 		{
 			width: 120,
 			title: '发货单状态',
@@ -639,20 +640,20 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			placeholder: '请输入订单编号',
 			max: 15
 		},
-		// isBilled: {
-		// 	hidden: !isSecondDelivery,
-		// 	type: 'string',
-		// 	title: '是否已开单',
-		// 	widget: 'select',
-		// 	placeholder: '请选择',
-		// 	props: {
-		// 		allowClear: true,
-		// 		options: [
-		// 			{ label: '是', value: true },
-		// 			{ label: '否', value: false }
-		// 		]
-		// 	}
-		// },
+		isBilled: {
+			hidden: !isSecondDelivery,
+			type: 'string',
+			title: '是否已开单',
+			widget: 'select',
+			placeholder: '请选择',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '是', value: true },
+					{ label: '否', value: false }
+				]
+			}
+		},
 		customerNameLike: {
 			type: 'string',
 			title: '客户名称',
@@ -763,15 +764,15 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				rowSelection={
 					isSecondDelivery
 						? {
-								selectedRowKeys,
-								onChange: (keys: React.Key[], rows: DataType[]) => {
-									setSelectedRowKeys(keys)
-									setSelectedRows(rows)
-								},
-								getCheckboxProps: (record: DataType) => ({
-									disabled: !record.isBilled
-								})
-						  }
+							selectedRowKeys,
+							onChange: (keys: React.Key[], rows: DataType[]) => {
+								setSelectedRowKeys(keys)
+								setSelectedRows(rows)
+							},
+							getCheckboxProps: (record: DataType) => ({
+								disabled: record?.billingStatus ? dict?.order_billing_status?.[record?.billingStatus] !== '已开单' : true
+							})
+						}
 						: undefined
 				}
 				actions={

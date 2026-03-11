@@ -1,16 +1,22 @@
 import React, { createContext, useEffect } from '@shared/deps/react'
 import ForecastQuotation from '@/views/finance/pre-apply-management/pre-apply/approval/index'
+import ChangeApply from '@/views/finance/pre-apply-management/change-apply/approval'
 import { useLocation } from 'react-router-dom'
 import NoPer from '@/components/no-permission';
+import DelayApplyApproval from '../delay-apply-approval';
 
 const Index: React.FC = () => {
     const { state: HistoryState } = useLocation()
     const processKeyType = {
         forecastQuotation: 'finance_forecast_quotation_commercial_submit',
         // priceAppComm: 'finance_price_application_commercial_request_estimate'
+        delayApply: 'finance_forecast_quotation_commercial_extend',
+        changeApply: 'finance_forecast_quotation_commercial_modify'
     }
     const viweList: { [key: string]: JSX.Element } = {
         [processKeyType.forecastQuotation]: <ForecastQuotation />,
+        [processKeyType.changeApply]: <ChangeApply />,
+        [processKeyType.delayApply]: <DelayApplyApproval  id={HistoryState.businessKey}/>
         // [processKeyType.priceAppComm]: <CommercialRequestEstimate  />
     }
 

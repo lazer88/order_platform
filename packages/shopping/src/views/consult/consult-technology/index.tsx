@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { Columns, dict, properties, tabColumns } from './config'
-import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
+import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { IDetailValue, IOtherDrawer, IProjectOpen } from './product-selection/interface'
-import { IApprovalView } from './interface'
-import { consultTechnologyPage, getConstultUserDetail } from '@/api/consult/technical'
+import { IApprovalView, ISelectData } from './interface'
+import { batchEvaluation, consultTechnologyPage, getConstultUserDetail, singleEvaluation } from '@/api/consult/technical'
 import { Button, Cascader, Dropdown, Form, MenuProps, Tooltip } from '@shared/deps/antd'
 import { DownOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -17,6 +17,9 @@ import { getCategoryTree } from '@/api/consult/other-consult'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { setUser, User } from '@/store/features/counter'
+import RateModal, { RateModalProps } from './components/rate-modal'
+import { message } from 'antd/lib'
+import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 
 type SingleValueType = (string | number)[]
 
@@ -48,6 +51,16 @@ const Index: React.FC = () => {
 		onUpdated: onReset,
 		onClose: () => setApprovalView({ open: false })
 	})
+
+	const [selectData, setSelectData] = useSetState<Partial<ISelectData>>({
+		selectedRowKeys: [],
+		selectedRows: []
+	})
+
+	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[]) => {
+		setSelectData({ selectedRowKeys, selectedRows })
+	})
+
 	const onRequest = (values: Partial<{ creeateTime: string[]; categoryIdList: any }>) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
 			const { creeateTime, ...rest } = values
@@ -86,11 +99,11 @@ const Index: React.FC = () => {
 	}
 	useEffect(() => {
 		getCateData()
-		if(!user?.mobile){
+		if (!user?.mobile) {
 			getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
-                dispatch(setUser({ ...user, mobile: data?.mobile }))
+				dispatch(setUser({ ...user, mobile: data?.mobile }))
 				setUserState({ ...user, mobile: data?.mobile })
-            })
+			})
 		}
 	}, [])
 
@@ -110,16 +123,90 @@ const Index: React.FC = () => {
 		onClick: handleMenuClick
 	}
 
+	const isHasSelect = useMemo(() => {
+		const isHasSelect =
+			selectData?.selectedRows && selectData?.selectedRows?.length > 0
+		// selectData?.selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+		return isHasSelect
+	}, [selectData?.selectedRows, selectData?.selectedRows])
+
+	const [rateModalData, setRateModalData] = useSetState<RateModalProps>({
+		title: '服务评价',
+		onCancel: () => {
+			setRateModalData({
+				visible: false
+			})
+		},
+		visible: false
+	})
+
+	const successEvaluation = () => {
+		message.success('评价成功')
+		setRateModalData({
+			visible: false
+		})
+		onReset()
+	}
+
+	const openSingleEvaluation = (consultTechnologyId?: number) => {
+		setRateModalData({
+			visible: true,
+			title: '服务评价',
+			type: 'single',
+			consultTechnologyId,
+			onConfirm: (value) => {
+				singleEvaluation(value).then(({ data }) => {
+					if(data){
+						successEvaluation()
+					}
+				})
+			},
+			width: 450
+		})
+	}
+
 	const actions = [
 		{
 			type: 'html',
 			children: (
-				<Dropdown menu={menuProps} overlayClassName={'popcascc'}>
+				<Dropdown menu={menuProps} overlayClassName={'popcascc'} arrow placement="bottom">
 					<Button type="primary">
 						新建咨询单
 						<DownOutlined />
 					</Button>
 				</Dropdown>
+			)
+		},
+		{
+			type: 'html',
+			children: (
+				<>
+					{
+						showEvaluationDom && isHasSelect ?
+							<Button
+								type='primary'
+								onClick={() => {
+									setRateModalData({
+										visible: true,
+										title: '批量服务评价',
+										type: 'multiple',
+										consultList: selectData?.selectedRows,
+										width: 750,
+										onConfirm: (value) => {
+											batchEvaluation(value).then(({ data }) => {
+												if(data){
+													successEvaluation()
+												}
+											})
+										},
+									})
+								}}>
+								批量服务评价
+							</Button>
+							:
+							<></>
+					}
+				</>
 			)
 		}
 	]
@@ -154,10 +241,10 @@ const Index: React.FC = () => {
 			}
 			endList.length > 0
 				? setPopValue(
-						endList.map((item, index) => {
-							return <div key={index}>{item}</div>
-						})
-				  )
+					endList.map((item, index) => {
+						return <div key={index}>{item}</div>
+					})
+				)
 				: setPopValue(null)
 		}
 		useEffect(() => {
@@ -166,15 +253,15 @@ const Index: React.FC = () => {
 		return (
 			<Form.Item name={id} style={{ width: 200, marginBottom: 0 }}>
 				<Tooltip
-                    color="#fff"
-                    title={popValue && <div style={{ color: '#333', maxHeight: '100px', overflow: 'scroll' }}>{popValue}</div>}
-                    styles={{
-                        root: {
-                            maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应
-                            wordBreak: 'break-all', // 允许在任意字符间断开
-                            whiteSpace: 'normal' // 允许文本自动换行
-                        }
-                    }}
+					color="#fff"
+					title={popValue && <div style={{ color: '#333', maxHeight: '100px', overflow: 'scroll' }}>{popValue}</div>}
+					styles={{
+						root: {
+							maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应
+							wordBreak: 'break-all', // 允许在任意字符间断开
+							whiteSpace: 'normal' // 允许文本自动换行
+						}
+					}}
 				>
 					{/* <Popover content={popValue} title="" > */}
 					<Cascader
@@ -218,10 +305,14 @@ const Index: React.FC = () => {
 			<TableRender
 				ref={form}
 				query={{ properties, widgets: { productRange } }}
-				columns={tabColumns({ setProjectOpen, setOtherDrawer, onReset, setApprovalView })}
+				columns={tabColumns({ setProjectOpen, setOtherDrawer, onReset, setApprovalView, openSingleEvaluation })}
 				scroll={{ x: 3200 }}
 				onRequest={onRequest}
 				actions={actions}
+				rowSelection={{ type: 'checkbox', selectedRowKeys: selectData.selectedRowKeys, onChange: onRowSelect }}
+				onQueryChange={() => {
+					setSelectData({ selectedRowKeys: [], selectedRows: [] })
+				}}
 			/>
 			{projectOpen?.open && (
 				<ProdectSelectDraw
@@ -232,10 +323,11 @@ const Index: React.FC = () => {
 			)}
 			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} />}
 			{approvalView?.open && <>
-			{
-				approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>
-			}
+				{
+					approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>
+				}
 			</>}
+			<RateModal {...rateModalData}></RateModal>
 		</>
 	)
 }

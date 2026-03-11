@@ -1,4 +1,4 @@
-import { getBtnJurisdiction } from "@/utils";
+import { getBtnJurisdiction } from "@/utils/common";
 import DetailInfo from "./detail-info";
 import LongTerm from "./long-term"
 import Technology from "./technology";

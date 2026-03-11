@@ -1,4 +1,4 @@
-import { DictHandler, toPrice } from '@/utils'
+import { DictHandler, toPrice } from '@/utils/common'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'
@@ -815,7 +815,9 @@ const consultFormConfig = (
 										if (value === '') {
 											throw Error('请输入申请型号')
 										} else if (!REG_EXP[7].test(value)) {
-											throw Error('商品型号不能为空，只支持中英文，数字，标点符号、特殊符号、-、+、\、罗马数字，中间可以有空格，且长度不得超过100个字符')
+											throw Error(
+												'商品型号不能为空，只支持中英文，数字，标点符号、特殊符号、-、+、、罗马数字，中间可以有空格，且长度不得超过100个字符'
+											)
 										} else if (modelOrlData.submitApplicationModelErr) {
 											throw Error(modelOrlData.submitApplicationModelErr)
 										}
@@ -874,10 +876,11 @@ const consultFormConfig = (
 						series: {
 							type: 'string',
 							title: '产品系列',
-							readOnly: true,
-							disabled: !checkEditPermission[type].series.edit,
+							// readOnly: true,
+							// disabled: !checkEditPermission[type].series.edit,
+							disabled: true,
 							hidden: !checkEditPermission[type].series.check,
-							placeholder: '请先选择申请型号'
+							placeholder: '请先选择型号'
 						},
 
 						selectionReportFile: {

@@ -7,6 +7,8 @@ const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail, sceneType, namePath, disabled } = props
 
 	const declarationType = Form.useWatch(namePath ? [namePath, record.key, 'declarationType'] : [record.key, 'declarationType'])
+
+	const options = location?.pathname?.includes('pre-apply') ? dict?.map?.finance_forecast_quotation_resource_category ?? [] : dict?.map?.finance_price_application_resource_category ?? []
 	return (
 		<Form.Item
 			name={[record.key, dataIndex]}
@@ -23,7 +25,7 @@ const Index: React.FC<editRowProps> = props => {
 			<Select
 				disabled={disabled}
 				placeholder="请选择"
-				options={dict?.map?.finance_price_application_resource_category ?? []}
+				options={options}
 			/>
 		</Form.Item>
 	)

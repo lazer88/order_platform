@@ -95,6 +95,7 @@ const BatchExtensionModal = (props: props) => {
 				contractId: i.consultInfoOption === 1 ? i.consultInfoSelect : null,
 				contractFile: i.consultInfoOption === 2 ? {
 					...i.consultInfoFile,
+					ossUrl: i.consultInfoFile?.src,
 					type: i.consultInfoFile?.name ? isImage(i.consultInfoFile?.name ?? '') ? 1 : 2 : 1
 				} : null
 			})
@@ -212,7 +213,7 @@ const BatchExtensionModal = (props: props) => {
 					>
 					</Radio.Group>
 					{
-						record?.consultInfoOption !== 2 ?
+						record?.consultInfoOption === 1 ?
 							<>
 								<Select
 									value={record?.consultInfoSelect}
@@ -226,7 +227,7 @@ const BatchExtensionModal = (props: props) => {
 								{record?.consultInfoSelectError && record?.consultInfoOption === 1 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoSelectError}</span> : null}
 							</>
 							:
-							<div className={modules.expandedTableUpload}>
+							record?.consultInfoOption === 2 ? <div className={modules.expandedTableUpload}>
 								<InlineUpload
 									accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
 									singleMaxSize={10}
@@ -250,7 +251,7 @@ const BatchExtensionModal = (props: props) => {
 										...{} as any,
 									}}
 								/>
-							</div>
+							</div> : null
 					}
 					{record?.consultInfoFileError && record?.consultInfoOption === 2 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoFileError}</span> : null}
 				</>
@@ -280,7 +281,7 @@ const BatchExtensionModal = (props: props) => {
 					const newI = {
 						...i,
 						key: i.forecastQuotationId,
-						consultInfoOption: 2,
+						// consultInfoOption: 2,
 					}
 					projectIdList.push(i.projectId)
 					list.push(newI)
@@ -328,8 +329,12 @@ const BatchExtensionModal = (props: props) => {
 				className={modules['upload-modal']}
 			>
 				<div style={{ paddingLeft: '30px' }}>
-					<div style={{ fontWeight: 600, fontSize: 15 }}>延期申请</div>
-					<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+						<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项</div>
+					</div>
+					<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+						<div style={{ fontWeight: 600, fontSize: 15 }}>批量延期申请</div>
+					</div>
 					<div style={{ fontSize: 13, lineHeight: '28px' }}>已勾选预报单，将以以下原因发起延期申请</div>
 					<div style={{ color: '#FF5F67', position: 'relative', left: '-24px', lineHeight: '28px', marginBottom: '16px' }}>
 						<ExclamationCircleOutlined
@@ -387,6 +392,7 @@ const BatchExtensionModal = (props: props) => {
 								columns={tableCloums}
 								dataSource={tableData}
 								pagination={false}
+								scroll={{ y: 200 }}
 							>
 							</Table>
 						</div> : null

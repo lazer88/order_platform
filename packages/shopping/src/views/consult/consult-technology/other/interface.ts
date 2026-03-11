@@ -1,7 +1,7 @@
 export type IOtherBaseData = {
     code: string
     applicationPerson?: string
-    applicationTime?: string
+    applicationTime?: string | number
     replyContent?: string
     file?: string
     categoryName?: string
@@ -10,6 +10,13 @@ export type IOtherBaseData = {
     technologyRequirement?: string
     applicationPersonPhone?: string     // 申请人联系电话
     itemCode?: string
+    status?: number
+    evaluationStatus?: number	// 销司评价状态（0-默认状态，1-待评价，2-已评价）
+	replyTimeliness?: number
+	technicianAttitude?: number
+	unsatisfiedReason?: string
+	meetProjectRequirement?: number
+    consultTechnologyId: number
 }
 
 export interface IOpptyData {

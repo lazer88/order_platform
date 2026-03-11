@@ -65,8 +65,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 
 	useEffect(() => {
 		if (props.visible) {
-			resetState()
-			init()
+            resetState()
+            init()
 			setSelectedRows([])
 		}
 	}, [props.visible])
@@ -76,7 +76,6 @@ const ChooseModal = (props: IChooseModalProps) => {
 	}, [params])
 
 	const init = () => {
-		// console.log(params, props.searchObj)
 		if (props.showNoData) {
 			return
 		}
@@ -228,7 +227,10 @@ const ChooseModal = (props: IChooseModalProps) => {
 						columns={props.columns}
 						dataSource={tableData.data}
 						rowKey={record => record[props?.keyName || 'id'] || JSON.stringify(record)}
-						loading={loading}
+                        loading={loading}
+                        scroll={{
+                            y: 430
+                        }}
 						pagination={
 							props.noPagination
 								? false

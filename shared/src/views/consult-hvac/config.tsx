@@ -2,7 +2,7 @@ import { ColumnsType, Popconfirm, Space, Typography } from "@shared/deps/antd"
 import { IHVACTableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
-import { DictHandler } from '@/utils'
+import { DictHandler } from '@/utils/common'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
 export const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category,consult_action_type', {valueToNumber: true})
 
@@ -14,7 +14,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
 }, {
     title: '操作',
-    width: 200,
+    width: 160,
     fixed: true,
     render: (_, record) => (
         <Space>
@@ -74,6 +74,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     dataIndex: 'projectCode'
 }, {
     title: '项目名称',
+    width: 200,
     dataIndex: 'projectName'
 }, {
     title: '工程项目进展',
@@ -101,25 +102,49 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     }
 }, {
     title: '创建人',
+    width: 200,
     dataIndex: 'createdByName'
 }, {
     title: '所属公司',
+    width: 200,
     dataIndex: 'rootOrgName'
 }, {
     title: '创建时间',
     dataIndex: 'createdTime',
+    width: 200,
     render: (value) => {
         return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
     }
-}
+    },
+    
 ]
+
+export const hvacAdminTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => hvacTableColumn(actionListConf).concat(
+    [{
+        title: '申请时间',
+        dataIndex: 'applicationTime',
+        width: 200,
+        render: (value) => {
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+        }
+    },
+    {
+        title: '更新时间',
+        width: 200,
+        dataIndex: 'updatedTime',
+        render: (value) => {
+            return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '-'
+        }
+        }])
+    
 export const defaultTime = [
 	// new Date(dayjs().subtract(30, 'days').format('YYYY-MM-DD') + ' 00:00:00').getTime(),
 	// new Date(dayjs().endOf('day').format('YYYY-MM-DD') + ' 23:59:59').getTime()
 	`${dayjs().subtract(30, 'days').format('YYYY-MM-DD')} 00:00:00`,
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
-export const formInputList = () => ({
+
+export const formInputList = (isAdmin = false) => ({
     codeAllLike: {
         type: 'string',
         title: '咨询单号',
@@ -181,11 +206,33 @@ export const formInputList = () => ({
             cycle: 6,
 			cycleUnit: 'month'
         }
-    }
+    },
+    ...isAdmin ? {
+        applicationTime: {
+            type: 'array',
+            title: '申请时间',
+            widget: 'dateRangePlus',
+            props: {
+                allowClear: true,
+                cycle: 3,
+                cycleUnit: 'year'
+            }
+        },
+        updatedTime: {
+            type: 'array',
+            title: '更新时间',
+            widget: 'dateRangePlus',
+            props: {
+                allowClear: true,
+                cycle: 3,
+                cycleUnit: 'year'
+            }
+        }
+    }: {}
 })
 export const optionView = (props: any) => {
     const { value, options,filler = '-' } = props
-    return <>{value? options?.find((o: any) => o.value == value)?.label: filler}</>
+    return <div>{value? options?.find((o: any) => o.value == value)?.label: filler}</div>
 }
 
 export const schema =({

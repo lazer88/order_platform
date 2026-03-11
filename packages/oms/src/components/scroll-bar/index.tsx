@@ -56,7 +56,12 @@ const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>((props, wrapperRef)
 
 	return (
 		<div ref={wrapperRef} className={cx(style.scroll_wrapper, props.className)} style={props.style}>
-			<div ref={innerRef} className={cx(style.scroll_inner, props.innerClassName)} onScroll={onScroll}>
+			<div
+				ref={innerRef}
+				className={cx(style.scroll_inner, props.innerClassName)}
+				style={props.innerStyle}
+				onScroll={onScroll}
+			>
 				{props.children}
 			</div>
 			<div className={cx(style.scroll_track, style.scroll_track_x)} />

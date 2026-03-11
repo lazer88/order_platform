@@ -1,7 +1,7 @@
 import { getRelationList } from '@/api/finance/price-list'
 import FormRender from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Table, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'

@@ -91,10 +91,12 @@ const totalColumns = (props: constColumnsType) => {
             width: 220,
             render: (text: string, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
-                const tit = record.commoditySpecificationList?.map((i: { name: string, value: string }, index: number) => {
-                    return record.commoditySpecificationList?.[index + 1] ? `${i.name}：${i.value}；` : `${i.name}：${i.value}`
+                const VOlist = record.commoditySpecificationList || record?.propertyPairVOList
+                const tit = VOlist?.map((i: { name: string, value: string, propertyName: string }, index: number) => {
+                    const name = i.propertyName || i.name
+                    return VOlist?.[index + 1] ? `${name}：${i.value}；` : `${name}：${i.value}`
                 })
-                return record.commoditySpecificationList?.length > 0 ?
+                return VOlist?.length > 0 ?
                     <Tooltip
                         styles={{ body: { color: '#333' }, root: { minWidth: '300px', maxWidth: '450px' } }}
                         placement="topLeft"
@@ -106,7 +108,7 @@ const totalColumns = (props: constColumnsType) => {
                         </div>}
                         color="#fff"
                     >
-                        {showStringByLength(record.displayName, 12, getColor(record.changeType))}
+                        <span style={{ color: getColor(record.changeType) }}>{record.displayName?.length > 12 ? `${record?.displayName?.slice(0, 12)}...` : record?.displayName} </span>
                     </Tooltip> :
                     getColSpan(record, '--')
             }
@@ -155,10 +157,10 @@ const totalColumns = (props: constColumnsType) => {
             render: (text: boolean, record: any) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
                 return <div>
-                    {record.inquiryItemCode && record.inquiryItemId
+                    {record.inquiryItemCode && record.inquiryId
                         ? <Typography.Link onClick={async () => {
                             const params = {
-                                id: record.inquiryItemId,
+                                id: record.inquiryId,
                                 type: record.inquiryType
                             }
                             navigateToView?.(params)
@@ -189,7 +191,7 @@ const totalColumns = (props: constColumnsType) => {
             align: 'right',
             render: (text: string, record: any) => {
                 // 变更类型=新增'
-                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '0'
+                const val = record.changeType === 1 ? '--' : isNumber(text) ? text : '--'
                 return getColSpan(record, val, isNumber(text) ? text : text ?? '--')
             }
         },
@@ -445,7 +447,7 @@ const totalColumns = (props: constColumnsType) => {
             width: 170,
             dataIndex: 'consultItemCode',
             render: (text: string, record: any) => {
-                return <Typography.Link>{text ?? '--'}</Typography.Link>
+                return text ?? '--'
             }
         },
         col_34: {
@@ -544,9 +546,9 @@ export const getTabColumns = (
         // 变更合同单价/总额
         ...(viwe.type_1 ? [columns.col_36, columns.col_37] : []),
         // 批复数量 // 批复单价 // 批复总额 
-        ...(detail.approvalPass ? [columns.col_26, columns.col_27, columns.col_28] : []),
+        ...(viwe.approvalPass ? [columns.col_26, columns.col_27, columns.col_28] : []),
         // 批复提货方单价 // 批复提货方总额
-        ...(viwe.type_3 && viwe.showconsignorUnitPrice && detail.approvalPass ? [columns.col_29, columns.col_30] : []),
+        ...(viwe.type_3 && viwe.showconsignorUnitPrice && viwe.approvalPass ? [columns.col_29, columns.col_30] : []),
         columns.col_31, // 相近机型型号
         columns.col_32, // 相近机型编码
     ]
@@ -567,12 +569,14 @@ const numericFields = [
     'to_approvedQuantity',
     'to_totalApprovedUnitPrice',
     'to_totalApprovedConsignorUnitPrice',
+    'to_alreadyUsedQuantity'
 ] as const;
 
 const totalNumber = [
     'to_applicationQuantity',
     'to_originApprovedQuantity',
     'to_approvedQuantity',
+    'to_alreadyUsedQuantity'
 ]
 
 
@@ -627,9 +631,7 @@ export const getSummarys = (rowSelect: RowListType[]) => {
     // 如果值为0，则显示 '--'
     numericFields.forEach(field => {
         const val = total[field];
-        if (['to_alreadyUsedQuantity'].includes(field)) {
-            total[field] = val ?? '0'
-        } else if (typeof val === 'number' && val > 0) {
+        if (typeof val === 'number' && val > 0) {
             total[field] = totalNumber.includes(field) ? Number(val) : lodashToFixed(val);
         } else {
             total[field] = '--';
@@ -667,6 +669,7 @@ export const getDataAndTotal = (rowSelect: RowListType[], total: TotalType, dele
             ...i,
             indexToRender: index + 1,
             showCheckbox: false,
+            isDelete: true
         }
     }) as RowListType[]
     const rawEntriesDel = Object.entries(totalDeL)
@@ -680,6 +683,7 @@ export const getDataAndTotal = (rowSelect: RowListType[], total: TotalType, dele
         key: 'classIIKey',
         indexToRender: '合计',
         showCheckbox: false,
+        isDelete: true
     };
 
     return [

@@ -95,7 +95,8 @@ const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) =>
 		redevelopmentDTO = {},
 		addressDTOList = [],
 		detailDTOList = [],
-		detailDTORelatedAddressList = []
+		detailDTORelatedAddressList = [],
+		deliveryItemDTOList = []
 	} = data ?? {}
 	const {
 		id = 0,
@@ -203,7 +204,8 @@ const getDataHandler = (data: Partial<Result> | null, action?: ACTION_STATUS) =>
 		multiplePlacesUnload,
 		orderRedeliveryApplyList,
 		latestCommodityInfo,
-		finalProductStorageRemark
+		finalProductStorageRemark,
+		deliveryItemDTOList
 	}
 
 	return values

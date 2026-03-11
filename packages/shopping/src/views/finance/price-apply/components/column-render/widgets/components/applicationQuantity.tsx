@@ -7,6 +7,8 @@ const Index: React.FC<editRowProps> = props => {
 	const { record, dataIndex, state, status, detail, sceneType, namePath } = props
 	const applicationQuantity = Form.useWatch(namePath ? [namePath, record.key, 'applicationQuantity'] : [record.key, 'applicationQuantity'])
 
+	const forecastCode = Form.useWatch(namePath ? [namePath, record.key, 'forecastCode'] : [record.key, 'forecastCode'])
+
 	const required = useMemo(() => {
 		return [
 			{
@@ -22,14 +24,14 @@ const Index: React.FC<editRowProps> = props => {
 					) {
 						throw new Error(`不能大于下单数量`)
 					}
-					if (record.forecastCode && applicationQuantity > 1) {
-						const { priceCode, availableQuantity } = getOptionsValue(record.forecastCode)
+					if ((record.forecastCode || forecastCode) && applicationQuantity > 1) {
+						const { priceCode, availableQuantity } = getOptionsValue(record.forecastCode || forecastCode)
 						if (Number(availableQuantity) < applicationQuantity) throw new Error(`不能大于预报单可用数量`)
 					}
 				}
 			}
 		]
-	}, [record.applicationQuantity, applicationQuantity])
+	}, [record.applicationQuantity, applicationQuantity, record.forecastCode, forecastCode])
 
 
 	return (
@@ -38,6 +40,7 @@ const Index: React.FC<editRowProps> = props => {
 			initialValue={record.applicationQuantity}
 			rules={required}>
 			<InputNumber
+				disabled={(Number(detail?.status) === 23 && detail?.naturePriceApplicationId) && location?.pathname?.includes('price-apply')}
 				controls={false}
 				placeholder='请输入'
 				precision={0}

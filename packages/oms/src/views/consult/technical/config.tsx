@@ -1,12 +1,13 @@
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
-import { toPrice } from '@/utils'
+import { toPrice } from '@/utils/common'
 // import { DictHandler } from "@/utils";
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
+import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { Link } from 'react-router-dom'
 
 type LocationState = {
@@ -49,15 +50,19 @@ interface State {
 
 enum EXPORT_TYPE {
 	PART = 1,
-	ALL = 2
+	ALL = 2,
+	APPROVAL_PART = 3,
+	APPROVAL_ALL = 4
 }
 
 const EXPORT_TYPE_MAP = {
 	[EXPORT_TYPE.PART]: '已选择',
-	[EXPORT_TYPE.ALL]: '全部'
+	[EXPORT_TYPE.ALL]: '全部',
+	[EXPORT_TYPE.APPROVAL_PART]: '已选择',
+	[EXPORT_TYPE.APPROVAL_ALL]: '全部',
 }
 
-const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode`
+const keys = `consult_technology_type,consult_technology_status,oppty_project_status,oppty_participation_mode,consult_technology_evaluation_status`
 const dict = await DictHandler(keys, {
 	structure: STRUCTURE.OBJECT_MAP
 })
@@ -241,7 +246,17 @@ export const properties: SchemaBase['properties'] = {
 			options: dict?.map?.oppty_participation_mode
 		}
 	},
-	
+	evaluationStatus: {
+        type: 'number',
+        title: '评价状态',
+        placeholder: '请选择评价状态',
+		hidden: !showEvaluationDom,
+        widget: 'select',
+        props: {
+            allowClear: true,
+            options: dict?.map?.consult_technology_evaluation_status ?? []
+        }
+    }
 }
 
 // 搜索表单
@@ -487,6 +502,15 @@ any) => {
 			width: 120,
 			render: text => {
 				return dict?.consult_technology_type?.[text]
+			}
+		},
+		{
+			title: '评价状态',
+			dataIndex: 'evaluationStatus',
+			hidden: !showEvaluationDom,
+			width: 120,
+			render: (text) => {
+				return dict?.consult_technology_evaluation_status?.[text]
 			}
 		},
 		{

@@ -4,7 +4,7 @@ import FormRender, { FormInstance } from "@/components/form-render"
 import { StoreState } from '@/store'
 import { useSelector } from "react-redux"
 import { useMemoizedFn } from "@shared/deps/ahooks"
-import { downLoadFileFromID } from '@/utils'
+import { downLoadFileFromID } from '@/utils/common'
 import FileShow from '@/components/file-show'
 import { downLoadfile } from '@/api/consult/price/uncoded'
 

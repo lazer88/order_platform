@@ -23,7 +23,7 @@ import { useSelector } from 'react-redux'
 import { Item, modalDataType, todoTaskType } from '../../components/interface'
 import { getOrderStatusColor, lodashToFixed, ModalTypeEnum } from '../../components/const'
 import DetailConf from '../../components/detailConf'
-import { showStringByLength } from '@/utils'
+import { showStringByLength } from '@/utils/common'
 import ShooseCommodity from '../../components/shoose-commodity'
 import ProjectInformation from '../../components/project-information'
 import ContractInformation from '../../components/contract-information'
@@ -40,7 +40,7 @@ commodity_attribute,finance_price_application_modification_type,oppty_cross_regi
 oppty_project_type,contract_type,contract_terms_type,contract_price_type,contract_payment_collection_condition,
 finance_price_application_contract_option,contract_performance_clause_settlement_method,contract_terms_type,
 finance_price_application_declaration_type,finance_price_application_resource_category,finance_price_application_contract_record_operation,
-oppty_participation_mode,
+oppty_participation_mode,finance_forecast_quotation_scene_type,
 `,
 	{ structure: STRUCTURE.OBJECT_MAP }
 )

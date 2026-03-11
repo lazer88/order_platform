@@ -1,16 +1,24 @@
 import TableRender, { TableRefProps } from "@/components/table-render"
-import { useRef } from "react"
+import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
 import { DownOutlined } from '@ant-design/icons'
 import { useNavigate } from "react-router-dom"
-import { useSetState } from "@shared/deps/ahooks"
+import { useLocalStorageState, useSetState } from "@shared/deps/ahooks"
 import { IProjectOpen } from "./interface"
 import ProdectSelectDraw from './see'
 import { consultCommercialToolPage } from "@/api/consult/commercial-tool"
 import productRange from "../consult-technology/components/product-range"
+import { useDispatch, useSelector } from "react-redux"
+import { StoreState } from "@/store"
+import { setUser, User } from "@/store/features/counter"
+import { getConstultUserDetail } from "@/api/consult/technical"
 
 const Index: React.FC = () => {
+	const { user } = useSelector((store: StoreState) => store.counter)
+	const dispatch = useDispatch()
+	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+
     const form = useRef<TableRefProps>(null)
     const navigate: any = useNavigate()
     const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ id: '', open: false, type: 'see' })
@@ -43,7 +51,7 @@ const Index: React.FC = () => {
 		{
 			type: 'html',
 			children: (
-				<Dropdown menu={menuProps} overlayClassName={'popcascc'}>
+				<Dropdown menu={menuProps} overlayClassName={'popcascc'} arrow placement="bottom">
 					<Button type="primary">
 						新建咨询单
 						<DownOutlined />
@@ -78,6 +86,16 @@ const Index: React.FC = () => {
 				.catch(reject)
 		})
 	}
+
+	useEffect(() => {
+		
+		if(!user?.mobile){
+			getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
+				dispatch(setUser({ ...user, mobile: data?.mobile }))
+				setUserState({ ...user, mobile: data?.mobile })
+			})
+		}
+	}, [])
     
     return (
         <>

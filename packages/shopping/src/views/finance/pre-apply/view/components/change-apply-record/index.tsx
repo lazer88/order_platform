@@ -1,4 +1,4 @@
-import { Collapse, CollapseProps, theme } from "antd";
+import { Collapse, CollapseProps, Spin, theme } from "antd";
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
@@ -11,6 +11,7 @@ import TitleBar from "@/components/title-bar";
 import Style from '../../index.module.scss'
 import NoData from "@/components/no-data";
 import { useMemoizedFn } from "ahooks";
+import { showStringByLength } from "@/utils/common";
 
 interface IProps {
     dict: any;
@@ -24,7 +25,7 @@ const ChangeLog: React.FC<IProps> = props => {
     const { state, pathname }: { state: any; pathname: string } = useLocation()
     const [activeKey, setActiveKey] = useState<number[]>([]);
     const navigate = useNavigate();
-
+    const [loading, setLoading] = useState<boolean>(true);
 
     const [itemData, setItemData] = useState<{ data: Record<string, number | string>, listId: number[] }>({ data: {}, listId: [] })
     const [itemChildren, setItemChildren] = useState<Record<string, { update: boolean, rowListsDefault: RowListType[], changeDefaultDel: RowListType[], rowListsClass: RowListType[], changeCalssIIDel: RowListType[], }>>({})
@@ -83,11 +84,11 @@ const ChangeLog: React.FC<IProps> = props => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    padding: '15px',
+                    padding: '16px',
                     width: '100%'
                 }}>
                 <div style={{ display: 'flex' }}>
-                    <div style={{ width: '300px', padding: '2px 10px' }}>
+                    <div style={{ width: '300px', padding: '2px 10px 2px 0px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 版本号：</span>
                         {item.version}{item.isInitialVersion ? ' （初始版本）' : ''}</div>
                     <div style={{ width: '250px', padding: '2px 10px', }}>
@@ -98,7 +99,14 @@ const ChangeLog: React.FC<IProps> = props => {
                         {item.createdTime ? dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</div>
                     <div style={{ padding: '2px 10px' }}>
                         <span style={{ fontWeight: 'bold', color: '#9D9D9D' }}> 状态：</span>
-                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span></div>
+                        <span style={{ color: changeStatusColors[item.status] ?? '' }}>{dict?.finance_quotation_change_apply_status?.[item.status] ?? '--'}</span>
+                        {item.status === 22 && <span
+                            style={{
+                                color: '#9D9D9D',
+                            }}>
+                            ({showStringByLength(item.processInstanceName ?? '', 12)})
+                        </span>}
+                    </div>
                 </div>
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
@@ -111,7 +119,7 @@ const ChangeLog: React.FC<IProps> = props => {
                             navigate('/finance/pre-apply/apply-change-approve', {
                                 state: {
                                     ...state,
-                                    id: item.id,
+                                    businessKey: item.id,
                                     processInstanceId: item.processInstanceId,
                                     taskId: item.taskId,
                                 }
@@ -162,6 +170,12 @@ const ChangeLog: React.FC<IProps> = props => {
                     dataSource={dataSourceDefault(data.rowListsDefault ?? [], data.changeDefaultDel ?? [])}
                     pagination={false}
                     scroll={{ y: 700, x: 4700 }}
+                    rowClassName={(record: any) => {
+                        if (record?.isDelete) {
+                            return 'del-row'
+                        } 
+                        return ''
+                    }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>二类</span>} />
@@ -175,6 +189,12 @@ const ChangeLog: React.FC<IProps> = props => {
                     dataSource={dataSourceDefault(data.rowListsClass ?? [], data.changeCalssIIDel ?? [])}
                     pagination={false}
                     scroll={{ y: 700, x: 4700 }}
+                    rowClassName={(record: any) => {
+                        if (record?.isDelete) {
+                            return 'del-row'
+                        } 
+                        return ''
+                    }}
                 ></TableConfig>
             </div>
         </div>
@@ -182,20 +202,25 @@ const ChangeLog: React.FC<IProps> = props => {
 
 
     useEffect(() => {
-        // const ID = 473
-        const ID = state?.id ?? 0
-        ID && getChangeApplyRecord(ID).then((res: any) => {
-            const listId: number[] = []
-            const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
-                acc[item.id] = item;
-                listId.push(item.id)
-                return acc;
-            }, {} as Record<number, string | number>);
-            setItemData({ data, listId })
-        })
+        if (state?.id) {
+            getChangeApplyRecord(state?.id ?? 0).then((res: any) => {
+                const listId: number[] = []
+                const data = res.data?.reduce((acc: Record<number, Record<number, string | number>>, item: { id: number }) => {
+                    acc[item.id] = item;
+                    listId.push(item.id)
+                    return acc;
+                }, {} as Record<number, string | number>);
+                setItemData({ data, listId })
+                setLoading(false)
+            }).catch(() => {
+                setLoading(false)
+            })
+        }
+        setLoading(false)
     }, [])
 
     const getItems = useCallback(() => {
+        if (loading) return <Spin style={{ height: 300, width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }} spinning={loading}></Spin>
         if (itemData?.listId?.length) {
             return itemData.listId?.map((id: number) => {
                 return getItemLabel(itemData.data?.[id], activeKey.includes(id))
@@ -207,7 +232,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 }} />
             </div>
         }
-    }, [activeKey, itemData, itemChildren])
+    }, [loading, activeKey, itemData, itemChildren])
 
     const getItemData = async (keyList: string[]) => {
         keyList?.map(async (key) => {

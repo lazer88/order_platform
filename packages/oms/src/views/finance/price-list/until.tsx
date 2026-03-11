@@ -1,5 +1,5 @@
 import { exportPrice, exportPriceAdjust } from '@/api/finance/price-list'
-import { downloadFileFromStream } from '@/utils'
+import { downloadFileFromStream } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { EXPORT_TEMPLATE_FILE_NAME, PRICE_TYPE_ENUM } from './config'
 import { message } from 'antd'

@@ -14,7 +14,9 @@ export interface File {
 export interface IProps {
     visible: boolean
     hasTip?: boolean
+    warnMsg?: string
     title: string
+    hasExcute?: boolean
     maxSize?: number
     textData?: TextData
     template: TemplateInfo
@@ -42,6 +44,7 @@ export interface UploadConfig {
     accept: string
     postName: string
     max: number
+    extraPostObject?: object
     importFile: (data: object) => Promise<IResponseData<any>>
 }
 

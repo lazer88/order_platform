@@ -1,0 +1,23 @@
+.form-error-list {
+    color: #FF4D4F;
+}
+
+.span::after {
+    display: inline-block;
+    margin-right: 4px;
+    color: #ff4d4f;
+    font-size: 14px;
+    font-family: SimSun, sans-serif;
+    line-height: 1;
+    content: '*';
+}
+
+.highline {
+    color: #F1761C !important;
+    span {
+        color: #F1761C !important;
+    }
+    a {
+        color: #F1761C !important;
+    }
+}

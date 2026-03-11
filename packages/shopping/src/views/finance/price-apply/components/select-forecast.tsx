@@ -142,6 +142,7 @@ export default (props: props) => {
 				<Button
 					type="primary"
 					loading={footerLoading}
+					disabled={selectedRows.length === 0}
 					onClick={() => {
 						setFooterloading(true)
 						onAdd({ ...selectedRows[0], id: selectModal.id, keyList: selectModal.commodityKeyList?.map((item: any) => item.key) })
@@ -162,6 +163,11 @@ export default (props: props) => {
 			{ title: '价格编码', dataIndex: 'priceCode' },
 			{
 				title: '特批',
+				dataIndex: 'isSpecialApprove',
+				render: (text: number) => text ? '是' : '否'
+			},
+			{
+				title: '场景类型',
 				dataIndex: 'sceneType',
 				render: (text: number) => text ? dict?.finance_forecast_quotation_scene_type?.[text] : ''
 			},
@@ -238,7 +244,7 @@ export default (props: props) => {
 					columns={getColumns()}
 					dataSource={tableData.data}
 					loading={tableData.loading}
-					rowKey={'id'}
+					rowKey={'forecastQuotationId'}
 					rowSelection={rowSelection}
 					scroll={{ y: (scrollSize?.height ?? 0) - 250 }}
 					// className={modules.Table}

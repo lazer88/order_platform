@@ -17,7 +17,7 @@ import {
 } from "@/api/finance/apply-extension"
 import warningIcon from '@/assets/images/icons/warning.png'
 import { useDebounceFn, useMemoizedFn, useSetState } from "@shared/deps/ahooks"
-import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../invoicing/config"
+import { EXPORT_TYPE, EXPORT_TYPE_MAP } from "../pre-apply/config"
 import { drawerStateType, modalDataType } from "./components/interface"
 import ExtensionDrawer from "./components/extension-drawer"
 import { dict } from "./config"
@@ -30,6 +30,10 @@ import { getReceiverCompanyName } from "@/api/finance/price-apply"
 import Progress from "@/views/approval/components/progress"
 import { useSelector } from "react-redux"
 import { StoreState } from "@/store"
+import dayjs from "dayjs"
+import Template from "@/components/template"
+import { PlusOutlined } from '@/assets/images/icons'
+import Style from './index.module.scss'
 
 // interface StateModal extends ConfirmProps {
 //     actionName: string
@@ -71,13 +75,13 @@ export default () => {
         priceIdList: []
     })
 
-    const onCreate = () => {
+    const onCreate = (type='create', importData={}) => {
         if (user.outletsId == 1) {
-            navigate(`${location.pathname}/create`, { state: { type: 'create', name: user.outletsName, } })
+            navigate(`${location.pathname}/create`, { state: { type: type, name: user.outletsName, data: importData} })
         } else {
             getReceiverCompanyName().then(({ data }) => {
                 if (data.id) {
-                    navigate(`${location.pathname}/create`, { state: { type: 'create', name: data.name, receiverOutletsId: data.id } })
+                    navigate(`${location.pathname}/create`, { state: { type: type, name: data.name,  data: importData, receiverOutletsId: data.id } })
                 } else {
                     message.error('不存在受理方，无法新增！')
                 }
@@ -157,7 +161,7 @@ export default () => {
                     open: true,
                     sceneType: record.sceneType,
                     id: record.id,
-                    time: record.endTime
+                    time: record.endTime ? dayjs(record.endTime).format('YYYY-MM-DD HH:mm:ss') : ''
                 })
             }
         },
@@ -185,7 +189,7 @@ export default () => {
                 downloadFileFromStream(data, name)
             })
             .catch(() => {
-                message.error(`导出发生错误、请联系管理员`)
+                // message.error(`导出发生错误、请联系管理员`)
             })
             .finally(() => {
                 setTimeout(() => {
@@ -197,11 +201,13 @@ export default () => {
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
             key: 'item-1',
+            className: Style['export-dropdown'],
             onClick: () =>
                 selectedRowKeys?.length >= 1 ? !exportLoading && onExport(EXPORT_TYPE.PART) : message.error('请选择需导出数据')
         }, // 菜单项务必填写 key
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL],
+            className: Style['export-dropdown'],
             key: 'item-2', onClick: () => {
                 !exportLoading && onExport(EXPORT_TYPE.ALL)
             }
@@ -211,14 +217,22 @@ export default () => {
         (type) => {
             try {
                 const { getParams } = formTable?.current ?? {}
-                const { page, size, ...rest } = getParams?.() || {}
+                const { page, size, applyTime, endTime, startTime, ...rest } = getParams?.() || {}
+                const [timeStart, timeEnd] = startTime ?? []
                 const params =
                     type === EXPORT_TYPE.PART
                         ? { exportType: type, forecastQuotationIdList: selectedRowKeys }
-                        : { exportType: type, ...rest }
+                        : {
+                            exportType: type, ...rest, applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
+                            applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
+                            endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
+                            endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
+                            startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+                            startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
+                        }
                 getExportFile(params)
             } catch (err) {
-                message.error(`导出发生错误、请联系管理员`)
+                // message.error(`导出发生错误、请联系管理员`)
             }
 
         },
@@ -240,28 +254,31 @@ export default () => {
         {
             type: 'primary',
             src: `${location.pathname}/create`,
-            children: "新增",
+            icon: <PlusOutlined />,
+            text: '新增',
             onClick: () => onCreate()
         },
         extensionModal.showBtn && selectedRowKeys.length > 0 ? (
-            <Button onClick={() => {
-                if (selectedRowKeys.length > 20) {
-                    setModalData({
-                        visible: true,
-                        operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
-                        failData: {
-                            type: '操作',
-                            title: '批量申请延期',
-                            msg: '一次最多可批量操作20条',
-                            warningMsg: '操作失败，请检查!'
-                        }
-                    })
-                } else {
-                    setExtensionModal({ visible: true })
-                }
-            }} type="primary">
-                批量申请延期
-            </Button>
+            <Template src={`${location.pathname}/apply-delay`} type="btn" >
+                <Button onClick={() => {
+                    if (selectedRowKeys.length > 20) {
+                        setModalData({
+                            visible: true,
+                            operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+                            failData: {
+                                type: '操作',
+                                title: '批量申请延期',
+                                msg: '一次最多可批量操作20条',
+                                warningMsg: '操作失败，请检查!'
+                            }
+                        })
+                    } else {
+                        setExtensionModal({ visible: true })
+                    }
+                }} type="primary">
+                    批量申请延期
+                </Button>
+            </Template>
         ) : null,
         {
             type: 'primary',
@@ -270,7 +287,7 @@ export default () => {
             onClick: () => showUploadOn()
         },
         {
-            src: `${location.pathname}/create`,
+            src: `${location.pathname}/export`,
             type: 'html',
             children: (
                 <Dropdown menu={{ items: items() }}>
@@ -285,14 +302,14 @@ export default () => {
 
     const onRequest = (values: any) => {
         return new Promise<{ records: Partial<ITableItem>[]; total: number }>((resolve, reject) => {
-            const { page, size, startTime, applyTime, endTime, ...rest } = values
+            const { startTime, applyTime, endTime, ...rest } = values
             const [timeStart, timeEnd] = startTime ?? []
             const params = {
                 ...rest,
                 applicationTimeFrom: applyTime ? +new Date(applyTime[0] + ' 00:00:00') : null,
-                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 00:00:00') : null,
+                applicationTimeEnd: applyTime ? +new Date(applyTime[1] + ' 23:59:59') : null,
                 endTimeFrom: endTime ? +new Date(endTime[0] + ' 00:00:00') : null,
-                endTimeEnd: endTime ? +new Date(endTime[1] + ' 00:00:00') : null,
+                endTimeEnd: endTime ? +new Date(endTime[1] + ' 23:59:59') : null,
                 startTimeFrom: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
                 startTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null
             }
@@ -315,16 +332,17 @@ export default () => {
                 message.success('删除申请单成功')
                 formTable?.current?.tableInit()
             })
-            .catch(({ code, msg }) => {
-                if (msg) {
+            .catch((err) => {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     setModalData({
                         visible: true,
                         loading: false,
                         operateType: ModalTypeEnum.OPERATE_FAIL,
                         failData: {
                             title: '删除失败',
-                            msg: code === 'G2669' ? '此预报申请单已删除' : msg,
-                            warningMsg: code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
+                            msg: e.code === 'G2669' ? '此预报申请单已删除' : e?.msg,
+                            warningMsg: e.code === 'G2669' ? '不可重复删除，请检查!' : '删除失败，请检查!'
                         }
                     })
                 } else {
@@ -342,7 +360,8 @@ export default () => {
                 onClose()
             })
             .catch(err => {
-                if (err.popupType === 2) {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     setModalData({
                         visible: true,
                         loading: false,
@@ -350,7 +369,7 @@ export default () => {
                         failData: {
                             type: '操作',
                             title: '取消预报申请',
-                            msg: err?.msg || err.response?.data?.msg
+                            msg: e?.msg
                         }
                     })
                 } else {
@@ -367,8 +386,9 @@ export default () => {
                 message.success('提交预报单成功')
                 formTable?.current?.tableInit()
             })
-            .catch(({ code, msg, data }) => {
-                if (msg) {
+            .catch((err) => {
+                const e = err?.response?.data || err
+                if (e.popupType === 2) {
                     onClose()
                     setModalData({
                         visible: true,
@@ -377,11 +397,11 @@ export default () => {
                         failData: {
                             title: '提交预报申请',
                             type: '操作',
-                            msg: msg,
+                            msg: e?.msg,
                             warningMsg: '',
                             table:
-                                code === 'G2664'
-                                    ? data?.map((i: any, index: number) => {
+                                e?.code === 'G2664'
+                                    ? e?.data?.map((i: any, index: number) => {
                                         return { ...i, id: index }
                                     })
                                     : ''
@@ -422,7 +442,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={preApplyTableColumn('shopping', createActionRenderer)}
-                scroll={{ x: 3200 }}
+                scroll={{ x: 5500 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
                 onQueryChange={() => {
@@ -463,9 +483,10 @@ export default () => {
                     maxFileSize: 1024 * 1024
                 }}
                 confirmUpload={() => { }}
-                onSuccess={() => {
+                onSuccess={(res: any) => {
                     showUploadOff()
-                    formTable?.current?.tableInit()
+                    // formTable?.current?.tableInit()
+                    onCreate('import', res)
                 }}
                 dict={dict}
             />

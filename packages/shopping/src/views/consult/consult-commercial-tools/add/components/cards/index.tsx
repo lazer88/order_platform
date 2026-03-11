@@ -28,7 +28,7 @@ export default function Index(props: IProps) {
     const { cardForm, technologyItemDTOS } = props
     const [cateOptions] = useCategoryOptions<ICategoryListItem>({
         filterCategory: (item) => {
-            return props?.type === 'tools' ?  item.name === '专用工具' : item.name === '工程辅材'
+            return props?.type && String(props?.type) === '9' ?  item.name === '专用工具' : item.name === '工程辅材'
         }
     })
     const [seriesName, setSeriesName] = useState<{
@@ -124,8 +124,11 @@ export default function Index(props: IProps) {
                     selfPickupFile: file,
                     technologyRequirement: item?.technologyRequirement,
                     isSpecifiedManufacturer: item?.isSpecifiedManufacturer,
-                    specifiedManufacturer: item?.specifiedManufacturer
-                    
+                    specifiedManufacturer: item?.specifiedManufacturer,
+                    category: {
+                        value: item?.categoryId,
+                        label: item?.categoryName
+                    }
                 }
                 consultInfo.push(card)
 
@@ -170,7 +173,7 @@ export default function Index(props: IProps) {
                                                 <Form.Item
                                                     {...restField}
                                                     name={[name, 'productRange']}
-                                                    label={'产品系列'}
+                                                    label={<div style={{ color: '#9d9d9d'}}>产品系列:</div>}
                                                     labelCol={{ className: 'custom-label-width' }}
                                                     // rules={[
                                                     //     {
@@ -195,7 +198,7 @@ export default function Index(props: IProps) {
                                         <Descriptions column={1} colon={false}>
                                             <Descriptions.Item
                                                 styles={labelStyle}
-                                                label={<span ><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>技术要求</span>}
+                                                label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>技术要求</span>}
                                             >
                                                 <Form.Item
                                                     style={{ width: '100%' }}
@@ -214,7 +217,7 @@ export default function Index(props: IProps) {
                                             </Descriptions.Item>
                                             <Descriptions.Item
                                                 styles={labelStyle}
-                                                label={<span >附件</span>}
+                                                label={<span style={{ color: '#333333' }}>附件</span>}
                                             >
                                                 <Form.Item
                                                     // label="附件"
@@ -234,8 +237,14 @@ export default function Index(props: IProps) {
                                                 </Form.Item>
                                             </Descriptions.Item>
                                             <Descriptions.Item
-                                                styles={labelStyle}
-                                                label={<span ><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>指定厂家</span>}
+                                                styles={{
+                                                    label: {
+                                                        justifyContent: 'right',
+                                                        width: 130,
+                                                        marginTop: 4
+                                                    }
+                                                }}
+                                                label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>指定厂家</span>}
                                             >
                                                 <Form.Item
                                                     style={{ width: '260px' }}

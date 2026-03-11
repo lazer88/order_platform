@@ -16,10 +16,11 @@ import { getSummary, getTabColumns, todoTaskTest } from '../const'
 import ColumnRender from '@/views/finance/price-apply/components/column-render/index'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../config'
 import { excelRoundType, ModalData } from '@/views/finance/price-apply/components/interface'
-import { getAdjustRowPrice, ModalTypeEnum, tabColumnsResultToShoose } from '@/views/finance/price-apply/components/const'
+import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import _ from 'lodash'
 import { useNavigate } from "react-router-dom"
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 
 export default (props: PreapplyListProps) => {
@@ -147,7 +148,7 @@ export default (props: PreapplyListProps) => {
 
 	// 操作成功
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, operateType: '', loading: false })
+		setModalData({ visible: false, operateType: '', num: undefined, loading: false })
 	})
 
 	// 批量调整

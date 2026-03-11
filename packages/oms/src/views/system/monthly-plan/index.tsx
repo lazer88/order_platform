@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Button, message, Modal, Space, Table } from '@shared/deps/antd'
-import { getDictInfo } from '@/utils'
+import { getDictInfo } from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useNavigate } from 'react-router-dom'
 import HeadForm from '@/components/header-form'

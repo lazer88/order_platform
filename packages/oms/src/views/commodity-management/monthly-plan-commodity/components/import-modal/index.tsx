@@ -7,7 +7,7 @@ import { useBoolean } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
 import { TxtContent } from './const'
-import { downloadFileFromUrl } from '@/utils'
+import { downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 
 const UploadModal: React.FC<IProps> = props => {

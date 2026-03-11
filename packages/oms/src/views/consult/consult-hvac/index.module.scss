@@ -1,7 +1,26 @@
 .consult-hvac {
+    
     :global {
+        .title-bar {
+                margin-top: 48px;
+            }
         .fr-panel-bordered {
             padding-top: 16px;
         }
+                .ant-form-item {
+                    &:has(.ant-form-item-control-input-content > div:not([class])) {
+                        .ant-form-item-label {
+                            label {
+                                color: $color-grey;
+                                font-weight: bold;
+                                &::after {
+                                    display: inline-block;
+                                    content: ':';
+                                    margin-inline-end: 4px;
+                                }
+                            }
+                        }
+                    }
+                }
     }
 }

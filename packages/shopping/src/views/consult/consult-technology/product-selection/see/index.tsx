@@ -1,14 +1,14 @@
 import DrawerView from "@/components/drawer-view"
 import TitleBar from "@/components/title-bar";
-import { Descriptions, Table } from '@shared/deps/antd';
+import { Button, Descriptions, Table } from '@shared/deps/antd';
 import { getShowByValue, productModelColumns, projectInfo, ProjectValue, sjbReplyColumns } from "../config";
 import modules from './index.module.scss'
 import { approvalColumns, Columns, DescripItem, pricingRepliesColumns, tabColumns } from "./config";
 import { downloadFileFromUrl, getDictDetails } from "@/utils/common";
 
-import { useEffect, useMemo, useState } from '@shared/deps/react';
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react';
 import { ObjectMapStructure } from "@/utils/dict.handler";
-import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList } from "@/api/consult/technical";
+import { getConsultListPage, getDetailConsult, getHistoryListPage, getOpptyProjectInfoDetail, getReplyList, singleEvaluation } from "@/api/consult/technical";
 import dayjs from '@shared/deps/dayjs';
 // import useCategoryOptions from "@/views/consult/consult-order/delivery/order-delivery/hooks";
 import { searchTreeById } from "../cards/config";
@@ -19,6 +19,11 @@ import { useSelector } from "react-redux";
 import { StoreState } from "@/store";
 import { getTaskListPage } from "@/api/approval";
 import { IDetailValue } from "../interface";
+import FormRender, { FormInstance, Schema } from "@/components/form-render";
+// import { rateReadOnly, rateSchema, rateText } from "../../components/rate-modal/config";
+import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { message } from "antd/lib";
+import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
 type IProps = {
     projectOpen: { open: boolean; detailValue: IDetailValue | null, type: 'see' | 'approve' }
@@ -38,6 +43,8 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
     const [projectDetail, setProjectDetail] = useState<ProjectValue>()
     const { user } = useSelector((store: StoreState) => store.counter)
     const [approvalList, setApprovalList] = useState<any>([])
+    const form = useRef<FormInstance>(null)
+    const [isSave, setIsSave] = useState<boolean>(false)
 
     const showApprovalTable = useMemo(() => {
         // 在待接单，以及后面的状态，可以查看 内部审批记录+总部接单流程的审批记录
@@ -45,11 +52,11 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         //     return false
         // }
         if (!detailValue?.processInstanceId && !detailValue?.innerProcessInstanceId && !detailValue?.processInstanceIdList?.length) {
-			return false
-		}else{
+            return false
+        } else {
             return true
         }
-        
+
         // if (!detailValue?.processInstanceId) {
         //     return false
         // }
@@ -60,6 +67,58 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             setProjectDetail(data)
         })
     }, [detailValue])
+
+    const evaluationDom = useMemo(() => {
+        // 有评价按钮，或者已评价
+        const isShow = detailValue?.isShowEvaluation || detailValue?.technologyItemDTOS?.[0]?.evaluationStatus === 2
+        if (detailValue?.technologyItemDTOS?.[0]?.evaluationStatus === 2) {
+            const value = detailValue?.technologyItemDTOS?.[0]
+
+            setTimeout(() => {
+                form?.current?.setValues({
+                    replyTimeliness: value?.replyTimeliness,
+                    technicianAttitude: value?.technicianAttitude,
+                    meetProjectRequirement: value?.meetProjectRequirement,
+                    unsatisfiedReason: value?.unsatisfiedReason,
+                })
+            }, 500);
+        }
+        return <>
+            {
+                isShow && <div className="mt-64">
+                    <TitleBar
+                        label={'服务评价'}
+                        myChildren={
+                            <>
+                                {(detailValue?.technologyItemDTOS?.[0]?.evaluationStatus !== 2 && !isSave) && <Button
+                                    type="link"
+                                    onClick={async() => {
+                                        const submitValue = await form?.current?.validateFields()
+                                        const params = {
+                                            ...submitValue,
+                                            consultTechnologyId: detailValue?.id,
+
+                                        }
+                                        singleEvaluation(params).then(({ data }) => {
+                                            setIsSave(true)
+                                            message.success('保存成功')
+                                        })
+                                        
+                                    }}>
+                                    保存
+                                </Button>}
+                            </>}>
+                    </TitleBar>
+                    <FormRender
+                        readOnly={detailValue?.technologyItemDTOS?.[0]?.evaluationStatus === 2 || isSave}
+                        ref={form}
+                        schema={rateSchema(true)}
+                        widgets={{ rateReadOnly, rateText }}
+                    ></FormRender>
+                </div>
+            }
+        </>
+    }, [detailValue, isSave])
 
     const whiteTrue = useMemo(() => {
         const rootOrgId = user.rootOrgId || ''
@@ -74,7 +133,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
             // detailValue?.processInstanceIdList && getHistoryListPage(detailValue?.processInstanceIdList).then(({ data }) => {
             //     setApprovalList(data)
             // })
-            
+
             getConsultListPage({
                 processKeyList: [
                     'consult_technology_inner', ...whiteTrue ? ['consult_technology'] : []
@@ -107,7 +166,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
         >
             <div>
                 <div style={{ marginLeft: '12px', paddingBottom: '16px', marginBottom: '16px', borderBottom: '1px solid #ecebf0' }}>
-                    <div style={{ display: 'flex'}}>
+                    <div style={{ display: 'flex' }}>
                         <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px', marginRight: '30px' }}>咨询子单号：{detailValue?.technologyItemDTOS?.[0]?.code ?? '--'}</div>
                         <div style={{ fontWeight: 600, fontSize: '16px', marginBottom: '16px' }}>咨询单号：{detailValue?.code ?? '--'}</div>
                     </div>
@@ -162,7 +221,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                     <Descriptions column={3}>
                         {DescripItem('选型需求', <>{detailValue?.technologyItemDTOS?.[0]?.selectionRequirement}</>)}
                     </Descriptions>
-                    <Descriptions column={3} style={{ margin: '16px 0'}}>
+                    <Descriptions column={3} style={{ margin: '16px 0' }}>
                         {DescripItem('附件', <div>{detailValue?.technologyItemDTOS?.[0]?.file ? getShowByValue(detailValue?.technologyItemDTOS?.[0]?.file) : '--'}</div>)}
                     </Descriptions>
                     <Descriptions column={3}>
@@ -194,9 +253,9 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                             {/* 旧数据没有technologyConsultReplyType，展示。存在technologyConsultReplyType不为2或者3，才展示 */}
                             {/* technologyConsultReplyType只能拿到商经部的，商技部的拿不到，还是得用detailValue?.pricingReplies有无判断是否显示 */}
                             {
-                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo && 
-                                (!detailValue?.technologyReply?.technologyConsultReplyType || detailValue?.technologyReply?.technologyConsultReplyType && ![2, 3]?.includes(detailValue?.technologyReply?.technologyConsultReplyType)) && 
-                                detailValue?.pricingReplies && 
+                                detailValue?.technologyItemDTOS?.[0]?.consultPricingInfo &&
+                                (!detailValue?.technologyReply?.technologyConsultReplyType || detailValue?.technologyReply?.technologyConsultReplyType && ![2, 3]?.includes(detailValue?.technologyReply?.technologyConsultReplyType)) &&
+                                detailValue?.pricingReplies &&
                                 <div style={{ display: 'flex' }}>
                                     <div style={{ display: 'block', width: '130px', textAlign: 'right', color: '#999', fontWeight: 'bold' }}>核价物料信息：</div>
                                     <Table
@@ -213,11 +272,14 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                 // selectionReport
                                 {
                                     replyContent: { check: true, edit: true }, // 商经部答复内容
-                                    file: { check: true, edit: true}            // 附件
+                                    file: { check: true, edit: true }            // 附件
                                 }, dict
                             )} datas={detailValue?.technologyReply}></FormDetail>
                         </div>}
                 </div>
+
+                {showEvaluationDom && evaluationDom}
+
                 {
                     dataSource && dataSource?.length > 0 &&
                     <div className="mt-64">
