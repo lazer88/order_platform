@@ -243,20 +243,20 @@ export default () => {
 			title: '查看',
 			fun: (record: Columns, tabKey?: string) => {
 				if (['prices', 'contract'].includes(tabKey ?? '')) {
-					navigate(`/admin/finance/price-apply/${tabKey}/look`, { state: { id: record.id, type: 'look', tabKey: tabKey } })
+					navigate(`/admin/finance/price-apply/${tabKey}/look`, { state: { id: record?.id ?? 0, type: 'look', tabKey: tabKey } })
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
 							type: 'look',
 							open: true,
-							id: record.id,
+							id: record?.id ?? 0,
 							processInstanceId: '',
-							sceneType: record.sceneType
+							sceneType: record?.sceneType ?? 0
 						})
 						: setAdvanceShipmentDrawerState({
 							type: 'look',
 							open: true,
-							id: record.id,
+							id: record?.id ?? 0,
 							processInstanceId: ''
 						})
 				}
@@ -268,8 +268,8 @@ export default () => {
 				if (tabKey === 'prices') {
 					navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
 						state: {
-							id: record.id,
-							processInstanceId: record.processInstanceId,
+							id: record?.id ?? 0,
+							processInstanceId: record?.processInstanceId ?? '',
 							path: '/finance/price-apply',
 							type: 'approve'
 						}
@@ -279,16 +279,16 @@ export default () => {
 						? setExtensionDrawerState({
 							type: 'approve',
 							open: true,
-							id: record.id,
-							processInstanceId: record.processInstanceId,
-							sceneType: record.sceneType
+							id: record?.id ?? 0,
+							processInstanceId: record?.processInstanceId ?? '',
+							sceneType: record?.sceneType ?? 0
 						})
-						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record.processInstanceId })
+						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record?.processInstanceId?? '' })
 						navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
 							state: {
-								id: record.id,
-								priceID: record.priceApplicationId ?? 0,
-								processInstanceId: record.processInstanceId,
+								id: record?.id ?? 0,
+								priceID: record?.priceApplicationId ?? 0,
+								processInstanceId: record?.processInstanceId ?? '',
 								path: '/finance/price-apply',
 								type: 'ASapprove'
 							}
@@ -299,10 +299,10 @@ export default () => {
 		approveProgress: {
 			title: '审批进度',
 			fun: (record: Columns) => {
-				record.processInstanceId &&
+				record?.processInstanceId &&
 					setProgressState({
 						open: true,
-						processInstanceId: record.processInstanceId
+						processInstanceId: record?.processInstanceId ?? ''
 					})
 			}
 		},
@@ -310,7 +310,7 @@ export default () => {
 			title: '禁用',
 			fun: (record: Columns, tabKey?: string) => {
 				setModalData({
-					id: record.id,
+					id: record?.id ?? 0,
 					visible: true,
 					operateType: ModalTypeEnum.DISABLE,
 					failData: { type: tabKey, title: '', msg: '' }
@@ -321,7 +321,7 @@ export default () => {
 			title: '作废',
 			fun: (record: Columns, tabKey?: string) =>
 				setModalData({
-					id: record.id,
+					id: record?.id ?? 0,
 					visible: true,
 					operateType: ModalTypeEnum.CANCEL,
 					failData: { type: tabKey, title: '', msg: '' }
@@ -330,9 +330,9 @@ export default () => {
 		enable: {
 			title: '启用',
 			fun: (record: Columns, tabKey?: string) => {
-				const getTabKey = dayjs().valueOf() < dayjs(record.endTime).valueOf() ? `${tabKey}ON` : `${tabKey}OFF`
+				const getTabKey = dayjs().valueOf() < dayjs(record?.endTime).valueOf() ? `${tabKey}ON` : `${tabKey}OFF`
 				setModalData({
-					id: record.id,
+					id: record?.id ?? 0,
 					visible: true,
 					failData: { type: getTabKey, title: '', msg: '' },
 					operateType: ModalTypeEnum.ENABLE
@@ -344,8 +344,8 @@ export default () => {
 			fun: (record: Columns) => {
 				navigate('/admin/finance/price-apply/prices/estimated-price', {
 					state: {
-						id: record.id,
-						processInstanceId: record.processInstanceId,
+						id: record?.id ?? 0,
+						processInstanceId: record?.processInstanceId ?? '',
 						path: '/finance/price-apply',
 						type: 'estimatedPrice'
 					}
@@ -356,13 +356,13 @@ export default () => {
 			title: '编辑预估价',
 			fun: (record: Columns) =>
 				navigate('/admin/finance/price-apply/prices/edit-estimated-price', {
-					state: { id: record.id, type: 'editEstimatedPrice' }
+					state: { id: record?.id ?? 0, type: 'editEstimatedPrice' }
 				})
 		},
 		lookEstimatedPrice: {
 			title: '查看预估价',
 			fun: (record: Columns, tabKey: string) => {
-				const id = ['prices', 'contract'].includes(tabKey) ? record.naturePriceApplicationId : record.estimatePriceApplicationId
+				const id = ['prices', 'contract'].includes(tabKey) ? record?.naturePriceApplicationId ?? 0 : record?.estimatePriceApplicationId ?? 0
 				navigate('/admin/finance/price-apply/prices/look-estimated-price', {
 					state: { id, type: 'lookEstimatedPrice' }
 				})
@@ -372,14 +372,14 @@ export default () => {
 			title: '查看正式价',
 			fun: (record: Columns) =>
 				navigate('/admin/finance/price-apply/prices/official-price', {
-					state: { id: record.naturePriceApplicationId, type: 'officialPrice' }
+					state: { id: record?.naturePriceApplicationId ?? 0, type: 'officialPrice' }
 				})
 		},
 		priceCode: {
 			title: '价格单号',
 			fun: (record: Columns) => {
 				navigate(`/admin/finance/price-apply/prices/look`, {
-					state: { id: record.priceApplicationId, type: 'look' }
+					state: { id: record?.priceApplicationId ?? 0, type: 'look' }
 				})
 			}
 		}
