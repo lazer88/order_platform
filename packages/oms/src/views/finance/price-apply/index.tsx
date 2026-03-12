@@ -362,7 +362,7 @@ export default () => {
 		lookEstimatedPrice: {
 			title: '查看预估价',
 			fun: (record: Columns, tabKey: string) => {
-				const id = tabKey !== 'prices' ? record.estimatePriceApplicationId : record.naturePriceApplicationId
+				const id = ['prices', 'contract'].includes(tabKey) ? record.naturePriceApplicationId : record.estimatePriceApplicationId
 				navigate('/admin/finance/price-apply/prices/look-estimated-price', {
 					state: { id, type: 'lookEstimatedPrice' }
 				})
