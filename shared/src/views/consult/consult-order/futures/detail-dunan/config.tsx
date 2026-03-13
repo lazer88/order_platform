@@ -163,7 +163,7 @@ const getConsultColumns = (dict: any, checkHistory?: (e: THistoryColumns) => voi
 		{
 			value: 'itemHistoryConsultList',
 			label: '历史咨询单号:',
-			span: 18,
+			span: 24,
 			hidden: !consultDetail?.isRepeatConsult,
 			render: value => [
 				<Table
