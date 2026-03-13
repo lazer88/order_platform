@@ -36,12 +36,13 @@ export default function index() {
 		}
 	}, [state])
 	const tabList = useMemo(() => {
+		let permissionUrl = isSecondOrder ? '/second-order-management/second-order' : '/order-management/order'
 		let list = [
 			{
 				label: '商品明细',
 				key: '1',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/commodity-detail`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/commodity-detail`} fillers={<NoPer />}>
 						<CommodityDetail id={id} isSecondOrder={isSecondOrder} data={headData}></CommodityDetail>
 					</AuthWrapper>
 				)
@@ -50,7 +51,7 @@ export default function index() {
 				label: '发货情况',
 				key: '2',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/deliver-detail`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/deliver-detail`} fillers={<NoPer />}>
 						<DeliverDetail id={id}></DeliverDetail>
 					</AuthWrapper>
 				)
@@ -59,7 +60,7 @@ export default function index() {
 				label: '发货单',
 				key: '3',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/deliver-list`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/deliver-list`} fillers={<NoPer />}>
 						<DeliverList id={id} isSecondOrder={isSecondOrder}></DeliverList>
 					</AuthWrapper>
 				)
@@ -68,7 +69,7 @@ export default function index() {
 				label: '关联信息',
 				key: '4',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/relation-info`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/relation-info`} fillers={<NoPer />}>
 						<RelationInfo
 							id={id}
 							orderType={headData.orderType}
@@ -81,7 +82,7 @@ export default function index() {
 				label: '发票信息',
 				key: '5',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/invoice`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/invoice`} fillers={<NoPer />}>
 						<Invoice id={id}></Invoice>
 					</AuthWrapper>
 				)
@@ -89,13 +90,17 @@ export default function index() {
 			{
 				label: '订单轨迹',
 				key: '6',
-				dom: <Record trendData={trendData}></Record>
+				dom: (
+					<AuthWrapper permissionId={`${permissionUrl}/trajectory`} fillers={<NoPer />}>
+						<Record trendData={trendData}></Record>
+					</AuthWrapper>
+				)
 			},
 			{
 				label: '交易记录',
 				key: '7',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/pay-record`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/pay-record`} fillers={<NoPer />}>
 						<PayRecord id={id}></PayRecord>
 					</AuthWrapper>
 				)
@@ -104,7 +109,7 @@ export default function index() {
 				label: '取消记录',
 				key: '8',
 				dom: (
-					<AuthWrapper permissionId={`/order-management/order/cancel-record`} fillers={<NoPer />}>
+					<AuthWrapper permissionId={`${permissionUrl}/cancel-record`} fillers={<NoPer />}>
 						<CancelRecord myRef={ref} id={id}></CancelRecord>
 					</AuthWrapper>
 				)
