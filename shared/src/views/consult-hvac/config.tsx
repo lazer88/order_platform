@@ -41,6 +41,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     )
 }, {
     title: '咨询单号',
+    width: 220,
     dataIndex: 'code'
 }, {
     title: '状态',
@@ -75,6 +76,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
 }, {
     title: '项目名称',
     width: 200,
+    ellipsis: {showTitle: true},
     dataIndex: 'projectName'
 }, {
     title: '工程项目进展',
@@ -84,11 +86,13 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     }
 }, {
     title: '总部参与方式',
+    ellipsis: {showTitle: true},
     dataIndex: 'participationMode',
     render: value => (value ? PARTICIPATIONMODEMAP[value].label : '')
 }, {
     title: '项目类别',
     dataIndex: '',
+    ellipsis: {showTitle: true},
     render: (val, record) => {
         const type = record.itemPageVOList?.[0].projectCategory
         return dict.consult_hvac_design_project_category?.find((o: any) => o.value == type)?.label
@@ -96,6 +100,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
 }, {
     title: '方案类型',
     dataIndex: '',
+    ellipsis: {showTitle: true},
     render: (val, record) => {
         const type = record.itemPageVOList?.[0].designType
         return dict.consult_hvac_design_type?.find((o: any) => o.value == type)?.label
@@ -103,10 +108,12 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
 }, {
     title: '创建人',
     width: 200,
+    ellipsis: {showTitle: true},
     dataIndex: 'createdByName'
 }, {
     title: '所属公司',
-    width: 200,
+    width: 250,
+    ellipsis: {showTitle: true},
     dataIndex: 'rootOrgName'
 }, {
     title: '创建时间',
@@ -165,7 +172,7 @@ export const formInputList = (isAdmin = false) => ({
     },
     projectCategory: {
         title: '项目类别',
-        placeholder: '请选择',
+        placeholder: '请选择项目类别',
         widget: 'select',
         props: {
             options: dict.consult_hvac_design_project_category
@@ -182,7 +189,7 @@ export const formInputList = (isAdmin = false) => ({
     },
     designType: {
         title: '方案类型',
-        placeholder: '请选择',
+        placeholder: '请选择方案类型',
         widget: 'select',
         props: {
             options: dict.consult_hvac_design_type
@@ -190,7 +197,7 @@ export const formInputList = (isAdmin = false) => ({
     },
     status: {
         title: '单据状态',
-        placeholder: '请选择',
+        placeholder: '请选择单据状态',
         widget: 'select',
         props: {
             options: dict.consult_hvac_design_status
@@ -386,7 +393,7 @@ export const schema =({
             properties: {
                 designType: {
                     title: '方案类型',
-                    placeholder: '请选择',
+                    placeholder: '请选择方案类型',
                     widget: 'select',
                     readOnlyWidget: 'optionView',
                     required: true,
@@ -397,7 +404,7 @@ export const schema =({
                 },
                 projectCategory: {
                     title: '项目类别',
-                    placeholder: '请选择',
+                    placeholder: '请选择项目类别',
                     required: true,
                     readOnlyWidget: 'optionView',
                     span: 12,
@@ -637,7 +644,7 @@ export const approvalSchema = (todoTask: any)=> ({
             properties: {
                 designType: {
                     title: '方案类型',
-                    placeholder: '请选择',
+                    placeholder: '请选择方案类型',
                     widget: 'optionView',
                     span: 12,
                     props: {
@@ -646,7 +653,7 @@ export const approvalSchema = (todoTask: any)=> ({
                 },
                 projectCategory: {
                     title: '项目类别',
-                    placeholder: '请选择',
+                    placeholder: '请选择项目类别',
                     span: 12,
                     widget: 'optionView',
                     props: {
