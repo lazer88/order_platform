@@ -44,11 +44,12 @@ export default () => {
 				<Header
 					className={modules.header}
 					keywords={locations.state?.keywords}
+					hideFileCenter
 					showSearch
 					onSearch={onKeywordsSearch}
 				/>
 				<MenuSearch
-					showSearch = {false}
+					showSearch={false}
 					onCascaderChange={onClassificationChange}
 					onChange={(e: string) => setState({ tabValue: e })}
 					onReset={() => setParam({})}
