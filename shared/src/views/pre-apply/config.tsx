@@ -164,12 +164,14 @@ export const preApplyTableColumn: (type: string, actionListConf: any) => Columns
         width: 200,
     }, {
         title: '申请方',
+        ellipsis: {showTitle: true},
         dataIndex: type == 'change-apply' ?'forecastQuotationApplicantName':'applicantName',
         width: 300,
         render: (_)=> showStringByLength(_, 12, '--'),
     }, {
         title: '申请时间',
         dataIndex: 'applicationTime',
+        ellipsis: {showTitle: true},
         width: 250,
         render: (value) => {
             return value ? dayjs(value).format('YYYY-MM-DD HH:mm:ss') : '--'
