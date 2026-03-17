@@ -21,8 +21,8 @@ enum PROCESS_KEY {
 	DOMESTIC_SHIP_UPDATE = 'order_delivery_info_domestic_ship_update',
 	LTL = 'order_delivery_info_ltl',
 	DELIVERY_INFO_CANCEL = 'order_delivery_info_cancel_approval',
-	RECEIPT_FILE = 'order_delivery_info_receipt_file_approval'
-
+	RECEIPT_FILE = 'order_delivery_info_receipt_file_approval',
+	ORDER_DELIVERY_INFO_DOMESTIC_RECEIVE = 'order_delivery_info_domestic_receive'
 }
 
 const processKeyMap: Record<string, React.FC<any>> = {
@@ -32,7 +32,8 @@ const processKeyMap: Record<string, React.FC<any>> = {
 	[PROCESS_KEY.LTL]: OrderDeliveryInfoLtl,
 	[PROCESS_KEY.DELIVERY_INFO_CANCEL]: OrderDeliveryInfoCancelApproval,
 	[PROCESS_KEY.RECEIPT_FILE]: ReceiptFileApproval,
-	'': () => <></>,
+	[PROCESS_KEY.ORDER_DELIVERY_INFO_DOMESTIC_RECEIVE]: OrderDeliveryInfoCommercialReceive,
+	'': () => <></>
 }
 
 const titleMap: Record<string, string> = {
@@ -46,10 +47,9 @@ const titleMap: Record<string, string> = {
 const index = () => {
 	const { state: History } = useLocation() as Locations
 	const { processKey = '' } = History ?? {}
-	console.log(processKey);
 
 	const Elements = useMemo(() => {
-		return processKeyMap[processKey]
+		return processKeyMap[processKey] ?? (() => <React.Fragment>暂无审批数据</React.Fragment>)
 	}, [processKey])
 	const init = useMemoizedFn(() => {
 		ReactBus.$emit('setBreadcrumbLabel', titleMap[processKey ?? ''])
