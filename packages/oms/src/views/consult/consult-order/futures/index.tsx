@@ -132,16 +132,19 @@ const Index: React.FC = () => {
 		list: []
 	})
 	const [exportLoading, setExportLoading] = useBoolean(false)
-	const exportItems: MenuProps['items'] = [
-		{
-			key: 1,
-			label: <div onClick={e => exportFile(selectedRowKeys)}>已选择</div>
-		},
-		{
-			key: 2,
-			label: <div onClick={e => exportFile()}>全部</div>
-		}
-	]
+	const exportItems = (type?: 'approval') => {
+		const items: MenuProps['items'] = [
+			{
+				key: 1,
+				label: <div onClick={e => exportFile(type, selectedRowKeys)}>已选择</div>
+			},
+			{
+				key: 2,
+				label: <div onClick={e => exportFile(type)}>全部</div>
+			}
+		]
+		return items
+	}
 	const [cateOptions] = useCategoryOptions()
 
 	useEffect(() => {
@@ -247,7 +250,7 @@ const Index: React.FC = () => {
 		}
 	}, [cateOptions])
 	/** 文件导出 */
-	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
+	const exportFile = useMemoizedFn(async (type?: 'approval', ids?: React.Key[]) => {
 		if (ids?.length === 0) {
 			message.error('请选择需要导出的咨询单！')
 			return
@@ -256,38 +259,48 @@ const Index: React.FC = () => {
 		let values = form?.current?.getValues?.()
 		console.log('values', values)
 
-		let res = await exportConsultFile({
-			exportType: ids ? 1 : 2,
-			ids,
-			pageQuery: {
-				...(ids
-					? {}
-					: {
-							...values,
-							createdTimeStart: values?.createdTime?.[0]
-								? dayjs(values?.createdTime?.[0]).valueOf()
-								: null,
-							createdTimeEnd: values?.createdTime?.[1] ? dayjs(values?.createdTime?.[1]).valueOf() : null,
-							applicationTimeFrom: values?.applicationTime?.[0]
-								? dayjs(values?.applicationTime?.[0]).valueOf()
-								: null,
-							applicationTimeTo: values?.applicationTime?.[1]
-								? dayjs(values?.applicationTime?.[1]).valueOf()
-								: null,
-							updatedTimeFrom: values?.updatedTime?.[0]
-								? dayjs(values?.updatedTime?.[0]).valueOf()
-								: null,
-							updatedTimeTo: values?.updatedTime?.[1] ? dayjs(values?.updatedTime?.[1]).valueOf() : null,
-							categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
-					  })
-			}
-		})
-		setExportLoading.off()
-		console.log(res)
-		downloadFileFromStream(
-			res.data,
-			`货期咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
-		)
+		try {
+			let res = await exportConsultFile({
+				exportType: type ? (ids ? 3 : 4) : ids ? 1 : 2,
+				ids,
+				pageQuery: {
+					...(ids
+						? {}
+						: {
+								...values,
+								createdTimeStart: values?.createdTime?.[0]
+									? dayjs(values?.createdTime?.[0]).valueOf()
+									: null,
+								createdTimeEnd: values?.createdTime?.[1]
+									? dayjs(values?.createdTime?.[1]).valueOf()
+									: null,
+								applicationTimeFrom: values?.applicationTime?.[0]
+									? dayjs(values?.applicationTime?.[0]).valueOf()
+									: null,
+								applicationTimeTo: values?.applicationTime?.[1]
+									? dayjs(values?.applicationTime?.[1]).valueOf()
+									: null,
+								updatedTimeFrom: values?.updatedTime?.[0]
+									? dayjs(values?.updatedTime?.[0]).valueOf()
+									: null,
+								updatedTimeTo: values?.updatedTime?.[1]
+									? dayjs(values?.updatedTime?.[1]).valueOf()
+									: null,
+								categoryIds: values?.categoryIds?.map((v: string | any[]) => v?.[v?.length - 1])
+						  })
+				}
+			})
+			setExportLoading.off()
+			console.log(res)
+			downloadFileFromStream(
+				res.data,
+				`货期咨询单${type ? '审批记录' : ''}-导出-${ids ? '已选择' : '全部'}-${dayjs().format(
+					'YYYY-MM-DD-HHmm'
+				)}.xlsx`
+			)
+		} catch (error) {
+			setExportLoading.off()
+		}
 	})
 	const showBatchInputBtn = useMemo(() => {
 		console.log('selectedRows', selectedRows)
@@ -344,7 +357,7 @@ const Index: React.FC = () => {
 						)}
 						{getBtnJurisdiction('/consult/consult-order/futures/export') && (
 							<Dropdown
-								menu={{ items: exportLoading ? [] : exportItems }}
+								menu={{ items: exportLoading ? [] : exportItems() }}
 								placement="bottom"
 								arrow={{ pointAtCenter: true }}
 							>
@@ -383,6 +396,17 @@ const Index: React.FC = () => {
 							>
 								批量驳回
 							</Button>
+						)}
+						{getBtnJurisdiction('/consult/consult-order/futures/export') && (
+							<Dropdown
+								menu={{ items: exportLoading ? [] : exportItems('approval') }}
+								placement="bottom"
+								arrow={{ pointAtCenter: true }}
+							>
+								<Button loading={exportLoading} type="primary">
+									导出审批记录
+								</Button>
+							</Dropdown>
 						)}
 					</Space>
 				)

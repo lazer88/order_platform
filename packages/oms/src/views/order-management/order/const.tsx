@@ -7,6 +7,7 @@ import { toPrice } from '@/utils/common'
 import { ColumnsType } from '@shared/deps/antd'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import OverLine from '@shared/src/components/overLine'
+import { initCreatedTime } from '@/views/second-order-management/second-order'
 
 const dict = await DictHandler('order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
 	structure: STRUCTURE.OBJECT_MAP
@@ -131,10 +132,21 @@ export const formInputList = (listType?: number, orderType?: string) => {
 				allowClear: true
 			}
 		},
+		approvalPassTime: {
+			type: 'array',
+			title: '审批通过时间',
+			placeholder: '请输入审批通过时间',
+			widget: 'dateRangePlus',
+			props: {
+				cycle: 12,
+				cycleUnit: 'month'
+			}
+		},
 		createdTime: {
 			title: '创建时间',
 			type: 'array',
 			widget: listType == 2 ? 'dateRangePlus' : 'dateRange',
+			default: listType == 2 ? initCreatedTime : void 0,
 			props: {
 				cycle: 6,
 				cycleUnit: 'month'
@@ -286,6 +298,11 @@ export const getColumns = ({
 			render: (text: string, record: DataType) => text
 		},
 		{
+			title: '审批通过时间',
+			dataIndex: 'approvalPassTime',
+			render: (text: string, record: DataType) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
+		},
+		{
 			title: '创建人',
 			dataIndex: 'createdName',
 			render: (text: string, record: DataType) => text
@@ -294,7 +311,7 @@ export const getColumns = ({
 			title: '创建时间',
 			dataIndex: 'createdTime',
 			render: (_: any, record: DataType) => (
-				<>{record.createdTime ? dayjs(record.createdTime).format('YYYY-MM-DD HH:mm:ss') : '-'}</>
+				<>{record.createdTime ? dayjs(record.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 			),
 			sorter: (a: any, b: any) => {
 				const aTime = +new Date(a.createdTime)

@@ -24,6 +24,7 @@ export type orderColumns = {
 	customerName?: number // 客户名称
 	createdName?: string // 创建人
 	createdTime?: number // 创建时间
+	approvalPassTime?: number // 审批通过时间
 	totalAmount?: number | null
 	isNeedPay?: boolean //订单环节是否需要支付
 	reOrder?: boolean
@@ -120,13 +121,23 @@ export const schemaSearch = (orderType?: string) => {
 					}
 				}
 			},
+			approvalPassTime: {
+				type: 'array',
+				title: '审批通过时间',
+				placeholder: '请输入审批通过时间',
+				widget: 'dateRangePlus',
+				props: {
+					cycle: 12,
+					cycleUnit: 'month'
+				}
+			},
 			createdTime: {
 				type: 'array',
 				title: '创建日期',
 				widget: 'dateRange'
 			},
 			search: {
-				span: orderType === '3' ? 18 : 24,
+				span: orderType === '3' ? 12 : 18,
 				cellSpan: '6',
 				type: 'html',
 				widget: 'searchBtnPage'
@@ -333,10 +344,15 @@ export const tabColumns = (
 			render: (text: string, record: orderColumns) => (text ? text : '--')
 		},
 		{
+			title: '审批通过时间',
+			width: 165,
+			dataIndex: 'approvalPassTime',
+			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
+		},
+		{
 			title: '创建人',
 			width: 110,
 			dataIndex: 'createdName',
-
 			render: (text: string, record: orderColumns) => (text ? text : '--')
 		},
 		{
