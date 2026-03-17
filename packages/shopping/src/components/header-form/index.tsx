@@ -62,7 +62,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	}
 	const searchBtnPage = (props: CompProps) => {
 		return (
-			<div style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+			<div className='a' style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
 				{showReset && (
 					<Button type="primary" ghost onClick={() => onReset()}>
 						重置

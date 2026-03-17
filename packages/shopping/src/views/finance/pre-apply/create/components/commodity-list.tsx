@@ -63,8 +63,8 @@ export default (({ value, onChange, contractId, projectId, productLineValue, has
         ]
         , [projectId, contractId, productLineValue, value, handleCommodity])
     
-    return (<div>
+    return (
         <Tabs items={items} 
         />
-    </div>)
+    )
 })
