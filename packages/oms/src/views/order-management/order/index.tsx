@@ -35,10 +35,16 @@ export default function Index() {
 	const onRequest = useMemoizedFn((key, values) => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const newParams = lodash.cloneDeep(values)
+
 			if (newParams.createdTime) {
 				newParams.beginCreatedTime = dayjs(newParams?.createdTime[0] + ' 00:00:00').valueOf()
 				newParams.lastCreatedTime = dayjs(newParams?.createdTime[1] + ' 23:59:59').valueOf()
 				delete newParams.createdTime
+			}
+			if (newParams.approvalPassTime) {
+				newParams.beginApprovalPassTime = newParams?.approvalPassTime[0]
+				newParams.lastApprovalPassTime = newParams?.approvalPassTime[1]
+				delete newParams.approvalPassTime
 			}
 			newParams.orderType = key
 			getOrderPage(newParams)

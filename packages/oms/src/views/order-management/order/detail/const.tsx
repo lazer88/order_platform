@@ -7,6 +7,9 @@ import { beautySpecification } from '@/views/approval/order-info/view/approve/co
 import { getBtnJurisdiction } from '@/utils/common'
 import { listConsultApproval } from '@/api/order-management/order/approve'
 import FileShow from '@/components/file-show'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { SetState } from '@shared/deps/ahooks'
+import { MyModal } from './components/commodity-detail'
 
 const dict = await getDictInfo(
 	'commodity_attribute,commodity_price_type,finance_price_application_scene_type',
@@ -18,7 +21,8 @@ export const getGoodsListColumns = (
 	openModal: (e: any) => void,
 	setDrawerConfig: any,
 	data: any,
-	isSecondOrder: boolean
+	isSecondOrder: boolean,
+	setEditModal?: SetState<MyModal>
 ) => {
 	const columns: ColumnsType<any> = [
 		{
@@ -52,7 +56,31 @@ export const getGoodsListColumns = (
 		{
 			title: '商品编码',
 			width: 170,
-			dataIndex: 'commodityCode'
+			dataIndex: 'commodityCode',
+			render: (text: string, record) => {
+				return (
+					<div style={{ display: 'flex', alignItems: 'center' }}>
+						<span>{text}</span>
+						{record?.orderInfoLineUpdateRecordDTOList?.findIndex(
+							(v: { updateType: number }) => v?.updateType == 1
+						) > -1 && (
+							<span
+								style={{ marginLeft: '6px', fontSize: '18px', cursor: 'pointer' }}
+								onClick={() =>
+									setEditModal?.({
+										open: true,
+										tableData: record?.orderInfoLineUpdateRecordDTOList?.filter(
+											(v: { updateType: number }) => v?.updateType == 1
+										)
+									})
+								}
+							>
+								<ExclamationCircleOutlined />
+							</span>
+						)}
+					</div>
+				)
+			}
 		},
 		{
 			title: '规格',
@@ -93,13 +121,59 @@ export const getGoodsListColumns = (
 						width: 140,
 						title: '排产-物料编码',
 						dataIndex: 'materialCode',
-						render: (text: string) => <>{text ? text : '--'}</>
+						render: (text: string, record: any) => {
+							return (
+								<div style={{ display: 'flex', alignItems: 'center' }}>
+									<span>{text ? text : '--'}</span>
+									{record?.orderInfoLineUpdateRecordDTOList?.findIndex(
+										(v: { updateType: number }) => v?.updateType == 3
+									) > -1 && (
+										<span
+											style={{ marginLeft: '6px', fontSize: '18px', cursor: 'pointer' }}
+											onClick={() =>
+												setEditModal?.({
+													open: true,
+													tableData: record?.orderInfoLineUpdateRecordDTOList?.filter(
+														(v: { updateType: number }) => v?.updateType == 3
+													)
+												})
+											}
+										>
+											<ExclamationCircleOutlined />
+										</span>
+									)}
+								</div>
+							)
+						}
 					},
 					{
 						width: 140,
 						title: '排产-生产用编码',
 						dataIndex: 'productionScheduleCode',
-						render: (text: string) => <>{text ? text : '--'}</>
+						render: (text: string, record: any) => {
+							return (
+								<div style={{ display: 'flex', alignItems: 'center' }}>
+									<span>{text ? text : '--'}</span>
+									{record?.orderInfoLineUpdateRecordDTOList?.findIndex(
+										(v: { updateType: number }) => v?.updateType == 2
+									) > -1 && (
+										<span
+											style={{ marginLeft: '6px', fontSize: '18px', cursor: 'pointer' }}
+											onClick={() =>
+												setEditModal?.({
+													open: true,
+													tableData: record?.orderInfoLineUpdateRecordDTOList?.filter(
+														(v: { updateType: number }) => v?.updateType == 2
+													)
+												})
+											}
+										>
+											<ExclamationCircleOutlined />
+										</span>
+									)}
+								</div>
+							)
+						}
 					}
 			  ]),
 

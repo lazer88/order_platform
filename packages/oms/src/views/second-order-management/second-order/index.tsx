@@ -29,6 +29,10 @@ interface TMaintenanceModal {
 	size: number
 	total: number
 }
+export const initCreatedTime = [
+	dayjs().subtract(30, 'days').format('YYYY-MM-DD'),
+	dayjs().endOf('day').format('YYYY-MM-DD')
+]
 export default function index() {
 	const navigate = useNavigate()
 	const tableForm = useRef<TableRefProps>(null)
@@ -52,10 +56,7 @@ export default function index() {
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [tableData, setTableData] = useState([])
 	const permission = 'second-'
-	const initCreatedTime = [
-		dayjs().subtract(30, 'days').format('YYYY-MM-DD'),
-		dayjs().endOf('day').format('YYYY-MM-DD')
-	]
+
 	const [progressState, setProgressState] = useSetState({
 		open: false,
 		showProgressName: false,
@@ -90,13 +91,20 @@ export default function index() {
 	const onRequest = useMemoizedFn(values => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
 			const newParams = lodash.cloneDeep(values)
+			console.log('newParams', newParams, values)
+
 			if (!('createdTime' in newParams)) {
 				newParams['createdTime'] = initCreatedTime
 			}
 			if (newParams.createdTime) {
-				newParams.beginCreatedTime = dayjs(newParams?.createdTime[0] + ' 00:00:00').valueOf()
-				newParams.lastCreatedTime = dayjs(newParams?.createdTime[1] + ' 23:59:59').valueOf()
+				newParams.beginCreatedTime = newParams?.createdTime[0]
+				newParams.lastCreatedTime = newParams?.createdTime[1]
 				delete newParams.createdTime
+			}
+			if (newParams.approvalPassTime) {
+				newParams.beginApprovalPassTime = newParams?.approvalPassTime[0]
+				newParams.lastApprovalPassTime = newParams?.approvalPassTime[1]
+				delete newParams.approvalPassTime
 			}
 			delete newParams.orderType
 			secondCategoryOrderInfoPage(newParams)
