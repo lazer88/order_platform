@@ -151,10 +151,13 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 									notExistList,
 									sameConsigneePlanItemCodeList,
 									errorWarehouseCodeList,
+									errorDeliveryTypeList,
 									failMsg
 								} = data ?? {}
 								if (failMsg?.length) {
 									setState({ fail: { open: true, message: failMsg } })
+								} else if (errorDeliveryTypeList?.length) {
+									setState({ fail: { open: true, errorDeliveryTypeList } })
 								} else if (notExistList?.length) {
 									setState({ fail: { open: true, notExistList } })
 								} else if (errorApplySumList?.length) {
@@ -250,6 +253,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				notExistList={state.fail?.notExistList}
 				sameWaybillInfoList={state.fail?.sameWaybillInfoList}
 				errorWarehouseCodeList={state.fail?.errorWarehouseCodeList}
+				errorDeliveryTypeList={state.fail?.errorDeliveryTypeList}
 				message={state.fail?.message}
 				onCancel={() => setState({ fail: { open: false } })}
 				onOk={() => setState({ fail: { open: false } })}
