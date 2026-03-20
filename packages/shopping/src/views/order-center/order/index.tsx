@@ -32,6 +32,7 @@ type LocationState = {
 		customerName?: string
 		createdName?: string
 		createdTime?: string[]
+		approvalPassTime?: string[]
 	}
 	tabKey?: string
 	pageSize: number
@@ -100,6 +101,7 @@ export default function index() {
 			orderType: tabsConf?.find(v => v.permission)?.key ?? '',
 			customerName: '',
 			createdName: '',
+			approvalPassTime: undefined,
 			createdTime: undefined
 		},
 		tabKey: '',
@@ -148,6 +150,7 @@ export default function index() {
 					customerName: '',
 					createdName: '',
 					createdTime: undefined,
+					approvalPassTime: undefined,
 					orderType: pageOption.search.orderType
 				},
 				loading: false,
@@ -202,6 +205,12 @@ export default function index() {
 			createdName: search?.createdName,
 			beginCreatedTime: search?.createdTime ? dayjs(search?.createdTime[0] + ' 00:00:00').valueOf() : null,
 			lastCreatedTime: search?.createdTime ? dayjs(search?.createdTime[1] + ' 23:59:59').valueOf() : null,
+			beginApprovalPassTime: search?.approvalPassTime
+				? dayjs(search?.approvalPassTime[0] + ' 00:00:00').valueOf()
+				: null,
+			lastApprovalPassTime: search?.approvalPassTime
+				? dayjs(search?.approvalPassTime[1] + ' 23:59:59').valueOf()
+				: null,
 			page: pageOption.current,
 			size: pageOption.pageSize
 		}

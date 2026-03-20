@@ -21,6 +21,7 @@ const approvalMap: Record<string, React.FC<Partial<DFCP>>> = {
 	consult_technology: ConsultTechnology,
 	consult_technology_inner: ConsultTechnologyInner,
 	finance_price_application_commercial_extend: FinanceOriceApplicationCommercialExtend,
+	finance_price_application_residential_extend: FinanceOriceApplicationCommercialExtend,
 	finance_price_application_commercial_request_estimate: FinancePriceApplicationCommercialRequestEstimate,
 	finance_payment_recognition_application_submit: ConfirmPaymentApprovalDrawer,
 	finance_forecast_quotation_commercial_extend: FinanceForecastQuotationCommercialExtend

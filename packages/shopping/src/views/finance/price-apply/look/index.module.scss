@@ -74,6 +74,15 @@
     }
 }
 
+.productionCodeTooltip {
+    :global {
+        .ant-tooltip-arrow {
+            left: 50px !important;
+            /* 调整箭头位置指向图标 */
+        }
+    }
+}
+
 :global {
 
     .inline-upload {

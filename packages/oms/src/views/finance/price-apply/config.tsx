@@ -14,10 +14,18 @@ import { getSystemToken } from '@/api/login'
 import { ShowLineUpload } from './components/const'
 import { isNumber } from '@shared/deps/lodash'
 
-const dictKey = `finance_price_application_status,finance_price_application_scene_type,commodity_product_line_value,finance_price_application_extension_application_status,
-	finance_price_application_advance_delivery_application_status,finance_price_application_status,finance_price_application_extension_classification,finance_price_application_extension_application_extension_mode`
+const dictKey = [
+	'finance_price_application_status',
+	'finance_price_application_scene_type',
+	'commodity_product_line_value',
+	'finance_price_application_extension_application_status',
+	'finance_price_application_advance_delivery_application_status',
+	'finance_price_application_extension_classification',
+	'finance_price_application_extension_application_extension_mode',
+	'channel_commercial_area_location',
+]
 
-const dict = await getDictInfo(dictKey, false, STRUCTURE.OBJECT_MAP)
+const dict = await getDictInfo(dictKey.toString(), false, STRUCTURE.OBJECT_MAP)
 
 const applyTabs = [
 	{ key: 'prices', label: '价格申请' },
@@ -244,7 +252,23 @@ const properties: (tabs: string) => Schema = tabs => {
 				widget: 'input',
 				max: 100,
 				placeholder: '请输入项目名称'
-			}
+			},
+			areaList: {
+				type: 'array',
+				title: '地区',
+				widget: 'select',
+				placeholder: '请选择',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: [
+						// { label: '总部', value: '总部' },
+						...(dict?.map?.channel_commercial_area_location?.map((v: any) => ({ ...v, value: v.label })) ?? [])
+					]
+				}
+			},
 		},
 		extension: {
 			statusList: {
@@ -318,7 +342,23 @@ const properties: (tabs: string) => Schema = tabs => {
 				title: '延期前有效期',
 				type: 'array',
 				widget: 'dateRange'
-			}
+			},
+			areaList: {
+				type: 'array',
+				title: '地区',
+				widget: 'select',
+				placeholder: '请选择',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: [
+						// { label: '总部', value: '总部' },
+						...(dict?.map?.channel_commercial_area_location?.map((v: any) => ({ ...v, value: v.label })) ?? [])
+					]
+				}
+			},
 		},
 		advanceshipment: {
 			statusList: {
@@ -396,7 +436,23 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'string',
 				widget: 'input',
 				placeholder: '请输入价格申请方'
-			}
+			},
+			areaList: {
+				type: 'array',
+				title: '地区',
+				widget: 'select',
+				placeholder: '请选择',
+				props: {
+					mode: 'multiple',
+					maxTagCount: 'responsive',
+					optionFilterProp: 'label',
+					allowClear: true,
+					options: [
+						// { label: '总部', value: '总部' },
+						...(dict?.map?.channel_commercial_area_location?.map((v: any) => ({ ...v, value: v.label })) ?? [])
+					]
+				}
+			},
 		},
 		contract: {
 			statusList: {

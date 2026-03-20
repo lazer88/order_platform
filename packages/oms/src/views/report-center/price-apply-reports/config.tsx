@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Tooltip } from '@shared/deps/antd'
 import { ItemType } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
@@ -7,10 +7,23 @@ import { showStringByLength } from '@/utils/common'
 import _, { isBoolean, isNumber } from '@shared/deps/lodash'
 import { getPriceStatusColor } from '@/views/finance/price-apply/config'
 import OverLine from '@/components/overLine'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
+import modules from './index.module.scss'
+
+const dictMapKeys = [
+	'finance_price_application_scene_type',
+	'finance_price_application_status',
+	'finance_price_application_resource_category',
+	'oppty_project_type',
+	'oppty_cross_regional_approval_result',
+	'finance_price_application_advance_delivery_application_status',
+	'channel_commercial_area_location',
+	'commodity_attribute',
+
+]
+
 const dict = await getDictInfo(
-	`finance_price_application_scene_type,finance_price_application_status,finance_price_application_scene_type,finance_price_application_resource_category,
-    oppty_project_type,oppty_cross_regional_approval_result,finance_price_application_advance_delivery_application_status
-    `,
+	dictMapKeys.toString(),
 	false,
 	STRUCTURE.OBJECT_MAP
 )
@@ -39,14 +52,20 @@ const getProperties: (tabs: string) => Schema = tabs => {
 				options: dict.map.finance_price_application_scene_type ?? []
 			}
 		},
-		area: {
-			type: 'string',
+		areaList: {
+			type: 'array',
 			title: '地区',
-			max: 100,
-			widget: 'input',
-			placeholder: '请输入地区',
+			widget: 'select',
+			placeholder: '请选择',
 			props: {
-				allowClear: true
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
+				allowClear: true,
+				options: [
+					// { label: '总部', value: '总部' },
+					...(dict?.map?.channel_commercial_area_location?.map((v: any) => ({ ...v, value: v.label })) ?? [])
+				]
 			}
 		},
 		priceCodeAllLike: {
@@ -301,6 +320,16 @@ const getColumns = (tabs: string) => {
 				render: (text: boolean) => (isBoolean(text) ? (text ? '是' : '否') : '--')
 			},
 			{
+				width: 100,
+				title: '是否标品',
+				dataIndex: 'attribute',
+				render: (text: number) => {
+					const val = text ? dict?.commodity_attribute?.[text ?? ''] || '--' : '--'
+					const color = text == 1 ? '#503FA6' : text == 2 ? '#F1761C' : ''
+					return <span style={{ color, fontWeight: 'bold' }}>{val}</span>
+				}
+			},
+			{
 				title: '商品编码',
 				width: 170,
 				dataIndex: 'commodityCode',
@@ -310,7 +339,25 @@ const getColumns = (tabs: string) => {
 				title: '生产用编码',
 				width: 300,
 				dataIndex: 'productionCode',
-				render: (text: string) => (text ? text : '--')
+				render: (text: string, record: any) => <span>
+					<span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+					{
+						(record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+							<span className={modules.productionCodeTooltip} style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+								<Tooltip
+									title={`原编码: ${record.productionScheduleCode}`}
+									color="#ECECEC"
+									classNames={{ root: modules.productionCodeTooltip, }}
+									styles={{
+										body: { color: '#333', width: '300px' },
+									}}>
+									<ExclamationCircleOutlined color='#F1761C' />
+									<span style={{ marginLeft: '4px' }}>已变更</span>
+								</Tooltip>
+							</span>
+							: null
+					}
+				</span>
 			},
 			{
 				title: '项目类型',
@@ -506,6 +553,20 @@ const getColumns = (tabs: string) => {
 				dataIndex: 'usedTotalAmount',
 				align: 'right',
 				render: (text: string, record) => (isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
+			},
+			{
+				title: '整单执行方总额(元)',
+				width: 200,
+				dataIndex: 'executorTotal',
+				align: 'right',
+				render: (text: string, record) => (text || isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
+			},
+			{
+				title: '整单合同总额(元)',
+				width: 200,
+				dataIndex: 'contractTotal',
+				align: 'right',
+				render: (text: string, record) => (text || isNumber(text) ? `￥${lodashToFixed(text)}` : '--')
 			},
 			{
 				title: '是否特批',

@@ -8,11 +8,12 @@ import modules from './const.module.scss'
 import { DataType, excelRoundType, PAItem } from './interface'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import warningIcon from '@/assets/images/icons/warning.png'
-import { DownloadOutlined, QuestionCircleOutlined } from '@ant-design/icons'
+import { DownloadOutlined, ExclamationCircleOutlined, QuestionCircleOutlined } from '@ant-design/icons'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { useState } from '@shared/deps/react'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
+
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
 		21: '#F3B617', // 待提交
@@ -128,7 +129,8 @@ const operatePermiss = [
 	{ label: '查看正式价', value: 'official-price' },
 	{ label: '申请延期', value: 'extension' },
 	{ label: '申请提前发货', value: 'advance-shipment' },
-	{ label: '取消', value: 'cencel' }
+	{ label: '补充合同', value: 'supplementary-contract' },
+	{ label: '取消', value: 'cencel' },
 ]
 export const bntList = [
 	'查看',
@@ -143,6 +145,7 @@ export const bntList = [
 	'编辑预估价',
 	'申请延期',
 	'申请提前发货',
+	'补充合同',
 	'禁用',
 	'启用',
 	'作废',
@@ -942,7 +945,27 @@ const getCol = (props: any) => {
 				title: '生产用编码',
 				width: 170,
 				dataIndex: 'productionCode',
-				render: (text: string, record: PAItem) => (text ? text : '--')
+				render: (text: string, record: PAItem) => <span >
+					<span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+					{
+						(['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type ?? '')
+							|| (['approve'].includes(state?.type) && detail.nature === 1))
+							&& (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+							<span className={modules.productionCodeTooltip} style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+								<Tooltip
+									title={`原编码: ${record.productionScheduleCode}`}
+									color="#ECECEC"
+									classNames={{ root: modules.productionCodeTooltip, }}
+									styles={{
+										body: { color: '#333',width: '300px' },
+									}}>
+									<ExclamationCircleOutlined color='#F1761C' />
+									<span style={{ marginLeft: '4px' }}>已变更</span>
+								</Tooltip>
+							</span>
+							: null
+					}
+				</span>
 			},
 			{
 				title: '单位',
@@ -1959,7 +1982,18 @@ const getCol = (props: any) => {
 
 				}
 			},
-		]
+		],
+		col_55: {
+			// 采购总额
+			title: textAlignEnd('采购总额(元)'),
+			width: 145,
+			dataIndex: 'totalPurchasePrice',
+			align: 'right',
+			total: true,
+			render: (text: string, record: PAItem) => {
+				return getNum(record.purchasePrice, record.applicationQuantity)
+			}
+		},
 	}
 	return col
 }
@@ -2171,9 +2205,9 @@ export const getTabColumns = (props: any) => {
 					visibleFieldTags(todoTask, 'factoryPrice')
 					? col.col_48
 					: col.col_0),
-				// 采购价
+				// 采购价-采购总额
 				...([5].includes(colStatus.type) && todoTask?.visibleFieldTags?.includes('purchasePrice')
-					? [col.col_49]
+					? [col.col_49, col.col_55]
 					: col.col_0),
 				// 采购差价(元)(相比初始采购价)
 				...([5].includes(colStatus.type) &&

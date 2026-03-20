@@ -23,7 +23,7 @@ interface modalDataType {
 	loading?: boolean
 }
 interface TabColumnsProps {
-	state: { type: string ,tabKey: string},
+	state: { type: string, tabKey: string },
 	changeValues: Function,
 	inputOnBlur: Function,
 	changeStatus?: Function,
@@ -123,7 +123,8 @@ export interface Item {
 	deviceNum?: string // 设备编号
 	unitModel?: string // 机组型号
 	reviewNum?: string // 评审单号（二类订单咨询-选型单号）
-
+	productionCode?: string
+	productionScheduleCode?: string
 
 	consultCode?: string
 	consultId?: number

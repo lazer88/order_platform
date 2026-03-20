@@ -9,11 +9,19 @@ import { DataType, excelRoundType, Item, TabColumnsProps, todoTaskType } from '.
 import { ColumnsType, MenuItemType } from '@shared/deps/antd'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
 import { getSystemToken } from '@/api/login'
-import { DownloadOutlined } from '@ant-design/icons'
+import { DownloadOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { useMemoizedFn } from 'ahooks'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+
+export const pricePathNameList = [
+	'/admin/finance/price-apply/prices/look',
+	'/admin/finance/price-apply/prices/look-estimated-price',
+	'/admin/finance/price-apply/prices/official-price',
+	'/admin/finance/price-apply/contract/look',
+]
+
 
 export const getOrderStatusColor = (status: number) => {
 	const obj: { [key: number]: string } = {
@@ -1212,7 +1220,27 @@ const getCol = ({
 				title: '生产用编码',
 				width: 170,
 				dataIndex: 'productionCode',
-				render: (text: string, record: Item) => (text ? text : '--')
+				render: (text: string, record: Item) => <span >
+					<span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+					{
+						(pricePathNameList.includes(window?.location?.pathname?.toString() ?? '')
+							|| (['approve', 'ASapprove'].includes(state?.type) && detail?.nature === 1))
+							&& (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+							<span className={modules.productionCodeTooltip} style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+								<Tooltip
+									title={`原编码: ${record.productionScheduleCode}`}
+									color="#ECECEC"
+									classNames={{ root: modules.productionCodeTooltip, }}
+									styles={{
+										body: { color: '#333',width: '300px' },
+									}}>
+									<ExclamationCircleOutlined color='#F1761C' />
+									<span style={{ marginLeft: '4px' }}>已变更</span>
+								</Tooltip>
+							</span>
+							: null
+					}
+				</span>
 			},
 			{
 				title: '单位',
@@ -2123,7 +2151,19 @@ const getCol = ({
 					return val
 				}
 			},
-		]
+		],
+		col_55: {
+			// 采购总额
+			title: textAlignEnd('采购总额(元)'),
+			width: 145,
+			dataIndex: 'totalPurchasePrice',
+			align: 'right',
+			total: true,
+			render: (text: string, record: any) => {
+				const num = Number(record.purchasePrice) * Number(record.applicationQuantity)
+				return <div>{num ? `${lodashToFixed(num)}` : '--'}</div>
+			}
+		},
 	}
 }
 
@@ -2287,7 +2327,7 @@ export const getTabColumns = ({
 					? col.col_47
 					: col.col_0),
 				// 采购价
-				...([5].includes(sType) && todoTask?.visibleFieldTags?.includes('purchasePrice') ? [col.col_49] : col.col_0),
+				...([5].includes(sType) && todoTask?.visibleFieldTags?.includes('purchasePrice') ? [col.col_49, col.col_55] : col.col_0),
 				// 采购差价(元)(相比初始采购价)
 				...([5].includes(sType) && todoTask?.visibleFieldTags?.includes('purchasePrice') && todoTask?.visibleFieldTags?.includes('initialPurchasePrice')
 					? [col.col_50]
