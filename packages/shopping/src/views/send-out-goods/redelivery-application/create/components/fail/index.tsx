@@ -5,6 +5,7 @@ import { Fail } from './interface'
 import {
 	commodityQtyErrorColumns,
 	commodityStatusErrorColumns,
+	errorDeliveryTypeColumns,
 	errorErpCodeColumns,
 	notExistColumns,
 	sameWaybillInfoColumns
@@ -61,6 +62,16 @@ const Index: React.FC<Partial<Fail>> = props => {
 					<Table
 						columns={sameWaybillInfoColumns}
 						dataSource={props.errorWarehouseCodeList}
+						pagination={false}
+					/>
+				</Space>
+			</Template>
+			<Template open={!!props.errorDeliveryTypeList?.length}>
+				<Space direction="vertical" size={'small'} style={{ width: '100%' }}>
+					<Alert type="error" message="以下商品的配送类型需要进行调整，请核对" />
+					<Table
+						columns={errorDeliveryTypeColumns}
+						dataSource={props.errorDeliveryTypeList}
 						pagination={false}
 					/>
 				</Space>

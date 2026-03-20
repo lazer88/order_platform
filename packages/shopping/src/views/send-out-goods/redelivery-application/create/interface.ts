@@ -32,6 +32,7 @@ interface State {
 		errorErpCodeList: Partial<FailCommodityColumns>[]
 		sameWaybillInfoList: Partial<FailCommodityColumns>[]
 		errorWarehouseCodeList: Partial<FailCommodityColumns>[]
+		errorDeliveryTypeList: Partial<FailCommodityColumns>[]
 		message: string
 	}>
 }

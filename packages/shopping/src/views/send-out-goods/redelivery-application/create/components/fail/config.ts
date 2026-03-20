@@ -96,10 +96,32 @@ const sameWaybillInfoColumns: ColumnsType<{}> = [
 	}
 ]
 
+const errorDeliveryTypeColumns: ColumnsType<{}> = [
+	{
+		width: 70,
+		align: 'center',
+		title: '序号',
+		render: (text, record, index) => index + 1
+	},
+	{
+		title: '订单号',
+		dataIndex: 'orderInfoCode'
+	},
+	{
+		title: '商品型号',
+		dataIndex: 'commodityModel'
+	},
+	{
+		title: '失败原因',
+		dataIndex: 'failReason'
+	}
+]
+
 export {
 	commodityQtyErrorColumns,
 	commodityStatusErrorColumns,
 	notExistColumns,
 	errorErpCodeColumns,
-	sameWaybillInfoColumns
+	sameWaybillInfoColumns,
+	errorDeliveryTypeColumns
 }

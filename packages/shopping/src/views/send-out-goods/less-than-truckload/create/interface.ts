@@ -34,6 +34,7 @@ interface State {
 		notExistList: Partial<FailCommodityColumns>[]
 		sameWaybillInfoList: Partial<FailCommodityColumns>[]
 		errorWarehouseCodeList: Partial<FailCommodityColumns>[]
+		errorDeliveryTypeList: Partial<FailCommodityColumns>[]
 		message: string
 		callback: () => void
 	}>
