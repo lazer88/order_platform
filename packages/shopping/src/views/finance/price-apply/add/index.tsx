@@ -744,7 +744,10 @@ export default () => {
 		const list_C = {
 			key: '3',
 			label: '项目信息',
-			children: <ProjectInformation detailState={requestData?.projectDetailState} dict={dict} />
+			children: <ProjectInformation
+				detailState={requestData?.projectDetailState}
+				dict={dict}
+				fromType='price-apply-add' />
 		}
 		const list_D = {
 			key: '4',

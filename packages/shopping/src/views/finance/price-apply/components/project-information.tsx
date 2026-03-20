@@ -4,9 +4,11 @@ import { Descriptions, Table } from '@shared/deps/antd'
 import { useEffect } from '@shared/deps/react'
 import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
+import { isBoolean, isNumber } from "lodash"
 
-export default ({ detailState, dict }: { detailState: any, dict: any }) => {
+export default ({ detailState, dict, fromType }: { detailState: any, dict: any, fromType?: string }) => {
     const { state } = useLocation()
+    const isRenovationProject = ['add', 'edit', 'import', 'look', 'approve', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) && fromType?.includes('price-apply')
 
     const detailConf = [
         {
@@ -14,8 +16,15 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '总部参与方式',
                     key: 'participationMode',
-                    span: 3,
+                    span: isRenovationProject ? 1 : 3,
                     render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
+                },
+                {
+                    label: '是否改造项目',
+                    key: 'isRenovationProject',
+                    span: 2,
+                    hidden: !isRenovationProject,
+                    render: (val: any) => isNumber(val?.isRenovationProject) ? Number(val?.isRenovationProject) === 1 ? '是' : '否' : ''
                 },
                 {
                     label: '客户名称',
@@ -118,7 +127,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '空调面积(m²)',
                     key: 'airConditioningArea',
-                    span: ['add', 'edit', 'import', 'create'].includes(state?.type)? 2 : 1,
+                    span: ['add', 'edit', 'import', 'create'].includes(state?.type) ? 2 : 1,
                 },
                 {
                     label: '总部签订战略客户',
@@ -191,7 +200,7 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
             }
             {
                 (['approve', 'look', 'estimatedPrice', 'editEstimatedPrice', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) && <div>
-                    <TitleBar style={{marginTop: '32px'}} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
+                    <TitleBar style={{ marginTop: '32px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>付款条件</span>} />
                     <Table
                         dataSource={detailState.paymentTermVOList?.map((i: any, index: number) => { return { ...i, id: index } })}
                         pagination={false}

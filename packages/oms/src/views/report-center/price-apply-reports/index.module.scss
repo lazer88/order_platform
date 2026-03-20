@@ -1,0 +1,8 @@
+.productionCodeTooltip {
+    :global {
+        .ant-tooltip-arrow {
+            left: calc(50% - 23px) !important;
+            /* 调整箭头位置指向图标 */
+        }
+    }
+}

@@ -17,7 +17,8 @@ enum ACTION {
     LOOK_OFFICIAL_PRICE = '查看正式价',
     EXTENSION_APPROVE = '申请延期',
     ADVANCE_SHIPMENT_APPROVE = '申请提前发货',
-    PRICE_CENCEL = '取消'
+    PRICE_CENCEL = '取消',
+    SUPPLEMENTARY_CONTRACT = '补充合同',
 }
 
 enum EX_MODE {
