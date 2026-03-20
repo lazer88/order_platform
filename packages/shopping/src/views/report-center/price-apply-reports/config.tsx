@@ -1,6 +1,6 @@
 import { Schema, SchemaBase } from "@/components/form-render"
 import { CN_BOOLEAN, CN_DEFAULT, REG_EXP } from "@/const"
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Tooltip } from '@shared/deps/antd'
 import { ItemType } from "./interface"
 import dayjs from '@shared/deps/dayjs'
 import { ObjectMapStructure } from '@/utils/dict.handler'
@@ -10,13 +10,24 @@ import { } from "@/views/finance/price-apply/config"
 import OverLine from "@/components/overLine"
 import { showStringByLength } from "@/utils/common"
 import { getOrderStatusColor } from "@/views/finance/price-apply/components/const"
+import { ExclamationCircleOutlined } from "@ant-design/icons"
+import modules from "./index.module.scss"
+
+const dictMapKeyList = [
+    'finance_price_application_scene_type',
+    'finance_price_application_status',
+    'finance_price_application_resource_category',
+    'oppty_project_type',
+    'oppty_cross_regional_approval_result',
+    'commodity_attribute'
+]
+
 const dict = await getDictInfo(
-    `finance_price_application_scene_type,finance_price_application_status,finance_price_application_scene_type,finance_price_application_resource_category,
-    oppty_project_type,oppty_cross_regional_approval_result
-    `,
+    dictMapKeyList.toString(),
     false,
     ObjectMapStructure
 )
+
 const pagination = { page: 1, size: 10 }
 
 const priceApplyReportsTabs: Record<string, string>[] = [
@@ -108,7 +119,7 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'array',
             widget: 'dateRange'
         },
-        unusedQty:{
+        unusedQty: {
             title: '未用数量',
             type: 'string',
             hidden: true, // 0820 暂时屏蔽
@@ -275,6 +286,16 @@ const getColumns = (tabs: string) => {
                 render: (text: boolean) => isBoolean(text) ? text ? '是' : '否' : '--'
             },
             {
+                width: 100,
+                title: '是否标品',
+                dataIndex: 'attribute',
+                render: (text: number) => {
+                    const val = text ? dict?.commodity_attribute?.[text ?? ''] || '--' : '--'
+                    const color = text == 1 ? '#503FA6' : text == 2 ? '#F1761C' : ''
+                    return <span style={{ color, fontWeight: 'bold' }}>{val}</span>
+                }
+            },
+            {
                 title: '商品编码',
                 width: 170,
                 dataIndex: 'commodityCode',
@@ -284,7 +305,25 @@ const getColumns = (tabs: string) => {
                 title: '生产用编码',
                 width: 300,
                 dataIndex: 'productionCode',
-                render: (text: string) => text ? text : '--'
+                render: (text: string, record: any) => <span >
+                    <span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+                    {
+                        (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+                            <span className={modules.productionCodeTooltip} style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+                                <Tooltip
+                                    title={`原编码: ${record.productionScheduleCode}`}
+                                    color="#ECECEC"
+                                    classNames={{ root: modules.productionCodeTooltip, }}
+                                    styles={{
+                                        body: { color: '#333', width: '300px' },
+                                    }}>
+                                    <ExclamationCircleOutlined color='#F1761C' />
+                                    <span style={{ marginLeft: '4px' }}>已变更</span>
+                                </Tooltip>
+                            </span>
+                            : null
+                    }
+                </span>
             },
             {
                 title: '项目类型',

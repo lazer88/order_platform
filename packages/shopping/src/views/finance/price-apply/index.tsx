@@ -31,6 +31,7 @@ import Template from '@/components/template'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import warningIcon from '@/assets/images/icons/warning.png'
 import modules from './components/const.module.scss'
+import SupplementaryContract from './components/supplementary-contract-modal'
 
 export default () => {
 	const navigate = useNavigate()
@@ -87,6 +88,13 @@ export default () => {
 		open: false,
 		processInstanceId: ''
 	})
+	// 补充合同
+	const [supplementaryContract, setSupplementaryContract] = useSetState<{ open: boolean, id: number, record: DataType | {} }>({
+		open: false,
+		id: 0,
+		record: {}
+	})
+
 	const rowSelection = {
 		selectedRowKeys: selectedRow.selectedRowKey,
 		preserveSelectedRowKeys: true,
@@ -104,7 +112,7 @@ export default () => {
 		}
 	}
 	const onClose = useMemoizedFn(() => {
-		setModalData({ visible: false, loading: false ,num: undefined})
+		setModalData({ visible: false, loading: false, num: undefined })
 	})
 
 	const getDel = useMemoizedFn(() => {
@@ -343,6 +351,13 @@ export default () => {
 		},
 		[ACTION.PRICE_CENCEL]: (record: DataType) => {
 			setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.PRICE_CANCEL })
+		},
+		[ACTION.SUPPLEMENTARY_CONTRACT]: (record: DataType) => {
+			setSupplementaryContract({
+				open: true,
+				id: record.id,
+				record: record
+			})
 		}
 	}
 
@@ -673,6 +688,13 @@ export default () => {
 				processInstanceId={progressState.processInstanceId}
 				onClose={() => setProgressState({ open: false })}
 			/>
+			<SupplementaryContract
+				type='price'
+				supplementaryContract={supplementaryContract}
+				setSupplementaryContract={setSupplementaryContract}
+				onClose={() => form?.current?.tableInit()}
+			>
+			</SupplementaryContract>
 		</div>
 	)
 }
