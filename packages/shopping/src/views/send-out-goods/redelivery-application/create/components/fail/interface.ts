@@ -7,6 +7,7 @@ interface Fail extends ModalProps {
 	errorErpCodeList: Partial<FailCommodityColumns>[]
 	sameWaybillInfoList: Partial<FailCommodityColumns>[]
 	errorWarehouseCodeList: Partial<FailCommodityColumns>[]
+	errorDeliveryTypeList: Partial<FailCommodityColumns>[]
 	message: string
 }
 
@@ -18,6 +19,7 @@ interface SubmitResult {
 	notExistList: Partial<FailCommodityColumns>[]
 	errorWarehouseCodeList: Partial<FailCommodityColumns>[]
 	issuedInAdvanceNotShipList: Partial<FailCommodityColumns>[]
+	errorDeliveryTypeList: Partial<FailCommodityColumns>[]
 	sameConsigneePlanItemCodeList: string[]
 	failMsg: string
 }

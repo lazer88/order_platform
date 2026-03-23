@@ -1,5 +1,5 @@
 import { useEffect } from '@shared/deps/react'
-import { Typography, Table } from '@shared/deps/antd'
+import { Typography, Table, Modal, ModalProps } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { pageOrderLineList } from '@/api/order-management/order/order-detail'
@@ -11,6 +11,7 @@ import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
 import Detail from '@shared/src/views/consult/consult-order/futures/detail'
 import Approval from '@shared/src/views/consult/consult-order/futures/approval'
+import dayjs from '@shared/deps/dayjs'
 
 type Data = {
 	loading: boolean
@@ -27,7 +28,9 @@ type props = {
 	data: any
 	isSecondOrder: boolean
 }
-
+export interface MyModal extends ModalProps {
+	tableData: any
+}
 export default function index(props: props) {
 	const { id, data, isSecondOrder } = props
 	const [params, setParams] = useResetState({
@@ -53,6 +56,12 @@ export default function index(props: props) {
 		open: false,
 		loading: false,
 		width: 1200
+	})
+	const [editModal, setEditModal] = useSetState<MyModal>({
+		tableData: [],
+		title: '修改记录',
+		open: false,
+		width: 600
 	})
 	useEffect(() => {
 		if (id) {
@@ -112,8 +121,8 @@ export default function index(props: props) {
 				scroll={{ x: isSecondOrder ? 1400 : 2100 }}
 				columns={
 					showColumn
-						? getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder)
-						: getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder).filter(
+						? getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder, setEditModal)
+						: getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder, setEditModal).filter(
 								(i: any) => i.dataIndex != 'operation'
 						  )
 				}
@@ -148,6 +157,34 @@ export default function index(props: props) {
 				showTablePrice={true}
 			></Approval>
 			{/* 特殊咨询单号 货期咨询详情 */}
+			<Modal
+				{...editModal}
+				onOk={() => setEditModal({ open: false, tableData: [] })}
+				onCancel={() => setEditModal({ open: false, tableData: [] })}
+			>
+				<Table
+					columns={[
+						{
+							title: '修改内容',
+							dataIndex: 'updateContent',
+							width: 170
+						},
+						{
+							title: '修改人',
+							dataIndex: 'modifier',
+							width: 170
+						},
+						{
+							title: '修改时间',
+							dataIndex: 'updatedTime',
+							width: 170,
+							render: text => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
+						}
+					]}
+					dataSource={editModal.tableData}
+					pagination={false}
+				></Table>
+			</Modal>
 			{/* {isSecondOrder ? (
 				<DetailDunAn
 					drawerConfig={drawerConfig}

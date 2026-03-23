@@ -120,7 +120,10 @@ export default (props: Partial<PContextProps>) => {
 			list.push({
 				key: '5',
 				label: '项目信息',
-				children: <ProjectInformation detailState={queryData?.projectDetailState} dict={dict} />
+				children: <ProjectInformation
+					detailState={queryData?.projectDetailState}
+					dict={dict}
+					fromType='price-apply-approve' />
 			})
 		}
 		if (queryData?.data?.nature === 1 && visibleFieldTags(todoTask, 'contractOption') && queryData?.data?.contractId) {
@@ -385,6 +388,7 @@ export default (props: Partial<PContextProps>) => {
 					businessData.industrySegmentation = queryData?.data?.industrySegmentation || ''
 					businessData.projectType = queryData?.data?.projectType || ''
 					businessData.strategicParticipationMode = queryData?.data?.strategicParticipationMode || ''
+					businessData.isRenovationProject = isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : ''
 				}
 				businessData.priceLists = rowSelect?.map(i => {
 					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -429,6 +433,7 @@ export default (props: Partial<PContextProps>) => {
 								industrySegmentation: queryData?.data?.industrySegmentation || '',
 								projectType: queryData?.data?.projectType || '',
 								strategicParticipationMode: queryData?.data?.strategicParticipationMode || '',
+								isRenovationProject: isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : '',
 							} :
 							{}
 						),

@@ -4,18 +4,27 @@ import { useEffect } from '@shared/deps/react'
 import { Descriptions, Table } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
+import { isBoolean, isNumber } from '@shared/deps/lodash'
+import { pricePathNameList } from './const'
 
 export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 	const { state } = useLocation()
-
+	const isRenovationProject = ['approve', 'ASapprove'].includes(state?.type) || pricePathNameList.includes(window?.location?.pathname?.toString() ?? '')
 	const detailConf = [
 		{
 			list: [
 				{
 					label: '总部参与方式',
 					key: 'participationMode',
-					span: 3,
+					span: isRenovationProject ? 1 : 3,
 					render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
+				},
+				{
+					label: '是否改造项目',
+					key: 'isRenovationProject',
+					span: 2,
+					hidden: !isRenovationProject,
+                    render: (val: any) => isNumber(val?.isRenovationProject) ? Number(val?.isRenovationProject) === 1 ? '是' : '否' : ''
 				},
 				{
 					label: '客户名称',

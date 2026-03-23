@@ -299,3 +299,6 @@ export const listForecastQuotationForPriceApplicationUsed = (data: object) => po
 
 // 价格申请关联预报单（批量）-分页接口
 export const pageForecastQuotationForPriceApplicationUsed = (data: object) => post(`${FINANCE_API}/financeForecastQuotation/pageForecastQuotationForPriceApplicationUsed`, { data })
+
+// 价格申请-补充合同
+export const supplementContract = (data: object) => put(`${FINANCE_API_FIN}/supplementContract`, { data })

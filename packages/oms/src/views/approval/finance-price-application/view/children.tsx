@@ -428,6 +428,7 @@ export default (props: Partial<PContextProps>) => {
 					businessData.industrySegmentation = detailState?.industrySegmentation || ''
 					businessData.projectType = detailState?.projectType || ''
 					businessData.strategicParticipationMode = detailState?.strategicParticipationMode || ''
+					businessData.isRenovationProject = isNumber(projectDetailState?.isRenovationProject) ? projectDetailState?.isRenovationProject : ''
 				}
 				businessData.priceLists = rowSelect?.map(i => {
 					let priceList: Record<string, string | number> = {}
@@ -476,6 +477,7 @@ export default (props: Partial<PContextProps>) => {
 								industrySegmentation: detailState?.industrySegmentation || '',
 								projectType: detailState?.projectType || '',
 								strategicParticipationMode: detailState?.strategicParticipationMode || '',
+								isRenovationProject: isNumber(projectDetailState?.isRenovationProject) ? projectDetailState?.isRenovationProject : '',
 							}
 							: {})
 					}
