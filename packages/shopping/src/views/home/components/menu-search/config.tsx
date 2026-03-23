@@ -2,6 +2,7 @@ import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import { TabsProps } from '@shared/deps/antd'
 import Contract from '../contract/index'
+import Wporder from '../wp-order'
 import { getBtnJurisdiction } from '@/utils/common'
 import Quick from '../quick'
 
@@ -148,23 +149,32 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 			key: '8',
 			children: <Quick />
 		},
-		...getBtnJurisdiction('/home/rebate') ? [{
-			label: '返利专区',
-			key: '9',
-			children: (
-				<HeaderForm
-					colon={false}
-					hasDivider={false}
-					schema={schema(1)}
-					submit={(e: any) => {
-						setState?.(handleData(e))
-					}}
-					reset={() => resetState?.()}
-					disabled={!getBtnJurisdiction('/home/rebate')}
-					ref={formRef}
-				/>
-			)
-		}]:[]
+		...(getBtnJurisdiction('/home/rebate')
+			? [
+					{
+						label: '返利专区',
+						key: '9',
+						children: (
+							<HeaderForm
+								colon={false}
+								hasDivider={false}
+								schema={schema(1)}
+								submit={(e: any) => {
+									setState?.(handleData(e))
+								}}
+								reset={() => resetState?.()}
+								disabled={!getBtnJurisdiction('/home/rebate')}
+								ref={formRef}
+							/>
+						)
+					}
+			  ]
+			: []),
+		{
+			label: '网批订单',
+			key: '10',
+			children: <Wporder />
+		}
 	]
 }
 
