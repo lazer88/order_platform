@@ -89,6 +89,11 @@
 		window.open = (...args) => {
 			const [url] = args // 取出第一个参数 (跳转地址)
 			if (url && isExternalUrl(url)) {
+				// 如果判断是外链，但在 open 时没带协议，我们需要帮它补全，
+				// 否则浏览器原生 open 还是会跳到当前域名下的相对路径
+				if (!/^(https?:|\/\/)/i.test(url) && url.includes('.')) {
+					args[0] = 'https://' + url
+				}
 				if (!window.confirm(getConfirmMsg(url))) {
 					return null
 				}
