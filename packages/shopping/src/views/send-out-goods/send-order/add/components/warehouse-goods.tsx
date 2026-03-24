@@ -93,6 +93,8 @@ export default function index(props: Props) {
         // total: 0,
         loading: false
     })
+    const lastSearchedWarehouseCode = useRef<string | number | undefined>(undefined)
+
     const onSearch = () => {
         formRef.current && formRef.current.validateFields().then((val) => {
             const customerSource = customerOptions?.find((i) => val.customerName == i.value)?.customerSource
@@ -566,8 +568,13 @@ export default function index(props: Props) {
             form.setFieldsValue(listF)
             const commodityModelArr = Object.keys(listF)
             //  当查询结果存在回填的商品且是同一个仓库下才进行回填处理
-            const isBackFill = warehouseCode === param?.externalWarehouseCode && dataSource.some(i => commodityModelArr.includes(i.commodityModel))
-            backFillCommodity(isBackFill)
+            // 是否在搜索时切换了外仓
+            const isSwitchWarehouse = lastSearchedWarehouseCode.current !== undefined && lastSearchedWarehouseCode.current !== param?.externalWarehouseCode
+            lastSearchedWarehouseCode.current = param?.externalWarehouseCode
+
+            const isSameWarehouse = warehouseCode === param?.externalWarehouseCode
+            const isBackFill = isSameWarehouse && dataSource.some(i => commodityModelArr.includes(i.commodityModel))
+            backFillCommodity(isBackFill, isSwitchWarehouse)
             // setRowList(data)
             // setPageOption({
             //     current,
@@ -604,7 +611,7 @@ export default function index(props: Props) {
     }, [commodityInfo])
 
     //  查询列表数据时回填已选商品操作
-    const backFillCommodity= useMemoizedFn((isBackFill: boolean) => {
+    const backFillCommodity= useMemoizedFn((isBackFill: boolean, isSwitchWarehouse?: boolean) => {
         if(isBackFill) {
             setSelectedRowKey(dataSource.map(i => i.commodityModel))
 			setSelectedRows(
@@ -615,7 +622,7 @@ export default function index(props: Props) {
 					}
 				})
 			)
-        } else {
+        } else if (isSwitchWarehouse) {
             //  切换外仓仓库选项时，非已选仓库，重置勾选项
             setSelectedRowKey([])
 			setSelectedRows([])
