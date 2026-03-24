@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<link rel="icon" type="image/svg+xml" href="/src/assets/images/favicon/prod.png" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 		<title>GREE-智能供销云平台</title>
 	</head>
 	<body>
@@ -12,7 +12,93 @@
 		<script src="https://malloss.gree.com/gree-mall-v3/gree-verify/load.min.js"></script>
 	</body>
 	<script>
-		const onError = e => {
+		// === 配置项 ===
+		const getConfirmMsg = url => `您即将离开本站，前往：${url}\n\n是否继续？`
+
+		// 1. 获取根域名 (优化了复合后缀的判断逻辑)
+		const getRootDomain = hostname => {
+			// 处理 IP (如 192.168.1.1) 和 localhost
+			if (/^(\d{1,3}\.){3}\d{1,3}$/.test(hostname) || hostname === 'localhost') {
+				return hostname
+			}
+
+			const parts = hostname.split('.')
+			if (parts.length <= 2) return hostname
+
+			// 【语法优化】使用正则泛化匹配双段复合后缀，而非硬编码数组
+			// 匹配规则: 倒数第二段 2-3 个字母，最后一段 2 个字母 (覆盖 .com.cn, .co.uk, .edu.au 等)
+			const lastTwo = parts.slice(-2).join('.')
+			const isComplexSuffix = /^[a-z]{2,3}\.[a-z]{2}$/i.test(lastTwo)
+
+			return parts.slice(isComplexSuffix ? -3 : -2).join('.')
+		}
+
+		// 【性能优化】缓存当前站点的根域名，避免每次点击/跳转都重复计算
+		const CURRENT_ROOT_DOMAIN = getRootDomain(window.location.hostname)
+
+		// 2. 判断是否为站外 URL
+		const isExternalUrl = url => {
+			try {
+				let finalUrl = url.trim()
+
+				// 核心逻辑：判断是否是以“域名格式”开头但缺少协议
+				// 规则：如果不以协议开头，也不以 / 或 # 或 . 开始，且包含点号，则补齐协议
+				// 例如：将 qacrm.gree.com 转换为 https://qacrm.gree.com
+				const needsProtocol =
+					/^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(finalUrl) && !/^(https?:|mailto:|tel:|\/|#|\.)/i.test(finalUrl)
+
+				if (needsProtocol) {
+					finalUrl = 'https://' + finalUrl
+				}
+				const targetUrl = new URL(finalUrl, window.location.href)
+
+				// 【语法优化】使用正则简化协议校验，仅处理 http 和 https
+				if (!/^https?:$/.test(targetUrl.protocol)) return false
+
+				return getRootDomain(targetUrl.hostname) !== CURRENT_ROOT_DOMAIN
+			} catch {
+				// URL 解析失败默认放行
+				return false
+			}
+		}
+
+		// 3. 拦截 <a> 标签点击
+		document.addEventListener('click', e => {
+			// 【健壮性优化】如果事件已经被其他业务逻辑阻止，则不再重复弹窗
+			if (e.defaultPrevented) return
+
+			const targetAnchor = e.target.closest('a')
+
+			// 【语法优化】使用可选链 (?.) 简化非空判断
+			if (!targetAnchor?.href) return
+
+			if (isExternalUrl(targetAnchor.href)) {
+				e.preventDefault()
+
+				if (window.confirm(getConfirmMsg(targetAnchor.href))) {
+					const target = targetAnchor.getAttribute('target') || '_self'
+					window.open(targetAnchor.href, target)
+				}
+			}
+		})
+
+		// 4. 拦截原生 window.open API
+		const originalWindowOpen = window.open
+
+		// 【语法优化】使用 Rest 参数 (...args) 完美代理原本的传参
+		window.open = (...args) => {
+			const [url] = args // 取出第一个参数 (跳转地址)
+			if (url && isExternalUrl(url)) {
+				if (!window.confirm(getConfirmMsg(url))) {
+					return null
+				}
+			}
+			// 【语法优化】使用 apply 透传所有原始参数 (url, target, features)
+			return originalWindowOpen.apply(window, args)
+		}
+
+		// 错误监听
+		window.addEventListener('error', e => {
 			const { outerHTML } = e.target
 			// alert(e.target.outerHTML)
 			// 类似manifest.js和app.js等静态资源报错
@@ -33,9 +119,8 @@
 					clearTimeout(timer) // 清空定时器
 				}
 			}
-		}
-		// 错误监听
-		window.addEventListener('error', onError, true)
+		})
+
 		window._AMapSecurityConfig = {
 			securityJsCode: '727956ad60887efab3e417c6c598c7c7'
 		}
