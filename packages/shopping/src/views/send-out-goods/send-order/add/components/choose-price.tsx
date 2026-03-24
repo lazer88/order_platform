@@ -13,7 +13,7 @@ import {
 	IPriceListModalState
 } from '../interface'
 import { getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
-import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
+import { getInEffectStandardPriceList, getInEffectStandardPriceListV2 } from '@/api/send-out-goods/send-order/add'
 import BatchUseResult from './batch-use-result'
 import PriceListModal from './price-list-modal'
 import PriceApplyModal, { IPriceApplyItem } from './price-apply-modal'
@@ -113,19 +113,20 @@ const ChoosePrice: FC<IProps> = ({
 			orderType: filterData[0]?.orderType
 		}
 
-		getInEffectStandardPriceList(params).then(({ data }) => {
+		getInEffectStandardPriceListV2(params).then(({ data }) => {
 			const noStandPriceData: ICommodityTableItem[] = []
 			const newData = value.map((i: ICommodityTableItem) => {
 				const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
 				if (selectedRowKeys.includes(i?.[key] as React.Key)) {
 					const commodityIdFind = data.findIndex(
-						(j: { commodityId: number; productionCodeId: number }) =>
+						(j: { commodityId: number; productionCodeId: number; orderLineId: number }) =>
 							//  匹配商品
 							j.commodityId === i.commodityId &&
 							// j.productionCodeId === i.productionCodeId &&
-							isEqualSpecial(j.productionCodeId, i.productionCodeId) && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+							isEqualSpecial(j.productionCodeId, i.productionCodeId)  && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+							j.orderLineId === i.id // 匹配订单行id
 							//  定制商品没有基
-							i.isCustomize !== 1 //  定制商品没有基准价
+							// i.isCustomize !== 1 //  定制商品没有基准价
 					)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price

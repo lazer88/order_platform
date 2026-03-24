@@ -1,6 +1,7 @@
 import {
 	calculateTheTotalAmountPayable,
 	getInEffectStandardPriceList,
+	getInEffectStandardPriceListV2,
 	getOrderCommodityStock,
 	getOrderDeliveryTypeConfig
 } from '@/api/send-out-goods/send-order/add'
@@ -122,22 +123,24 @@ export const getStock = (tableData: ICommodityTableItem[]) => {
 export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 	return new Promise<ICommodityTableItem[]>((resolve, reject) => {
 		const commodityIdAndProductionCodeIdQueries = tableData?.map((i: ICommodityTableItem) => {
-			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
+			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId, orderLineId: i.id }
 		})
 		const params = {
 			outletsId: tableData[0]?.supplierOutletsId,
-			commodityKeyList: commodityIdAndProductionCodeIdQueries,
+			// commodityKeyList: commodityIdAndProductionCodeIdQueries,
+			commodityKeyForOrderList: commodityIdAndProductionCodeIdQueries,
 			orderType: tableData[0]?.orderType
 		}
-		getInEffectStandardPriceList(params)
+		getInEffectStandardPriceListV2(params)
 			.then(({ data }) => {
 				const newData = tableData.map(i => {
 					const commodityIdFind = data.findIndex(
-						(j: { commodityId: number; productionCodeId: number }) =>
+						(j: { commodityId: number; productionCodeId: number; orderLineId: number }) =>
 							//  匹配商品
 							j.commodityId === i.commodityId &&
 							j.productionCodeId === i.productionCodeId &&
-							i.isCustomize !== 1 && //  定制商品没有基准价
+							j.orderLineId === i.id && // 匹配订单行id
+							// i.isCustomize !== 1 && //  定制商品没有基准价
 							i.isShowPriceTypeOptions === true && //  不能修改价格类型不用默认基准价
 							i.orderType !== 4
 					)
