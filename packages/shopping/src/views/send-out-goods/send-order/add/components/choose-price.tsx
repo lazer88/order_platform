@@ -105,11 +105,12 @@ const ChoosePrice: FC<IProps> = ({
 			return selectedRowKeys.includes(i?.[key] as React.Key)
 		})
 		const commodityIdAndProductionCodeIdQueries = filterData?.map((i: ICommodityTableItem) => {
-			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId }
+			return { commodityId: i.commodityId, productionCodeId: i.productionCodeId, orderLineId: i.id }
 		})
 		const params = {
 			outletsId: filterData[0]?.supplierOutletsId,
-			commodityKeyList: commodityIdAndProductionCodeIdQueries,
+			// commodityKeyList: commodityIdAndProductionCodeIdQueries,
+			commodityKeyForOrderList: commodityIdAndProductionCodeIdQueries,
 			orderType: filterData[0]?.orderType
 		}
 
