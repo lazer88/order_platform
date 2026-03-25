@@ -88,16 +88,19 @@ const Index: React.FC = () => {
 
 	const [cateOptions] = useCategoryOptions()
 	const [exportLoading, setExportLoading] = useBoolean(false)
-	const exportItems: MenuProps['items'] = [
-		{
-			key: 1,
-			label: <div onClick={e => exportFile(selectedRowKeys)}>已选择</div>
-		},
-		{
-			key: 2,
-			label: <div onClick={e => exportFile()}>全部</div>
-		}
-	]
+	const exportItems = (type?: 'approval') => {
+		const items: MenuProps['items'] = [
+			{
+				key: 1,
+				label: <div onClick={e => exportFile(type, selectedRowKeys)}>已选择</div>
+			},
+			{
+				key: 2,
+				label: <div onClick={e => exportFile(type)}>全部</div>
+			}
+		]
+		return items
+	}
 	const [columns, setColumns] = useState<any>()
 	const [approvalOptions, setApprovalOptions] = useState([])
 	useEffect(() => {
@@ -140,16 +143,15 @@ const Index: React.FC = () => {
 		})
 	}, [])
 	/** 文件导出 */
-	const exportFile = useMemoizedFn(async (ids?: React.Key[]) => {
+	const exportFile = useMemoizedFn(async (type?: 'approval', ids?: React.Key[]) => {
 		if (ids?.length === 0) {
 			message.error('请选择需要导出的咨询单！')
 			return
 		}
 		setExportLoading.on()
 		let values = form?.current?.getValues?.()
-		console.log(values)
 		let res = await exportSecondConsultFile({
-			exportType: ids ? 1 : 2,
+			exportType: type ? (ids ? 3 : 4) : ids ? 1 : 2,
 			ids,
 			pageQuery: {
 				...(ids
@@ -180,7 +182,9 @@ const Index: React.FC = () => {
 
 		downloadFileFromStream(
 			res.data,
-			`二类咨询单-导出-${ids ? '已选择' : '全部'}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+			`二类咨询单${type ? '审批记录' : ''}-导出-${ids ? '已选择' : '全部'}-${dayjs().format(
+				'YYYY-MM-DD-HHmm'
+			)}.xlsx`
 		)
 	})
 	const onSelectChange = useMemoizedFn((newSelectedRowKeys: React.Key[], newSelectedRows: Columns[]) => {
@@ -306,12 +310,23 @@ const Index: React.FC = () => {
 							)}
 						{getBtnJurisdiction('/consult/erlei-order/export') && (
 							<Dropdown
-								menu={{ items: exportLoading ? [] : exportItems }}
+								menu={{ items: exportLoading ? [] : exportItems() }}
 								placement="bottom"
 								arrow={{ pointAtCenter: true }}
 							>
 								<Button loading={exportLoading} type="primary">
 									导出
+								</Button>
+							</Dropdown>
+						)}
+						{getBtnJurisdiction('/consult/erlei-order/approval-export') && (
+							<Dropdown
+								menu={{ items: exportLoading ? [] : exportItems('approval') }}
+								placement="bottom"
+								arrow={{ pointAtCenter: true }}
+							>
+								<Button loading={exportLoading} type="primary">
+									导出审批记录
 								</Button>
 							</Dropdown>
 						)}

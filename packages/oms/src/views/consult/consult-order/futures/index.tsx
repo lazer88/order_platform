@@ -397,7 +397,7 @@ const Index: React.FC = () => {
 								批量驳回
 							</Button>
 						)}
-						{getBtnJurisdiction('/consult/consult-order/futures/export') && (
+						{getBtnJurisdiction('/consult/consult-order/futures/approval-export') && (
 							<Dropdown
 								menu={{ items: exportLoading ? [] : exportItems('approval') }}
 								placement="bottom"
