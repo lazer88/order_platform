@@ -4,6 +4,7 @@ const processMap = [
 	'consult_technology',
 	'consult_commercial_tool',
 	'finance_price_application_commercial_extend',
+	'finance_price_application_residential_extend',
 	// 'finance_price_application_commercial_request_estimate',
 	'finance_payment_recognition_application_submit' // 认款管理
 ]

@@ -17,6 +17,7 @@ import ConstModules from '../components/const.module.scss'
 import { PAItem } from '../components/interface'
 import { detailsInfo, dict } from './const'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 export default () => {
     const { state } = useLocation()
@@ -95,7 +96,27 @@ export default () => {
                     title: '生产用编码',
                     width: '170px',
                     dataIndex: 'productionCode',
-                    render: (text: string, record: PAItem) => text ? text : '--'
+                    render: (text: string, record: PAItem) => <span>
+                        <span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+                        {
+                            ['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type ?? '')
+                                && (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+                                <span style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+                                    <Tooltip
+                                    open
+                                        title={`原编码: ${record.productionScheduleCode}`}
+                                        color="#ECECEC"
+                                        classNames={{ root: modules.productionCodeTooltip, }}
+                                        styles={{
+                                            body: { color: '#333' },
+                                        }}>
+                                        <ExclamationCircleOutlined color='#F1761C' />
+                                        <span style={{ marginLeft: '4px' }}>已变更</span>
+                                    </Tooltip>
+                                </span>
+                                : null
+                        }
+                    </span>
                 },
                 {
                     title: '使用订单号',
@@ -205,6 +226,7 @@ export default () => {
                         }}
                         reset={() => resetParamss()}
                         hasDivider={false}
+                        colon={false}
                         ref={headFormRef}
                     ></HeadForm>
                     <Table
@@ -221,7 +243,9 @@ export default () => {
             key: '5',
             label: '项目信息',
             children: <ProjectInformation
-                detailState={projectDetailState} dict={dict} />
+                detailState={projectDetailState} 
+                dict={dict}
+                fromType='price-apply-look' />
         }
         const list_D = {
             key: '6',
@@ -231,7 +255,7 @@ export default () => {
         const list_E = {
             key: '7',
             label: '变更记录',
-            children: <ChangeApplyRecord detail={summary} dict={dict}/>
+            children: <ChangeApplyRecord detail={summary} dict={dict} />
         }
         if (summary.nature === 2) {
             list.splice(1, 1)
