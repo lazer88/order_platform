@@ -357,6 +357,7 @@ export default () => {
 				orderType: Number(tabsType),
 				placeOrderType: 2,
 				contractName: contractInfo?.contractName as string,
+				orderSource: 1,
 				commodityList
 			})
 			console.log(res)

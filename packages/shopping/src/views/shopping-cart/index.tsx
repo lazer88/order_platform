@@ -272,6 +272,7 @@ export default () => {
 		submitOrder({
 			commodityList: data,
 			placeOrderType: 1,
+			orderSource: 1,
 			orderType: orderType
 		}).then((res: any) => {
 			if (res.code == '00000') {
