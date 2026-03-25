@@ -148,7 +148,7 @@ export default function Index() {
 						text: '导出'
 					}
 				]}
-				scroll={{ x: 1600 }}
+				scroll={{ x: 2400 }}
 				columns={getColumns(dict)}
 				rowKey={record => JSON.stringify(record)}
 				onRequest={onRequest}
