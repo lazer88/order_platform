@@ -65,7 +65,7 @@ const AUTHTOOL_API = `${PROJECT_A}-tool/admin-api/v1`
 
 const ORDER_API = `${PROJECT_A}-order/order-api/v1/manager`
 
-const ORDER_API_V2 = `${PROJECT_A}-order/admin-api/v1/client`
+const ORDER_API_V2 = `${PROJECT_A}-order/order-api/v1/client`
 
 const ORDER_ADMIN_API = `${PROJECT_A}-order/admin-api/v1/manager`
 
