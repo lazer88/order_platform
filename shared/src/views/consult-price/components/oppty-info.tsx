@@ -11,7 +11,7 @@ export default ({  dict, data }: { data: any; dict: any}) => {
 				{!!data &&
 					ProjectInfo.map(i => {
 						return (
-							<Descriptions.Item key={i.key} label={i.label}>
+							<Descriptions.Item key={i.key} label={i.label} span={i.span}>
 								{i.render ? i.render(state[i.key], dict, state) : state[i.key] || '--'}
 							</Descriptions.Item>
 						)
