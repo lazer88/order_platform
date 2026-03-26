@@ -438,6 +438,14 @@ export const uncodedMaterialColumn = [
                     : dict?.oppty_cross_regional_approval_result?.[val]
                 return val ? item : '/'
             }
+        },
+        {
+            label: '是否改造项目',
+            key: 'isRenovationProject',
+            render: (_: number, { }, val: any) => {
+                const item = val && { 1: '是',0: '否' }[_]
+                return item || '/'
+            }
         }
     ]
     export const approveConsultColumn = (params: any) => {
