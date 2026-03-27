@@ -88,7 +88,7 @@ const { VITE_SYSTEM_URL_CRM, VITE_SYSTEM_URL_ORDER } = import.meta.env
 const SYSTEM_URL_MAP = {
 	crm: VITE_SYSTEM_URL_CRM,
 	orderMall: VITE_SYSTEM_URL_ORDER,
-	oms: `${VITE_SYSTEM_URL_ORDER}`
+	oms: `${VITE_SYSTEM_URL_ORDER}/admin`
 }
 
 export {
