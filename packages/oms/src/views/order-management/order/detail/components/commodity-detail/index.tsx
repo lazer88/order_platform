@@ -176,7 +176,7 @@ export default function index(props: props) {
 						},
 						{
 							title: '修改时间',
-							dataIndex: 'updatedTime',
+							dataIndex: 'createdTime',
 							width: 170,
 							render: text => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
 						}
