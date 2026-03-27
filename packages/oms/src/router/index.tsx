@@ -16,8 +16,10 @@ import Login from '@/views/login'
 import drawWatermark from '@/utils/watermark'
 import '@/assets/style/common.scss'
 import Template from '@/components/template'
+import { App } from '@shared/deps/antd'
 
 const Index: React.FC = () => {
+	const { modal } = App.useApp()
 	const [target, setTarget] = useSetState({
 		path: '/',
 		options: {}
@@ -123,9 +125,9 @@ const Index: React.FC = () => {
 					}
 					// 用户id不同才切换登录
 					if (changeValue && user?.id !== changeValue?.user?.userId) {
-						const modal = Modal.info({
+						const tipsModal = modal.info({
 							title: '提示',
-							icon: <ExclamationCircleFilled />,
+							icon: <ExclamationCircleFilled color='red'/>,
 							content: (
 								<>
 									<div>已经切换登录账号，请刷新页面！</div>
@@ -137,7 +139,7 @@ const Index: React.FC = () => {
 							onOk: () => {
 								closeLogin().then(() => {
 									// dispatch(setRoutes([]))
-									modal.destroy()
+									tipsModal.destroy()
 
 									dispatch(setToken(null))
 									setTokenState(null)
