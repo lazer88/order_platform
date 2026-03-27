@@ -55,7 +55,7 @@ const schema = (type: number) => {
 		}
 	}
 	const schema3: Schema = {
-		wpOrderCodeLike: {
+		saleOrderCode: {
 			type: 'string',
 			title: '网批订单号',
 			placeholder: '请输入网批订单号',
@@ -64,7 +64,7 @@ const schema = (type: number) => {
 				maxLength: 20
 			}
 		},
-		shoppingNameLike: {
+		merchantName: {
 			type: 'string',
 			title: '商家名称',
 			placeholder: '请输入商家名称',
@@ -73,7 +73,7 @@ const schema = (type: number) => {
 				maxLength: 20
 			}
 		},
-		wpProjectName: {
+		projectName: {
 			type: 'string',
 			title: '工程项目名称',
 			placeholder: '请输入工程项目名称',
@@ -82,7 +82,7 @@ const schema = (type: number) => {
 				maxLength: 20
 			}
 		},
-		wpProjectCodeLike: {
+		projectCode: {
 			type: 'string',
 			title: '工程单号',
 			placeholder: '请输入工程单号',
@@ -219,7 +219,7 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 					hasDivider={false}
 					schema={schema(3)}
 					submit={(e: any) => {
-						setState?.(handleData(e))
+						setState?.(e)
 					}}
 					reset={() => resetState?.()}
 					disabled={!getBtnJurisdiction('/home/rebate')}

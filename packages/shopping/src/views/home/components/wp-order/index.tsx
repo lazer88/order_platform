@@ -1,13 +1,15 @@
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Columns, tabColumns, properties, schemaSearch } from './config'
+import { Columns, tabColumns } from './config'
 import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
 import { Button, PaginationProps, Table, Tabs } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { getBtnJurisdiction } from '@/utils'
+import { deepCopy, getBtnJurisdiction } from '@/utils'
 import styles from './index.module.scss'
 import ScrollBar from '@/components/scroll-bar'
 import Icon from '@ant-design/icons'
+import { getOrderInfoWpPageData } from '@/api/home'
+import CustomerAdd from '@/components/customer-add'
 const iconCustom = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<path
@@ -18,13 +20,41 @@ const iconCustom = () => (
 		/>
 	</svg>
 )
+type TPageOption = {
+	loading: boolean
+	search: { orderType: string }
+	tableData: Columns[]
+	page: number
+	size: number
+	total: number
+}
+type TCusOpen = {
+	open: boolean
+	commodityCus: {
+		commodityId: number
+		commodityModel: string
+		commodityCode: string
+		customizedFileList?: any
+		customizedList?: any
+		userCustomizationFlag?: boolean
+		userCustomizationContent?: string
+	}
+}
 export default function index({ params }: { params: object }) {
 	console.log(params)
 	const formRef = useRef<FormInstance>(null)
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState([])
 	const [loading, setLoading] = useState(false)
-	const [pageOption, setPageOption] = useSetState({
+	const [cusOpen, setCusOpen] = useSetState<TCusOpen>({
+		open: false,
+		commodityCus: {
+			commodityId: 0,
+			commodityModel: 'string',
+			commodityCode: 'string'
+		}
+	})
+	const [pageOption, setPageOption] = useSetState<TPageOption>({
 		loading: false,
 		search: {
 			orderType: '1'
@@ -37,14 +67,36 @@ export default function index({ params }: { params: object }) {
 
 	useUpdateEffect(() => {
 		if (params) {
-			setPageOption({ search: { ...params, orderType: '1' } })
+			setPageOption({ search: { ...params, orderType: pageOption.search.orderType }, loading: true })
 		}
 	}, [params])
 	useEffect(() => {
 		console.log('去请求', pageOption)
 		getOrderList()
 	}, [pageOption.search, pageOption.page, pageOption.size])
-	const getOrderList = useMemoizedFn(() => {})
+	const getOrderList = useMemoizedFn(async () => {
+		try {
+			let res = await getOrderInfoWpPageData({
+				...pageOption.search,
+				orderTypeReq: pageOption.search.orderType,
+				current: pageOption.page,
+				size: pageOption.size
+			})
+			setPageOption({
+				loading: false,
+				tableData: res.data.records,
+				total: res.data.total
+			})
+			console.log(res)
+		} catch (error) {
+			setPageOption({
+				loading: false,
+				tableData: [
+					{ id: 1, saleOrderCode: 666, commodityCode: '999', commodityId: 1656, commodityModel: 'dsfsdf' }
+				]
+			})
+		}
+	})
 	const items = useMemo(() => {
 		return [
 			{
@@ -53,35 +105,12 @@ export default function index({ params }: { params: object }) {
 				permission: getBtnJurisdiction('/home/wp-order/standard-order')
 			},
 			{
-				label: `零售订单`,
+				label: `工程订单`,
 				key: '2',
 				permission: getBtnJurisdiction('/home/wp-order/no-standard-order')
 			}
 		]
 	}, [])
-	const formMount = useMemoizedFn(() => {})
-	const onReset = useMemoizedFn(() => {})
-	const onSearch = useMemoizedFn(() => {})
-	const searchBtnPage = () => {
-		return (
-			<div style={{ width: '100%' }}>
-				<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-					<Button type="primary" ghost onClick={onReset}>
-						重置
-					</Button>
-					<Button
-						type="primary"
-						htmlType="submit"
-						loading={pageOption.loading}
-						style={{ marginLeft: 16 }}
-						onClick={onSearch}
-					>
-						查询
-					</Button>
-				</div>
-			</div>
-		)
-	}
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (current, size) => {
 		setPageOption({
@@ -90,7 +119,26 @@ export default function index({ params }: { params: object }) {
 			page: current
 		})
 	}
-	const submit = useMemoizedFn(() => {})
+	const customizeFn = useMemoizedFn(record => {
+		console.log(record)
+		setCusOpen({
+			open: true,
+			commodityCus: {
+				...record,
+				...record?.customize,
+				customizedFileList: record?.customize?.fileList ?? [],
+				customizedList: record?.customize?.tableContent
+			}
+		})
+	})
+	const submit = useMemoizedFn(async () => {
+		console.log(selectedRows)
+		// 判断勾选的商品是否有标准和非标的混合，
+		let pa = {
+			orderSource: 2,
+			orderType: 1
+		}
+	})
 	return (
 		<div>
 			{/* <FormRender ref={formRef} schema={schemaSearch()} onMount={formMount} widgets={{ searchBtnPage }} /> */}
@@ -119,7 +167,7 @@ export default function index({ params }: { params: object }) {
 					/>
 					<Table
 						className="product-table"
-						columns={tabColumns(pageOption.search.orderType ?? '')}
+						columns={tabColumns(pageOption.search.orderType ?? '', customizeFn)}
 						dataSource={pageOption.tableData}
 						// tableId={pageOption.search.orderType}
 						rowSelection={{
@@ -180,6 +228,30 @@ export default function index({ params }: { params: object }) {
 					下单
 				</Button>
 			</div>
+			<CustomerAdd
+				type="edit"
+				unUsePost={true}
+				open={cusOpen.open}
+				{...cusOpen.commodityCus}
+				customizedList={cusOpen?.commodityCus?.customizedList || []}
+				onClose={async (cusDatas?: any) => {
+					console.log('保存当前定制信息', cusDatas)
+					if (!cusDatas?.fileList) {
+						return setCusOpen({ open: false })
+					}
+					let data: Columns[] = deepCopy(pageOption.tableData)
+					data.map(val => {
+						if (val.commodityId == cusOpen.commodityCus?.commodityId) {
+							val.customize = cusDatas
+						}
+					})
+					console.log(data)
+					setPageOption({
+						tableData: data
+					})
+					setCusOpen({ open: false })
+				}}
+			></CustomerAdd>
 		</div>
 	)
 }

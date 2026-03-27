@@ -2,99 +2,13 @@ import { ColumnsType } from '@shared/deps/antd'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
 interface Columns {
 	id: number
+	commodityId?: number
+	commodityModel?: string
+	saleOrderCode?: number
+	commodityCode?: string
+	customize?: object
 }
-const properties: Record<string, SchemaBase> = {
-	wpOrderCodeLike: {
-		type: 'string',
-		title: '网批订单号',
-		placeholder: '请输入网批订单号',
-		props: {
-			allowClear: true,
-			maxLength: 20
-		}
-	},
-	shoppingNameLike: {
-		type: 'string',
-		title: '商家名称',
-		placeholder: '请输入商家名称',
-		props: {
-			allowClear: true,
-			maxLength: 20
-		}
-	},
-	wpProjectName: {
-		type: 'string',
-		title: '工程项目名称',
-		placeholder: '请输入工程项目名称',
-		props: {
-			allowClear: true,
-			maxLength: 20
-		}
-	},
-	wpProjectCodeLike: {
-		type: 'string',
-		title: '工程单号',
-		placeholder: '请输入工程单号',
-		props: {
-			allowClear: true,
-			maxLength: 20
-		}
-	}
-}
-const schemaSearch = () => {
-	const schema: Schema = {
-		type: 'object',
-		column: 4,
-		labelWidth: 100,
-		displayType: 'row',
-		colon: false,
-		properties: {
-			wpOrderCodeLike: {
-				type: 'string',
-				title: '网批订单号',
-				placeholder: '请输入网批订单号',
-				props: {
-					allowClear: true,
-					maxLength: 20
-				}
-			},
-			shoppingNameLike: {
-				type: 'string',
-				title: '商家名称',
-				placeholder: '请输入商家名称',
-				props: {
-					allowClear: true,
-					maxLength: 20
-				}
-			},
-			wpProjectName: {
-				type: 'string',
-				title: '工程项目名称',
-				placeholder: '请输入工程项目名称',
-				props: {
-					allowClear: true,
-					maxLength: 20
-				}
-			},
-			wpProjectCodeLike: {
-				type: 'string',
-				title: '工程单号',
-				placeholder: '请输入工程单号',
-				props: {
-					allowClear: true,
-					maxLength: 20
-				}
-			},
-			search: {
-				span: 24,
-				type: 'html',
-				widget: 'searchBtnPage'
-			}
-		}
-	}
-	return schema
-}
-const tabColumns = (orderType: string) => {
+const tabColumns = (orderType: string, customizeFn: (e: any) => void) => {
 	const columns: ColumnsType<Partial<Columns>> = [
 		{
 			fixed: 'left',
@@ -110,22 +24,22 @@ const tabColumns = (orderType: string) => {
 			width: 150,
 			title: '操作',
 			render: record => {
-				return <a>33333</a>
+				return <a onClick={e => customizeFn(record)}>33333</a>
 			}
 		},
 		{
 			width: 120,
-			dataIndex: 'wpOrderCode',
+			dataIndex: 'saleOrderCode',
 			title: '网批订单号'
 		},
 		{
 			width: 120,
-			dataIndex: 'wpProjectName',
+			dataIndex: 'projectName',
 			title: '工程项目名称'
 		},
 		{
 			width: 120,
-			dataIndex: 'wpProjectCode',
+			dataIndex: 'projectCode',
 			title: '工程单号'
 		},
 		{
@@ -177,5 +91,5 @@ const tabColumns = (orderType: string) => {
 	return columns
 }
 
-export { properties, tabColumns, schemaSearch }
+export { tabColumns }
 export type { Columns }
