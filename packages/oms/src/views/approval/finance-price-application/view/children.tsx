@@ -314,7 +314,7 @@ export default (props: Partial<PContextProps>) => {
 								: ModalTypeEnum.OPERATE_FAIL_TABLE,
 						failData: {
 							type: '操作',
-							title: '审批价格申请',
+							title: '提交审批',
 							msg: msg,
 							warningMsg: '',
 							table:
@@ -345,7 +345,7 @@ export default (props: Partial<PContextProps>) => {
 						operateType: ModalTypeEnum.CURRENT,
 						failData: {
 							title: '审批确认',
-							descriptionTitle: '审批价格申请',
+							descriptionTitle: '提交审批',
 							msg: msg,
 							warningMsg: '请确认，是否继续',
 							cancelButtonProps: {
@@ -373,8 +373,8 @@ export default (props: Partial<PContextProps>) => {
 					visible: true,
 					operateType: err.data ? ModalTypeEnum.OPERATE_FAIL : ModalTypeEnum.OPERATE_FAIL_TABLE,
 					failData: {
-						title: '操作失败',
-						type: '审批价格申请',
+						title: err.data ?'操作失败': '提交审批',
+						type: '提交审批',
 						msg: err.data ? '以下商品无法提交，' : err.response?.data?.msg || err?.msg,
 						warningMsg: '',
 						table: err.data
