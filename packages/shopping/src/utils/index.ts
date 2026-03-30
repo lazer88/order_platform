@@ -107,28 +107,24 @@ const deepCopy = (val: any) => JSON.parse(JSON.stringify(val))
 const getFileExtension = (filename: string) => {
 	if (typeof filename !== 'string' || !filename.trim()) return ''
 
-	// 兼容不同系统路径分隔符（\ 或 /）
+	// 1. 提取最后的文件名部分（兼容 Windows 和 Unix 路径）
 	const baseName = filename.split(/[\\/]/).pop() ?? ''
 
-	// 去除可能的查询参数或锚点（例如 URL 场景）
-	const cleanName = baseName.split(/[?#]/)[0]
+	// 2. 找到最后一个点的位置（兼容中英文点）
+	const lastDotIndex = Math.max(baseName.lastIndexOf('.'), baseName.lastIndexOf('。'))
 
-	// 兼容中文全角句号（。）
-	const lastDotIndex = Math.max(cleanName.lastIndexOf('.'), cleanName.lastIndexOf('。'))
+	// 3. 拦截没有后缀，或者点在开头（如 .gitignore, .env）的情况
+	if (lastDotIndex <= 0) return ''
 
-	// 没有句号，说明没有后缀
-	if (lastDotIndex === -1) return ''
+	// 4. 截取点后面的完整内容
+	// 对于 "测试带#名称文件.docx"，这里拿到的是 "docx"
+	// 对于 "file.png?v=1#top"，这里拿到的是 "png?v=1#top"
+	const extWithParams = baseName.slice(lastDotIndex + 1)
 
-	// 如果以点开头且只有一个点，如 `.env` 或 `.gitignore`
-	if (lastDotIndex === 0 && cleanName.indexOf('.', 1) === -1 && cleanName.indexOf('。', 1) === -1) {
-		return ''
-	}
+	// 5. 剔除可能的 URL 参数和锚点，只保留纯扩展名
+	const cleanExt = extWithParams.split(/[?#]/)[0]
 
-	// 获取扩展名部分
-	const ext = cleanName.slice(lastDotIndex + 1).trim()
-
-	// 处理末尾带点或没有扩展内容的情况，如 "file." 或 "file。"
-	return ext === '' ? '' : ext
+	return cleanExt.trim()
 }
 
 export {

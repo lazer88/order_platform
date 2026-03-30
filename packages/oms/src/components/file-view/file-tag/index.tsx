@@ -1,6 +1,6 @@
 import React, { useRef } from '@shared/deps/react'
 import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
-import { CloseOutlined, EyeOutlined } from '@ant-design/icons'
+import { CloseOutlined, DownloadOutlined, EyeOutlined } from '@ant-design/icons'
 import { Modal, Typography } from '@shared/deps/antd'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { getFileExtension } from '@/utils/common'
@@ -16,17 +16,18 @@ import cx from 'classnames'
 interface FCP extends OssFileColumn {
 	className: string
 	blob: File
+	download: boolean
 	onClose: (id: React.Key) => void
 }
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
+	const { fileName = '', fileUrl = '', ossUrl = fileUrl, size, blob, download = true } = props
 	const [modalApi, modalContext] = Modal.useModal()
 	const [open, { setTrue, setFalse }] = useBoolean(false)
 
 	const onDownload = useMemoizedFn(() => {
 		return new Promise<void>((resolve, reject) => {
-			const { fileName = '', fileUrl = '', ossUrl = fileUrl, size, blob } = props
 			if (blob) {
 				const a = document.createElement('a')
 				a.href = URL.createObjectURL(blob)
@@ -91,6 +92,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<Typography.Link style={{ lineHeight: 1, fontSize: 12 }} onClick={onView}>
 				<EyeOutlined />
 			</Typography.Link>
+			<Template open={download}>
+				<Typography.Link style={{ lineHeight: 1, fontSize: 12 }} onClick={onDownload}>
+					<DownloadOutlined />
+				</Typography.Link>
+			</Template>
 			<Template open={!!props.onClose}>
 				<Typography.Text
 					type="secondary"

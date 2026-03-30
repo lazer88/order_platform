@@ -146,7 +146,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 				<div className="ant-select-selector">
 					<span className="ant-select-selection-wrap">
 						<Template open={fileViewShow} fillers={placeholder}>
-							<FileView value={props.value} onClose={props.multiple ? onClose : void 0} />
+							<FileView
+								value={props.value}
+								download={false}
+								onClose={props.multiple ? onClose : void 0}
+							/>
 						</Template>
 					</span>
 				</div>
