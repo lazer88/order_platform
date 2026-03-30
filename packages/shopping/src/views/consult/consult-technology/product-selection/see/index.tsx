@@ -21,7 +21,7 @@ import { getTaskListPage } from "@/api/approval";
 import { IDetailValue } from "../interface";
 import FormRender, { FormInstance, Schema } from "@/components/form-render";
 // import { rateReadOnly, rateSchema, rateText } from "../../components/rate-modal/config";
-import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { rateReadOnly, rateSchema, rateText, textAreaOnly } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 import { message } from "antd/lib";
 import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
@@ -113,7 +113,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         readOnly={detailValue?.technologyItemDTOS?.[0]?.evaluationStatus === 2 || isSave}
                         ref={form}
                         schema={rateSchema(true)}
-                        widgets={{ rateReadOnly, rateText }}
+                        widgets={{ rateReadOnly, rateText, textAreaOnly }}
                     ></FormRender>
                 </div>
             }
