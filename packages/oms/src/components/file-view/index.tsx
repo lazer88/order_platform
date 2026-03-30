@@ -33,13 +33,15 @@ const Index: React.FC<Partial<FCP>> = props => {
 
 	return (
 		<div className={style.file_view_container}>
-			<FileTag className={style.file_first} {...first} onClose={props.onClose} />
+			<FileTag className={style.file_first} download={props.download} {...first} onClose={props.onClose} />
 			<Template open={fold.length > 0}>
 				<Popover
 					content={
 						<div className={style.file_view_fold}>
 							{fold.map((file, index) => {
-								return <FileTag {...file} onClose={props.onClose} key={index} />
+								return (
+									<FileTag download={props.download} {...file} onClose={props.onClose} key={index} />
+								)
 							})}
 						</div>
 					}
