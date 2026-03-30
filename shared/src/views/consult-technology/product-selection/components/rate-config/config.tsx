@@ -19,6 +19,10 @@ const rateText = (props: WidgetProps) => {
     </div>
 }
 
+const textAreaOnly = (props: WidgetProps) => {
+    return <div style={{ wordBreak: 'break-all' }}>{props?.value ? props?.value : '--'}</div>
+}
+
 const rateSchema = ( isDetail?: boolean ) => {
     const schema: Schema = {
         type: 'object',
@@ -65,6 +69,7 @@ const rateSchema = ( isDetail?: boolean ) => {
                 hidden: '{{formData?.meetProjectRequirement !== 1}}',
                 max: 300,
                 widget: 'textArea',
+                readOnlyWidget: 'textAreaOnly',
                 rules: [{ required: true, message: '请输入不满足原因' }],
             },
         }
@@ -72,4 +77,4 @@ const rateSchema = ( isDetail?: boolean ) => {
     return schema
 }
 
-export { rateReadOnly, rateText, rateSchema }
+export { rateReadOnly, rateText, rateSchema, textAreaOnly }
