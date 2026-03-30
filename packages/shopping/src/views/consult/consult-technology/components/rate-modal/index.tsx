@@ -41,6 +41,12 @@ const RateModal: React.FC<RateModalProps> = props => {
         }
     }, [consultList])
 
+    useEffect(() => {
+        if(visible === true){
+            setIsEnter(false)
+        }
+    }, [visible])
+
     const defaultFooter = [
         <Button key="back" type="primary" ghost onClick={() => onCancel && onCancel()}>
             取消
