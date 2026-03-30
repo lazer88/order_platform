@@ -1,4 +1,4 @@
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Form, Select } from '@shared/deps/antd'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
 interface Columns {
 	id: number
@@ -49,13 +49,25 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void) => {
 		},
 		{
 			width: 120,
-			dataIndex: 'model',
+			dataIndex: 'commodityModel',
 			title: '型号'
 		},
 		{
 			width: 120,
 			dataIndex: 'displayName',
-			title: '商品规格'
+			title: '商品规格',
+			render: (value, record, index) => {
+				return (
+					<Form.Item name={[index, 'displayName']}>
+						<Select
+							options={[
+								{ label: '规格1', value: 1 },
+								{ label: '规格2', value: 2 }
+							]}
+						></Select>
+					</Form.Item>
+				)
+			}
 		},
 		{
 			width: 120,

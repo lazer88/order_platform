@@ -2,7 +2,7 @@ import TableRender, { TableRefProps, TableRest } from '@/components/table-render
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Columns, tabColumns } from './config'
 import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
-import { Button, PaginationProps, Table, Tabs } from '@shared/deps/antd'
+import { Button, Form, PaginationProps, Table, Tabs } from '@shared/deps/antd'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { deepCopy, getBtnJurisdiction } from '@/utils'
 import styles from './index.module.scss'
@@ -43,8 +43,10 @@ type TCusOpen = {
 export default function index({ params }: { params: object }) {
 	console.log(params)
 	const formRef = useRef<FormInstance>(null)
+	const [form] = Form.useForm()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState([])
+	const [customizeList, setCustomizeList] = useState<{ commodityId: number }[]>([])
 	const [loading, setLoading] = useState(false)
 	const [cusOpen, setCusOpen] = useSetState<TCusOpen>({
 		open: false,
@@ -67,6 +69,8 @@ export default function index({ params }: { params: object }) {
 
 	useUpdateEffect(() => {
 		if (params) {
+			setSelectedRowKeys([])
+			setSelectedRows([])
 			setPageOption({ search: { ...params, orderType: pageOption.search.orderType }, loading: true })
 		}
 	}, [params])
@@ -89,12 +93,108 @@ export default function index({ params }: { params: object }) {
 			})
 			console.log(res)
 		} catch (error) {
+			let list: any =
+				pageOption.page == 1
+					? [
+							{
+								id: 1,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 1656,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 2,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 2157,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 3,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 5213,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 4,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 1653,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 5,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 1655,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 6,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 166,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 7,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 156,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 8,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 165,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 9,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 56,
+								commodityModel: 'dsfsdf'
+							},
+							{
+								id: 10,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 5,
+								commodityModel: 'dsfsdf'
+							}
+					  ]
+					: [
+							{
+								id: 11,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 16,
+								commodityModel: 'dsfsdf2'
+							},
+							{
+								id: 12,
+								saleOrderCode: 666,
+								commodityCode: '999',
+								commodityId: 167,
+								commodityModel: 'dsfsdf3'
+							}
+					  ]
 			setPageOption({
 				loading: false,
-				tableData: [
-					{ id: 1, saleOrderCode: 666, commodityCode: '999', commodityId: 1656, commodityModel: 'dsfsdf' }
-				]
+				total: 12,
+				tableData: list?.map((v: { commodityId: number; customize: { commodityId: number } }) => {
+					let obj = customizeList?.find(val => val.commodityId == v.commodityId)
+					if (obj) {
+						v.customize = obj
+					}
+					return v
+				})
 			})
+			console.log('customizeList', customizeList)
 		}
 	})
 	const items = useMemo(() => {
@@ -113,6 +213,24 @@ export default function index({ params }: { params: object }) {
 	}, [])
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (current, size) => {
+		// 分页切换时，保存当前的定制要求
+		let list = pageOption.tableData
+			.filter(v => {
+				return v.customize
+			})
+			?.map(v => ({ ...v.customize, commodityId: v.commodityId }))
+		let copyList = deepCopy(customizeList)
+		list.map(item => {
+			let key = copyList.findIndex((v: { commodityId: number | undefined }) => v.commodityId == item.commodityId)
+			if (key > -1) {
+				copyList[key] = item
+			} else {
+				copyList.push(item)
+			}
+		})
+		console.log('customizeList', customizeList, copyList)
+		setCustomizeList(copyList)
+
 		setPageOption({
 			loading: true,
 			size,
@@ -132,8 +250,10 @@ export default function index({ params }: { params: object }) {
 		})
 	})
 	const submit = useMemoizedFn(async () => {
-		console.log(selectedRows)
+		let data = await form.validateFields()
 		// 判断勾选的商品是否有标准和非标的混合，
+		console.log(data, selectedRows)
+
 		let pa = {
 			orderSource: 2,
 			orderType: 1
@@ -165,32 +285,34 @@ export default function index({ params }: { params: object }) {
 						}}
 						items={items}
 					/>
-					<Table
-						className="product-table"
-						columns={tabColumns(pageOption.search.orderType ?? '', customizeFn)}
-						dataSource={pageOption.tableData}
-						// tableId={pageOption.search.orderType}
-						rowSelection={{
-							selectedRowKeys,
-							onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-								setSelectedRowKeys(selectedRowKeys)
-								setSelectedRows(selectedRows)
-							}
-						}}
-						scroll={{ x: 1600 }}
-						loading={pageOption.loading}
-						pagination={{
-							showQuickJumper: true,
-							showSizeChanger: true,
-							pageSize: pageOption.size,
-							current: pageOption.page,
-							total: pageOption.total,
-							showTotal: () => `共 ${pageOption.total} 条记录`,
-							pageSizeOptions: [10, 20, 30, 50, 100],
-							onChange: onPaginationChange
-						}}
-						rowKey={record => record.id!}
-					/>
+					<Form form={form}>
+						<Table
+							className="product-table"
+							columns={tabColumns(pageOption.search.orderType ?? '', customizeFn)}
+							dataSource={pageOption.tableData}
+							// tableId={pageOption.search.orderType}
+							rowSelection={{
+								selectedRowKeys,
+								onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
+									setSelectedRowKeys(selectedRowKeys)
+									setSelectedRows(selectedRows)
+								}
+							}}
+							scroll={{ x: 1600 }}
+							loading={pageOption.loading}
+							pagination={{
+								showQuickJumper: true,
+								showSizeChanger: true,
+								pageSize: pageOption.size,
+								current: pageOption.page,
+								total: pageOption.total,
+								showTotal: () => `共 ${pageOption.total} 条记录`,
+								pageSizeOptions: [10, 20, 30, 50, 100],
+								onChange: onPaginationChange
+							}}
+							rowKey={record => record.id!}
+						/>
+					</Form>
 				</div>
 			</ScrollBar>
 			<div
