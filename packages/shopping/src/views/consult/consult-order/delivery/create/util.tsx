@@ -9,7 +9,7 @@ import { CONSULT_ORDER_TEMPLATE_TYPE, CONSULT_SOURCE_TYPE } from '../order-deliv
 import { DELIVERY_CREATE_FORM_LIST_NAME } from './config'
 import { IFormConfigItem, IOrderHistoryConsultListItem } from '../order-delivery/interface'
 import { Col, Form, Input, InputNumber, Row, Select, Switch } from '@shared/deps/antd'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { get, isFunction, pick } from '@shared/deps/lodash'
 import React from '@shared/deps/react'
 import ProductSelect from './components/product-select'
@@ -223,7 +223,7 @@ export const handleReceiveDeliveryConsultData = async (
 			sourceId // 用于是否禁用新增，复制，类目选择
 		}
 		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
-            params.urgentLevel = params.urgentLevel || undefined // 紧急程度为0的时候不显示
+			params.urgentLevel = params.urgentLevel || undefined // 紧急程度为0的时候不显示
 			params.isRepeatConsult = !!item.isRepeatConsult
 			if (item.isRepeatConsult && params.itemHistoryConsultList) {
 				params.itemHistoryConsultList = params.itemHistoryConsultList.map((v: any) => {
