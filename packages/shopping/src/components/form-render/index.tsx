@@ -12,7 +12,7 @@ import password from './components/password'
 import dateRangePlus from './components/date-range-plus'
 import sensitive from './components/sensitive'
 import fileView from '@oms/components/file-view'
-import fileSelect from '@oms/components/form-render/components/file-select'
+import fileSelect from '@oms/components/form-render/widgets/file-select'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
 import EnhancedTableList from './components/enhancedTableList'
@@ -22,8 +22,8 @@ const defaultWidgets = {
 	inlineUpload,
 	uploadBlock,
 	uploadFile,
-    monthRange,
-    enhancedTableList:EnhancedTableList,
+	monthRange,
+	enhancedTableList: EnhancedTableList,
 	cascader,
 	titleBar,
 	table,
