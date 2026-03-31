@@ -1,4 +1,4 @@
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downLoadFileFromID, downloadFileFromStream, showStringByLength, toPrice } from '@/utils/common'
 import { Descriptions } from '@shared/deps/antd'
@@ -150,11 +150,11 @@ const DetailConf = ({ detailState, dict }: { detailState: any; dict: any }) => {
 									<Descriptions.Item
 										key={eIndex}
 										styles={{
-                                            label: {
-                                                color: '#9D9D9D',
-                                                justifyContent: 'right',
-                                                width: 170
-                                            }
+											label: {
+												color: '#9D9D9D',
+												justifyContent: 'right',
+												width: 170
+											}
 										}}
 										span={e.span ? e.span : 1}
 										label={e.label}

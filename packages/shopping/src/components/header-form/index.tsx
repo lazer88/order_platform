@@ -19,7 +19,7 @@ type CompProps = {
 const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	const formRef = useRef<any>(null)
 
-	const { showReset = true, hasDivider = true, colon = true, disabled, widgets } = props
+	const { showReset = true, hasDivider = true, colon = false, disabled, widgets } = props
 	const schema = useMemo(
 		() => ({
 			type: 'object',
@@ -62,7 +62,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	}
 	const searchBtnPage = (props: CompProps) => {
 		return (
-			<div className='a' style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+			<div className="a" style={{ width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
 				{showReset && (
 					<Button type="primary" ghost onClick={() => onReset()}>
 						重置
@@ -84,7 +84,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 				ref={formRef}
 				disabled={disabled}
 				schema={schema as Schema}
-				widgets={{ ...widgets, searchBtnPage, }}
+				widgets={{ ...widgets, searchBtnPage }}
 			/>
 			{hasDivider && <Divider style={{ marginTop: 8, marginBottom: 16 }} />}
 		</>

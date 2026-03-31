@@ -1,5 +1,5 @@
 import React from '@shared/deps/react'
-import { WidgetProps } from '../../'
+import { WidgetProps } from '../..'
 
 interface FCP extends WidgetProps {
 	value: Partial<FileItem> | Partial<FileItem>[] | string | undefined
