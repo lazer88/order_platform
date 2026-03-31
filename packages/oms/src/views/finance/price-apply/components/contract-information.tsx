@@ -3,8 +3,14 @@ import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
-import InlineUpload from '@/components/form-render/components/inline-upload'
-import { financeFileDownLoad, getApprovalContractRecords, getApprovalContractRecordsContract, getContractRecords, getContractRecordsContract } from '@/api/finance/price-apply'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
+import {
+	financeFileDownLoad,
+	getApprovalContractRecords,
+	getApprovalContractRecordsContract,
+	getContractRecords,
+	getContractRecordsContract
+} from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
 import { getFileCustomName, ShowLineUpload } from './const'
@@ -32,7 +38,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	const { state } = useLocation()
 	const [contractInfoTable, setContractInfoTable] = useState<infoType[]>([])
 	const [fileDownStatus, setFileDownStatus] = useState(true)
-	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string; name: string }) => {
 		if (fileDownStatus) {
 			setFileDownStatus(false)
 			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
@@ -120,12 +126,12 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 		},
 		{
 			title: '更新人',
-			dataIndex: 'recordByName',
+			dataIndex: 'recordByName'
 		},
 		{
 			title: '更新时间',
 			dataIndex: 'recordTime',
-			render: (text: number) => text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : ''
+			render: (text: number) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '')
 		},
 		{
 			title: '更新操作',
@@ -142,27 +148,30 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 			dataIndex: 'info',
 			render: (text: string, record: any) => {
 				const fn = () => {
-					if (record?.contractOption == 1) { // 关联合同
-						return <div>
-							<span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同名称:</span>
-							<span>{showStringByLength(record?.contractName, 12)}</span>
-						</div>
-					} else {
-						return <div style={{ width: '100%' }}>
-							<span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>{record?.contractOption == 2 ? '合同文件' : '无合同说明'}：</span>
-							<div style={{ display: 'inline-block', minWidth: '280px' }}>
-								<ShowLineUpload
-									value={record.fileVO}
-									width={280}
-								></ShowLineUpload>
+					if (record?.contractOption == 1) {
+						// 关联合同
+						return (
+							<div>
+								<span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>合同名称:</span>
+								<span>{showStringByLength(record?.contractName, 12)}</span>
 							</div>
-						</div>
-
+						)
+					} else {
+						return (
+							<div style={{ width: '100%' }}>
+								<span style={{ color: '#9D9D9D', fontWeight: 'bold' }}>
+									{record?.contractOption == 2 ? '合同文件' : '无合同说明'}：
+								</span>
+								<div style={{ display: 'inline-block', minWidth: '280px' }}>
+									<ShowLineUpload value={record.fileVO} width={280}></ShowLineUpload>
+								</div>
+							</div>
+						)
 					}
 				}
 				return fn()
 			}
-		},
+		}
 	]
 	const getInlineUpload = useMemoizedFn((val: any) => {
 		return (
@@ -194,12 +203,16 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 		const HisPriceId = state?.businessKey ?? state?.id ?? 0
 		const isApprove = state?.type === 'approve'
 		const isContractTab = state?.tabKey === 'contract'
-		
-		const apiCall = isApprove 
-			? (isContractTab ? getApprovalContractRecords : getApprovalContractRecordsContract)
-			: (isContractTab ? getContractRecordsContract : getContractRecords)
-		
-		apiCall(HisPriceId).then((res) => {
+
+		const apiCall = isApprove
+			? isContractTab
+				? getApprovalContractRecords
+				: getApprovalContractRecordsContract
+			: isContractTab
+			? getContractRecordsContract
+			: getContractRecords
+
+		apiCall(HisPriceId).then(res => {
 			setContractInfoTable(res.data)
 		})
 	})
@@ -241,7 +254,9 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 					{detailConf.map((i, index: number) => {
 						const detailTitle = (
 							<div key={index}>
-								<TitleBar label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>} />
+								<TitleBar
+									label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>{i.title}</span>}
+								/>
 								<Descriptions column={3} colon>
 									{i.list.map(
 										(
@@ -280,22 +295,27 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 						)
 						return detailTitle
 					})}
-					<TitleBar style={{ marginTop: '64px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>履约条款</span>} />
+					<TitleBar
+						style={{ marginTop: '64px' }}
+						label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>履约条款</span>}
+					/>
 					<Table columns={tabColumns} dataSource={contractTable} rowKey="id" pagination={false}></Table>
 				</>
 			)}
-			{
-				['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) ?
-					<>
-						<TitleBar style={{ marginTop: '64px' }} label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同信息记录</span>} />
-						<Table
-							columns={tabInfoColumns}
-							dataSource={contractInfoTable}
-							rowKey="id"
-							pagination={false}
-						></Table>
-					</> : null
-			}
+			{['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) ? (
+				<>
+					<TitleBar
+						style={{ marginTop: '64px' }}
+						label={<span style={{ fontWeight: 'bold', fontSize: '14px' }}>合同信息记录</span>}
+					/>
+					<Table
+						columns={tabInfoColumns}
+						dataSource={contractInfoTable}
+						rowKey="id"
+						pagination={false}
+					></Table>
+				</>
+			) : null}
 		</>
 	)
 }

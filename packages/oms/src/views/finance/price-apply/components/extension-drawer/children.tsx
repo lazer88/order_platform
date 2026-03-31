@@ -21,7 +21,7 @@ import dayjs from '@shared/deps/dayjs'
 import { getUserTaskState } from '@/api/approval'
 import _, { isNumber } from '@shared/deps/lodash'
 import { crossSystem, downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils/common'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { REG_EXP } from '@/const'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
@@ -53,13 +53,12 @@ const drawerFormRender = (props: props) => {
 		state: {}
 	})
 	const [fileDownStatus, setFileDownStatus] = useState(true)
-	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string; name: string }) => {
 		if (fileDownStatus) {
 			setFileDownStatus(false)
-			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-				.finally(() => {
-					setFileDownStatus(true)
-				})
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
+				setFileDownStatus(true)
+			})
 		} else {
 			message.warning('文件下载中，请稍后')
 		}
@@ -344,7 +343,13 @@ const drawerFormRender = (props: props) => {
 				readOnlyWidget: 'SiteInput',
 				props: {
 					render: () => {
-						const { supplementaryContractOption, contractFileVO, contractId, contractName, contractOption } = extensionState ?? {}
+						const {
+							supplementaryContractOption,
+							contractFileVO,
+							contractId,
+							contractName,
+							contractOption
+						} = extensionState ?? {}
 						const { id, name } = contractFileVO ?? {}
 
 						// 创建InlineUpload组件的公共配置
@@ -361,14 +366,14 @@ const drawerFormRender = (props: props) => {
 											value={
 												id
 													? [
-														{
-															name: name ?? '',
-															customName: getFileCustomName(name ?? ''),
-															size: 0,
-															id: id,
-															src: ''
-														}
-													]
+															{
+																name: name ?? '',
+																customName: getFileCustomName(name ?? ''),
+																size: 0,
+																id: id,
+																src: ''
+															}
+													  ]
 													: undefined
 											}
 											downloadFileFromID={(id: number) => {
@@ -393,16 +398,15 @@ const drawerFormRender = (props: props) => {
 								<Typography.Link
 									onClick={async () => {
 										try {
-											const systemToken = await getSystemToken(2);
+											const systemToken = await getSystemToken(2)
 											crossSystem('crm', systemToken.data, {
 												path: '/contract/sign/contract-detail',
 												options: { state: { id: contractId ?? 0 } }
 											})
 										} catch (error) {
-											message.error('跳转失败，请稍后重试');
+											message.error('跳转失败，请稍后重试')
 										}
-									}
-									}
+									}}
 								>
 									<span> {showStringByLength(contractName ?? '', 12)}</span>
 								</Typography.Link>
@@ -451,7 +455,11 @@ const drawerFormRender = (props: props) => {
 			lookExtendType: {
 				title: '延期类别',
 				type: 'string',
-				hidden: todoTask?.editableFieldTags?.includes('extensionClassification') ? true : todoTask?.visibleFieldTags?.includes('extensionClassification') ? false : true,
+				hidden: todoTask?.editableFieldTags?.includes('extensionClassification')
+					? true
+					: todoTask?.visibleFieldTags?.includes('extensionClassification')
+					? false
+					: true,
 				widget: 'SiteInput',
 				readOnlyWidget: 'SiteInput',
 				props: {
@@ -459,8 +467,8 @@ const drawerFormRender = (props: props) => {
 						<>
 							{extensionState?.extensionClassification
 								? dict?.finance_price_application_extension_classification?.[
-								extensionState?.extensionClassification
-								]
+										extensionState?.extensionClassification
+								  ]
 								: '--'}
 						</>
 					)
@@ -495,8 +503,8 @@ const drawerFormRender = (props: props) => {
 				hidden: todoTask?.editableFieldTags?.includes('extensionRemark')
 					? true
 					: todoTask?.visibleFieldTags?.includes('extensionRemark')
-						? false
-						: true,
+					? false
+					: true,
 				cellSpan: 2,
 				widget: 'SiteInput',
 				readOnlyWidget: 'SiteInput',
@@ -633,8 +641,8 @@ const drawerFormRender = (props: props) => {
 				lookExtensionDays: isNumber(extensionState?.extensionDays) ? extensionState?.extensionDays : undefined,
 				lookExtensionMode: isNumber(extensionState?.extensionMode)
 					? dict?.finance_price_application_extension_application_extension_mode?.[
-					extensionState?.extensionMode
-					]
+							extensionState?.extensionMode
+					  ]
 					: undefined
 			})
 			if (drawerState?.processInstanceId) {

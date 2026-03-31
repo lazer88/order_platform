@@ -3,7 +3,7 @@ import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { dict, getImportSchema, IMPORT_TEMPLATE_FILE_NAME, PRICE_TYPE_ENUM, PRICE_TYPE_NAME } from '../config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance } from '@/components/form-render'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import UploadPrice from './upload-price'
 import { DownloadOutlined } from '@ant-design/icons'
 import { downloadFailRecord, getLineValue, getSuccessData, priceImport } from '@/api/finance/price-list'
@@ -245,13 +245,13 @@ const PriceListImport: FC<IProps> = ({
 							initialValues={{ productLineValue: productLineValue }}
 							widgets={{ UploadPrice }}
 							watch={{
-								'#': (val) => {
+								'#': val => {
 									if (val.file && val.productLineValue) {
 										setButDisabled(false)
 									} else {
 										setButDisabled(true)
 									}
-								},
+								}
 							}}
 							ref={formRef}
 						/>
