@@ -104,13 +104,15 @@ export const getTabColumns = ({
 						<Popconfirm title="请确认是否删除?" onConfirm={() => handleDel(index, productLine)}>
 							<Typography.Link type="danger">删除</Typography.Link>
 						</Popconfirm>
-						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-							!isFromConsult &&
-							record?.isCustomize &&
-							(record?.customizedItemList?.length != 1 || record?.customized?.isUserCustomization)) ||
+						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.isCustomize) ||
 							(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								record.commodityAttribute == 2 &&
-								isFromContract)) && (
+								isFromContract) ||
+							(!isFromContract &&
+								record.commodityAttribute == 1 &&
+								!record.displayName &&
+								!record.isCustomize &&
+								state?.orderType !== 1)) && (
 							<Typography.Link
 								style={{ color: themeConfigToken.colorPrimary }}
 								onClick={() => {
@@ -561,10 +563,11 @@ export const getTabColumns = ({
 						required: true,
 						width: 400,
 						render: (text: any, record: TProduct, index: number) => {
-							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+							console.log(isFromConsult, isFromContract)
+
+							return state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
-								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
+								record?.commodityAttribute == 1 ? (
 								'--'
 							) : (
 								<Form.Item
@@ -576,10 +579,11 @@ export const getTabColumns = ({
 													isFromContract &&
 													record?.commodityAttribute == 2) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													!record.commoditySpecifications &&
+													!record.displayName &&
 													!record.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
-													(isFromContract || isFromConsult)),
+													(isFromContract || isFromConsult)) ||
+												!(record.displayName && !record.isCustomize),
 											message: '请选择选型报告/参数表文件'
 										},
 										{
@@ -617,10 +621,9 @@ export const getTabColumns = ({
 						required: true,
 						width: 380,
 						render: (text: any, record: TProduct, index: number) => {
-							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+							return state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
-								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
+								record?.commodityAttribute == 1 ? (
 								'--'
 							) : (
 								<Form.Item
