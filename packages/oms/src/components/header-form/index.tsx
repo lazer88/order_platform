@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
-import { Form, Button, Divider } from '@shared/deps/antd'
-import FormRender, { FormInstance, Schema } from '@/components/form-render'
+import { Button, Divider } from '@shared/deps/antd'
+import FormRender, { Schema } from '@/components/form-render'
 import Range from '@/views/commodity/produce/components/range'
-import modules from './index.module.scss'
 import { WatchProperties } from '@shared/deps/form-render'
+import Template from '@/components/template'
 
 type CompProps = {
 	schema: object
@@ -21,20 +21,30 @@ type CompProps = {
 const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 	const formRef = useRef<any>(null)
 
-	const { showReset = true, hasDivider = true, widgets } = props
+	const {
+		schema: _schema,
+		fields,
+		showReset = true,
+		hasDivider = true,
+		colon = false,
+		reset,
+		watch,
+		widgets,
+		initialValues
+	} = props
 	const schema = useMemo(
 		() => ({
 			type: 'object',
 			column: 4,
 			labelWidth: 100,
 			displayType: 'row',
-			colon: props.colon,
+			colon,
 			properties: {
-				...props.schema,
+				..._schema,
 				search: {
 					cellSpan:
 						4 -
-						(Object.values(props.schema)
+						(Object.values(_schema)
 							.filter(o => !o.hidden)
 							.map(o => (o.cellSpan ? o.cellSpan : 1))
 							.reduce((total, cur) => total + cur) %
@@ -44,10 +54,10 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 				}
 			}
 		}),
-		[props.schema]
+		[_schema]
 	)
 	const setInitValues = () => {
-		props.fields?.map(v => {
+		fields?.map(v => {
 			formRef?.current?.setValues(v)
 		})
 	}
@@ -58,7 +68,7 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 		formRef.current.resetFields()
 		setInitValues()
 		formRef.current.validateFields().then((res: any) => {
-			props.reset && props.reset(res)
+			reset?.(res)
 		})
 	}
 
@@ -84,17 +94,19 @@ const CompForm: React.FC<CompProps> = React.forwardRef((props, ref) => {
 
 	useImperativeHandle(ref, () => formRef)
 	return (
-		<>
+		<React.Fragment>
 			<FormRender
 				ref={formRef}
 				schema={schema as Schema}
 				widgets={{ ...widgets, searchBtnPage, Range }}
-				watch={props.watch}
-				colon={props.colon}
-				initialValues={props.initialValues}
+				watch={watch}
+				colon={colon}
+				initialValues={initialValues}
 			/>
-			{hasDivider && <Divider style={{ marginTop: 0, marginBottom: 16 }} />}
-		</>
+			<Template open={hasDivider}>
+				<Divider style={{ marginTop: 0, marginBottom: 16 }} />
+			</Template>
+		</React.Fragment>
 	)
 })
 export default CompForm

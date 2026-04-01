@@ -9,7 +9,7 @@ export interface CateNode {
 	id: number
 	name: string
 	level: number
-	parentId: number 
+	parentId: number
 	disable: boolean
 	children: CateNode[] | []
 }
@@ -173,7 +173,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 				allowClear: true,
 				mode: 'multiple',
 				maxTagCount: 1,
-				
+
 				options: [
 					{ label: '是', value: '是' },
 					{ label: '否', value: '否' },
@@ -202,7 +202,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 				allowClear: true,
 				mode: 'multiple',
 				maxTagCount: 1,
-				
+
 				optionFilterProp: 'label',
 				options: dict.order_delivery_status?.map((i: { label: string }) => ({ ...i, value: i.label }))
 			}
@@ -272,7 +272,7 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 				allowClear: true,
 				mode: 'multiple',
 				maxTagCount: 1,
-				
+
 				optionFilterProp: 'label',
 				options: [
 					{ label: '项目价申请单', value: '项目价申请单' },
@@ -401,6 +401,12 @@ export const getColumns = (dict: Record<string, any>) => {
 		},
 		{
 			width: 140,
+			title: '是否需退补',
+			dataIndex: 'isNeedRefundedSupplement',
+			render: text => text || '--'
+		},
+		{
+			width: 140,
 			title: '批复单价(元)',
 			dataIndex: 'approvedUnitPrice',
 			align: 'right',
@@ -442,7 +448,14 @@ export const getColumns = (dict: Record<string, any>) => {
 		{
 			width: 140,
 			title: '销售单号',
-			dataIndex: 'erpOrderCodeList'
+			dataIndex: 'erpOrderCodeList',
+			render: (text: string) => text || '--'
+		},
+		{
+			width: 140,
+			title: '销售订单',
+			dataIndex: 'erpSaleOrderCodeList',
+			render: (text: string) => text || '--'
 		},
 		{
 			width: 160,
@@ -450,9 +463,33 @@ export const getColumns = (dict: Record<string, any>) => {
 			dataIndex: 'orderInfoCode'
 		},
 		{
+			width: 180,
+			title: '订单创建时间',
+			dataIndex: 'orderInfoCreatedTime',
+			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+		},
+		{
 			width: 160,
 			title: '发货单号',
 			dataIndex: 'orderDeliveryInfoCode'
+		},
+		{
+			width: 180,
+			title: '发货单创建时间',
+			dataIndex: 'orderDeliveryInfoCreatedTime',
+			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+		},
+		{
+			width: 180,
+			title: '支付时间',
+			dataIndex: 'paymentTime',
+			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
+		},
+		{
+			width: 180,
+			title: '实际发货时间',
+			dataIndex: 'actualDeliveryTime',
+			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
 			width: 140,

@@ -24,7 +24,7 @@ import { IOtherDrawer } from '../../product-selection/interface'
 import { IOpptyData, IOtherBaseData, IReplyList, ITodoTasks } from '../interface'
 import FormRender, { FormInstance } from '@/components/form-render'
 // import { rateReadOnly, rateSchema, rateText } from '../../components/rate-modal/config'
-import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { rateReadOnly, rateSchema, rateText, textAreaOnly } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 
 // const dict = await getDictDetails(
@@ -37,9 +37,10 @@ type IProps = {
     otherDrawer: IOtherDrawer
     setOtherDrawer: SetState<IOtherDrawer>
     dict: any
+    onReset?: () => void 
 }
 export default function index(props: IProps) {
-    const { otherDrawer, setOtherDrawer, dict } = props
+    const { otherDrawer, setOtherDrawer, dict, onReset } = props
     const [isOpp, setIsOpp] = useBoolean(true)
     const { user } = useSelector((store: StoreState) => store.counter)
     const [baseData, setBaseData] = useState<IOtherBaseData>()
@@ -172,6 +173,7 @@ export default function index(props: IProps) {
                                         singleEvaluation(params).then(({ data }) => {
                                             setIsSave(true)
                                             message.success('保存成功')
+                                            onReset?.()
                                         })
                                         
                                     }}>
@@ -183,7 +185,7 @@ export default function index(props: IProps) {
                         readOnly={baseData?.evaluationStatus === 2 || isSave}
                         ref={form}
                         schema={rateSchema(true)}
-                        widgets={{ rateReadOnly, rateText }}
+                        widgets={{ rateReadOnly, rateText, textAreaOnly }}
                     ></FormRender>
                 </div>
             }

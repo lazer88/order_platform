@@ -16,7 +16,7 @@ import { getFileCustomName, ModalTypeEnum, EX_MODE } from '../const'
 import dayjs from '@shared/deps/dayjs'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import _ from '@shared/deps/lodash'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { viewApplyExtension, extensionCreate, extensionUpdate } from '@/api/finance/apply-extension'
@@ -596,7 +596,8 @@ const ExtensionDrawer = (props: { drawerState: drawerStateType; setDrawerState: 
 				if (
 					(data.contractOption === 3 || data.contractOption === null) &&
 					(canApplyExtension || editContract) &&
-					data.projectId && drawerState?.sceneType !== 2
+					data.projectId &&
+					drawerState?.sceneType !== 2
 				) {
 					getContractInfoByProjectId(data.projectId).then(res => {
 						setConfig({

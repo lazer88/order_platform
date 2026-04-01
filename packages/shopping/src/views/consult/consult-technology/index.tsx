@@ -20,6 +20,7 @@ import { setUser, User } from '@/store/features/counter'
 import RateModal, { RateModalProps } from './components/rate-modal'
 import { message } from 'antd/lib'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
+import { getBtnJurisdiction } from '@/utils'
 
 type SingleValueType = (string | number)[]
 
@@ -125,8 +126,7 @@ const Index: React.FC = () => {
 
 	const isHasSelect = useMemo(() => {
 		const isHasSelect =
-			selectData?.selectedRows && selectData?.selectedRows?.length > 0
-		// selectData?.selectedRows?.findIndex(v => v?.status === 124 && v?.statusActionList?.includes('接单')) > -1
+			selectData?.selectedRows && selectData?.selectedRows?.length > 0 && selectData?.selectedRows?.findIndex(v => v?.statusActionList?.includes('服务评价')) > -1
 		return isHasSelect
 	}, [selectData?.selectedRows, selectData?.selectedRows])
 
@@ -182,7 +182,7 @@ const Index: React.FC = () => {
 			children: (
 				<>
 					{
-						showEvaluationDom && isHasSelect ?
+						showEvaluationDom && isHasSelect && getBtnJurisdiction('/consult/consult-technology/evaluation') ?
 							<Button
 								type='primary'
 								onClick={() => {
@@ -190,7 +190,7 @@ const Index: React.FC = () => {
 										visible: true,
 										title: '批量服务评价',
 										type: 'multiple',
-										consultList: selectData?.selectedRows,
+										consultList: selectData?.selectedRows?.filter(item => item?.statusActionList?.includes('服务评价')),
 										width: 750,
 										onConfirm: (value) => {
 											batchEvaluation(value).then(({ data }) => {
@@ -319,9 +319,10 @@ const Index: React.FC = () => {
 					projectOpen={projectOpen}
 					setProjectOpen={setProjectOpen}
 					dict={dict}
+					onReset={onReset}
 				></ProdectSelectDraw>
 			)}
-			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} />}
+			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} onReset={onReset}/>}
 			{approvalView?.open && <>
 				{
 					approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>

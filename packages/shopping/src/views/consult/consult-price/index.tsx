@@ -348,8 +348,26 @@ export default () => {
 				message.success('提交价格咨询单成功')
 				setStateModal({ visible: false , loading: false})
 				tableRef?.current?.tableInit?.()
-			} else {
-				handleError(res)
+            } else {
+				handleError(res,[{
+                title: '序号',
+                render: (v: string, record: any, index: number) => index + 1
+            },
+            {
+                title: '询价单号',
+                dataIndex: 'code',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '物料名称',
+                dataIndex: 'materialName',
+                render: (v: string) => v || '--'
+            },
+            {
+                title: '失败原因',
+                dataIndex: 'failReason',
+                render: (v: string) => v || '--'
+            }])
 			}
 		} catch (error) {
 			handleError(error, [{
@@ -442,7 +460,7 @@ export default () => {
 				single: true,
 				description: '以下商品无法咨询价格，',
 				warnMsg: '操作失败，请检查',
-				failList: !columns? item.data.failCommodityList : [item.data?.failMaterial]
+				failList: !columns? item.data.failCommodityList: item.data?.failMaterialList 
 			})
 		}
 	})

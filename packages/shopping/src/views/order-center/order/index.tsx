@@ -205,12 +205,8 @@ export default function index() {
 			createdName: search?.createdName,
 			beginCreatedTime: search?.createdTime ? dayjs(search?.createdTime[0] + ' 00:00:00').valueOf() : null,
 			lastCreatedTime: search?.createdTime ? dayjs(search?.createdTime[1] + ' 23:59:59').valueOf() : null,
-			beginApprovalPassTime: search?.approvalPassTime
-				? dayjs(search?.approvalPassTime[0] + ' 00:00:00').valueOf()
-				: null,
-			lastApprovalPassTime: search?.approvalPassTime
-				? dayjs(search?.approvalPassTime[1] + ' 23:59:59').valueOf()
-				: null,
+			beginApprovalPassTime: search?.approvalPassTime?.[0],
+			lastApprovalPassTime: search?.approvalPassTime?.[1],
 			page: pageOption.current,
 			size: pageOption.pageSize
 		}

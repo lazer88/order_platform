@@ -1,4 +1,4 @@
-.form_render {
+.form {
 	overflow-x: clip;
 	:global {
 		.ant-row[style='margin-left: -8px; margin-right: -8px;'] {
@@ -19,10 +19,9 @@
 			margin-bottom: 16px;
 		}
 		.ant-form-item {
-			&:has(.ant-form-item-no-colon) {
+			&:has(.ant-form-item-control-input-content *[class], .ant-form-item-no-colon) {
 				.ant-form-item-label {
 					min-width: 90px;
-
 					label {
 						padding-right: calc($space-sm / 2);
 						&::after {

@@ -236,7 +236,7 @@ export default () => {
                     visible={importState.open}
                     template={{
                         api: OperationFactory.getApis(importState.type)?.getImportTemplate,
-                        name: `价格咨询单-${getExportName(importState.type)}审批-导入模板-${dayjs().format('YYYY-MM-DD')}`
+                        name: `价格咨询单-${getExportName(importState.type)}审批-导入模板`
                     }}
                     handleFile={OperationFactory.getApis(importState.type)?.getSuccessData}
                     downloadFailedFile={OperationFactory.getApis(importState.type).getFailRecord}

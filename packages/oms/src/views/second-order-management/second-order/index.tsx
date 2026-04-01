@@ -11,7 +11,7 @@ import {
 	updateProductionInfo
 } from '@/api/order-management/order/list'
 import dayjs from '@shared/deps/dayjs'
-import lodash from '@shared/deps/lodash'
+import lodash, { isNumber } from '@shared/deps/lodash'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
@@ -97,8 +97,12 @@ export default function index() {
 				newParams['createdTime'] = initCreatedTime
 			}
 			if (newParams.createdTime) {
-				newParams.beginCreatedTime = newParams?.createdTime[0]
-				newParams.lastCreatedTime = newParams?.createdTime[1]
+				newParams.beginCreatedTime = isNumber(newParams?.createdTime[0])
+					? newParams?.createdTime[0]
+					: dayjs(newParams?.createdTime[0] + ' 00:00:00').valueOf()
+				newParams.lastCreatedTime = isNumber(newParams?.createdTime[1])
+					? newParams?.createdTime[1]
+					: dayjs(newParams?.createdTime[1] + ' 23:59:59').valueOf()
 				delete newParams.createdTime
 			}
 			if (newParams.approvalPassTime) {

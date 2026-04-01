@@ -1,53 +1,28 @@
-import React, { useImperativeHandle } from '@shared/deps/react'
-import formRender, { FormInstance, useForm, WidgetProps, WatchProperties } from '@shared/deps/form-render'
+import React, { useImperativeHandle, useMemo } from '@shared/deps/react'
 import type { RuleItem, FRProps, NFRP, Schema, SchemaBase } from './interface'
-import inlineUpload from './components/inline-upload'
-import uploadBlock from './components/upload-block'
-import uploadFile from './components/upload-file'
-import monthRange from './components/month-range'
-import cascader from './components/cascader'
-import titleBar from './components/title-bar'
-import table from './components/table'
-import password from './components/password'
-import dateRangePlus from './components/date-range-plus'
-import sensitive from './components/sensitive'
-import fileView from '@oms/components/file-view'
-import fileSelect from '@oms/components/form-render/components/file-select'
-import style from './style.module.scss'
 import { cx } from '@shared/deps'
-import EnhancedTableList from './components/enhancedTableList'
+import formRender, { FormInstance, useForm, WidgetProps, WatchProperties } from '@shared/deps/form-render'
+import defaultWidgets from './widgets'
+import style from './style.module.scss'
+
 const FormRender = formRender as React.FC<FRProps>
 
-const defaultWidgets = {
-	inlineUpload,
-	uploadBlock,
-	uploadFile,
-    monthRange,
-    enhancedTableList:EnhancedTableList,
-	cascader,
-	titleBar,
-	table,
-	password,
-	dateRangePlus,
-	sensitive,
-	title: titleBar,
-	fileView,
-	fileSelect
-}
-
-const Index = React.forwardRef<FormInstance, NFRP>(({ className, widgets, ...props }, ref) => {
+const Index = React.forwardRef<FormInstance, NFRP>((props, ref) => {
+	const { className, widgets: _widgets, colon = false, readOnly, ...restProps } = props
 	const form = useForm()
 
+	const widgets = useMemo(() => ({ ...defaultWidgets, ..._widgets }), [_widgets])
+
 	useImperativeHandle(ref, () => form)
+
 	return (
 		<FormRender
-			className={cx(style.form_render, className, { 'form-read-only': props.readOnly })}
+			className={cx(style.form, className, { 'form-read-only': readOnly })}
 			form={form}
-			widgets={{
-				...defaultWidgets,
-				...widgets
-			}}
-			{...props}
+			colon={colon}
+			widgets={widgets}
+			readOnly={readOnly}
+			{...restProps}
 		/>
 	)
 })

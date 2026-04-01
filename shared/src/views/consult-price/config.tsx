@@ -325,7 +325,16 @@ export const uncodedMaterialColumn = [
         ]
     }
 
-    export const ProjectInfo = [
+export const ProjectInfo = [
+        {
+            label: '是否改造项目',
+            key: 'isRenovationProject',
+            span: 3,
+            render: (_: number, { }, val: any) => {
+                const item = val && { 1: '是',0: '否' }[_]
+                return item || '--'
+            }
+        },
         {
             label: '客户名称',
             key: 'customerName'
@@ -399,6 +408,7 @@ export const uncodedMaterialColumn = [
         {
             label: '项目地址',
             key: 'opptyProjectAddressVOS',
+            span: 2,
             render: (val: any) => {
                 const value = val[0]
                 return !!value
@@ -407,11 +417,12 @@ export const uncodedMaterialColumn = [
             }
         },
         {
-            label: '建筑面积',
+            label: '建筑面积(㎡)',
             key: 'floorArea'
         },
         {
-            label: '空调面积',
+            label: '空调面积(㎡)',
+            span: 2,
             key: 'airConditioningArea'
         },
         {
@@ -424,7 +435,7 @@ export const uncodedMaterialColumn = [
             key: 'crossRegionType',
             render: (val: number, dict: any) => {
                 const item = val && { 1: '跨市不跨司', 2: '跨司跨市' }[val]
-                return item || '/'
+                return item || '--'
             }
         },
         {
@@ -436,9 +447,9 @@ export const uncodedMaterialColumn = [
                             (i: { label: string; value: number }) => i.value == val
                       )?.label
                     : dict?.oppty_cross_regional_approval_result?.[val]
-                return val ? item : '/'
+                return val ? item : '--'
             }
-        }
+        },
     ]
     export const approveConsultColumn = (params: any) => {
     const {
