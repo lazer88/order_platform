@@ -37,9 +37,10 @@ type IProps = {
     otherDrawer: IOtherDrawer
     setOtherDrawer: SetState<IOtherDrawer>
     dict: any
+    onReset?: () => void 
 }
 export default function index(props: IProps) {
-    const { otherDrawer, setOtherDrawer, dict } = props
+    const { otherDrawer, setOtherDrawer, dict, onReset } = props
     const [isOpp, setIsOpp] = useBoolean(true)
     const { user } = useSelector((store: StoreState) => store.counter)
     const [baseData, setBaseData] = useState<IOtherBaseData>()
@@ -172,6 +173,7 @@ export default function index(props: IProps) {
                                         singleEvaluation(params).then(({ data }) => {
                                             setIsSave(true)
                                             message.success('保存成功')
+                                            onReset?.()
                                         })
                                         
                                     }}>
