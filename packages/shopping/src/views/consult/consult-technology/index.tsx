@@ -319,9 +319,10 @@ const Index: React.FC = () => {
 					projectOpen={projectOpen}
 					setProjectOpen={setProjectOpen}
 					dict={dict}
+					onReset={onReset}
 				></ProdectSelectDraw>
 			)}
-			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} />}
+			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} onReset={onReset}/>}
 			{approvalView?.open && <>
 				{
 					approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>
