@@ -39,9 +39,9 @@ export default function Index() {
 					return i[i.length - 1]
 				}),
 				...(createdTimeStart
-					? { createdTimeFrom: new Date(dayjs(createdTimeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
+					? { createdTimeStart: new Date(dayjs(createdTimeStart).format('YYYY-MM-DD') + ' 00:00:00').getTime() }
 					: {}),
-				...(createdTimeEnd ? { createdTimeTo: new Date(dayjs(createdTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
+				...(createdTimeEnd ? { createdTimeEnd: new Date(dayjs(createdTimeEnd).format('YYYY-MM-DD') + ' 23:59:59').getTime() } : {}),
 
 			}
 			setState({ loading: true })
