@@ -21,6 +21,7 @@ const Index = React.forwardRef<FormInstance, NFRP>((props, ref) => {
 			form={form}
 			colon={colon}
 			widgets={widgets}
+			readOnly={readOnly}
 			{...restProps}
 		/>
 	)
