@@ -104,15 +104,13 @@ export const getTabColumns = ({
 						<Popconfirm title="请确认是否删除?" onConfirm={() => handleDel(index, productLine)}>
 							<Typography.Link type="danger">删除</Typography.Link>
 						</Popconfirm>
-						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.isCustomize) ||
+						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+							!isFromConsult &&
+							!isFromContract &&
+							record?.isCustomize) ||
 							(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								record.commodityAttribute == 2 &&
-								isFromContract) ||
-							(!isFromContract &&
-								record.commodityAttribute == 1 &&
-								!record.displayName &&
-								!record.isCustomize &&
-								state?.orderType !== 1)) && (
+								isFromContract)) && (
 							<Typography.Link
 								style={{ color: themeConfigToken.colorPrimary }}
 								onClick={() => {
@@ -518,12 +516,12 @@ export const getTabColumns = ({
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+								// 	!isFromConsult && !isFromContract&&
+								// 	record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									!record?.isCustomize) ? (
+									isFromContract &&
+									!isFromConsult) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -532,8 +530,8 @@ export const getTabColumns = ({
 										{
 											required:
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													record?.customizedItemList?.length != 1) ||
+												// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+												// 	record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 													(isFromContract || isFromConsult)),
 											message: '请选择咨询单'
@@ -563,11 +561,12 @@ export const getTabColumns = ({
 						required: true,
 						width: 400,
 						render: (text: any, record: TProduct, index: number) => {
-							console.log(isFromConsult, isFromContract)
-
-							return state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
-								record?.commodityAttribute == 1 ? (
+								record?.commodityAttribute == 1) ||
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -575,15 +574,14 @@ export const getTabColumns = ({
 									rules={[
 										{
 											required:
+												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													isFromContract &&
-													record?.commodityAttribute == 2) ||
+													!record?.displayName &&
+													!record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													!record.displayName &&
-													!record.isCustomize) ||
+													record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
-													(isFromContract || isFromConsult)) ||
-												!(record.displayName && !record.isCustomize),
+													(isFromContract || isFromConsult)),
 											message: '请选择选型报告/参数表文件'
 										},
 										{
@@ -621,9 +619,12 @@ export const getTabColumns = ({
 						required: true,
 						width: 380,
 						render: (text: any, record: TProduct, index: number) => {
-							return state?.orderType == ORDER_TYPE.SECOND_ORDER &&
+							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
-								record?.commodityAttribute == 1 ? (
+								record?.commodityAttribute == 1) ||
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
