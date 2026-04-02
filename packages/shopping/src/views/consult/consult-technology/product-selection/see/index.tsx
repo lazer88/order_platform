@@ -21,7 +21,7 @@ import { getTaskListPage } from "@/api/approval";
 import { IDetailValue } from "../interface";
 import FormRender, { FormInstance, Schema } from "@/components/form-render";
 // import { rateReadOnly, rateSchema, rateText } from "../../components/rate-modal/config";
-import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { rateReadOnly, rateSchema, rateText, textAreaOnly } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 import { message } from "antd/lib";
 import { showEvaluationDom } from "@shared/src/views/consult-technology/config";
 
@@ -29,6 +29,7 @@ type IProps = {
     projectOpen: { open: boolean; detailValue: IDetailValue | null, type: 'see' | 'approve' }
     setProjectOpen: any
     dict: any
+    onReset?: () => void
 }
 
 // const dict = await getDictDetails(
@@ -37,7 +38,7 @@ type IProps = {
 // 	ObjectMapStructure
 // )
 
-export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
+export default function Index({ projectOpen, setProjectOpen, dict, onReset }: IProps) {
     const { detailValue } = projectOpen
     const [dataSource, setDataSource] = useState<Columns[]>([])
     const [projectDetail, setProjectDetail] = useState<ProjectValue>()
@@ -102,6 +103,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                                         singleEvaluation(params).then(({ data }) => {
                                             setIsSave(true)
                                             message.success('保存成功')
+                                            onReset?.()
                                         })
                                         
                                     }}>
@@ -113,7 +115,7 @@ export default function Index({ projectOpen, setProjectOpen, dict }: IProps) {
                         readOnly={detailValue?.technologyItemDTOS?.[0]?.evaluationStatus === 2 || isSave}
                         ref={form}
                         schema={rateSchema(true)}
-                        widgets={{ rateReadOnly, rateText }}
+                        widgets={{ rateReadOnly, rateText, textAreaOnly }}
                     ></FormRender>
                 </div>
             }

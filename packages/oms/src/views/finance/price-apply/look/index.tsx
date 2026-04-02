@@ -1,5 +1,5 @@
 import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
-import { getOrderStatusColor, lodashToFixed } from '../components/const'
+import { getOrderStatusColor, lodashToFixed, pricePathNameList } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
 import { useState, useEffect, useRef } from '@shared/deps/react'
@@ -34,6 +34,7 @@ import { Item } from '../components/interface'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
 import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
 import ChangeApplyRecord from '../components/change-apply-record/index'
+import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 const dict = await getDictInfo(
 	`
@@ -159,7 +160,26 @@ export default () => {
 					title: '生产用编码',
 					width: '170px',
 					dataIndex: 'productionCode',
-					render: (text: string, record: Item) => (text ? text : '--')
+					render: (text: string, record: Item) => <span >
+						<span style={{ marginRight: '6px' }}>{text ? text : '--'}</span>
+						{
+							pricePathNameList.includes(window?.location?.pathname?.toString() ?? '')
+								&& (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
+								<span className={modules.productionCodeTooltip} style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
+									<Tooltip
+										title={`原编码: ${record.productionScheduleCode}`}
+										color="#ECECEC"
+										classNames={{ root: modules.productionCodeTooltip, }}
+										styles={{
+											body: { color: '#333', width: '300px' },
+										}}>
+										<ExclamationCircleOutlined color='#F1761C' />
+										<span style={{ marginLeft: '4px' }}>已变更</span>
+									</Tooltip>
+								</span>
+								: null
+						}
+					</span>
 				},
 				{
 					title: '使用订单号',
@@ -269,6 +289,7 @@ export default () => {
 						}}
 						reset={() => resetParamss()}
 						hasDivider={false}
+						colon={false}
 						ref={headFormRef}
 					></HeadForm>
 					<Table
@@ -306,11 +327,11 @@ export default () => {
 			label: '调价记录',
 			children: <AdjustPriceRecord type={1} HisPriceId={state?.id} />
 		}
-        const list_F = {
-            key: '8',
-            label: '变更记录',
-            children: <ChangeApplyRecord detail={summary} dict={dict}/>
-        }
+		const list_F = {
+			key: '8',
+			label: '变更记录',
+			children: <ChangeApplyRecord detail={summary} dict={dict} />
+		}
 		if (summary.nature === 2) {
 			list.splice(1, 1)
 		}

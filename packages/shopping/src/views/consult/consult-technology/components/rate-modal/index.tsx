@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Columns } from "../../config"
 import { CloseOutlined } from '@ant-design/icons';
 // import { rateReadOnly, rateSchema, rateText } from "./config";
-import { rateReadOnly, rateSchema, rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
+import { rateReadOnly, rateSchema, rateText, textAreaOnly } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 export type RateModalProps = {
     title: string | JSX.Element
     type?: 'single' | 'multiple'
@@ -40,6 +40,12 @@ const RateModal: React.FC<RateModalProps> = props => {
             setItemCodeList(consultList)
         }
     }, [consultList])
+
+    useEffect(() => {
+        if(visible === true){
+            setIsEnter(false)
+        }
+    }, [visible])
 
     const defaultFooter = [
         <Button key="back" type="primary" ghost onClick={() => onCancel && onCancel()}>
@@ -119,7 +125,7 @@ const RateModal: React.FC<RateModalProps> = props => {
                     readOnly={isEnter}
                     ref={form}
                     schema={rateSchema(false)}
-                    widgets={{ rateReadOnly, rateText }}
+                    widgets={{ rateReadOnly, rateText, textAreaOnly }}
                 ></FormRender>
             </>
         </Modal>

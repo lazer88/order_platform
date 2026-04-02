@@ -120,7 +120,10 @@ export default (props: Partial<PContextProps>) => {
 			list.push({
 				key: '5',
 				label: '项目信息',
-				children: <ProjectInformation detailState={queryData?.projectDetailState} dict={dict} />
+				children: <ProjectInformation
+					detailState={queryData?.projectDetailState}
+					dict={dict}
+					fromType='price-apply-approve' />
 			})
 		}
 		if (queryData?.data?.nature === 1 && visibleFieldTags(todoTask, 'contractOption') && queryData?.data?.contractId) {
@@ -270,7 +273,7 @@ export default (props: Partial<PContextProps>) => {
 							operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 							failData: {
 								type: '操作',
-								title: '审批价格申请',
+								title: '提交审批',
 								msg: msg,
 								warningMsg: '',
 								table:
@@ -304,7 +307,7 @@ export default (props: Partial<PContextProps>) => {
 							operateType: ModalTypeEnum.CURRENT,
 							failData: {
 								title: '审批确认',
-								descriptionTitle: '审批价格申请',
+								descriptionTitle: '提交审批',
 								msg: msg,
 								warningMsg: '请确认，是否继续',
 								cancelButtonProps: {
@@ -339,7 +342,7 @@ export default (props: Partial<PContextProps>) => {
 						operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 						failData: {
 							type: '操作',
-							title: '审批价格申请',
+							title: '提交审批',
 							msg: err.data ? '以下商品无法提交，' : err.response?.data?.msg || err?.msg,
 							warningMsg: '',
 							table: err.data
@@ -385,6 +388,7 @@ export default (props: Partial<PContextProps>) => {
 					businessData.industrySegmentation = queryData?.data?.industrySegmentation || ''
 					businessData.projectType = queryData?.data?.projectType || ''
 					businessData.strategicParticipationMode = queryData?.data?.strategicParticipationMode || ''
+					businessData.isRenovationProject = isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : ''
 				}
 				businessData.priceLists = rowSelect?.map(i => {
 					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
@@ -429,6 +433,7 @@ export default (props: Partial<PContextProps>) => {
 								industrySegmentation: queryData?.data?.industrySegmentation || '',
 								projectType: queryData?.data?.projectType || '',
 								strategicParticipationMode: queryData?.data?.strategicParticipationMode || '',
+								isRenovationProject: isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : '',
 							} :
 							{}
 						),

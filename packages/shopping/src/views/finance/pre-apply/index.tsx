@@ -290,7 +290,7 @@ export default () => {
             src: `${location.pathname}/export`,
             type: 'html',
             children: (
-                <Dropdown menu={{ items: items() }}>
+                <Dropdown menu={{ items: items() }} arrow={{ pointAtCenter: true }} placement="bottom">
                     <Button type="primary" loading={exportLoading ?? false}>
                         导出
                     </Button>

@@ -60,6 +60,8 @@ interface PAItem {
 	usedQtys?: number
 	forecastCode?: string
 	forecastName?: string
+	productionScheduleCode?: string
+	productionCode?: string
 }
 export type { PAItem }
 interface FailData {
@@ -138,6 +140,10 @@ export interface DataType {
 	extensionId?: number
 	extendTimes?: number
 	extensionApplicationStatus?: number
+	priceCode?: string
+	projectCode?: string
+	projectName?: string
+	projectId?: number
 }
 export interface Item {
 	estimatedStandardPrice: number

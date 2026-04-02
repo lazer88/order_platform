@@ -18,6 +18,7 @@ import LinkPrecise from './link-precise'
 import { closeLogin } from '@/api/login'
 import { decryptData, secretKey } from '@/views/login/components/cross-system/config'
 import _ from '@shared/deps/lodash'
+import { App } from '@shared/deps/antd'
 
 const RouterContext = createContext<Partial<RouterContextProps> | null>(null)
 
@@ -25,6 +26,7 @@ const RouterContext = createContext<Partial<RouterContextProps> | null>(null)
 const WHITE_LIST = ['/login']
 
 const Index: React.FC = () => {
+	const { modal } = App.useApp()
 	const [target, setTarget] = useSetState({ path: '/', options: {} })
 	const [, setTokenState] = useLocalStorageState('shopping-token')
 	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
@@ -60,7 +62,7 @@ const Index: React.FC = () => {
 	const setRequestTimeout = () => {
 		let time = 60
 		const onResetLogin = () => {
-			modal.destroy()
+			tiosModal.destroy()
 			clearInterval(timer)
 			loginClose()
 		}
@@ -73,14 +75,14 @@ const Index: React.FC = () => {
 			onOk: () => location.reload()
 		}
 		const content = (t: number) => `请求超时、 将在${t}秒后退出登录！`
-		const modal = Modal.confirm({
+		const tiosModal = modal.confirm({
 			...config,
 			content: content(time)
 		})
 		const timer = setInterval(() => {
 			if (time) {
 				time -= 1
-				modal.update({
+				tiosModal.update({
 					...config,
 					content: content(time)
 				})
@@ -171,6 +173,7 @@ const Index: React.FC = () => {
 	}, [])
 
 	useEffect(() => {
+		
 		if (token && changeValue) {
 			// 用户id相同直接跳转
 			if (user?.id === changeValue?.user?.userId && target?.path !== '/') {
@@ -187,7 +190,7 @@ const Index: React.FC = () => {
 			}
 			// 用户id不同才切换登录
 			if (changeValue && user?.id !== changeValue?.user?.userId) {
-				const modal = Modal.info({
+				const tipsModal = modal.info({
 					title: '提示',
 					icon: <ExclamationCircleFilled />,
 					content: (
@@ -200,7 +203,7 @@ const Index: React.FC = () => {
 					okText: '继续',
 					onOk: () => {
 						closeLogin().then(() => {
-							modal.destroy()
+							tipsModal.destroy()
 							dispatch(setToken(null))
 							setTokenState(null)
 							location.reload()

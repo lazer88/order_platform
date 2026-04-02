@@ -27,26 +27,28 @@ export type ConfirmProps = {
   tableContent?: JSX.Element;
   extra?: string;
   formConfig?: any;
+  centered?: boolean;
 };
 const ConfirmModal: React.FC<ConfirmProps> = (props) => {
   const {
-    title,
-    description,
-    loading,
-    visible,
-    num,
-    footer,
-    warningMsg,
-    onCancel,
-    onConfirm,
-    content,
-    type,
-    width,
-    extra,
-    tableContent,
-    errList,
-    formConfig,
-  } = props;
+		title,
+		description,
+		loading,
+		visible,
+		num,
+		footer,
+		warningMsg,
+		onCancel,
+		onConfirm,
+		content,
+		type,
+		width,
+		extra,
+		tableContent,
+		errList,
+		formConfig,
+		centered = false
+  } = props
   const { useForm } = Form;
   const [form] = useForm();
 
@@ -94,6 +96,7 @@ const ConfirmModal: React.FC<ConfirmProps> = (props) => {
 
   return (
     <Modal
+      centered={centered}
       destroyOnHidden
       closable
       title={title}

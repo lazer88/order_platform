@@ -21,6 +21,6 @@ const projectProgessDict: Record<number | string, string> = {
 }
 
 // 展示评价模块内容，月底版本发版再打开
-const showEvaluationDom = false
+const showEvaluationDom = true
 
 export { projectProgessDict, showEvaluationDom }
