@@ -47,6 +47,7 @@ export default function index({ params }: { params: object }) {
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState([])
 	const [customizeList, setCustomizeList] = useState<{ commodityId: number }[]>([])
+	const [displayNameList, setDisplayNameList] = useState<{ commodityId: number; displayName: number }[]>([])
 	const [loading, setLoading] = useState(false)
 	const [cusOpen, setCusOpen] = useSetState<TCusOpen>({
 		open: false,
@@ -213,7 +214,8 @@ export default function index({ params }: { params: object }) {
 	}, [])
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (current, size) => {
-		// 分页切换时，保存当前的定制要求
+		// 分页切换时，保存当前的定制要求,和商品规格
+		let data = await form.validateFields()
 		let list = pageOption.tableData
 			.filter(v => {
 				return v.customize
@@ -228,9 +230,28 @@ export default function index({ params }: { params: object }) {
 				copyList.push(item)
 			}
 		})
-		console.log('customizeList', customizeList, copyList)
+		let copyArr = deepCopy(displayNameList)
+		let arr: { commodityId?: number; displayName: number }[] = []
+		for (let key in data) {
+			if (data[key].displayName) {
+				arr.push({
+					commodityId: pageOption.tableData[Number(key)].commodityId,
+					displayName: data[key].displayName
+				})
+			}
+		}
+		arr.map(item => {
+			let key = copyArr.findIndex((v: { commodityId: number | undefined }) => v.commodityId == item.commodityId)
+			if (key > -1) {
+				copyArr[key] = item
+			} else {
+				copyArr.push(item)
+			}
+		})
+		console.log('copyArr', copyArr)
 		setCustomizeList(copyList)
-
+		setDisplayNameList(copyArr)
+		form.resetFields()
 		setPageOption({
 			loading: true,
 			size,
@@ -247,6 +268,18 @@ export default function index({ params }: { params: object }) {
 				customizedFileList: record?.customize?.fileList ?? [],
 				customizedList: record?.customize?.tableContent
 			}
+		})
+	})
+	const displayNameFn = useMemoizedFn((record: Partial<Columns>) => {
+		console.log(record)
+		let data: Columns[] = deepCopy(pageOption.tableData)
+		data.map(val => {
+			if (val.commodityId == record?.commodityId) {
+				val.displayName = record.displayName
+			}
+		})
+		setPageOption({
+			tableData: data
 		})
 	})
 	const submit = useMemoizedFn(async () => {
@@ -288,7 +321,7 @@ export default function index({ params }: { params: object }) {
 					<Form form={form}>
 						<Table
 							className="product-table"
-							columns={tabColumns(pageOption.search.orderType ?? '', customizeFn)}
+							columns={tabColumns(pageOption.search.orderType ?? '', customizeFn, displayNameFn)}
 							dataSource={pageOption.tableData}
 							// tableId={pageOption.search.orderType}
 							rowSelection={{

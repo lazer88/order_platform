@@ -7,8 +7,9 @@ interface Columns {
 	saleOrderCode?: number
 	commodityCode?: string
 	customize?: object
+	displayName?: number
 }
-const tabColumns = (orderType: string, customizeFn: (e: any) => void) => {
+const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNameFn: (e: Partial<Columns>) => void) => {
 	const columns: ColumnsType<Partial<Columns>> = [
 		{
 			fixed: 'left',
@@ -64,6 +65,10 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void) => {
 								{ label: '规格1', value: 1 },
 								{ label: '规格2', value: 2 }
 							]}
+							onChange={e => {
+								console.log(e, record)
+								displayNameFn({ ...record, displayName: e })
+							}}
 						></Select>
 					</Form.Item>
 				)
