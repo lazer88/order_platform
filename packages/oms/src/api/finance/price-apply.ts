@@ -294,7 +294,7 @@ export const executeSecondClassCommodityPurchasePriceImport = (data: object) => 
 export const downloadSecondClassCommodityPurchasePriceImportFailRecord = (params: object) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/downloadSecondClassCommodityPurchasePriceImportFailRecord`, { params, responseType: 'blob' })
 
 // 价格申请-二类商品-采购价导入-获取导入成功数据
-export const getSecondClassCommodityPurchasePriceImportList = (params: batchOperationType) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${params.successDataKey}}`)
+export const getSecondClassCommodityPurchasePriceImportList = (params: batchOperationType) => get(`${FINANCE_API}/financePriceApplicationPriceList/import/getSecondClassCommodityPurchasePriceImportList?successDataKey=${params.successDataKey}`)
 
 
 // 批量禁用-下载模板
