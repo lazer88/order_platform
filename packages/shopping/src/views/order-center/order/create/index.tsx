@@ -321,6 +321,7 @@ export default function Index() {
 						: pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				orderSubmitScene: isSave ? 2 : 1,
+				orderSource: state?.orderSource,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
@@ -398,6 +399,9 @@ export default function Index() {
 								: void 0
 							item.quotationVersion = item?.quotationPriceListVersion || item.quotationVersion
 							item.quotationId = item?.quotationPriceId || item.quotationId
+							item.wpOrderCode = item?.saleOrderCode
+							item.wpOrderLineCode = item?.saleOrderLineCode
+
 							if (item.priceApplicationPriceListId) isIgnorePrompt = false
 							return item
 						}),
@@ -574,6 +578,7 @@ export default function Index() {
 			isIgnorePrompt,
 			plannedDeliveryTime: orderObj?.plannedDeliveryTime,
 			contractInfoId: pa?.contractInfoId,
+			orderSource: state?.orderSource,
 			commodityList: orderObj?.commodityList?.map((val: any) => ({
 				...val,
 				customizedFileList: val?.customizedFileList?.length

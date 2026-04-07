@@ -42,12 +42,11 @@ type LocationState = {
 }
 
 const dict = await getDictDetails(
-	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
+	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status,order_source',
 	false,
 	ObjectMapStructure
 )
 console.log(dict)
-const { APP_ENV } = store.getState().counter
 const tabsConf = [
 	{
 		label: `标准订单`,
@@ -406,6 +405,7 @@ export default function index() {
 				isEdit: true,
 				reOrder: e?.reOrder,
 				isDraft: e.orderStatus == 92,
+				orderSource: e?.orderSource,
 				orderType: e.orderType,
 				id: e.id,
 				placeOrderType: e.customerArchivesId ? 2 : 1
@@ -472,7 +472,7 @@ export default function index() {
 			<FormRender
 				ref={formRef}
 				className={modules['header-search']}
-				schema={schemaSearch(pageOption?.search?.orderType ?? '')}
+				schema={schemaSearch(dict, pageOption?.search?.orderType ?? '')}
 				onMount={formMount}
 				widgets={{ searchBtnPage }}
 			/>

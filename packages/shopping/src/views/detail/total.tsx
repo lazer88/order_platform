@@ -97,6 +97,7 @@ export default function Index(props: props) {
 						orderSettle({
 							commodityList,
 							placeOrderType: 1,
+							orderSource: 1,
 							orderType: getOrderType(+props?.data?.businessClassification, +props?.data?.attribute)
 						})
 							.then((res: any) => {
@@ -109,7 +110,10 @@ export default function Index(props: props) {
 									navigate('/order-center/order/create', {
 										state: {
 											placeOrderType: 1,
-											orderType: getOrderType(+props?.data?.businessClassification, +props?.data?.attribute),
+											orderType: getOrderType(
+												+props?.data?.businessClassification,
+												+props?.data?.attribute
+											),
 											key: orderSettleKey,
 											supplier,
 											supplierName,
@@ -119,7 +123,7 @@ export default function Index(props: props) {
 									})
 								}
 							})
-							.catch(() => { })
+							.catch(() => {})
 					}
 				}
 			})
@@ -133,7 +137,9 @@ export default function Index(props: props) {
 			num: number,
 			commodityCustomType: 1, //非定制加购，即普通加购
 			commodityPriceType: priceInfo?.type,
-			...(priceInfo?.type !== undefined  && [3, 4].includes(priceInfo?.type) ? { commodityPriceId: priceInfo?.id } : {}), //指定价、返利价传价格表id
+			...(priceInfo?.type !== undefined && [3, 4].includes(priceInfo?.type)
+				? { commodityPriceId: priceInfo?.id }
+				: {}), //指定价、返利价传价格表id
 			...(specification?.id ? { productionCodeId: specification.id } : {})
 		}
 		addCartBesidesCart(obj)

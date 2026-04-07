@@ -601,6 +601,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 					consultType: i.consultType // 咨询单类型
 				}
 			}),
+			orderSource: 1,
 			orderType: isSecondOrder ? 4 : 2, // 非标准订单, 二类订单是4
 			placeOrderType: 1, // 1-渠道下单，2-代客下单
 			projectId: flatGoods[0].opptyProjectId // 项目id

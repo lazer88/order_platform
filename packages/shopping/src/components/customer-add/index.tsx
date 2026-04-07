@@ -3,7 +3,19 @@ import { useBoolean } from '@/hooks'
 import { getDictDetails } from '@/utils/common'
 import { ExclamationCircleOutlined, MinusOutlined } from '@ant-design/icons'
 import { PlusOutlined } from '@/assets/images/icons'
-import { Button, Descriptions, Form, Input, InputNumber, message, Modal, Select, Space, Table, Typography } from '@shared/deps/antd'
+import {
+	Button,
+	Descriptions,
+	Form,
+	Input,
+	InputNumber,
+	message,
+	Modal,
+	Select,
+	Space,
+	Table,
+	Typography
+} from '@shared/deps/antd'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '../form-render'
 import TitleBar from '../title-bar'
@@ -211,7 +223,7 @@ export default function index(props: Iprops) {
 					// formRef?.current?.setValueByPath?.('userCustomizationContent', res.data.userCustomizationContent)
 				}
 			})
-			.finally(() => { })
+			.finally(() => {})
 	}
 	useEffect(() => {
 		console.log(props)
@@ -230,6 +242,8 @@ export default function index(props: Iprops) {
 	}, [props.open])
 	const watch = {
 		userCustomizationFlag: (value: number) => {
+			console.log(value)
+
 			const hasNonstandardPointItemId = tableData.some(item => item?.nonstandardPointItemId)
 
 			console.log(value, tableData, hasNonstandardPointItemId)
@@ -260,7 +274,10 @@ export default function index(props: Iprops) {
 				name: v?.fileName || v?.name
 			}))
 		)
-		formRef?.current?.setValueByPath?.('userCustomizationFlag', +props.userCustomizationFlag!)
+		formRef?.current?.setValueByPath?.(
+			'userCustomizationFlag',
+			props?.userCustomizationFlag ? +props.userCustomizationFlag : 0
+		)
 		formRef?.current?.setValueByPath?.('userCustomizationContent', props.userCustomizationContent)
 		setSubmitDisabled.off()
 	}
@@ -302,74 +319,74 @@ export default function index(props: Iprops) {
 		},
 		...(!disable
 			? [
-				{
-					title: '操作',
-					dataIndex: 'operation',
-					width: 110,
-					render: (text: string, record: DataType, index: number) => {
-						const editable = isEditing(record)
-						return editable ? (
-							<Space>
-								<a onClick={() => goSave(record)}>{record.type == 1 ? '新增' : '保存'}</a>
-								<a onClick={() => goCancel(record)}>取消</a>
-							</Space>
-						) : (
-							<Space>
-								<Typography.Link disabled={editingKey !== ''} onClick={() => goEdit(record)}>
-									编辑
-								</Typography.Link>
-								<Typography.Link disabled={editingKey !== ''} onClick={() => goDel(record)}>
-									删除
-								</Typography.Link>
-							</Space>
-						)
+					{
+						title: '操作',
+						dataIndex: 'operation',
+						width: 110,
+						render: (text: string, record: DataType, index: number) => {
+							const editable = isEditing(record)
+							return editable ? (
+								<Space>
+									<a onClick={() => goSave(record)}>{record.type == 1 ? '新增' : '保存'}</a>
+									<a onClick={() => goCancel(record)}>取消</a>
+								</Space>
+							) : (
+								<Space>
+									<Typography.Link disabled={editingKey !== ''} onClick={() => goEdit(record)}>
+										编辑
+									</Typography.Link>
+									<Typography.Link disabled={editingKey !== ''} onClick={() => goDel(record)}>
+										删除
+									</Typography.Link>
+								</Space>
+							)
+						}
 					}
-				}
-			]
+			  ]
 			: []),
 		...(!disable
 			? [
-				{
-					title: (
-						<>
-							<span style={{ color: '#FF5F67' }}> * </span>
-							非标点
-						</>
-					),
-					name: '非标点',
-					width: 250,
-					dataIndex: 'nonstandardPointItemId',
-					inputType: 'select',
-					editable: true,
-					options: dotOption,
-					render: (text: number, record: DataType) => (
-						<>
-							<div>
-								{record.name || dotOption?.find((i: any) => i.nonstandardPointItemId == text)?.name}
-							</div>
-							{record?.errorText && (
-								<div style={{ color: 'red' }}>
-									<ExclamationCircleOutlined />
-									{record?.errorText}
+					{
+						title: (
+							<>
+								<span style={{ color: '#FF5F67' }}> * </span>
+								非标点
+							</>
+						),
+						name: '非标点',
+						width: 250,
+						dataIndex: 'nonstandardPointItemId',
+						inputType: 'select',
+						editable: true,
+						options: dotOption,
+						render: (text: number, record: DataType) => (
+							<>
+								<div>
+									{record.name || dotOption?.find((i: any) => i.nonstandardPointItemId == text)?.name}
 								</div>
-							)}
-						</>
-					)
-				}
-			]
+								{record?.errorText && (
+									<div style={{ color: 'red' }}>
+										<ExclamationCircleOutlined />
+										{record?.errorText}
+									</div>
+								)}
+							</>
+						)
+					}
+			  ]
 			: [
-				{
-					title: (
-						<>
-							<span style={{ color: '#FF5F67' }}> * </span>
-							非标点
-						</>
-					),
-					name: '非标点',
-					width: 250,
-					dataIndex: 'name'
-				}
-			]),
+					{
+						title: (
+							<>
+								<span style={{ color: '#FF5F67' }}> * </span>
+								非标点
+							</>
+						),
+						name: '非标点',
+						width: 250,
+						dataIndex: 'name'
+					}
+			  ]),
 		{
 			title: (
 				<>
@@ -525,7 +542,7 @@ export default function index(props: Iprops) {
 							key={i.label}
 							label={i.label}
 							styles={{
-								label: { color: '#9d9d9d', fontWeight: 'bold' },
+								label: { color: '#9d9d9d', fontWeight: 'bold' }
 							}}
 						>
 							{i.value}
@@ -562,8 +579,14 @@ export default function index(props: Iprops) {
 			return i
 		})
 		if (props.type == 'edit' && props?.unUsePost) {
-			console.log('保存', datas)
-			onCloseDrawer(datas)
+			formRef.current?.validateFields().then(res => {
+				console.log('保存', datas, res)
+				res.tableContent?.forEach((i: any) => {
+					delete i.key
+					delete i.type
+				})
+				onCloseDrawer({ ...datas, tableContent: res?.tableContent })
+			})
 			return
 		}
 		formRef.current
@@ -626,7 +649,7 @@ export default function index(props: Iprops) {
 						})
 				}
 			})
-			.catch(() => { })
+			.catch(() => {})
 	}
 
 	const showResultErr = (failInfoList: object[]) => {

@@ -67,6 +67,7 @@ const Index = forwardRef((props: props, ref) => {
 	const { state } = useLocation()
 	const canWarehouse =
 		permission?.editableFieldTags.includes('appointDeliverBaseList') && data?.linkNodeInfo?.isDeliveryOnOrder
+	const isWpOrder = data?.orderInfoLineDTOS?.[0]?.isNetApprovalNonstandardOrder
 	const [form] = Form.useForm()
 	const [form1] = Form.useForm()
 	const [form2] = Form.useForm()
@@ -278,7 +279,8 @@ const Index = forwardRef((props: props, ref) => {
 			openStock,
 			setDrawerConfig,
 			permission?.visibleFieldTags,
-			isSecondOrder
+			isSecondOrder,
+			isWpOrder
 		)
 		return showColumn ? columns : columns.filter((i: any) => i.dataIndex !== 'operation')
 	}

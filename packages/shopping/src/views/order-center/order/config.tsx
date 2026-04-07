@@ -12,6 +12,7 @@ import { toPrice } from '@/utils/common'
 import { getOrderPaymentAccountTypeList } from '@/api/order'
 
 export type orderColumns = {
+	orderSource?: number
 	customerArchivesId?: number
 	processInstanceId?: string
 	statusActionList: string[]
@@ -31,7 +32,7 @@ export type orderColumns = {
 }
 
 // 搜索栏配置
-export const schemaSearch = (orderType?: string) => {
+export const schemaSearch = (dict: any, orderType?: string) => {
 	const schema: Schema = {
 		type: 'object',
 		column: 4,
@@ -108,6 +109,29 @@ export const schemaSearch = (orderType?: string) => {
 							}
 						}
 				  }),
+			...(orderType && ['1', '2'].includes(orderType)
+				? {
+						wpOrderCodeAllLike: {
+							type: 'string',
+							title: '网批订单号',
+							placeholder: '请输入网批订单号',
+							max: 20,
+							props: {
+								allowClear: true
+							}
+						},
+						orderSource: {
+							type: 'string',
+							title: '订单来源',
+							widget: 'select',
+							placeholder: '请选择订单来源',
+							props: {
+								allowClear: true,
+								options: dict?.map?.order_source ?? []
+							}
+						}
+				  }
+				: {}),
 			createdName: {
 				type: 'string',
 				title: '创建人',
@@ -137,7 +161,7 @@ export const schemaSearch = (orderType?: string) => {
 				widget: 'dateRange'
 			},
 			search: {
-				span: orderType === '3' ? 12 : 18,
+				span: orderType === '3' ? 12 : 6,
 				cellSpan: '6',
 				type: 'html',
 				widget: 'searchBtnPage'
@@ -256,6 +280,22 @@ export const tabColumns = (
 				</div>
 			)
 		},
+		...(['1', '2'].includes(orderType)
+			? ([
+					{
+						title: '订单来源',
+						width: 120,
+						dataIndex: 'orderSource',
+						render: text => (text ? dict?.order_source?.[text] : '--')
+					},
+					{
+						title: '网批订单号',
+						width: 130,
+						dataIndex: 'wpOrderCode',
+						render: text => (text ? text : '--')
+					}
+			  ] as ColumnsType<orderColumns>)
+			: []),
 		{
 			title: '订单金额(元)',
 			width: 130,
