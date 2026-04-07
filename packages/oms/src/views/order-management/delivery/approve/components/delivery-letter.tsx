@@ -1,4 +1,4 @@
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { Col, Form, FormInstance, Typography } from '@shared/deps/antd'
 import { FC, useMemo } from '@shared/deps/react'
 import modules from '@/components/form-render/index.module.scss'
@@ -38,10 +38,9 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 	// 	)
 	// }, [permission, orderFile])
 	const downloadFileFromID = async () => {
-
 		let { data, headers } = await downloadDeliveryLetter(deliveryInfoId)
 		// TODO
-		console.log(data, headers);
+		console.log(data, headers)
 
 		downloadFileFromStream(
 			data,
@@ -54,14 +53,13 @@ const DeliveryLetter: FC<IProps> = (props: IProps) => {
 	return (
 		<>
 			{/* <Form.Item noStyle name={'orderFile'}></Form.Item> */}
-			<Form.Item label={<span style={{ color: '#9D9D9D' }}>发货函</span>} name="orderFile" >
-				{
-					permission.isVisible && <Template open={showDownloadDeliveryFileButton} fillers={<>未开单，待开单后下载</>}>
+			<Form.Item label={<span style={{ color: '#9D9D9D' }}>发货函</span>} name="orderFile">
+				{permission.isVisible && (
+					<Template open={showDownloadDeliveryFileButton} fillers={<>未开单，待开单后下载</>}>
 						<Typography.Link onClick={() => downloadFileFromID()}>点击下载</Typography.Link>
 					</Template>
-				}
+				)}
 			</Form.Item>
-
 
 			{/* <Form.Item label="发货函" name="orderFile" rules={[{ required: false, message: '请上传发货函' }]}>
 				<Template open={permission.isEdit} fillers={viewContent}>

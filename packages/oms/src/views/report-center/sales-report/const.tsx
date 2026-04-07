@@ -1,8 +1,9 @@
-import { Button, Space } from '@shared/deps/antd'
+import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { showStringByLength, toPrice } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 
 export interface CateNode {
 	id: number
@@ -395,12 +396,30 @@ export const getColumns = (dict: Record<string, any>) => {
 		},
 		{
 			width: 140,
-			title: '是否已退补',
+			title: (
+				<Space>
+					是否已退补
+					<Popover content="系统是否执行退补">
+						<Typography.Text type="secondary">
+							<QuestionCircleOutlined />
+						</Typography.Text>
+					</Popover>
+				</Space>
+			),
 			dataIndex: 'refundedSupplemented'
 		},
 		{
 			width: 140,
-			title: '是否需退补',
+			title: (
+				<Space>
+					是否需退补
+					<Popover content="对比预估价格和批复价格">
+						<Typography.Text type="secondary">
+							<QuestionCircleOutlined />
+						</Typography.Text>
+					</Popover>
+				</Space>
+			),
 			dataIndex: 'isNeedRefundedSupplement',
 			render: text => text || '--'
 		},

@@ -190,7 +190,7 @@ const Index: React.FC = () => {
 										visible: true,
 										title: '批量服务评价',
 										type: 'multiple',
-										consultList: selectData?.selectedRows,
+										consultList: selectData?.selectedRows?.filter(item => item?.statusActionList?.includes('服务评价')),
 										width: 750,
 										onConfirm: (value) => {
 											batchEvaluation(value).then(({ data }) => {
@@ -319,9 +319,10 @@ const Index: React.FC = () => {
 					projectOpen={projectOpen}
 					setProjectOpen={setProjectOpen}
 					dict={dict}
+					onReset={onReset}
 				></ProdectSelectDraw>
 			)}
-			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} />}
+			{otherDrawer?.open && <OtherDraw otherDrawer={otherDrawer} setOtherDrawer={setOtherDrawer} dict={dict} onReset={onReset}/>}
 			{approvalView?.open && <>
 				{
 					approvalView?.innerProcessInstanceId ? <ConsultTechnologyInner {...approvalView}></ConsultTechnologyInner> : <ConsultTechnology {...approvalView}></ConsultTechnology>

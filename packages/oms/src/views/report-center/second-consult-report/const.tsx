@@ -138,7 +138,7 @@ export const formInputList = (cateOptions: any) => {
 				]
 			}
 		},
-		createdTime: {
+		applicationTime: {
 			title: '咨询时间',
 			type: 'array',
 			placeholder: '请选择',
