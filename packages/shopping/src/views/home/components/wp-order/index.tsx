@@ -10,6 +10,9 @@ import ScrollBar from '@/components/scroll-bar'
 import Icon from '@ant-design/icons'
 import { getOrderInfoWpPageData } from '@/api/home'
 import CustomerAdd from '@/components/customer-add'
+import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
+import { submitOrder } from '@/api/order'
+import { useNavigate } from 'react-router-dom'
 const iconCustom = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<path
@@ -44,10 +47,18 @@ export default function index({ params }: { params: object }) {
 	console.log(params)
 	const formRef = useRef<FormInstance>(null)
 	const [form] = Form.useForm()
+	const navigate = useNavigate()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const [selectedRows, setSelectedRows] = useState([])
+	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	const [customizeList, setCustomizeList] = useState<{ commodityId: number }[]>([])
 	const [displayNameList, setDisplayNameList] = useState<{ commodityId: number; displayName: number }[]>([])
+	const [modal_obj, setModal_obj] = useSetState<ModalState>({
+		title: '订单提交失败',
+		open: false,
+		loading: false,
+		contTxt: undefined,
+		children: <></>
+	}) // 提交错误后的提示弹窗
 	const [loading, setLoading] = useState(false)
 	const [cusOpen, setCusOpen] = useSetState<TCusOpen>({
 		open: false,
@@ -87,113 +98,22 @@ export default function index({ params }: { params: object }) {
 				current: pageOption.page,
 				size: pageOption.size
 			})
+
 			setPageOption({
 				loading: false,
-				tableData: res.data.records,
-				total: res.data.total
-			})
-			console.log(res)
-		} catch (error) {
-			let list: any =
-				pageOption.page == 1
-					? [
-							{
-								id: 1,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 1656,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 2,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 2157,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 3,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 5213,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 4,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 1653,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 5,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 1655,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 6,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 166,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 7,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 156,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 8,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 165,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 9,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 56,
-								commodityModel: 'dsfsdf'
-							},
-							{
-								id: 10,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 5,
-								commodityModel: 'dsfsdf'
-							}
-					  ]
-					: [
-							{
-								id: 11,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 16,
-								commodityModel: 'dsfsdf2'
-							},
-							{
-								id: 12,
-								saleOrderCode: 666,
-								commodityCode: '999',
-								commodityId: 167,
-								commodityModel: 'dsfsdf3'
-							}
-					  ]
-			setPageOption({
-				loading: false,
-				total: 12,
-				tableData: list?.map((v: { commodityId: number; customize: { commodityId: number } }) => {
+				tableData: res.data.records?.map((v: { commodityId: number; customize: { commodityId: number } }) => {
 					let obj = customizeList?.find(val => val.commodityId == v.commodityId)
 					if (obj) {
 						v.customize = obj
 					}
 					return v
-				})
+				}),
+				total: res.data.total
+			})
+			console.log(res)
+		} catch (error) {
+			setPageOption({
+				loading: false
 			})
 			console.log('customizeList', customizeList)
 		}
@@ -286,11 +206,72 @@ export default function index({ params }: { params: object }) {
 		let data = await form.validateFields()
 		// 判断勾选的商品是否有标准和非标的混合，
 		console.log(data, selectedRows)
-
+		let orderType = pageOption.search.orderType
+		if (orderType === '2') {
+			let standardList = selectedRows?.filter(val => val.propertyList == 1 || !val.customize)
+			if (standardList?.length && standardList?.length !== selectedRows?.length) {
+				setModal_obj({
+					title: '操作失败',
+					open: true,
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+					},
+					contTxt: {
+						title: '提交失败',
+						txt: `定制要求为空的标准机，不能与非标机一起下单，请修改`,
+						warn: '无法操作，请进行检查！'
+					}
+				})
+				return
+			} else if (standardList?.length && standardList?.length == selectedRows?.length) {
+				orderType = '1'
+			}
+		}
 		let pa = {
 			orderSource: 2,
-			orderType: 1
+			orderType,
+			placeOrderType: 2,
+			wpOrderType: pageOption.search.orderType,
+			commodityList: selectedRows?.map(o => {
+				return {
+					actualPaymentPrice: o?.price,
+					commodityAttribute: o.propertyList,
+					commodityCode: o.skuCode,
+					commodityId: o.commodityId,
+					commodityModel: o.skuModel,
+					commodityPrice: o?.price,
+					commodityPriceType: o?.priceType,
+					commodityTotalQty: o.headPerformNum,
+					deliveryPeriod: null,
+					isCustomize: o.isCustomize,
+					productLine: o.productLine,
+					// specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
+					// productionCodeId: o.productionCodeId,
+					// priceRelationId: o.priceRelationId,
+					productionCode: o?.productionCode,
+					displayName: o?.displayName,
+					commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null,
+					saleOrderCode: o?.saleOrderCode,
+					saleOrderLineCode: o?.code
+				}
+			})
 		}
+		try {
+			let res = await submitOrder(pa)
+			navigate('/order-center/order/create', {
+				state: {
+					key: res.data.orderSettleKey,
+					placeOrderType: 1,
+					orderType: orderType,
+					orderSource: 2,
+					supplierName: res.data.supplierName,
+					supplier: res.data.supplier,
+					consignee: res.data.consignee,
+					supplierOutletsId: res.data.supplierOutletsId
+				}
+			})
+		} catch (error) {}
 	})
 	return (
 		<div>
@@ -343,7 +324,7 @@ export default function index({ params }: { params: object }) {
 								pageSizeOptions: [10, 20, 30, 50, 100],
 								onChange: onPaginationChange
 							}}
-							rowKey={record => record.id!}
+							rowKey={record => record.saleOrderCode!}
 						/>
 					</Form>
 				</div>
@@ -363,7 +344,12 @@ export default function index({ params }: { params: object }) {
 				<div style={{ color: '#666' }}>
 					已选择
 					<span style={{ color: '#503FA6', fontWeight: 600 }}> {selectedRowKeys.length} </span>项 共
-					<span style={{ color: '#503FA6', fontWeight: 600 }}> {selectedRowKeys} </span>件
+					<span style={{ color: '#503FA6', fontWeight: 600 }}>
+						{selectedRows.reduce((sum, item) => {
+							return sum + (item?.headPerformNum ?? 0)
+						}, 0)}
+					</span>
+					件
 				</div>
 				<Button
 					type="primary"
@@ -374,8 +360,12 @@ export default function index({ params }: { params: object }) {
 						fontSize: 12,
 						display: 'flex',
 						justifyContent: 'center',
-						alignItems: 'center'
+						alignItems: 'center',
+						backgroundColor: selectedRowKeys.length == 0 ? '#bcbcbc' : '',
+						color:
+							selectedRowKeys.length == 0 ? '#fff' : 'linear-gradient(101deg,#6c5acb 77%, #0c2fab 100%)'
 					}}
+					disabled={selectedRowKeys.length == 0}
 					onClick={submit}
 					loading={loading}
 				>
@@ -407,6 +397,14 @@ export default function index({ params }: { params: object }) {
 					setCusOpen({ open: false })
 				}}
 			></CustomerAdd>
+			<MyModal
+				onCancel={() => {
+					setModal_obj({ open: false })
+				}}
+				closable
+				width={360}
+				{...modal_obj}
+			></MyModal>
 		</div>
 	)
 }

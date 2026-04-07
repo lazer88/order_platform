@@ -7,9 +7,9 @@ import {
 	put,
 	CONTRACT_API,
 	FINANCE_V2_API,
-	FINANCE_API
+	FINANCE_API,
+	ORDER_API
 } from '@/api/request'
-import { ORDER_ADMIN_API } from '@oms/api/request'
 
 // 商品列表搜索
 export const getCommodityList = (params: object) => get(`${COMMODITY_API}/mallCommoditySearch/search`, { params })
@@ -83,4 +83,4 @@ export const downloadByFileId = (data: { fileId: number }, responseType: any) =>
 export const getDeliveryCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getDeliveryCategoryTree`)
 
 // 获取网批订单分页
-export const getOrderInfoWpPageData = (data: object) => post(`${ORDER_ADMIN_API}/orderInfoWpOrderMapping/getOrderInfoWpPageData`, { data })
+export const getOrderInfoWpPageData = (data: object) => post(`${ORDER_CLIENT_API}/wp/orderInfo/getOrderInfoWpPageData`, { data })

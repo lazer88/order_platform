@@ -405,6 +405,7 @@ export default function index() {
 				isEdit: true,
 				reOrder: e?.reOrder,
 				isDraft: e.orderStatus == 92,
+				orderSource: e?.orderSource,
 				orderType: e.orderType,
 				id: e.id,
 				placeOrderType: e.customerArchivesId ? 2 : 1

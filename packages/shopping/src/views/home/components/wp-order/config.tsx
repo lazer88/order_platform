@@ -1,13 +1,28 @@
 import { ColumnsType, Form, Select } from '@shared/deps/antd'
+import dayjs from '@shared/deps/dayjs'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
 interface Columns {
 	id: number
 	commodityId?: number
 	commodityModel?: string
-	saleOrderCode?: number
+	saleOrderCode: number
 	commodityCode?: string
+	projectName?: string
+	projectCode?: string
+	code?: string
+	skuModel?: string
+	skuCode?: string
+	merchantName?: string
+	isCustomize?: boolean
+	productSpecificationList?: []
 	customize?: object
 	displayName?: number
+	headPerformNum?: number
+	propertyList: number
+	price?: number
+	priceType?: number
+	productLine?: number
+	productionCode?: number
 }
 const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNameFn: (e: Partial<Columns>) => void) => {
 	const columns: ColumnsType<Partial<Columns>> = [
@@ -20,45 +35,54 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 				return index + 1
 			}
 		},
-		{
-			fixed: 'left',
-			width: 150,
-			title: '操作',
-			render: record => {
-				return <a onClick={e => customizeFn(record)}>33333</a>
-			}
-		},
+		...(orderType === '1'
+			? []
+			: ([
+					{
+						fixed: 'left',
+						width: 150,
+						title: '操作',
+						render: record => {
+							return <a onClick={e => customizeFn(record)}>定制</a>
+						}
+					}
+			  ] as ColumnsType<Partial<Columns>>)),
 		{
 			width: 120,
 			dataIndex: 'saleOrderCode',
-			title: '网批订单号'
+			title: '网批订单号',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
 			dataIndex: 'projectName',
-			title: '工程项目名称'
+			title: '工程项目名称',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
 			dataIndex: 'projectCode',
-			title: '工程单号'
+			title: '工程单号',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
-			dataIndex: 'wpOrderLineCode',
-			title: '网批订单行号'
+			dataIndex: 'code',
+			title: '网批订单行号',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
-			dataIndex: 'commodityModel',
-			title: '型号'
+			dataIndex: 'skuModel',
+			title: '型号',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
-			dataIndex: 'displayName',
+			dataIndex: 'productSpecificationList',
 			title: '商品规格',
 			render: (value, record, index) => {
-				return (
+				return value ? (
 					<Form.Item name={[index, 'displayName']}>
 						<Select
 							options={[
@@ -71,38 +95,46 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 							}}
 						></Select>
 					</Form.Item>
+				) : (
+					'--'
 				)
 			}
 		},
 		{
 			width: 120,
-			dataIndex: 'commodityCode',
-			title: '商品编码'
+			dataIndex: 'skuCode',
+			title: '商品编码',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
 			dataIndex: 'propertyList',
-			title: '商品属性'
+			title: '商品属性',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
-			dataIndex: 'customizeProperty',
-			title: '定制属性'
+			dataIndex: 'isCustomize',
+			title: '定制属性',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 120,
-			dataIndex: 'number',
+			dataIndex: 'headPerformNum',
 			title: '数量'
 		},
 		{
 			width: 120,
-			dataIndex: 'name',
-			title: '商品名称'
+			dataIndex: 'merchantName',
+			title: '商家名称'
 		},
 		{
 			width: 120,
 			dataIndex: 'createdTime',
-			title: '创建时间'
+			title: '创建时间',
+			render: text => {
+				return text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'
+			}
 		}
 	]
 	return columns
