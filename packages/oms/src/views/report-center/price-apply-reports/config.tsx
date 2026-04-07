@@ -56,7 +56,7 @@ const getProperties: (tabs: string) => Schema = tabs => {
 			type: 'array',
 			title: '地区',
 			widget: 'select',
-			placeholder: '请选择',
+			placeholder: '请选择地区',
 			props: {
 				mode: 'multiple',
 				maxTagCount: 'responsive',

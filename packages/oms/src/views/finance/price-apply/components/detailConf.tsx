@@ -155,7 +155,7 @@ export default (props: props) => {
                     hidden: ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? false : state?.type !== 'approve' ? true : !todoTask?.visibleFieldTags?.includes('validityDuration'),
                     getTitColor: (todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
                     noColon: (todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
-                    render: () => <div>
+                    render: () => <div style={{ maxWidth: '220px', width: '100%' }}>
                         {
                             (todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId) || ['estimatedPrice', 'editEstimatedPrice'].includes(state?.type) ? <>
                                 <Input
@@ -192,7 +192,7 @@ export default (props: props) => {
                     hidden: !(state?.type === 'approve' && detailState.nature === 1 && todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')),
                     getTitColor: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
                     noColon: (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId),
-                    render: () => <div>
+                    render: () => <div style={{ maxWidth: '220px', width: '100%'  }}>
                         {
                             (todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId) ? <>
                                 <Select
@@ -230,7 +230,7 @@ export default (props: props) => {
                     hidden: !['approve', 'estimatedPrice', 'editEstimatedPrice'].includes(state?.type),
                     getTitColor: todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1,
                     noColon: todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1,
-                    render: (record: { [key: string]: string }) => <div style={{ width: '100%' }}>
+                    render: (record: { [key: string]: string }) => <div style={{ maxWidth: '220px', width: '100%'  }}>
                         {
                             todoTask?.editableFieldTags?.includes('correspondingBusinessDept') && todoTask?.taskId && detailState?.nature === 1 ? <>
                                 <TreeSelect
@@ -242,7 +242,7 @@ export default (props: props) => {
                                     value={changeInput.correspondingBusinessDept.val}
                                     status={changeInput.correspondingBusinessDept.status}
                                     disabled={[2, 5].includes(detailState?.sceneType)}
-                                    placeholder='请选择'
+                                    placeholder='请选择业务科室'
                                     placement='bottomRight'
                                     treeNodeFilterProp='name'
                                     fieldNames={{
@@ -346,6 +346,7 @@ export default (props: props) => {
                     key: 'contractOption',
                     hidden: !todoTask?.visibleFieldTags?.includes('contractOption') || state?.type !== 'approve' || ![2, 5].includes(detailState?.sceneType),
                     getTitColor: !todoTask?.editableFieldTags?.includes('contractOption') || detailState?.nature === 2 ? false : detailState.contractOption !== 1,
+                    noColon: !todoTask?.editableFieldTags?.includes('contractOption') || detailState?.nature === 2 ? false : detailState.contractOption !== 1,
                     render: (record: { [key: string]: string }) => {
                         let disabled = !todoTask?.editableFieldTags?.includes('contractOption') ? true : detailState.contractOption == 1
                         let options = dict?.map?.finance_price_application_contract_option?.map((i: CheckboxOptionType) => { return { ...i, disabled: i.label === '关联合同' } })

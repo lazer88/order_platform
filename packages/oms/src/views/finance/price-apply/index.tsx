@@ -653,7 +653,7 @@ export default () => {
 		return (
 			<Space size={16}>
 				<Template open={!!selectedRowKey?.[key]?.length}>
-					已选择 <Typography.Link>{selectedRowKey?.[key]?.length} </Typography.Link>项
+					已选择 <Typography.Link style={{ fontWeight: 'bold'}}>{selectedRowKey?.[key]?.length} </Typography.Link>项
 				</Template>
 				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
 					<Checkbox>仅看待我审批</Checkbox>

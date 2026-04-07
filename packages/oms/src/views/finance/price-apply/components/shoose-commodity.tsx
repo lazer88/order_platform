@@ -1,4 +1,4 @@
-import { Button, ColumnsType, Dropdown, Form, Space, Table, message } from '@shared/deps/antd'
+import { Button, ColumnsType, Dropdown, Form, Space, Table, Typography, message } from '@shared/deps/antd'
 import { createContext, useCallback, useEffect, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
@@ -33,6 +33,7 @@ import Style from '../style.module.scss'
 import TableScroll from './table-scroll'
 import { importType } from './upload-approval/upload-modal/interface'
 import UploadModal from './upload-approval/upload-modal'
+import Template from '@/components/template'
 
 const TableScrollContext = createContext<Partial<any>>({})
 export { TableScrollContext }
@@ -51,7 +52,7 @@ export default (props: props) => {
 		updatePriceList,
 		loading
 	} = props
-	const { state } = useLocation()
+	const { state, pathname } = useLocation()
 	const disableFn = state?.tabKey === 'contract' ? getPriceListDisableContract : getPriceListDisable
 	const enableFn = state?.tabKey === 'contract' ? getPriceListEnableContract : getPriceListEnable
 
@@ -463,7 +464,7 @@ export default (props: props) => {
 					}}
 					reset={() => resetParams()}
 					ref={headFormRef}
-					hasDivider={false}
+					hasDivider={pathname?.includes('look')}
 					colon={false}
 					widgets={{ UsedQtys }}
 				></HeadForm>
@@ -582,9 +583,9 @@ export default (props: props) => {
 					</Space>
 					<div style={{ marginLeft: 'auto', color: '#666666' }}>
 						{selectedRowKey.length > 0 && (
-							<>
-								已选择<span style={{ color: '#503FA6' }}>{selectedRowKey.length}</span>项
-							</>
+							<Template open={!!selectedRowKey.length}>
+								已选择 <Typography.Link style={{ fontWeight: 'bold' }}>{selectedRowKey.length} </Typography.Link>项
+							</Template>
 						)}
 					</div>
 				</div>

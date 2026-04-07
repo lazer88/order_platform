@@ -94,6 +94,11 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
     ]
     const tabColumns: ColumnsType<{}> = [
         {
+            title: '序号',
+            dataIndex: 'index',
+            render: (text: string, record, index) => index + 1
+        },
+        {
             title: '条款',
             dataIndex: 'termsType',
             render: (text: string) => dict.contract_terms_type[text] ?? ''
@@ -235,6 +240,8 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
                                                 color: '#9D9D9D',
                                                 justifyContent: 'right',
                                                 width: 160,
+                                                fontWeight: 'bold',
+                                                marginBottom: 8
                                             }
                                         }}
                                         span={e.span ? e.span : 1}
