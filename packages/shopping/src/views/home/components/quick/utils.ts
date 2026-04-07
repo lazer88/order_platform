@@ -82,7 +82,7 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 					priceRelationId
 				} = priceList?.find(price => price.priceRelationId === priceId) ??
 				speciPriceList?.find(price => price.priceRelationId === priceId) ??
-				{}
+					{}
 				list.push({
 					commodityId,
 					commodityCode,
@@ -116,6 +116,7 @@ const submitInfoHandler = (value: Partial<QuickContextProps>, failCommodityList?
 		return {
 			commodityList,
 			orderType,
+			orderSource: 1,
 			placeOrderType: 1
 		}
 	}

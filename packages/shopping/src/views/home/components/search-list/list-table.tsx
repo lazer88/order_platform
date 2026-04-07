@@ -100,15 +100,15 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			return unExpandedRowKeys.includes(record.commodityKey)
 				? { disabled: true }
 				: {
-					// 已下架，或非定制商品为月计划机型，或定制商品“不可定制”
-					disabled:
-						(!record.children && !record.onSale) ||
-						(saleType == '2'
-							? record.commodityCustomType == 2
-								? !record.isCustomizable
-								: record.isMonthPlanModel
-							: record.isMonthPlanModel)
-				}
+						// 已下架，或非定制商品为月计划机型，或定制商品“不可定制”
+						disabled:
+							(!record.children && !record.onSale) ||
+							(saleType == '2'
+								? record.commodityCustomType == 2
+									? !record.isCustomizable
+									: record.isMonthPlanModel
+								: record.isMonthPlanModel)
+				  }
 		}
 	}
 
@@ -146,7 +146,9 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 		}
 	}
 	const addCart = async (item: formItem) => {
-		const [err, res] = await to<{ data: any }>(addCartBesidesCart({ ...item, commodityCustomType: 1, commodityPriceType: item.commodityPriceId ? 4 : 1 }))
+		const [err, res] = await to<{ data: any }>(
+			addCartBesidesCart({ ...item, commodityCustomType: 1, commodityPriceType: item.commodityPriceId ? 4 : 1 })
+		)
 		if (err) return
 		if (res.data.resultFlag) {
 			message.success('已成功加入购物车')
@@ -158,6 +160,7 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 	const handleSettleOrder = (list: any[], orderType: number) => {
 		submitOrder({
 			commodityList: list,
+			orderSource: 1,
 			placeOrderType: 1,
 			orderType: orderType
 		}).then((res: any) => {
@@ -180,10 +183,10 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 	const multiOrder = async (items: any[]) => {
 		console.log(items)
 		const checkList = items.map(o => ({
-			"code": o.code,
-			"commodityId": o.commodityId,
-			"model": o.model,
-			"productionCodeId": o.productionCodeId,
+			code: o.code,
+			commodityId: o.commodityId,
+			model: o.model,
+			productionCodeId: o.productionCodeId,
 			orderQuantity: o.num,
 			displayName: o.displayName,
 			title: o.title
@@ -195,8 +198,13 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 					title: '操作失败',
 					description: '批量下单',
 					onCancel: () => setConfirmData(null),
-					content: err.msg, warningMsg: '操作失败，请检查！',
-					footer: [<Button type='primary' onClick={() => setConfirmData(null)}>确定</Button>]
+					content: err.msg,
+					warningMsg: '操作失败，请检查！',
+					footer: [
+						<Button type="primary" onClick={() => setConfirmData(null)}>
+							确定
+						</Button>
+					]
 				})
 			}
 		}
@@ -215,17 +223,15 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			deliveryPeriod: o.deliveryPeriod === '--' ? null : o.deliveryPeriod,
 			isCustomize: o.commodityCustomType == 2,
 			specifiedPriceId: o.commodityPriceId,
-            priceRelationId: o.priceRelationId,
-            productionCode: o.productionCode,
-            displayName: o.displayName,
+			priceRelationId: o.priceRelationId,
+			productionCode: o.productionCode,
+			displayName: o.displayName,
 			productionCodeId: o.productionCodeId,
 			productLine: o.productLineValue
 		}))
 		if (res.data.resultFlag) {
-
 			handleSettleOrder(list, orderType)
 		} else {
-
 			setResultData({
 				tableColumns: [
 					{
@@ -263,22 +269,27 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 					<Button key="cancel" onClick={() => setResultData(null)}>
 						取消
 					</Button>,
-					...res.data.failCommodityList.length == list.length ? [] : [<Button
-						key="back"
-						type="primary"
-						onClick={() =>
-							handleSettleOrder(
-								list.filter(
-									(i: any) =>
-										!res.data.failCommodityList
-											?.map((o: any) => o.commodityId)
-											.includes(i.commodityId)
-								), orderType
-							)
-						}
-					>
-						下单
-					</Button>]
+					...(res.data.failCommodityList.length == list.length
+						? []
+						: [
+								<Button
+									key="back"
+									type="primary"
+									onClick={() =>
+										handleSettleOrder(
+											list.filter(
+												(i: any) =>
+													!res.data.failCommodityList
+														?.map((o: any) => o.commodityId)
+														.includes(i.commodityId)
+											),
+											orderType
+										)
+									}
+								>
+									下单
+								</Button>
+						  ])
 				]
 			})
 		}
@@ -326,28 +337,28 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 				description: '加购商品',
 				footer: res.data.failWarning.includes('未配置产品线')
 					? [
-						<Button
-							key="back"
-							type="primary"
-							onClick={() =>
-								addCartMulti(
-									items.filter(
-										(i: any) =>
-											!res.data.failInfoVOList
-												?.map((o: any) => o.commodityId)
-												.includes(i.commodityId)
+							<Button
+								key="back"
+								type="primary"
+								onClick={() =>
+									addCartMulti(
+										items.filter(
+											(i: any) =>
+												!res.data.failInfoVOList
+													?.map((o: any) => o.commodityId)
+													.includes(i.commodityId)
+										)
 									)
-								)
-							}
-						>
-							加购
-						</Button>
-					]
+								}
+							>
+								加购
+							</Button>
+					  ]
 					: [
-						<Button key="back" type="primary" onClick={() => setResultData(null)}>
-							确定
-						</Button>
-					]
+							<Button key="back" type="primary" onClick={() => setResultData(null)}>
+								确定
+							</Button>
+					  ]
 			})
 		}
 	}
@@ -362,9 +373,9 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 			[item.commodityKey]: {
 				displayName: value.displayName,
 				specPrice: value.price,
-                commodityPriceId: value.priceId,
-                priceRelationId: value.priceRelationId,
-                productionCode: value.productionCode,
+				commodityPriceId: value.priceId,
+				priceRelationId: value.priceRelationId,
+				productionCode: value.productionCode,
 				productionCodeId: value.productionCodeId,
 				total: num * Number(value.price)
 			}
@@ -396,9 +407,11 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 						批量加购
 					</Button>
 					{/* 返利专区功能 */}
-					{type == 3 && <Button type="primary" onClick={() => multiOrder(chosenList)}>
-						批量下单
-					</Button>}
+					{type == 3 && (
+						<Button type="primary" onClick={() => multiOrder(chosenList)}>
+							批量下单
+						</Button>
+					)}
 				</Space>
 			)}
 			<Form form={form}>
@@ -433,9 +446,7 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 												}}
 											>
 												{({ getFieldValue }) => {
-													const item = getFieldValue([
-														record.commodityKey
-													])
+													const item = getFieldValue([record.commodityKey])
 													return (
 														<PurchaseBtn
 															data={{
@@ -584,8 +595,8 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 											noStyle
 											name={[record.commodityKey, 'productionCodeId']}
 											initialValue={undefined}
-                                        />
-                                        <Form.Item
+										/>
+										<Form.Item
 											noStyle
 											name={[record.commodityKey, 'productionCode']}
 											initialValue={undefined}
@@ -728,10 +739,11 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 												return record.cartCommodityInfoVO ? (
 													<>
 														<div
-															className={`${!record.onSale
-																? modules['off-sailed']
-																: modules['price']
-																}`}
+															className={`${
+																!record.onSale
+																	? modules['off-sailed']
+																	: modules['price']
+															}`}
 														>
 															{record.onSale && !isNull(price) && price !== '暂无价格'
 																? record.isPriceVisible
@@ -854,17 +866,19 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 														</Form.Item>
 
 														<div
-															className={`${!record.onSale
-																? modules['price off-sailed']
-																: modules['price']
-																}`}
+															className={`${
+																!record.onSale
+																	? modules['price off-sailed']
+																	: modules['price']
+															}`}
 														>
-															{`${record.onSale && !isNull(price)
-																? record.isPriceVisible
-																	? '￥' + toPrice(total)
-																	: '￥--.--'
-																: '--'
-																}`}
+															{`${
+																record.onSale && !isNull(price)
+																	? record.isPriceVisible
+																		? '￥' + toPrice(total)
+																		: '￥--.--'
+																	: '--'
+															}`}
 														</div>
 													</>
 												)
