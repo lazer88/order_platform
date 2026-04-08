@@ -58,13 +58,19 @@ export const schema = (disable: boolean, showUserCustomizationFlag: boolean) => 
 				widget: 'button',
 				hidden: disable || '{{ formData.userCustomizationFlag!=0}}',
 				props: {
-					label: '新增',
+					label: '新增'
 				}
 			},
 			tableContent: {
 				type: 'string',
 				hidden: '{{ formData.userCustomizationFlag!=0 }}',
-				widget: 'editTable'
+				widget: 'editTable',
+				rules: [
+					{
+						required: true,
+						message: '请添加非标点'
+					}
+				]
 			},
 			fileList: {
 				type: 'string',

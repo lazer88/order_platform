@@ -7,7 +7,8 @@ import {
 	put,
 	CONTRACT_API,
 	FINANCE_V2_API,
-	FINANCE_API
+	FINANCE_API,
+	ORDER_API
 } from '@/api/request'
 
 // 商品列表搜索
@@ -51,6 +52,7 @@ export const orderSettleContract = (data: {
 	contractId: number // 合同id(合同下单用)
 	orderType: number // 订单类型（数据字典order_type：1-标准订单，2-非标订单，3-月计划订单）
 	placeOrderType: number // 下单类型（1-渠道下单，2-代客下单）
+	orderSource: number // 订单来源（1-商用订单，2-网批订单）
 	contractName: string // 合同名称(合同下单用)
 	commodityList: {
 		priceApplicationNature: number //性质 1-正式 2-预估
@@ -79,3 +81,6 @@ export const downloadByFileId = (data: { fileId: number }, responseType: any) =>
 	})
 // 获取商品类目树
 export const getDeliveryCategoryTree = () => get(`${COMMODITY_API}/commodityCategory/getDeliveryCategoryTree`)
+
+// 获取网批订单分页
+export const getOrderInfoWpPageData = (data: object) => post(`${ORDER_CLIENT_API}/wp/orderInfo/getOrderInfoWpPageData`, { data })

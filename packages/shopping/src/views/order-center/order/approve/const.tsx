@@ -1,7 +1,7 @@
 import { ReactNode } from '@shared/deps/react'
-import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, message } from '@shared/deps/antd'
+import { Row, Col, Input, Space, Typography, Form, Popover, Tag, Spin, message, Tooltip } from '@shared/deps/antd'
 import modules from './index.module.scss'
-import { DownloadOutlined } from '@ant-design/icons'
+import { DownloadOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import { Schema } from '@/components/form-render'
 import {
 	downloadFileFromUrl,
@@ -395,7 +395,8 @@ const getApproveGoodsListColumns = (
 	openStock: (e: any, item: Item) => void,
 	setCheckState: any,
 	visibleFieldTags: string[],
-	isSecondOrder: boolean
+	isSecondOrder: boolean,
+	isWpOrder: boolean
 ) => {
 	const columns: any = [
 		{
@@ -422,6 +423,38 @@ const getApproveGoodsListColumns = (
 				</Space>
 			)
 		},
+		...(isWpOrder
+			? [
+					{
+						width: 180,
+						title: '工程项目名称',
+						dataIndex: 'projectName'
+					},
+					{
+						title: '工程项目商家名称',
+						dataIndex: 'merchantName',
+						render: (value: string) => {
+							let { orderLinkOppty } = data
+							return (
+								<div style={{ display: 'flex', alignItems: 'center' }}>
+									{orderLinkOppty?.opptyInfoId &&
+										orderLinkOppty?.projectId &&
+										value !== orderLinkOppty?.executiveSubjectName && (
+											<Tooltip title="与项目的执行单位不一致，请仔细核对后审批">
+												<span
+													style={{ marginRight: '6px', fontSize: '18px', cursor: 'pointer' }}
+												>
+													<ExclamationCircleOutlined />
+												</span>
+											</Tooltip>
+										)}
+									<div>{value ? value : '--'}</div>
+								</div>
+							)
+						}
+					}
+			  ]
+			: []),
 		{
 			width: 180,
 			title: '商品型号',
