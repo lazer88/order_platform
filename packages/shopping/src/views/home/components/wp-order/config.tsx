@@ -21,7 +21,7 @@ interface Columns {
 	customize?: any
 	displayName?: number
 	headPerformNum?: number
-	propertyList: number
+	attribute: number
 	price?: number
 	priceType?: number
 	productLine?: number
@@ -121,7 +121,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 		},
 		{
 			width: 120,
-			dataIndex: 'propertyList',
+			dataIndex: 'attribute',
 			title: '商品属性',
 			render: text => (text ? text : '--')
 		},
