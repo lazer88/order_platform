@@ -92,6 +92,7 @@ export default function index({ params }: { params: object }) {
 	}, [pageOption.search, pageOption.page, pageOption.size])
 	const getOrderList = useMemoizedFn(async () => {
 		try {
+			setPageOption({ loading: true })
 			let res = await getOrderInfoWpPageData({
 				...pageOption.search,
 				orderTypeReq: pageOption.search.orderType,
@@ -268,9 +269,6 @@ export default function index({ params }: { params: object }) {
 								name: v?.name
 						  }))
 						: null,
-					// specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
-					// productionCodeId: o.productionCodeId,
-					// priceRelationId: o.priceRelationId,
 					productionCode: o?.productionCode,
 					displayName: o?.displayName,
 					commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null,
@@ -283,7 +281,7 @@ export default function index({ params }: { params: object }) {
 			setLoading(true)
 			let res = await submitOrder(pa)
 			setLoading(false)
-			if (res.data.flag) {
+			if (res.data.flag === null) {
 				navigate('/order-center/order/create', {
 					state: {
 						key: res.data.orderSettleKey,
@@ -370,6 +368,11 @@ export default function index({ params }: { params: object }) {
 							// tableId={pageOption.search.orderType}
 							rowSelection={{
 								selectedRowKeys,
+								getCheckboxProps: record => ({
+									disabled: Boolean(
+										record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
+									)
+								}),
 								onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
 									setSelectedRowKeys(selectedRowKeys)
 									setSelectedRows(selectedRows)
