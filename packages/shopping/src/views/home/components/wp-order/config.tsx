@@ -123,7 +123,14 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'attribute',
 			title: '商品属性',
-			render: text => (text ? text : '--')
+			render: text =>
+				text ? (
+					<span style={{ fontWeight: 'bold', color: text === 1 ? '#503FA6' : '#F1761C' }}>
+						{text === 1 ? '标准' : '非标'}
+					</span>
+				) : (
+					'--'
+				)
 		},
 		{
 			width: 120,
