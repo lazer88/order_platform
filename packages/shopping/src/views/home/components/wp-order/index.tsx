@@ -186,8 +186,8 @@ export default function index({ params }: { params: object }) {
 			commodityCus: {
 				...record,
 				...record?.customize,
-				// commodityId: record?.commodityId,
-				commodityId: 1656,
+				commodityId: record?.commodityId,
+				// commodityId: 1656,
 				commodityModel: record?.skuModel,
 				commodityCode: record?.skuCode,
 				customizedFileList: record?.customize?.fileList ?? [],
@@ -213,7 +213,7 @@ export default function index({ params }: { params: object }) {
 		console.log(data, selectedRows)
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
-			let standardList = selectedRows?.filter(val => val.propertyList == 1 || !val.customize)
+			let standardList = selectedRows?.filter(val => val.attribute == 1 || !val.customize)
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
@@ -241,7 +241,7 @@ export default function index({ params }: { params: object }) {
 			commodityList: selectedRows?.map(o => {
 				return {
 					actualPaymentPrice: '',
-					commodityAttribute: o.propertyList,
+					commodityAttribute: o.attribute,
 					commodityCode: o.skuCode,
 					commodityId: o.commodityId,
 					commodityModel: o.skuModel,
@@ -271,7 +271,7 @@ export default function index({ params }: { params: object }) {
 						: null,
 					productionCode: o?.productionCode,
 					displayName: o?.displayName,
-					commoditySpecifications: o.propertyList ? JSON.stringify(o.propertyList) : null,
+					commoditySpecifications: o.attribute ? JSON.stringify(o.attribute) : null,
 					saleOrderCode: o?.saleOrderCode,
 					saleOrderLineCode: o?.code
 				}
