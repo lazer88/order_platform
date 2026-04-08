@@ -1,6 +1,7 @@
 import { ColumnsType, Form, Select } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
+import styles from './index.module.scss'
 interface Columns {
 	id: number
 	commodityId?: number
@@ -13,6 +14,8 @@ interface Columns {
 	skuModel?: string
 	skuCode?: string
 	merchantName?: string
+	skuModelAbnormalReasonRetail?: string
+	skuModelAbnormalReasonProject?: string
 	isCustomize?: number
 	productSpecificationList?: []
 	customize?: any
@@ -72,10 +75,20 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			render: text => (text ? text : '--')
 		},
 		{
-			width: 120,
+			width: 180,
 			dataIndex: 'skuModel',
 			title: '型号',
-			render: text => (text ? text : '--')
+			render: (text, record) =>
+				text ? (
+					<div className={styles.skuModel}>
+						{(record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject) && (
+							<span>{record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject}</span>
+						)}
+						<div>{text}</div>
+					</div>
+				) : (
+					'--'
+				)
 		},
 		{
 			width: 120,
