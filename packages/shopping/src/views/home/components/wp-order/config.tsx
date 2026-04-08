@@ -15,7 +15,7 @@ interface Columns {
 	merchantName?: string
 	isCustomize?: number
 	productSpecificationList?: []
-	customize?: object
+	customize?: any
 	displayName?: number
 	headPerformNum?: number
 	propertyList: number
@@ -43,7 +43,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 						width: 150,
 						title: '操作',
 						render: record => {
-							return record !== 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
+							return record === 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
 						}
 					}
 			  ] as ColumnsType<Partial<Columns>>)),
