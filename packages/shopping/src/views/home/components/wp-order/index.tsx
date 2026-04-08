@@ -185,7 +185,8 @@ export default function index({ params }: { params: object }) {
 			commodityCus: {
 				...record,
 				...record?.customize,
-				commodityId: record?.commodityId,
+				// commodityId: record?.commodityId,
+				commodityId: 1656,
 				commodityModel: record?.skuModel,
 				commodityCode: record?.skuCode,
 				customizedFileList: record?.customize?.fileList ?? [],
@@ -249,9 +250,24 @@ export default function index({ params }: { params: object }) {
 					deliveryPeriod: null,
 					isCustomize: o.isCustomize === 1,
 					productLine: o.productLine,
-					customized: o.customize ? {} : null,
-					customizedFileList: o.customize ? {} : null,
-					customizedItemList: o.customize ? {} : null,
+					customized: o.customize
+						? {
+								isUserCustomization: o.customize?.userCustomizationFlag == 1,
+								userCustomizationContent: o.customize?.userCustomizationContent
+						  }
+						: null,
+					customizedFileList: o.customize
+						? o.customize?.fileList?.map((v: any) => ({ ...v, fileName: v.name, fileUrl: v.src }))
+						: null,
+					customizedItemList: o.customize
+						? o.customize?.tableContent?.map((v: any) => ({
+								commodityNonstandardPointItemId: v?.nonstandardPointItemId,
+								deliveryPeriod: v?.deliveryPeriod,
+								detail: v?.detail,
+								instruction: v?.instruction,
+								name: v?.name
+						  }))
+						: null,
 					// specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
 					// productionCodeId: o.productionCodeId,
 					// priceRelationId: o.priceRelationId,
@@ -264,7 +280,9 @@ export default function index({ params }: { params: object }) {
 			})
 		}
 		try {
+			setLoading(true)
 			let res = await submitOrder(pa)
+			setLoading(false)
 			if (res.data.flag) {
 				navigate('/order-center/order/create', {
 					state: {
@@ -297,8 +315,24 @@ export default function index({ params }: { params: object }) {
 						]
 					}
 				})
+			} else {
+				setModal_obj({
+					open: true,
+					title: '下单失败',
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+					},
+					contTxt: {
+						title: '提交失败',
+						txt: res.data.msg,
+						warn: '无法操作，请进行检查！'
+					}
+				})
 			}
-		} catch (error) {}
+		} catch (error) {
+			setLoading(false)
+		}
 	})
 	return (
 		<div>
@@ -431,7 +465,7 @@ export default function index({ params }: { params: object }) {
 					setModal_obj({ open: false })
 				}}
 				closable
-				width={360}
+				width={660}
 				{...modal_obj}
 			></MyModal>
 		</div>
