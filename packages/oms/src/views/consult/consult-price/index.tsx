@@ -26,11 +26,24 @@ interface IState {
     statusList?: number[]
     updateTime?: number[]
 }
+interface Pagination {
+    page: number
+    size: number
+}
+interface HistoryState {
+    formData: Partial<Object>
+    pagination: Pagination
+    params: object
+    tab: any
+    tabKey: string
+    id?: number
+}
 
 export default () => {
     const navigate: any = useNavigate()
     const tabsRef = useRef<TableRefProps>(null)
     const tableRef = useRef<TableRefProps>(null)
+    const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [state, setState] = useState<
 		Partial<{
 			open: boolean
@@ -113,15 +126,14 @@ export default () => {
 		(key, type) => {
             try {
                 setExportLoading({ [key]: true })
-                const index = key === 'device' ? 0 : key === 'coded' ?1:2
-                const { getParams } = tabsRef.current?.itemsRef[index]?.current ?? {}
-                const { applicationTime, page, size, ...rest } = getParams?.() || {}
+                const getParams  = HistoryState?.tab?.[key]?.params
+                const { applicationTime, page, size, ...rest } = getParams || {}
                 const [timeStart, timeEnd] = applicationTime ?? []
                 const params = {
                     ...rest,
                     applicationTimeStart: timeStart ? new Date(timeStart) : void 0,
                     applicationTimeEnd: timeEnd ? new Date(timeEnd) : void 0
-			    }
+                }
 				const param = {
 					exportType: type,
 					...(type == 1
