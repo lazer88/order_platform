@@ -9,11 +9,11 @@ interface Columns {
 	commodityCode?: string
 	projectName?: string
 	projectCode?: string
-	code?: string
+	code: string
 	skuModel?: string
 	skuCode?: string
 	merchantName?: string
-	isCustomize?: boolean
+	isCustomize?: number
 	productSpecificationList?: []
 	customize?: object
 	displayName?: number
@@ -43,7 +43,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 						width: 150,
 						title: '操作',
 						render: record => {
-							return <a onClick={e => customizeFn(record)}>定制</a>
+							return record !== 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
 						}
 					}
 			  ] as ColumnsType<Partial<Columns>>)),
@@ -116,7 +116,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'isCustomize',
 			title: '定制属性',
-			render: text => (text ? text : '--')
+			render: text => (text === null ? '--' : text === 1 ? '定制' : '非定制')
 		},
 		{
 			width: 120,

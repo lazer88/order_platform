@@ -185,6 +185,9 @@ export default function index({ params }: { params: object }) {
 			commodityCus: {
 				...record,
 				...record?.customize,
+				commodityId: record?.commodityId,
+				commodityModel: record?.skuModel,
+				commodityCode: record?.skuCode,
 				customizedFileList: record?.customize?.fileList ?? [],
 				customizedList: record?.customize?.tableContent
 			}
@@ -235,17 +238,18 @@ export default function index({ params }: { params: object }) {
 			wpOrderType: pageOption.search.orderType,
 			commodityList: selectedRows?.map(o => {
 				return {
-					actualPaymentPrice: o?.price,
+					actualPaymentPrice: '',
 					commodityAttribute: o.propertyList,
 					commodityCode: o.skuCode,
 					commodityId: o.commodityId,
 					commodityModel: o.skuModel,
-					commodityPrice: o?.price,
-					commodityPriceType: o?.priceType,
+					commodityPrice: '',
+					commodityPriceType: null,
 					commodityTotalQty: o.headPerformNum,
 					deliveryPeriod: null,
-					isCustomize: o.isCustomize,
+					isCustomize: o.isCustomize === 1,
 					productLine: o.productLine,
+
 					// specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
 					// productionCodeId: o.productionCodeId,
 					// priceRelationId: o.priceRelationId,
@@ -296,6 +300,8 @@ export default function index({ params }: { params: object }) {
 								},
 								page: 1
 							})
+							setSelectedRowKeys([])
+							setSelectedRows([])
 						}}
 						items={items}
 					/>
@@ -324,7 +330,7 @@ export default function index({ params }: { params: object }) {
 								pageSizeOptions: [10, 20, 30, 50, 100],
 								onChange: onPaginationChange
 							}}
-							rowKey={record => record.saleOrderCode!}
+							rowKey={record => record.code!}
 						/>
 					</Form>
 				</div>
