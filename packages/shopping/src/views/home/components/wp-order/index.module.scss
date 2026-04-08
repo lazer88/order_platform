@@ -10,4 +10,16 @@
 			color: #f1761c;
 		}
 	}
+	.skuModel {
+		> span {
+			font-size: 12px;
+			height: 20px;
+			line-height: 20px;
+			padding: 0 6px;
+			color: #f03c3c;
+			background-color: #fdebeb;
+			border: 1px solid #f03c3c;
+			border-radius: 20px;
+		}
+	}
 }

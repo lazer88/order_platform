@@ -363,8 +363,11 @@ export const getTabColumns = ({
 										}
 									]}
 								>
-									{(detail?.actualPaymentAmount == 0 && state?.isEdit && !detail?.contractInfoId) ||
-									!state?.isEdit ? (
+									{(detail?.actualPaymentAmount == 0 &&
+										state?.isEdit &&
+										!detail?.contractInfoId &&
+										state?.orderSource !== 2) ||
+									(!state?.isEdit && state?.orderSource !== 2) ? (
 										<InputNumberCard controls={false} min={1} max={99999} />
 									) : (
 										<>{record.commodityTotalQty}</>
