@@ -597,7 +597,7 @@ export const getTabColumns = ({
 										mode
 										// islook
 										max={3}
-										maxFileSize={50}
+										maxFileSize={100}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
@@ -641,7 +641,7 @@ export const getTabColumns = ({
 										mode
 										// islook
 										max={1}
-										maxFileSize={50}
+										maxFileSize={100}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
