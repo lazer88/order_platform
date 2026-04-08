@@ -43,7 +43,7 @@ export default function index(props: props) {
 	const [list, setList] = useState<TList[]>([])
 	const [loading, setLoading] = useState(false)
 	const [currentItem, setCurrentItem] = useState<TList>()
-
+	const [uploadAgain, setUploadAgain] = useState(false)
 	useEffect(() => {
 		console.log(detail)
 
@@ -73,7 +73,7 @@ export default function index(props: props) {
 					widget: 'inlineUpload',
 					extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
 					rules: [{ required: true, message: '请上传厂家发货函' }],
-					hidden: detail?.shippingFile?.ossUrl,
+					hidden: detail?.shippingFile?.ossUrl && !uploadAgain,
 					props: {
 						maxNum: 1,
 						downLoad: true,
@@ -90,22 +90,25 @@ export default function index(props: props) {
 				shippingFileShow: {
 					widget: 'FileShow',
 					type: 'html',
-					hidden: !detail?.shippingFile?.ossUrl,
+					hidden: !detail?.shippingFile?.ossUrl || uploadAgain,
 					props: {
 						file: detail?.shippingFile
 							? [{ ...detail?.shippingFile, src: detail?.shippingFile?.ossUrl }]
-							: []
+							: [],
+						uploadAgain: () => {
+							setUploadAgain(true)
+						}
 					}
 				},
 				submitBtn: {
 					type: 'html',
 					fieldCol: 5,
-					hidden: detail?.shippingFile?.ossUrl,
+					hidden: detail?.shippingFile?.ossUrl && !uploadAgain,
 					widget: 'submitBtn'
 				}
 			}
 		}),
-		[loading, detail]
+		[loading, detail, uploadAgain]
 	)
 	const submit = () => {
 		formRef.current?.validateFields().then(async res => {
@@ -122,6 +125,7 @@ export default function index(props: props) {
 			console.log(result)
 			message.success('厂家发货函上传成功')
 			getDetail({ orderId: detail.id })
+			setUploadAgain(false)
 			setLoading(false)
 		})
 	}

@@ -185,6 +185,9 @@ export default function index({ params }: { params: object }) {
 			commodityCus: {
 				...record,
 				...record?.customize,
+				commodityId: record?.commodityId,
+				commodityModel: record?.skuModel,
+				commodityCode: record?.skuCode,
 				customizedFileList: record?.customize?.fileList ?? [],
 				customizedList: record?.customize?.tableContent
 			}
@@ -235,17 +238,20 @@ export default function index({ params }: { params: object }) {
 			wpOrderType: pageOption.search.orderType,
 			commodityList: selectedRows?.map(o => {
 				return {
-					actualPaymentPrice: o?.price,
+					actualPaymentPrice: '',
 					commodityAttribute: o.propertyList,
 					commodityCode: o.skuCode,
 					commodityId: o.commodityId,
 					commodityModel: o.skuModel,
-					commodityPrice: o?.price,
-					commodityPriceType: o?.priceType,
+					commodityPrice: '',
+					commodityPriceType: null,
 					commodityTotalQty: o.headPerformNum,
 					deliveryPeriod: null,
-					isCustomize: o.isCustomize,
+					isCustomize: o.isCustomize === 1,
 					productLine: o.productLine,
+					customized: o.customize ? {} : null,
+					customizedFileList: o.customize ? {} : null,
+					customizedItemList: o.customize ? {} : null,
 					// specifiedPriceId: o.priceType === 1 ? null : o.specifiedPriceId,
 					// productionCodeId: o.productionCodeId,
 					// priceRelationId: o.priceRelationId,
@@ -259,18 +265,39 @@ export default function index({ params }: { params: object }) {
 		}
 		try {
 			let res = await submitOrder(pa)
-			navigate('/order-center/order/create', {
-				state: {
-					key: res.data.orderSettleKey,
-					placeOrderType: 1,
-					orderType: orderType,
-					orderSource: 2,
-					supplierName: res.data.supplierName,
-					supplier: res.data.supplier,
-					consignee: res.data.consignee,
-					supplierOutletsId: res.data.supplierOutletsId
-				}
-			})
+			if (res.data.flag) {
+				navigate('/order-center/order/create', {
+					state: {
+						key: res.data.orderSettleKey,
+						placeOrderType: 1,
+						orderType: orderType,
+						orderSource: 2,
+						supplierName: res.data.supplierName,
+						supplier: res.data.supplier,
+						consignee: res.data.consignee,
+						supplierOutletsId: res.data.supplierOutletsId
+					}
+				})
+			} else if (res.data.orderSettleResultDetailVOList?.length) {
+				setModal_obj({
+					open: true,
+					title: '下单失败',
+					closeButtonProps: { show: false },
+					onOk: () => {
+						setModal_obj({ open: false })
+					},
+					contTxt: {
+						title: '提交失败',
+						txt: `以下商品无法下单，请联系系统管理员处理`,
+						warn: '无法操作，请进行检查！',
+						list: res.data.orderSettleResultDetailVOList,
+						columns: [
+							{ title: '商品型号', dataIndex: 'commodityModel', width: 150 },
+							{ title: '失败原因', dataIndex: 'failReason', width: 150 }
+						]
+					}
+				})
+			}
 		} catch (error) {}
 	})
 	return (
@@ -296,6 +323,8 @@ export default function index({ params }: { params: object }) {
 								},
 								page: 1
 							})
+							setSelectedRowKeys([])
+							setSelectedRows([])
 						}}
 						items={items}
 					/>
@@ -324,7 +353,7 @@ export default function index({ params }: { params: object }) {
 								pageSizeOptions: [10, 20, 30, 50, 100],
 								onChange: onPaginationChange
 							}}
-							rowKey={record => record.saleOrderCode!}
+							rowKey={record => record.code!}
 						/>
 					</Form>
 				</div>
