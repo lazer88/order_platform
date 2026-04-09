@@ -19,13 +19,20 @@ interface Columns {
 	isCustomize?: number
 	productSpecificationList?: []
 	customize?: any
-	displayName?: number
+	displayNameObj?: {
+		displayName?: string
+		productionCode?: string
+		productionCodeId?: number
+		commoditySpecifications?: string
+	}
 	headPerformNum?: number
 	attribute: number
 	price?: number
 	priceType?: number
 	productLine?: number
-	productionCode?: number
+	productionCode?: string
+	productionCodeId?: number
+	commoditySpecifications?: string
 }
 const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNameFn: (e: Partial<Columns>) => void) => {
 	const columns: ColumnsType<Partial<Columns>> = [
@@ -98,13 +105,22 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 				return value ? (
 					<Form.Item name={[index, 'displayName']}>
 						<Select
-							options={[
-								{ label: '规格1', value: 1 },
-								{ label: '规格2', value: 2 }
-							]}
-							onChange={e => {
-								console.log(e, record)
-								displayNameFn({ ...record, displayName: e })
+							options={value?.map((v: { productionCodeId: number; displayName: any }) => ({
+								...v,
+								value: v.productionCodeId,
+								label: v.displayName
+							}))}
+							onChange={(e, option: any) => {
+								console.log(e, option, record)
+								displayNameFn({
+									...record,
+									displayNameObj: {
+										displayName: option?.displayName,
+										productionCode: option?.productionCode,
+										productionCodeId: e,
+										commoditySpecifications: JSON.stringify(option?.propertyList)
+									}
+								})
 							}}
 						></Select>
 					</Form.Item>
