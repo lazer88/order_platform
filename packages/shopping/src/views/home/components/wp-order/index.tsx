@@ -94,7 +94,7 @@ export default function index({ params }: { params: object }) {
 		if (params) {
 			setSelectedRowKeys([])
 			setSelectedRows([])
-			setPageOption({ search: { ...params, orderType: pageOption.search.orderType }, loading: true })
+			setPageOption({ search: { ...params, orderType: pageOption.search.orderType }, page: 1, loading: true })
 		}
 	}, [params])
 	useEffect(() => {
