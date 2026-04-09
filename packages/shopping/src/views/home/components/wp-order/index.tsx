@@ -13,6 +13,7 @@ import CustomerAdd from '@/components/customer-add'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { submitOrder } from '@/api/order'
 import { useNavigate } from 'react-router-dom'
+import { Specification } from '@/views/detail/header'
 const iconCustom = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<path
@@ -50,8 +51,18 @@ export default function index({ params }: { params: object }) {
 	const navigate = useNavigate()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
-	const [customizeList, setCustomizeList] = useState<{ commodityId: number }[]>([])
-	const [displayNameList, setDisplayNameList] = useState<{ commodityId: number; displayName: number }[]>([])
+	const [customizeList, setCustomizeList] = useState<{ code: string }[]>([])
+	const [displayNameList, setDisplayNameList] = useState<
+		{
+			code: string
+			displayNameObj: {
+				displayName: string
+				productionCode: string
+				productionCodeId: number
+				commoditySpecifications: string
+			}
+		}[]
+	>([])
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '订单提交失败',
 		open: false,
@@ -99,16 +110,35 @@ export default function index({ params }: { params: object }) {
 				current: pageOption.page,
 				size: pageOption.size
 			})
-
 			setPageOption({
 				loading: false,
-				tableData: res.data.records?.map((v: { commodityId: number; customize: { commodityId: number } }) => {
-					let obj = customizeList?.find(val => val.commodityId == v.commodityId)
-					if (obj) {
-						v.customize = obj
+				tableData: res.data.records?.map(
+					(
+						v: {
+							displayNameObj: {
+								displayName: string
+								productionCode: string
+								productionCodeId: number
+								commoditySpecifications: string
+							}
+							productSpecificationList: {}[]
+							code: string
+							customize: { code: string }
+						},
+						key: number
+					) => {
+						let obj = customizeList?.find(val => val.code == v.code)
+						let displayObj = displayNameList?.find(val => val.code == v.code)
+						if (obj) {
+							v.customize = obj
+						}
+						if (displayObj) {
+							v.displayNameObj = displayObj.displayNameObj
+							form.setFieldValue([key, 'displayName'], displayObj.displayNameObj?.productionCodeId)
+						}
+						return v
 					}
-					return v
-				}),
+				),
 				total: res.data.total
 			})
 			console.log(res)
@@ -144,7 +174,7 @@ export default function index({ params }: { params: object }) {
 			?.map(v => ({ ...v.customize, commodityId: v.commodityId }))
 		let copyList = deepCopy(customizeList)
 		list.map(item => {
-			let key = copyList.findIndex((v: { commodityId: number | undefined }) => v.commodityId == item.commodityId)
+			let key = copyList.findIndex((v: { code: string | undefined }) => v.code == item.code)
 			if (key > -1) {
 				copyList[key] = item
 			} else {
@@ -152,17 +182,25 @@ export default function index({ params }: { params: object }) {
 			}
 		})
 		let copyArr = deepCopy(displayNameList)
-		let arr: { commodityId?: number; displayName: number }[] = []
+		let arr: {
+			code?: string
+			displayNameObj?: {
+				displayName?: string
+				productionCode?: string
+				productionCodeId?: number
+				commoditySpecifications?: string
+			}
+		}[] = []
 		for (let key in data) {
 			if (data[key].displayName) {
 				arr.push({
-					commodityId: pageOption.tableData[Number(key)].commodityId,
-					displayName: data[key].displayName
+					code: pageOption.tableData[Number(key)].code,
+					displayNameObj: pageOption.tableData[Number(key)].displayNameObj
 				})
 			}
 		}
 		arr.map(item => {
-			let key = copyArr.findIndex((v: { commodityId: number | undefined }) => v.commodityId == item.commodityId)
+			let key = copyArr.findIndex((v: { code: string | undefined }) => v.code == item.code)
 			if (key > -1) {
 				copyArr[key] = item
 			} else {
@@ -199,8 +237,14 @@ export default function index({ params }: { params: object }) {
 		console.log(record)
 		let data: Columns[] = deepCopy(pageOption.tableData)
 		data.map(val => {
-			if (val.commodityId == record?.commodityId) {
-				val.displayName = record.displayName
+			if (val.code == record?.code) {
+				let { displayNameObj } = record
+				val.displayNameObj = {
+					displayName: displayNameObj?.displayName,
+					productionCode: displayNameObj?.productionCode,
+					productionCodeId: displayNameObj?.productionCodeId,
+					commoditySpecifications: displayNameObj?.commoditySpecifications
+				}
 			}
 		})
 		setPageOption({
@@ -210,7 +254,7 @@ export default function index({ params }: { params: object }) {
 	const submit = useMemoizedFn(async () => {
 		let data = await form.validateFields()
 		// 判断勾选的商品是否有标准和非标的混合，
-		console.log(data, selectedRows)
+		console.log(data, selectedRows, pageOption?.tableData)
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
 			let standardList = selectedRows?.filter(val => val.attribute == 1 || !val.customize)
@@ -269,9 +313,10 @@ export default function index({ params }: { params: object }) {
 								name: v?.name
 						  }))
 						: null,
-					productionCode: o?.productionCode,
-					displayName: o?.displayName,
-					commoditySpecifications: o.attribute ? JSON.stringify(o.attribute) : null,
+					displayName: o?.displayNameObj?.displayName,
+					productionCode: o?.displayNameObj?.productionCode,
+					productionCodeId: o?.displayNameObj?.productionCodeId,
+					commoditySpecifications: o?.displayNameObj?.commoditySpecifications,
 					saleOrderCode: o?.saleOrderCode,
 					saleOrderLineCode: o?.code
 				}
@@ -431,7 +476,7 @@ export default function index({ params }: { params: object }) {
 						color:
 							selectedRowKeys.length == 0 ? '#fff' : 'linear-gradient(101deg,#6c5acb 77%, #0c2fab 100%)'
 					}}
-					disabled={selectedRowKeys.length == 0}
+					// disabled={selectedRowKeys.length == 0}
 					onClick={submit}
 					loading={loading}
 				>
