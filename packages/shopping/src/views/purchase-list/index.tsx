@@ -429,6 +429,7 @@ export default () => {
 		const orderType = Number(activeKey) === 3 ? 4 : Number(activeKey) // activeKey 3 是二类订单
 		submitOrder({
 			commodityList: data,
+			orderSource: 1,
 			placeOrderType: 1,
 			orderType
 		}).then((res: any) => {

@@ -596,7 +596,7 @@ export default () => {
             />
             {open && state.type == 'view' && <DelayApplyDetail open={open} id={state.id} onClose={() => modal.off()} />}
             {open && state.type == 'approval'&& <DelayApplyApproval open={open} id={state.id} processInstanceId={state.processInstanceId} onClose={approvalClose} />}
-            {showModal && <CompConfirmModal visible={showModal} {...modalData} />}
+            {showModal && <CompConfirmModal visible={showModal} centered={true} {...modalData} />}
 			{showTable.showModal && (
 				<ChooseCommodity
 					title={getChooseCommodity(showTable.type)!.title}

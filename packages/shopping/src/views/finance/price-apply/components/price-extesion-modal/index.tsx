@@ -4,9 +4,13 @@ import modules from './upload-modal.module.scss'
 import { cx } from '@shared/deps'
 import { inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { getFileCustomName, ModalTypeEnum } from '../const'
-import { extensionApplicatiobatchCreate, getContractInfoByProjectIds, getPriceApplicationSupplementaryContractList } from '@/api/finance/price-apply'
+import {
+	extensionApplicatiobatchCreate,
+	getContractInfoByProjectIds,
+	getPriceApplicationSupplementaryContractList
+} from '@/api/finance/price-apply'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { modalDataType } from '../interface'
 import OperateModal from '../operate-modal'
@@ -23,11 +27,14 @@ const UploadModal = (props: props) => {
 	const [form] = Form.useForm()
 
 	const { num, visible, priceList, dict, onClose } = props
-	const [recordParams, setRecordParams] = useState<{ idList: number[], priceList: { [key: number]: { code: string, sceneType: number, priceCode: string } } }>({
+	const [recordParams, setRecordParams] = useState<{
+		idList: number[]
+		priceList: { [key: number]: { code: string; sceneType: number; priceCode: string } }
+	}>({
 		idList: [],
 		priceList: {}
 	})
-	const [valueInputTextArea, setValueInputTextArea] = useState<{ value: string, error: string }>({
+	const [valueInputTextArea, setValueInputTextArea] = useState<{ value: string; error: string }>({
 		value: '',
 		error: ''
 	})
@@ -45,11 +52,11 @@ const UploadModal = (props: props) => {
 	const tabColumnsResult = [
 		{
 			title: '价格单号',
-			dataIndex: 'code',
+			dataIndex: 'code'
 		},
 		{
 			title: '价格编号',
-			dataIndex: 'priceCode',
+			dataIndex: 'priceCode'
 		},
 		{
 			title: '场景类型',
@@ -58,11 +65,11 @@ const UploadModal = (props: props) => {
 		},
 		{
 			title: '失败原因',
-			dataIndex: 'failReason',
-		},
+			dataIndex: 'failReason'
+		}
 	]
 	const setTableDatas = useMemoizedFn((record: { key: string }, index: string, val: any) => {
-		const List = tableData?.map((i) => {
+		const List = tableData?.map(i => {
 			if (record.key === i.key) {
 				form.setFieldsValue({ [i.key]: { [index]: val } })
 				return {
@@ -87,29 +94,34 @@ const UploadModal = (props: props) => {
 			setLoading(false)
 			return
 		}
-		setTableData(tableData?.map((i) => {
-			priceApplicationInfoList.push({
-				priceApplicationId: i.priceApplicationId,
-				supplementaryContractOption: i.consultInfoOption,
-				contractId: i.consultInfoOption === 1 ? i.consultInfoSelect : null,
-				contractFile: i.consultInfoOption === 2 ? {
-					...i.consultInfoFile,
-					type: i.consultInfoFile?.name ? isImage(i.consultInfoFile?.name ?? '') ? 1 : 2 : 1
-				} : null
+		setTableData(
+			tableData?.map(i => {
+				priceApplicationInfoList.push({
+					priceApplicationId: i.priceApplicationId,
+					supplementaryContractOption: i.consultInfoOption,
+					contractId: i.consultInfoOption === 1 ? i.consultInfoSelect : null,
+					contractFile:
+						i.consultInfoOption === 2
+							? {
+									...i.consultInfoFile,
+									type: i.consultInfoFile?.name ? (isImage(i.consultInfoFile?.name ?? '') ? 1 : 2) : 1
+							  }
+							: null
+				})
+				if (recordParams.idList?.includes(i.priceApplicationId)) {
+					idList.push(i.priceApplicationId)
+				}
+				if (i.consultInfoOption === 1 && !i.consultInfoSelect) {
+					isOk = false
+					return { ...i, consultInfoSelectError: '请选择合同' }
+				} else if (i.consultInfoOption === 2 && !i.consultInfoFile) {
+					isOk = false
+					return { ...i, consultInfoFileError: '请上传文件' }
+				} else {
+					return i
+				}
 			})
-			if (recordParams.idList?.includes(i.priceApplicationId)) {
-				idList.push(i.priceApplicationId)
-			}
-			if (i.consultInfoOption === 1 && !i.consultInfoSelect) {
-				isOk = false
-				return { ...i, 'consultInfoSelectError': '请选择合同' }
-			} else if (i.consultInfoOption === 2 && !i.consultInfoFile) {
-				isOk = false
-				return { ...i, 'consultInfoFileError': '请上传文件' }
-			} else {
-				return i
-			}
-		}))
+		)
 		if (!isOk) {
 			setLoading(false)
 			return
@@ -120,7 +132,7 @@ const UploadModal = (props: props) => {
 				noContract.push({ priceApplicationId: i })
 			}
 		})
-		const addPriceParams = noContract.concat(priceApplicationInfoList)?.map((i) => {
+		const addPriceParams = noContract.concat(priceApplicationInfoList)?.map(i => {
 			const addParams = recordParams.priceList?.[i.priceApplicationId] ?? {}
 			return {
 				...i,
@@ -129,53 +141,72 @@ const UploadModal = (props: props) => {
 		})
 		extensionApplicatiobatchCreate({
 			applicationReason: valueInputTextArea.value,
-			priceApplicationInfoList: addPriceParams,
-		}).then((res) => {
-			const { successNum, failNum, failPriceApplications } = res.data
-			setModalData({
-				visible: true,
-				operateType: ModalTypeEnum.RESULT,
-				loading: false,
-				failData: {
-					title: '批量操作结果',
-					Successes: successNum ?? 0,
-					Failures: failNum ?? 0,
-					tableContent: failNum > 0 ? <Table
-						columns={tabColumnsResult}
-						dataSource={failPriceApplications ?? []}
-						rowKey="id"
-						pagination={false}
-					>
-					</Table> : <></>
-				}
-			})
-			setLoading(false)
-			onClose()
-		}).catch((err) => {
-			if (err.response?.data?.popupType == 2 || err.popupType == 2) {
+			priceApplicationInfoList: addPriceParams
+		})
+			.then(res => {
+				const { successNum, failNum, failPriceApplications } = res.data
 				setModalData({
 					visible: true,
+					operateType: ModalTypeEnum.RESULT,
 					loading: false,
-					operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
 					failData: {
-						type: '操作',
-						title: '提交延期申请',
-						msg: err.response?.data?.msg || err?.msg,
+						title: '批量操作结果',
+						Successes: successNum ?? 0,
+						Failures: failNum ?? 0,
+						tableContent:
+							failNum > 0 ? (
+								<Table
+									columns={tabColumnsResult}
+									dataSource={failPriceApplications ?? []}
+									rowKey="id"
+									pagination={false}
+								></Table>
+							) : (
+								<></>
+							)
 					}
 				})
 				setLoading(false)
 				onClose()
-			}
-		})
+			})
+			.catch(err => {
+				if (err.response?.data?.popupType == 2 || err.popupType == 2) {
+					setModalData({
+						visible: true,
+						loading: false,
+						operateType: ModalTypeEnum.OPERATE_FAIL_TABLE,
+						failData: {
+							type: '操作',
+							title: '提交延期申请',
+							msg: err.response?.data?.msg || err?.msg
+						}
+					})
+					setLoading(false)
+					onClose()
+				}
+			})
 	})
 
-	const footer = useMemo(() => <Space>
-		<Button onClick={() => {
-			onClose()
-			setLoading(false)
-		}} ghost type="primary">取消</Button>
-		<Button type="primary" loading={loading} onClick={() => onSubmit()}>批量提交</Button>
-	</Space>, [loading])
+	const footer = useMemo(
+		() => (
+			<Space>
+				<Button
+					onClick={() => {
+						onClose()
+						setLoading(false)
+					}}
+					ghost
+					type="primary"
+				>
+					取消
+				</Button>
+				<Button type="primary" loading={loading} onClick={() => onSubmit()}>
+					批量提交
+				</Button>
+			</Space>
+		),
+		[loading]
+	)
 
 	const tableCloums = [
 		{
@@ -185,11 +216,11 @@ const UploadModal = (props: props) => {
 		},
 		{
 			title: '价格编号',
-			dataIndex: 'priceCode',
+			dataIndex: 'priceCode'
 		},
 		{
 			title: '项目编号',
-			dataIndex: 'projectCode',
+			dataIndex: 'projectCode'
 		},
 		{
 			title: '项目名称',
@@ -201,30 +232,34 @@ const UploadModal = (props: props) => {
 			width: 320,
 			dataIndex: 'consultInfo',
 			render: (text: string, record: any) => {
-				const divs = <>
-					<Radio.Group
-						value={record?.consultInfoOption}
-						options={[{ value: 1, label: '关联合同' }, { value: 2, label: '手动上传' }]}
-						onChange={(val) => {
-							setTableDatas(record, 'consultInfoOption', val?.target?.value)
-						}}
-					>
-					</Radio.Group>
-					{
-						record?.consultInfoOption !== 2 ?
+				const divs = (
+					<>
+						<Radio.Group
+							value={record?.consultInfoOption}
+							options={[
+								{ value: 1, label: '关联合同' },
+								{ value: 2, label: '手动上传' }
+							]}
+							onChange={val => {
+								setTableDatas(record, 'consultInfoOption', val?.target?.value)
+							}}
+						></Radio.Group>
+						{record?.consultInfoOption !== 2 ? (
 							<>
 								<Select
 									value={record?.consultInfoSelect}
 									style={{ width: '100%' }}
-									placeholder='请选择'
-									onChange={(val) => {
+									placeholder="请选择"
+									onChange={val => {
 										setTableDatas(record, 'consultInfoSelect', val)
 									}}
-									options={record.options ?? []}>
-								</Select>
-								{record?.consultInfoSelectError && record?.consultInfoOption === 1 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoSelectError}</span> : null}
+									options={record.options ?? []}
+								></Select>
+								{record?.consultInfoSelectError && record?.consultInfoOption === 1 ? (
+									<span style={{ color: '#ff5f67' }}>{record.consultInfoSelectError}</span>
+								) : null}
 							</>
-							:
+						) : (
 							<div className={modules.expandedTableUpload}>
 								<InlineUpload
 									accept={'.7z,.zip,.rar,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg'}
@@ -237,31 +272,34 @@ const UploadModal = (props: props) => {
 									isTiled
 									addons={{
 										dataPath: 'consultInfoFile',
-										setValues: (val) => {
+										setValues: val => {
 											setTableDatas(record, 'consultInfoFile', {
 												...val.consultInfoFile[0],
 												customName: getFileCustomName(val.consultInfoFile[0]?.name)
 											})
 										},
-										setValueByPath: (val) => {
+										setValueByPath: val => {
 											setTableDatas(record, 'consultInfoFile', undefined)
 										},
-										...{} as any,
+										...({} as any)
 									}}
 								/>
 							</div>
-					}
-					{record?.consultInfoFileError && record?.consultInfoOption === 2 ? <span style={{ color: '#ff5f67' }}>{record.consultInfoFileError}</span> : null}
-				</>
+						)}
+						{record?.consultInfoFileError && record?.consultInfoOption === 2 ? (
+							<span style={{ color: '#ff5f67' }}>{record.consultInfoFileError}</span>
+						) : null}
+					</>
+				)
 				return divs
 			}
-		},
+		}
 	]
 
 	useEffect(() => {
 		if (visible) {
 			const idList: number[] = []
-			const recordList: { [key: number]: { code: string, sceneType: number, priceCode: string } } = {}
+			const recordList: { [key: number]: { code: string; sceneType: number; priceCode: string } } = {}
 			priceList?.map((i: any) => {
 				idList.push(i.id)
 				recordList[i.id] = { code: i.code, priceCode: i.priceCode, sceneType: i.sceneType }
@@ -270,38 +308,40 @@ const UploadModal = (props: props) => {
 				idList: idList,
 				priceList: recordList
 			})
-			getPriceApplicationSupplementaryContractList(idList).then(async (res) => {
+			getPriceApplicationSupplementaryContractList(idList).then(async res => {
 				const list: any = []
 				const lists: any = {}
 				const projectIdList: number[] = []
-				const projectContractList: { [key: number]: { value: number, label: string }[] } = {}
-				res.data?.map((i: { priceApplicationId: number, projectId: number }) => {
+				const projectContractList: { [key: number]: { value: number; label: string }[] } = {}
+				res.data?.map((i: { priceApplicationId: number; projectId: number }) => {
 					const newI = {
 						...i,
 						key: i.priceApplicationId,
-						consultInfoOption: 2,
+						consultInfoOption: 2
 					}
 					projectIdList.push(i.projectId)
 					list.push(newI)
 					lists[i.priceApplicationId] = newI
 				})
 				await getContractInfoByProjectIds([...new Set(projectIdList)]).then(({ data }) => {
-					data?.map((i: { projectId: number, contractInfoVOList: { contractName: string, id: number }[] }) => {
-						projectContractList[`${i.projectId}`] = i.contractInfoVOList?.map((e) => {
-							return {
-								value: e.id,
-								label: e.contractName
-							}
-
-						})
-					})
-					setTableData(list?.map((i: { projectId: number }) => {
-						return {
-							...i,
-							options: projectContractList[`${i.projectId}`]
+					data?.map(
+						(i: { projectId: number; contractInfoVOList: { contractName: string; id: number }[] }) => {
+							projectContractList[`${i.projectId}`] = i.contractInfoVOList?.map(e => {
+								return {
+									value: e.id,
+									label: e.contractName
+								}
+							})
 						}
-					}))
-
+					)
+					setTableData(
+						list?.map((i: { projectId: number }) => {
+							return {
+								...i,
+								options: projectContractList[`${i.projectId}`]
+							}
+						})
+					)
 				})
 			})
 		} else {
@@ -328,25 +368,38 @@ const UploadModal = (props: props) => {
 			>
 				<div style={{ paddingLeft: '30px' }}>
 					<div style={{ fontWeight: 600, fontSize: 15 }}>延期申请</div>
-					<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项</div>
+					<div style={{ color: '#9D9D9D', lineHeight: '28px' }}>
+						已选 <span style={{ color: '#503FA6', fontWeight: 'bold' }}>{num}</span> 项
+					</div>
 					<div style={{ fontSize: 13, lineHeight: '28px' }}>已勾选价格申请单，将以以下原因发起延期申请</div>
-					<div style={{ color: '#FF5F67', position: 'relative', left: '-24px', lineHeight: '28px', marginBottom: '16px' }}>
+					<div
+						style={{
+							color: '#FF5F67',
+							position: 'relative',
+							left: '-24px',
+							lineHeight: '28px',
+							marginBottom: '16px'
+						}}
+					>
 						<ExclamationCircleOutlined
 							style={{
 								color: '#FF5F67',
 								margin: '0 5px'
 							}}
 						/>
-						请确认，是否继续？</div>
+						请确认，是否继续？
+					</div>
 				</div>
 				<div style={{ fontSize: 15, marginBottom: '16px' }}>
-					<div style={{
-						fontWeight: 600,
-						color: '#9D9D9D',
-						width: '100px',
-						textAlign: 'end',
-						display: 'inline-block'
-					}}>
+					<div
+						style={{
+							fontWeight: 600,
+							color: '#9D9D9D',
+							width: '100px',
+							textAlign: 'end',
+							display: 'inline-block'
+						}}
+					>
 						{`延期时间(天):`}
 					</div>
 					{` 60`}
@@ -373,33 +426,26 @@ const UploadModal = (props: props) => {
 							}}
 						/>
 					</div>
-					{
-						valueInputTextArea.error &&
+					{valueInputTextArea.error && (
 						<div style={{ marginLeft: '100px', color: '#ff4d4f' }}>{valueInputTextArea.error}</div>
-					}
+					)}
 				</div>
-				{
-					tableData?.length > 0 ?
-						<div>
-							<div style={{ lineHeight: '28px' }}>以下价格申请单需补充合同</div>
-							<Table
-								columns={tableCloums}
-								dataSource={tableData}
-								pagination={false}
-							>
-							</Table>
-						</div> : null
-				}
+				{tableData?.length > 0 ? (
+					<div>
+						<div style={{ lineHeight: '28px' }}>以下价格申请单需补充合同</div>
+						<Table columns={tableCloums} dataSource={tableData} pagination={false}></Table>
+					</div>
+				) : null}
 			</Modal>
-			{
-				modalData.visible &&
+			{modalData.visible && (
 				<OperateModal
 					{...modalData}
 					onClose={() => {
 						setModalData({ visible: false, num: undefined })
 						setLoading(false)
-					}} />
-			}
+					}}
+				/>
+			)}
 		</>
 	)
 }

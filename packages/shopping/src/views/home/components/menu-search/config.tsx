@@ -2,6 +2,7 @@ import { Schema } from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
 import { TabsProps } from '@shared/deps/antd'
 import Contract from '../contract/index'
+import Wporder from '../wp-order'
 import { getBtnJurisdiction } from '@/utils/common'
 import Quick from '../quick'
 
@@ -53,6 +54,44 @@ const schema = (type: number) => {
 			}
 		}
 	}
+	const schema3: Schema = {
+		saleOrderCode: {
+			type: 'string',
+			title: '网批订单号',
+			placeholder: '请输入网批订单号',
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		},
+		merchantName: {
+			type: 'string',
+			title: '商家名称',
+			placeholder: '请输入商家名称',
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		},
+		projectName: {
+			type: 'string',
+			title: '工程项目名称',
+			placeholder: '请输入工程项目名称',
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		},
+		projectCode: {
+			type: 'string',
+			title: '工程单号',
+			placeholder: '请输入工程单号',
+			props: {
+				allowClear: true,
+				maxLength: 20
+			}
+		}
+	}
 	if (type === 1) {
 		return {
 			...schema,
@@ -79,6 +118,8 @@ const schema = (type: number) => {
 				}
 			}
 		}
+	} else if (type === 3) {
+		return schema3
 	} else {
 		return schema1
 	}
@@ -148,23 +189,44 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 			key: '8',
 			children: <Quick />
 		},
-		...getBtnJurisdiction('/home/rebate') ? [{
-			label: '返利专区',
-			key: '9',
+		...(getBtnJurisdiction('/home/rebate')
+			? [
+					{
+						label: '返利专区',
+						key: '9',
+						children: (
+							<HeaderForm
+								colon={false}
+								hasDivider={false}
+								schema={schema(1)}
+								submit={(e: any) => {
+									setState?.(handleData(e))
+								}}
+								reset={() => resetState?.()}
+								disabled={!getBtnJurisdiction('/home/rebate')}
+								ref={formRef}
+							/>
+						)
+					}
+			  ]
+			: []),
+		{
+			label: '网批订单',
+			key: '10',
 			children: (
 				<HeaderForm
 					colon={false}
 					hasDivider={false}
-					schema={schema(1)}
+					schema={schema(3)}
 					submit={(e: any) => {
-						setState?.(handleData(e))
+						setState?.(e)
 					}}
 					reset={() => resetState?.()}
 					disabled={!getBtnJurisdiction('/home/rebate')}
 					ref={formRef}
 				/>
 			)
-		}]:[]
+		}
 	]
 }
 

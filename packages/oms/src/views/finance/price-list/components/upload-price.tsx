@@ -1,5 +1,5 @@
 import { WidgetProps } from '@/components/form-render'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { Button, message, Popover, Space } from '@shared/deps/antd'
 import { FC, useEffect, useMemo, useRef } from '@shared/deps/react'
 import { getPriceTemplate } from '@/api/finance/price-list'

@@ -22,7 +22,7 @@ import { getFileCustomName, ModalTypeEnum } from '../const'
 import dayjs from '@shared/deps/dayjs'
 import { getLatestRejectTaskByInstance } from '@/api/approval'
 import { downloadFileFromStream, inputLimitedReg, isImage, showStringByLength } from '@/utils/common'
-import InlineUpload from '@/components/form-render/components/inline-upload'
+import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import _ from '@shared/deps/lodash'
 import { EX_MODE } from '../../config'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
@@ -45,7 +45,7 @@ interface DataType {
 	contractId?: number
 	consultInfoFile?: { name: string; size: number; src: string }[]
 	contractFileVO?: { name: string; size: number; src: string }
-	extensionMode?: number,
+	extensionMode?: number
 }
 interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 	editing: boolean
@@ -83,13 +83,12 @@ const applyDrawer = (props: {
 	const { user } = useSelector((store: StoreState) => store.counter)
 
 	const [fileDownStatus, setFileDownStatus] = useState(true)
-	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string, name: string }) => {
+	const downloadLargeFilefn = useMemoizedFn((val: { ossUrl: string; name: string }) => {
 		if (fileDownStatus) {
 			setFileDownStatus(false)
-			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name })
-				.finally(() => {
-					setFileDownStatus(true)
-				})
+			downloadLargeFile({ fileUrl: val.ossUrl, fileName: val.name }).finally(() => {
+				setFileDownStatus(true)
+			})
 		} else {
 			message.warning('文件下载中，请稍后')
 		}
@@ -314,14 +313,17 @@ const applyDrawer = (props: {
 			title: '延期方式',
 			width: 150,
 			dataIndex: 'extensionMode',
-			render: (text: string) => text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? text : ''
+			render: (text: string) =>
+				text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? text : ''
 		},
 		{
 			title: '延期信息',
 			width: 150,
 			dataIndex: 'extensionMode',
 			render: (text: string, record: any) => {
-				const extensionModeval = text ? dict?.finance_price_application_extension_application_extension_mode[text] ?? text : ''
+				const extensionModeval = text
+					? dict?.finance_price_application_extension_application_extension_mode[text] ?? text
+					: ''
 				if (extensionModeval === EX_MODE.DAYS) {
 					return `延期${record.extensionDays ?? 60}天`
 				}
@@ -373,14 +375,14 @@ const applyDrawer = (props: {
 										value={
 											id
 												? [
-													{
-														name: name ?? '',
-														customName: getFileCustomName(name),
-														size: 0,
-														id: id,
-														src: ''
-													}
-												]
+														{
+															name: name ?? '',
+															customName: getFileCustomName(name),
+															size: 0,
+															id: id,
+															src: ''
+														}
+												  ]
 												: []
 										}
 										downloadFileFromID={(id: number) => {
@@ -637,7 +639,7 @@ const applyDrawer = (props: {
 				okButtonProps={{
 					show: false
 				}}
-			// onOk={() => setDrawerState({ type: '', open: false })}
+				// onOk={() => setDrawerState({ type: '', open: false })}
 			>
 				{config.canApplyExtension && (
 					<Space size={16} style={{ marginBottom: '16px' }}>
@@ -659,7 +661,7 @@ const applyDrawer = (props: {
 										applicantName: user.nickname,
 										applicationTime: '',
 										supplementaryContractOption: 2,
-										extensionMode: 1,
+										extensionMode: 1
 									}
 								])
 								form.setFieldsValue({ applicationReason: undefined, supplementaryContractOption: 2 })
