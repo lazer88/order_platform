@@ -184,8 +184,10 @@ export default ({ detailState, dict, fromType }: { detailState: any, dict: any, 
                                             color: '#9D9D9D',
                                             justifyContent: 'right',
                                             width: 160,
-                                            fontWeight: 'bold'
-                                        }
+                                            fontWeight: 'bold',
+                                            marginBottom: 8
+                                        },
+                                        
                                     }}
                                     span={e.span ? e.span : 1}
                                     label={e.label}

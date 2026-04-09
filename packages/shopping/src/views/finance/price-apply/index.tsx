@@ -620,6 +620,7 @@ export default () => {
 					})
 				}}
 				scroll={{ x: 3000 }}
+				style={{ color: '#333'}}
 			/>
 			<OperateModal
 				{...modalData}

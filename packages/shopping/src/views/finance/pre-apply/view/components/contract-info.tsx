@@ -94,6 +94,12 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 		}
 	]
 	const tabColumns: ColumnsType<{}> = [
+
+		{
+			title: '序号',
+			dataIndex: 'index',
+			render: (text: string, record, index) => index + 1
+		},
 		{
 			title: '条款',
 			dataIndex: 'termsType',
@@ -225,7 +231,8 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 									color: '#9D9D9D',
 									justifyContent: 'right',
 									width: 160,
-									fontWeight: 'bold'
+									fontWeight: 'bold',
+									marginBottom: 8
 								}
 							}}
 							label={detail?.contractOption ? '合同文件' : '合同信息'}
@@ -235,10 +242,10 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 								<div style={{ width: '260px' }}>
 									{detail?.contractOption
 										? getInlineUpload(
-												Number(detail?.contractOption) === 2
-													? detail?.contractFile
-													: detail?.explainFile
-										  )
+											Number(detail?.contractOption) === 2
+												? detail?.contractFile
+												: detail?.explainFile
+										)
 										: '--'}
 								</div>
 							</div>
