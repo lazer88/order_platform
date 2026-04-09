@@ -105,6 +105,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 				return value ? (
 					<Form.Item name={[index, 'displayName']}>
 						<Select
+							placeholder="请选择"
 							options={value?.map((v: { productionCodeId: number; displayName: any }) => ({
 								...v,
 								value: v.productionCodeId,
