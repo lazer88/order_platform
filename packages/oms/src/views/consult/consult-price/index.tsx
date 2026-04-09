@@ -127,12 +127,14 @@ export default () => {
             try {
                 setExportLoading({ [key]: true })
                 const getParams  = HistoryState?.tab?.[key]?.params
-                const { applicationTime, page, size, ...rest } = getParams || {}
-                const [timeStart, timeEnd] = applicationTime ?? []
+                const { applicationTime, updateTime, page, size, ...rest } = getParams || {}
+                const [timeStart, timeEnd ] = applicationTime ?? []
                 const params = {
                     ...rest,
-                    applicationTimeStart: timeStart ? new Date(timeStart) : void 0,
-                    applicationTimeEnd: timeEnd ? new Date(timeEnd) : void 0
+                    	applicationTimeStart: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
+                        applicationTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
+                        updateTimeStart: updateTime?.[0] ? +new Date(updateTime[0] + ' 00:00:00') : null,
+                        updateTimeEnd: updateTime?.[1]?+new Date(updateTime[1] + ' 23:59:59') : null,
                 }
 				const param = {
 					exportType: type,
