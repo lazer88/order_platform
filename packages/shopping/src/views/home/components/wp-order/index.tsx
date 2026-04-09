@@ -284,6 +284,7 @@ export default function index({ params }: { params: object }) {
 			wpOrderType: pageOption.search.orderType,
 			commodityList: selectedRows?.map(o => {
 				return {
+					orderInfoWpDTO: o,
 					actualPaymentPrice: '',
 					commodityAttribute: o.attribute,
 					commodityCode: o.skuCode,
