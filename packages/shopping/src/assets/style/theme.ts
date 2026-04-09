@@ -31,7 +31,11 @@ const theme: ThemeConfig = {
 		Table: {
 			headerSplitColor: '',
 			rowSelectedBg: '#e8e4f2',
-			cellPaddingBlock: 10
+			cellPaddingBlock: 10,
+			headerColor: '#333'
+		},
+		Form: {
+			labelColor: '#333',
 		},
 		Space: {
 			// paddingXS: 16
