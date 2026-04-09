@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import TableRender, { TableRefProps } from '@/components/table-render'
+import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
 	properties,
 	tabColumns,
@@ -260,6 +260,7 @@ const Index: React.FC = () => {
 		form?.current?.tableInit()
 	}
 	const onRequest = (
+		key: string,	// 顶上tab
 		values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>
 	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
@@ -422,21 +423,52 @@ const Index: React.FC = () => {
 		setState({ selectedRowKeys, selectedRows })
 	})
 
+	const tabs: Partial<TabsProps> = useMemo(() => {
+		return{
+			items: [
+				{
+					label: '销售公司咨询单',
+					key: 'sale'
+				},
+				{
+					label: '总部咨询单',
+					key: 'zb'
+				}
+			].map(item => {
+				return {
+					...item,
+					ref: form,
+					query: { properties, widgets: { productRange } },
+					columns: tabColumns({ handleMap }),
+					scroll: { x: 3350 },
+					onRequest: values => onRequest(item.key, values),
+					actions: actions,
+					rowSelection: { type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect },
+					onQueryChange: () => {
+						setState({ selectedRowKeys: [], selectedRows: [] })
+					}
+				}
+			})
+		}
+	}, [])
+
 	return (
 		<>
 			<TableRender
-				ref={form}
-				query={{ properties, widgets: { productRange } }}
-				columns={tabColumns({ handleMap })}
-				scroll={{ x: 3350 }}
-				onRequest={onRequest}
-				// rowSelection={rowSelection}
-				// actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
-				actions={actions}
-				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
-				onQueryChange={() => {
-					setState({ selectedRowKeys: [], selectedRows: [] })
-				}}
+				type='tab'
+				tabs={tabs}
+				// ref={form}
+				// query={{ properties, widgets: { productRange } }}
+				// columns={tabColumns({ handleMap })}
+				// scroll={{ x: 3350 }}
+				// onRequest={onRequest}
+				// // rowSelection={rowSelection}
+				// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+				// actions={actions}
+				// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
+				// onQueryChange={() => {
+				// 	setState({ selectedRowKeys: [], selectedRows: [] })
+				// }}
 			/>
 			{projectOpen?.open ? (
 				<ProductSelection
