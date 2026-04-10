@@ -1,6 +1,7 @@
 import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, CUSTOMER_API, ACTIVITI_API } from '@/api/request'
 import { AxiosRequestConfig, ResponseType } from 'axios'
 import { ICategoryListItem } from '@/views/consult/consult-order/futures/interface'
+import { IResponseData } from '@shared/src/views/login/interface'
 
 // 货期咨询分页
 export const getConsultOrderDeliveryPage = (data: object) =>
@@ -124,3 +125,6 @@ export const getCommodityCategoryTreeV3 = () =>
 
 // 咨询单批量审批办结 
 export const batchCompleteTaskForDelivery = (data: object) => put(`${CONSULT_API}/manager/consult-order-delivery/batchCompleteTaskForDelivery`, { data })
+
+// 二类咨询单导出报价清单
+export const exportQuoteDetailApi: (params: object) => Promise<IResponseData<any>> = (params: object) => get(`${CONSULT_API}/manager/consult-order-delivery-reply/exportSecondDeviceDetailList`, { params, responseType: 'blob' })
