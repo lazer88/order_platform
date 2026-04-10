@@ -31,6 +31,7 @@ interface Columns {
 	originalDeliveryPlanItemId: number
 	erpDTOList: Partial<ErpDTO>[]
 	deliveryPlanItemStatus: number
+	orderSource: number
 }
 
 export type { FCP, State, Columns }

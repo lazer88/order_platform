@@ -65,7 +65,15 @@ const Index: React.FC<Partial<FCP>> = props => {
 			return item
 		})
 		// 新增过滤已经存在的数据
-		const list = data?.filter(item => !records?.some(cur => cur.id === item.id))
+		const list = data
+			?.filter(item => !records?.some(cur => cur.id === item.id))
+			.map(item => {
+				const { deliveryType = '', orderSource, canRedevelopmentQty } = item
+				return {
+					...item,
+					currentApplyQty: deliveryType === '1' && orderSource === 2 ? canRedevelopmentQty : void 0
+				}
+			})
 		props.onChange?.([...(records ?? []), ...(list ?? [])])
 		setState({ open: false })
 	}
