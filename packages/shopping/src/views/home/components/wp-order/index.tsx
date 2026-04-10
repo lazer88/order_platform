@@ -300,7 +300,7 @@ export default function index({ params }: { params: object }) {
 		let pa = {
 			orderSource: 2,
 			orderType,
-			placeOrderType: 2,
+			placeOrderType: 1,
 			wpOrderType: pageOption.search.orderType,
 			commodityList: selectedRows?.map(o => {
 				return {
