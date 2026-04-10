@@ -2,17 +2,18 @@ import { getDepartmentalSupervisionOrgTreeList } from '@/api/consult/technical'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
+import { TableRefProps } from '@/components/table-render'
 import { toPrice } from '@/utils/common'
 // import { DictHandler } from "@/utils";
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
-import { Button, Popover, Space, Typography } from '@shared/deps/antd'
+import { Button, Checkbox, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { Link } from 'react-router-dom'
 
 const rootOrgTreeHandler = () => {
-	return new Promise(resolve => {
+	return new Promise<ITreeItem[]>(resolve => {
 		getDepartmentalSupervisionOrgTreeList({})
 			.then(({ data }) => {
 				resolve(data)
@@ -23,7 +24,7 @@ const rootOrgTreeHandler = () => {
 	})
 }
 
-const rootOrgTree = await rootOrgTreeHandler()
+const rootOrgTree: ITreeItem[] | null = await rootOrgTreeHandler()
 
 type LocationState = {
 	search: object
@@ -160,142 +161,192 @@ export const defaultTime = [
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
 
-// 
+interface ITreeItem {
+	id: number;
+	label: string;
+	value: number;
+	children?: ITreeItem[];
+}
 
-export const properties: SchemaBase['properties'] = {
-		codeAllLike: {
-			title: '咨询单号',
-			placeholder: '请输入单号',
-			type: 'string',
-			max: 255
-		},
-		itemCodeAllLike: {
-			title: '咨询子单号',
-			placeholder: '请输入单号',
-			type: 'string',
-			max: 255
-		},
-		projectCodeLike: {
-			title: '项目编号',
-			placeholder: '请输入项目编号',
-			type: 'string',
-			max: 32
-		},
-		consultType: {
-			title: '咨询类型',
-			type: 'number',
-			placeholder: '请选择咨询类型',
-			widget: 'select',
-			props: {
-				allowClear: true,
-				options: dict?.map?.consult_technology_type ?? []
-				// options: []
-			}
-		},
-		createTime: {
-			type: 'array',
-			title: '创建时间',
-			widget: 'dateRangePlus',
-			defaultValue: defaultTime,
-			props: {
-				cycle: 3,
-				cycleUnit: 'year'
-			}
-		},
-		categoryIdList: {
-			title: '产品系列',
-			type: 'array',
-			placeholder: '请选择产品系列',
-			widget: 'productRange',
-			props: {
-				allowClear: true
+const getAllId = (items: ITreeItem | ITreeItem[]): Array<{ value: number, label: string }> => {
+	if (Array.isArray(items)) {
+		return items.flatMap(item => processItem(item));
+	}
+	return processItem(items);
+};
 
-				// options: []
-			}
-		},
-		modelAllLike: {
-			title: '产品型号',
-			placeholder: '请输入产品型号',
-			type: 'string',
-			max: 32
-		},
-		status: {
-			type: 'number',
-			title: '单据状态',
-			placeholder: '请选择单据状态',
-			widget: 'select',
-			props: {
-				allowClear: true,
-				options: dict?.map?.consult_technology_status ?? []
-			}
-		},
-		projectNameLike: {
-			title: '项目名称',
-			placeholder: '请输入项目名称',
-			type: 'string',
-			max: 255
-		},
-		applyTime: {
-			type: 'array',
-			title: '申请时间',
-			widget: 'dateRangePlus',
-			props: {
-				cycle: 3,
-				cycleUnit: 'year'
-			}
-		},
-		updateTime: {
-			type: 'array',
-			title: '更新时间',
-			widget: 'dateRangePlus',
-			props: {
-				cycle: 3,
-				cycleUnit: 'year'
-			}
-		},
-		participationModelList: {
-			type: 'array',
-			title: '总部参与方式',
-			widget: 'select',
-			placeholder: '请选择总部参与方式',
-			props: {
-				allowClear: true,
-				mode: 'multiple',
-				options: dict?.map?.oppty_participation_mode
-			}
-		},
-		evaluationStatus: {
-			type: 'number',
-			title: '评价状态',
-			placeholder: '请选择评价状态',
-			hidden: !showEvaluationDom,
-			widget: 'select',
-			props: {
-				allowClear: true,
-				options: dict?.map?.consult_technology_evaluation_status ?? []
-			}
-		},
-		ownerCompanyIdList: {
-			type: 'string',
-			title: '所属公司',
-			placeholder: '请选择所属公司',
-			widget: 'treeSelect',
-			props: {
-				allowClear: true,
-				showSearch: true,
-				fieldNames: {
-					value: 'id',
-					label: 'label',
-					children: 'children'
-				},
-				multiple: true,
-				treeNodeFilterProp: 'label',
-				popupMatchSelectWidth: false,
-				treeData: rootOrgTree ?? []
+const processItem = (item: ITreeItem): Array<{ value: number, label: string }> => {
+	const result = [{ value: item.id, label: item.label }];
+
+	if (item.children?.length) {
+		const childrenIds = item.children.flatMap(child => getAllId(child));
+		result.push(...childrenIds);
+	}
+
+	return result;
+};
+
+const allIdList = getAllId(rootOrgTree)
+
+export const properties = (ref: React.RefObject<TableRefProps>): SchemaBase['properties'] => ({
+	codeAllLike: {
+		title: '咨询单号',
+		placeholder: '请输入单号',
+		type: 'string',
+		max: 255
+	},
+	itemCodeAllLike: {
+		title: '咨询子单号',
+		placeholder: '请输入单号',
+		type: 'string',
+		max: 255
+	},
+	projectCodeLike: {
+		title: '项目编号',
+		placeholder: '请输入项目编号',
+		type: 'string',
+		max: 32
+	},
+	consultType: {
+		title: '咨询类型',
+		type: 'number',
+		placeholder: '请选择咨询类型',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict?.map?.consult_technology_type ?? []
+			// options: []
+		}
+	},
+	createTime: {
+		type: 'array',
+		title: '创建时间',
+		widget: 'dateRangePlus',
+		defaultValue: defaultTime,
+		props: {
+			cycle: 3,
+			cycleUnit: 'year'
+		}
+	},
+	categoryIdList: {
+		title: '产品系列',
+		type: 'array',
+		placeholder: '请选择产品系列',
+		widget: 'productRange',
+		props: {
+			allowClear: true
+
+			// options: []
+		}
+	},
+	modelAllLike: {
+		title: '产品型号',
+		placeholder: '请输入产品型号',
+		type: 'string',
+		max: 32
+	},
+	status: {
+		type: 'number',
+		title: '单据状态',
+		placeholder: '请选择单据状态',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict?.map?.consult_technology_status ?? []
+		}
+	},
+	projectNameLike: {
+		title: '项目名称',
+		placeholder: '请输入项目名称',
+		type: 'string',
+		max: 255
+	},
+	applyTime: {
+		type: 'array',
+		title: '申请时间',
+		widget: 'dateRangePlus',
+		props: {
+			cycle: 3,
+			cycleUnit: 'year'
+		}
+	},
+	updateTime: {
+		type: 'array',
+		title: '更新时间',
+		widget: 'dateRangePlus',
+		props: {
+			cycle: 3,
+			cycleUnit: 'year'
+		}
+	},
+	participationModelList: {
+		type: 'array',
+		title: '总部参与方式',
+		widget: 'select',
+		placeholder: '请选择总部参与方式',
+		props: {
+			allowClear: true,
+			mode: 'multiple',
+			options: dict?.map?.oppty_participation_mode
+		}
+	},
+	evaluationStatus: {
+		type: 'number',
+		title: '评价状态',
+		placeholder: '请选择评价状态',
+		hidden: !showEvaluationDom,
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict?.map?.consult_technology_evaluation_status ?? []
+		}
+	},
+	ownerCompanyIdList: {
+		type: 'string',
+		title: '所属公司',
+		placeholder: '请选择所属公司',
+		widget: 'treeSelect',
+		props: {
+			allowClear: true,
+			showSearch: true,
+			fieldNames: {
+				value: 'id',
+				label: 'label',
+				children: 'children'
+			},
+			treeCheckable: true,
+			treeNodeFilterProp: 'label',
+			popupMatchSelectWidth: false,
+			treeData: rootOrgTree ?? [],
+			treeCheckStrictly: true,
+			maxTagCount: 'responsive',
+			popupRender: (triggerNode: any) => {
+				const { ownerCompanyIdList, ownerDepartmentIdList } = ref.current?.getValues && ref.current?.getValues()
+				return <div >
+					<div style={{ minHeight: '24px', marginLeft: '4px' }}>
+						<Checkbox
+							indeterminate={ownerCompanyIdList?.length > 0 && ownerCompanyIdList?.length < allIdList?.length}
+							checked={ownerCompanyIdList?.length > 0 && ownerCompanyIdList?.length === allIdList?.length}
+							onChange={(val) => {
+								ref.current?.setValueByPath && ref.current?.setValueByPath('ownerCompanyIdList', val.target.checked ? allIdList : [])
+								if (allIdList?.length > 1) {
+									ref.current?.setValueByPath && ref.current?.setValueByPath('currentOrgIdList', undefined)
+								}
+								const formData = ref?.current?.getValues && ref?.current?.getValues()
+								// 配置化表格要设置formData缓存
+								if (ref?.current?.setHistory) {
+									ref?.current?.setHistory?.({ formData })
+								}
+							}}
+						>全选</Checkbox>
+					</div>
+					{triggerNode}
+				</div>
 			}
 		}
 	}
-
+}
+)
 
 
 // 搜索表单
@@ -670,7 +721,7 @@ const tabColumns = ({
 		},
 		{
 			title: '所属公司',
-			dataIndex: 'rootOrgName',
+			dataIndex: 'ownerCompanyName',
 			width: 200,
 			render: text => {
 				return text
