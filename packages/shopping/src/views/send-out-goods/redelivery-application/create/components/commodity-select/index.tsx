@@ -13,6 +13,7 @@ import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'
 import EditableCell from './editable-cell'
 import Table from '@/components/table-config'
+import { DELIVERY_TYPE, ORDER_SOURCE } from './config'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { id = '', dependent = {} } = props
@@ -64,6 +65,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			}
 			return item
 		})
+		const originalDeliveryType = props.addons?.getValueByPath('deliveryType')
 		// 新增过滤已经存在的数据
 		const list = data
 			?.filter(item => !records?.some(cur => cur.id === item.id))
@@ -71,7 +73,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 				const { deliveryType = '', orderSource, canRedevelopmentQty } = item
 				return {
 					...item,
-					currentApplyQty: deliveryType === '1' && orderSource === 2 ? canRedevelopmentQty : void 0
+					currentApplyQty:
+						orderSource === ORDER_SOURCE.HOUSEHOLD &&
+						((originalDeliveryType === DELIVERY_TYPE.SMALL_LIBRARY &&
+							deliveryType === DELIVERY_TYPE.CONSTRUCTION_SITE) ||
+							(originalDeliveryType === DELIVERY_TYPE.CONSTRUCTION_SITE &&
+								deliveryType === DELIVERY_TYPE.SMALL_LIBRARY))
+							? canRedevelopmentQty
+							: void 0
 				}
 			})
 		props.onChange?.([...(records ?? []), ...(list ?? [])])
