@@ -1,3 +1,4 @@
+import { getDepartmentalSupervisionOrgTreeList } from '@/api/consult/technical'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
@@ -9,6 +10,20 @@ import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { Link } from 'react-router-dom'
+
+const rootOrgTreeHandler = () => {
+	return new Promise(resolve => {
+		getDepartmentalSupervisionOrgTreeList({})
+			.then(({ data }) => {
+				resolve(data)
+			})
+			.catch(() => {
+				resolve([])
+			})
+	})
+}
+
+const rootOrgTree = await rootOrgTreeHandler()
 
 type LocationState = {
 	search: object
@@ -70,6 +85,7 @@ const dict = await DictHandler(keys, {
 const changeSendTime = (time?: string) => {
 	return time ? new Date(time)?.getTime() : null
 }
+
 
 const statusColor: Record<number, string> = {
 	21: '#F3B617', //待提交
@@ -144,120 +160,143 @@ export const defaultTime = [
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
 
-export const properties: SchemaBase['properties'] = {
-	codeAllLike: {
-		title: '咨询单号',
-		placeholder: '请输入单号',
-		type: 'string',
-		max: 255
-	},
-	itemCodeAllLike: {
-		title: '咨询子单号',
-		placeholder: '请输入单号',
-		type: 'string',
-		max: 255
-	},
-	projectCodeLike: {
-		title: '项目编号',
-		placeholder: '请输入项目编号',
-		type: 'string',
-		max: 32
-	},
-	consultType: {
-		title: '咨询类型',
-		type: 'number',
-		placeholder: '请选择咨询类型',
-		widget: 'select',
-		props: {
-			allowClear: true,
-			options: dict?.map?.consult_technology_type ?? []
-			// options: []
-		}
-	},
-	createTime: {
-		type: 'array',
-		title: '创建时间',
-		widget: 'dateRangePlus',
-		defaultValue: defaultTime,
-		props: {
-			cycle: 3,
-			cycleUnit: 'year'
-		}
-	},
-	categoryIdList: {
-		title: '产品系列',
-		type: 'array',
-		placeholder: '请选择产品系列',
-		widget: 'productRange',
-		props: {
-			allowClear: true
+// 
 
-			// options: []
+export const properties: SchemaBase['properties'] = {
+		codeAllLike: {
+			title: '咨询单号',
+			placeholder: '请输入单号',
+			type: 'string',
+			max: 255
+		},
+		itemCodeAllLike: {
+			title: '咨询子单号',
+			placeholder: '请输入单号',
+			type: 'string',
+			max: 255
+		},
+		projectCodeLike: {
+			title: '项目编号',
+			placeholder: '请输入项目编号',
+			type: 'string',
+			max: 32
+		},
+		consultType: {
+			title: '咨询类型',
+			type: 'number',
+			placeholder: '请选择咨询类型',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_technology_type ?? []
+				// options: []
+			}
+		},
+		createTime: {
+			type: 'array',
+			title: '创建时间',
+			widget: 'dateRangePlus',
+			defaultValue: defaultTime,
+			props: {
+				cycle: 3,
+				cycleUnit: 'year'
+			}
+		},
+		categoryIdList: {
+			title: '产品系列',
+			type: 'array',
+			placeholder: '请选择产品系列',
+			widget: 'productRange',
+			props: {
+				allowClear: true
+
+				// options: []
+			}
+		},
+		modelAllLike: {
+			title: '产品型号',
+			placeholder: '请输入产品型号',
+			type: 'string',
+			max: 32
+		},
+		status: {
+			type: 'number',
+			title: '单据状态',
+			placeholder: '请选择单据状态',
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_technology_status ?? []
+			}
+		},
+		projectNameLike: {
+			title: '项目名称',
+			placeholder: '请输入项目名称',
+			type: 'string',
+			max: 255
+		},
+		applyTime: {
+			type: 'array',
+			title: '申请时间',
+			widget: 'dateRangePlus',
+			props: {
+				cycle: 3,
+				cycleUnit: 'year'
+			}
+		},
+		updateTime: {
+			type: 'array',
+			title: '更新时间',
+			widget: 'dateRangePlus',
+			props: {
+				cycle: 3,
+				cycleUnit: 'year'
+			}
+		},
+		participationModelList: {
+			type: 'array',
+			title: '总部参与方式',
+			widget: 'select',
+			placeholder: '请选择总部参与方式',
+			props: {
+				allowClear: true,
+				mode: 'multiple',
+				options: dict?.map?.oppty_participation_mode
+			}
+		},
+		evaluationStatus: {
+			type: 'number',
+			title: '评价状态',
+			placeholder: '请选择评价状态',
+			hidden: !showEvaluationDom,
+			widget: 'select',
+			props: {
+				allowClear: true,
+				options: dict?.map?.consult_technology_evaluation_status ?? []
+			}
+		},
+		ownerCompanyIdList: {
+			type: 'string',
+			title: '所属公司',
+			placeholder: '请选择所属公司',
+			widget: 'treeSelect',
+			props: {
+				allowClear: true,
+				showSearch: true,
+				fieldNames: {
+					value: 'id',
+					label: 'label',
+					children: 'children'
+				},
+				multiple: true,
+				treeNodeFilterProp: 'label',
+				popupMatchSelectWidth: false,
+				treeData: rootOrgTree ?? []
+			}
 		}
-	},
-	modelAllLike: {
-		title: '产品型号',
-		placeholder: '请输入产品型号',
-		type: 'string',
-		max: 32
-	},
-	status: {
-		type: 'number',
-		title: '单据状态',
-		placeholder: '请选择单据状态',
-		widget: 'select',
-		props: {
-			allowClear: true,
-			options: dict?.map?.consult_technology_status ?? []
-		}
-	},
-	projectNameLike: {
-		title: '项目名称',
-		placeholder: '请输入项目名称',
-		type: 'string',
-		max: 255
-	},
-	applyTime: {
-		type: 'array',
-		title: '申请时间',
-		widget: 'dateRangePlus',
-		props: {
-			cycle: 3,
-			cycleUnit: 'year'
-		}
-	},
-	updateTime: {
-		type: 'array',
-		title: '更新时间',
-		widget: 'dateRangePlus',
-		props: {
-			cycle: 3,
-			cycleUnit: 'year'
-		}
-	},
-	participationModelList: {
-		type: 'array',
-		title: '总部参与方式',
-		widget: 'select',
-		placeholder: '请选择总部参与方式',
-		props: {
-			allowClear: true,
-			mode: 'multiple',
-			options: dict?.map?.oppty_participation_mode
-		}
-	},
-	evaluationStatus: {
-        type: 'number',
-        title: '评价状态',
-        placeholder: '请选择评价状态',
-		hidden: !showEvaluationDom,
-        widget: 'select',
-        props: {
-            allowClear: true,
-            options: dict?.map?.consult_technology_evaluation_status ?? []
-        }
-    }
-}
+	}
+
+
 
 // 搜索表单
 const searchSchema: Schema = {
@@ -338,7 +377,7 @@ const searchSchema: Schema = {
 const tabColumns = ({
 	handleMap
 }: // 产品选型用setProjectOpen, 其他技术做区分
-any) => {
+	any) => {
 	const tabColumnss: ColumnsType<Columns> = [
 		{
 			title: '序号',
@@ -437,7 +476,7 @@ any) => {
 									</span>
 								</Popover>
 							) : // </OverLine>
-							null
+								null
 						}
 					</div>
 				)
@@ -485,7 +524,7 @@ any) => {
 					</Typography.Link>
 				</AuthWrapper>
 			}
-			
+
 		},
 		{
 			title: '咨询单号',
@@ -495,7 +534,14 @@ any) => {
 				return text ? text : '/'
 			}
 		},
-
+		{
+			title: '所属科室',
+			dataIndex: 'orgName',
+			width: 160,
+			render: text => {
+				return text ? text : '/'
+			}
+		},
 		{
 			title: '咨询类型',
 			dataIndex: 'consultType',

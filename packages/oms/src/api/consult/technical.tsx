@@ -1,4 +1,4 @@
-import { get, post, put, CONSULT_API,  OPPTY_API, COMMODITY_API } from '@/api/request'
+import { get, post, put, CONSULT_API,  OPPTY_API, COMMODITY_API, ADMIN_API } from '@/api/request'
 
 // 技术咨询单分页列表查询
 export const consultTechnologyPage = (data: object) => post(`${CONSULT_API}/manager/consultTechnology/page`, { data })
@@ -55,3 +55,6 @@ export const getTechnologyExport = (data: object) =>
 // 获取所有类目树
 export const getCommodityCategoryTreeV3 = () =>
 	get(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
+
+export const getDepartmentalSupervisionOrgTreeList = (data: object) =>
+	post(`${ADMIN_API}/org/getDepartmentalSupervisionOrgTreeList`, { data })

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
 	properties,
@@ -17,7 +17,7 @@ import { TShowType } from '../consult-order/futures'
 import { useNavigate } from 'react-router-dom'
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
-import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
+import { consultTechnologyPage, getDepartmentalSupervisionOrgTreeList, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
 import ProductSelection from './product-selection'
 import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
@@ -31,6 +31,8 @@ import dayjs from '@shared/deps/dayjs'
 import { useCountDown } from '@/hooks'
 import _ from '@shared/deps/lodash'
 import { CloudDownloadOutlined } from '@ant-design/icons'
+import { useSelector } from 'react-redux'
+import { CounterState } from '@/store'
 
 export interface MyDrawerProps extends DrawerProps {
 	type: number
@@ -42,6 +44,7 @@ export interface MyDrawerProps extends DrawerProps {
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
+	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	// const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	// const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// const onSelect = (record: Columns, selected: boolean) => {
@@ -93,7 +96,7 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = useMemoizedFn((exportType: 1 | 2 | 3 | 4, ids?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2 | 3 | 4, ids?: React.Key[], orgType?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
 				if ([1, 3]?.includes(exportType) && (ids?.length ?? 0) === 0) {
@@ -102,6 +105,8 @@ const Index: React.FC = () => {
 					return false
 				}
 				const formData = form.current?.getParams()
+				console.log(formData, 'formData');
+				
 				const { applyTime, updateTime, createTime, ...values } = formData ?? {}
 				const [timeStart, timeEnd] = createTime ?? []
 				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
@@ -120,7 +125,8 @@ const Index: React.FC = () => {
 					exportType,
 					...([1, 3]?.includes(exportType)
 						? {
-								ids
+								ids,
+								orgType: orgType
 						  }
 						: {
 								pageQuery: params
@@ -260,7 +266,7 @@ const Index: React.FC = () => {
 		form?.current?.tableInit()
 	}
 	const onRequest = (
-		key: string,	// 顶上tab
+		key: string,	// 顶上tab 组织类型，1-销售公司 2-总部
 		values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>
 	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
@@ -276,7 +282,13 @@ const Index: React.FC = () => {
 				updatedTimeTo: changeSendTime(updateTimeEnd),
 				applicationTimeFrom: changeSendTime(applyTimeStart),
 				applicationTimeTo: changeSendTime(applyTimeEnd),
-				categoryIdList: rest?.categoryIdList?.flat()
+				categoryIdList: rest?.categoryIdList?.flat(),
+				orgType: key
+			}
+			console.log(form, 'form');
+			
+			if(form){
+				form?.current && form?.current?.setValueByPath && form?.current?.setValueByPath('orgType', 1)
 			}
 			setState({ loading: true })
 			consultTechnologyPage(params)
@@ -340,7 +352,7 @@ const Index: React.FC = () => {
 		return isHasSelect
 	}, [state?.selectedRows, state?.selectedRows])
 
-	const EXPORT_CONTENT = useMemo(() => {
+	const getExportContent = useCallback((key: string) => {
 		return (
 			<Dropdown
 				disabled={disabled}
@@ -349,10 +361,12 @@ const Index: React.FC = () => {
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
-							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
+							onClick: () => {
+								onStart(EXPORT_TYPE.PART, state.selectedRowKeys, key)
+							},
 							key: 1
 						},
-						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL, undefined, key), key: 2 }
 					]
 				}}
 			>
@@ -362,9 +376,9 @@ const Index: React.FC = () => {
 				</Button>
 			</Dropdown>
 		)
-	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
+	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading, onStart])
 
-	const EXPORT_APPROVAL_CONTENT = useMemo(() => {
+	const getExportApprovalContent = useCallback((key: string) => {
 		return (
 			<Dropdown
 				disabled={approvalDisabled}
@@ -373,10 +387,10 @@ const Index: React.FC = () => {
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
-							onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_PART, state.selectedRowKeys),
+							onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_PART, state.selectedRowKeys, key),
 							key: 1
 						},
-						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_ALL, undefined, key), key: 2 }
 					]
 				}}
 			>
@@ -386,9 +400,9 @@ const Index: React.FC = () => {
 				</Button>
 			</Dropdown>
 		)
-	}, [state.selectedRowKeys, approvalTimeRemain, approvalLoading, approvalDisabled, state.loading])
+	}, [state.selectedRowKeys, approvalTimeRemain, approvalLoading, approvalDisabled, state.loading, approvalOnStart])
 
-	const actions = useMemo(() => {
+	const getActions = useCallback((key: string) => {
 		return [
 			{
 				type: 'html',
@@ -409,15 +423,15 @@ const Index: React.FC = () => {
 			{
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/export`,
-				children: EXPORT_CONTENT
+				children: getExportContent(key)
 			},
 			{
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/approval-export`,
-				children: EXPORT_APPROVAL_CONTENT
+				children: getExportApprovalContent(key)
 			}
 		]
-	}, [EXPORT_CONTENT, isHasSelect, EXPORT_APPROVAL_CONTENT])
+	}, [isHasSelect, getExportContent, getExportApprovalContent])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[]) => {
 		setState({ selectedRowKeys, selectedRows })
@@ -428,11 +442,11 @@ const Index: React.FC = () => {
 			items: [
 				{
 					label: '销售公司咨询单',
-					key: 'sale'
+					key: '1'
 				},
 				{
 					label: '总部咨询单',
-					key: 'zb'
+					key: '2'
 				}
 			].map(item => {
 				return {
@@ -442,7 +456,7 @@ const Index: React.FC = () => {
 					columns: tabColumns({ handleMap }),
 					scroll: { x: 3350 },
 					onRequest: values => onRequest(item.key, values),
-					actions: actions,
+					actions: getActions(item.key),
 					rowSelection: { type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect },
 					onQueryChange: () => {
 						setState({ selectedRowKeys: [], selectedRows: [] })
@@ -450,7 +464,7 @@ const Index: React.FC = () => {
 				}
 			})
 		}
-	}, [])
+	}, [getActions])
 
 	return (
 		<>
