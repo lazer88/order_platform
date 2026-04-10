@@ -3,6 +3,7 @@ import dayjs from '@shared/deps/dayjs'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
 import styles from './index.module.scss'
 interface Columns {
+	merchantCode: string
 	id: number
 	commodityId?: number
 	commodityModel?: string
@@ -106,9 +107,9 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 					<Form.Item name={[index, 'displayName']}>
 						<Select
 							placeholder="请选择"
-							options={value?.map((v: { productionCodeId: number; displayName: any }) => ({
+							options={value?.map((v: { id: number; productionCodeId: number; displayName: any }) => ({
 								...v,
-								value: v.productionCodeId,
+								value: v.productionCodeId || v.id,
 								label: v.displayName
 							}))}
 							onChange={(e, option: any) => {
@@ -117,7 +118,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 									...record,
 									displayNameObj: {
 										displayName: option?.displayName,
-										productionCode: option?.productionCode,
+										productionCode: option?.productionCode || option?.code,
 										productionCodeId: e,
 										commoditySpecifications: JSON.stringify(option?.propertyList)
 									}

@@ -121,7 +121,13 @@ export default function index({ params }: { params: object }) {
 								productionCodeId: number
 								commoditySpecifications: string
 							}
-							productSpecificationList: {}[]
+							productSpecificationList: {
+								productionCodeId: number
+								id: number
+								displayName: string
+								productionCode: string
+								propertyList: []
+							}[]
 							code: string
 							customize: { code: string }
 						},
@@ -135,6 +141,20 @@ export default function index({ params }: { params: object }) {
 						if (displayObj) {
 							v.displayNameObj = displayObj.displayNameObj
 							form.setFieldValue([key, 'displayName'], displayObj.displayNameObj?.productionCodeId)
+						} else if (v?.productSpecificationList?.[0]) {
+							v.displayNameObj = {
+								displayName: v?.productSpecificationList?.[0]?.displayName,
+								productionCode: v?.productSpecificationList?.[0]?.productionCode,
+								productionCodeId: v?.productSpecificationList?.[0]?.productionCodeId,
+								commoditySpecifications: v?.productSpecificationList?.[0]?.propertyList
+									? JSON.stringify(v?.productSpecificationList?.[0]?.propertyList)
+									: ''
+							}
+							form.setFieldValue(
+								[key, 'displayName'],
+								v?.productSpecificationList?.[0]?.id ||
+									v?.productSpecificationList?.[0]?.productionCodeId
+							)
 						}
 						return v
 					}
@@ -254,10 +274,10 @@ export default function index({ params }: { params: object }) {
 	const submit = useMemoizedFn(async () => {
 		let data = await form.validateFields()
 		// 判断勾选的商品是否有标准和非标的混合，
-		console.log(data, selectedRows, pageOption?.tableData)
+		console.log(data, selectedRows, pageOption)
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
-			let standardList = selectedRows?.filter(val => val.attribute == 1 || !val.customize)
+			let standardList = selectedRows?.filter(val => val.attribute == 1)
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
@@ -319,7 +339,9 @@ export default function index({ params }: { params: object }) {
 					productionCodeId: o?.displayNameObj?.productionCodeId,
 					commoditySpecifications: o?.displayNameObj?.commoditySpecifications,
 					saleOrderCode: o?.saleOrderCode,
-					saleOrderLineCode: o?.code
+					saleOrderLineCode: o?.code,
+					merchantCode: o?.merchantCode,
+					projectCode: o?.projectCode
 				}
 			})
 		}
