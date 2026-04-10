@@ -16,7 +16,7 @@ interface FCP {
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { id = '', parentIndex = 0, index = 0, dataIndex = '', record = {}, ...reuslt } = props
-	const { id: currentId = '', canRedevelopmentQty = 0 } = record
+	const { id: currentId = '', canRedevelopmentQty = 0, orderSource, deliveryType } = record
 	const { state: History } = useLocation() as Locations
 	const { multiplePlacesUnload = 0, parent } = useContext(DependentContext)
 
@@ -74,7 +74,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 							max={currenCanApplyQty}
 							autoComplete="on"
 							placeholder="请输入本次申请数量"
-							disabled={[81, 83].includes(record.deliveryPlanItemStatus ?? 0)}
+							disabled={
+								[81, 83].includes(record.deliveryPlanItemStatus ?? 0) ||
+								(deliveryType === '1' && orderSource === 2)
+							}
 						/>
 					</Form.Item>
 				</Template>
