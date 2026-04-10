@@ -30,11 +30,13 @@ import {
 	roundToNearestQuarterHour,
 	setDeliveryMethodOptions,
 	setDirectFileDisplay,
+	validateWpCommodityDeliveryType,
 	verifyCommodityRebateType,
 	verifyPostageRegion
 } from './until'
 import { getCurrentTime } from '@/api/utils'
 import Template from '@/components/template'
+import ResultModal from '@/components/result-modal'
 import RejectReasonBth from './components/reject-reason-bth'
 import SubmitFooter from './components/submit-footer'
 import DuplicateCommodity from './components/duplicate-commodity'
@@ -87,6 +89,7 @@ const Index = () => {
 			</Button>
 		]
 	})
+	const [resultModalData, setResultModalData] = useState<any>({ visible: false })
 	const [configTypeMethod, setConfigTypeMethod] = useState<Record<string, string[]>>({}) //  不同配送类型下的配送方式
 	const [codeMap, setCodeMap] = useState<{ key: string; requestedShipmentQty: number; notShippedQtySum: number }[]>(
 		[]
@@ -278,7 +281,8 @@ const Index = () => {
 					customerArchivesId: customerArchivesId,
 					orderInfoId: editCommodityData[0].orderInfoId,
 					supplier: editCommodityData[0].supplier,
-					orderType: editCommodityData[0].orderType
+					orderType: editCommodityData[0].orderType,
+					hasNetBatch: editCommodityData.some((item: any) => item.orderSource === 2)
 				})
 				getPayableAmount()
 			})
@@ -289,13 +293,13 @@ const Index = () => {
 
 	//  获取配送类型
 	const getDeliveryTypeConfig = useMemoizedFn(
-		(commodityObj?: { customerArchivesId: number; orderInfoId: number; supplier: number; orderType: number }) => {
+		(commodityObj?: { customerArchivesId: number; orderInfoId: number; supplier: number; orderType: number; hasNetBatch?: boolean }) => {
 			const paramsObj = {
 				customerArchivesId: commodityObj?.customerArchivesId,
 				orderInfoId: commodityObj?.orderInfoId,
 				supplier: commodityObj?.supplier
 			}
-			getDeliveryType(paramsObj, formRef, state, setModalData, setConfigTypeMethod, commodityObj?.orderType)
+			getDeliveryType(paramsObj, formRef, state, setModalData, setConfigTypeMethod, commodityObj?.orderType, commodityObj?.hasNetBatch)
 		}
 	)
 
@@ -479,6 +483,15 @@ const Index = () => {
 		if (deliveryDetails?.length === 0) return message.error('请选择收货人或自提人')
 		if (deliveryType === '4' && commodityDetails?.length > 8)
 			return message.error('单个外仓发货单，最多只能选择8个商品，请修改后提交')
+
+		const isWpValid = await validateWpCommodityDeliveryType(
+			commodityDetails,
+			deliveryType,
+			setResultModalData,
+			() => setResultModalData({ visible: false })
+		)
+		if (!isWpValid) return
+
 		if (deliveryType !== '6' && filterDuplicateObjects(commodityDetails, 'commodityId').length > 0) {
 			//  校验是否存在不同订单相同商品的情况
 			const failData = filterDuplicateObjects(commodityDetails, 'commodityId')
@@ -899,6 +912,7 @@ const Index = () => {
 					onCancle={() => setFailData({ visible: false })}
 				/>
 				<ConfirmModal {...modalData} onCancel={() => setModalData({ visible: false })} />
+				<ResultModal {...resultModalData} />
 				{state?.deliveryId && rejectInfo.deliveryStatus === 23 && (
 					<RejectReasonBth rejectReason={rejectInfo.rejectReason} />
 				)}

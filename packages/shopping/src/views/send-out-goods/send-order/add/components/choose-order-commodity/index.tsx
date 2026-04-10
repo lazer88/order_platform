@@ -9,13 +9,15 @@ import {
 	checkBusinessLinkVerify,
 	getChannelOutletsList,
 	ordinaryDeliveryChooseOrder,
-	ordinaryDeliveryModifyChooseOrder
+	ordinaryDeliveryModifyChooseOrder,
+	checkOrderInfoLineForWp
 } from '@/api/send-out-goods/send-order/add'
 import { dict } from '../../config'
 import styles from './styles.module.scss'
 import { ICommodityInfo, ICommodityTableItem } from '../../interface'
-import { checkBasicPrice, getStock } from '../../until'
+import { checkBasicPrice, getStock, validateWpCommodityDeliveryType } from '../../until'
 import useConfirmModal from '@/hooks/use-confirm-modal'
+import ResultModal from '@/components/result-modal'
 import ScrollBar from '@/components/scroll-bar'
 import TableConfig from '@/components/table-config'
 
@@ -27,6 +29,9 @@ type ITableState = {
 	commodityModelAllLike?: string
 	commodityCodeAllLike?: string
 	batchAllLike?: string
+	orderSource?: number
+	wpOrderCodeLike?: string
+	pickUpMerchantNameLike?: string
 	page: number
 	size: number
 }
@@ -81,6 +86,7 @@ const Index: React.FC<IProps> = ({
 	const navigate = useNavigate()
 	const selectedDataRef = useRef<Map<string, ICommodityTableItem>>(new Map()) //  已勾选得数据存储，实现跨页缓存
 	const [modal, ModalDOM] = useConfirmModal()
+	const [resultModalData, setResultModalData] = useState<any>({ visible: false })
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 
 	const schema = useMemo(() => {
@@ -243,6 +249,9 @@ const Index: React.FC<IProps> = ({
 			commodityModelAllLike: obj?.commodityModelAllLike,
 			commodityCodeAllLike: obj?.commodityCodeAllLike,
 			batchAllLike: obj?.batchAllLike,
+			orderSource: obj?.orderSource,
+			wpOrderCodeLike: obj?.wpOrderCodeLike,
+			pickUpMerchantNameLike: obj?.pickUpMerchantNameLike,
 			size: obj?.size,
 			page: obj?.page,
 			deliveryType,
@@ -276,7 +285,10 @@ const Index: React.FC<IProps> = ({
 				orderCodeAllLike: undefined,
 				commodityModelAllLike: undefined,
 				commodityCodeAllLike: undefined,
-				batchAllLike: undefined
+				batchAllLike: undefined,
+				orderSource: undefined,
+				wpOrderCodeLike: undefined,
+				pickUpMerchantNameLike: undefined
 			})
 			const formData = formRef.current?.getValues()
 			setTableState({ ...formData, size: 10, page: 1 })
@@ -337,6 +349,18 @@ const Index: React.FC<IProps> = ({
 				const { customer, productLine } = formRef.current?.getValues()
 				let commodityData = [...selectedData]
 				const orderInfoIdArr = Array.from(new Set(selectedData.map(i => i.orderInfoId)))
+
+				const orderSourceVal = formRef.current?.getValues()?.orderSource ?? selectedData[0]?.orderSource
+				
+				const isWpValid = await validateWpCommodityDeliveryType(
+					selectedData,
+					deliveryType,
+					setResultModalData,
+					() => setResultModalData({ visible: false }),
+					orderSourceVal as string | number
+				)
+				if (!isWpValid) return
+
 				try {
 					const result = await checkBusinessLinkVerify({
 						orderInfoIds: orderInfoIdArr,
@@ -502,6 +526,7 @@ const Index: React.FC<IProps> = ({
 				</ScrollBar>
 			</Spin>
 			{ModalDOM}
+			<ResultModal {...resultModalData} />
 		</Drawer>
 	)
 }
