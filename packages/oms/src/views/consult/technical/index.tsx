@@ -106,8 +106,9 @@ const Index: React.FC = () => {
 				}
 				const formData = form.current?.getParams()
 				console.log(formData, 'formData');
+
+				const { applyTime, updateTime, createTime, ownerCompanyIdList, ...values } = formData ?? {}
 				
-				const { applyTime, updateTime, createTime, ...values } = formData ?? {}
 				const [timeStart, timeEnd] = createTime ?? []
 				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
@@ -119,18 +120,19 @@ const Index: React.FC = () => {
 					updatedTimeTo: changeSendTime(updateTimeEnd),
 					applicationTimeFrom: changeSendTime(applyTimeStart),
 					applicationTimeTo: changeSendTime(applyTimeEnd),
-					categoryIdList: values?.categoryIdList?.flat()
+					categoryIdList: values?.categoryIdList?.flat(),
+					ownerCompanyIdList: ownerCompanyIdList?.map((e: { value: number }) => e.value)
 				}
 				const param = {
 					exportType,
 					...([1, 3]?.includes(exportType)
 						? {
-								ids,
-								orgType: orgType
-						  }
+							ids,
+							orgType: orgType
+						}
 						: {
-								pageQuery: params
-						  })
+							pageQuery: params
+						})
 				}
 				getTechnologyExport(param)
 					.then(res => {
@@ -267,10 +269,16 @@ const Index: React.FC = () => {
 	}
 	const onRequest = (
 		key: string,	// 顶上tab 组织类型，1-销售公司 2-总部
-		values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>
+		values: Partial<{
+			applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any, 
+			ownerCompanyIdList: {
+				label?: string | undefined;
+				value: number;
+			}[]
+		}>
 	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
-			const { applyTime, updateTime, createTime, ...rest } = values
+			const { applyTime, updateTime, createTime, ownerCompanyIdList, ...rest } = values
 			const [timeStart, timeEnd] = createTime ?? []
 			const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 			const [applyTimeStart, applyTimeEnd] = applyTime ?? []
@@ -283,11 +291,11 @@ const Index: React.FC = () => {
 				applicationTimeFrom: changeSendTime(applyTimeStart),
 				applicationTimeTo: changeSendTime(applyTimeEnd),
 				categoryIdList: rest?.categoryIdList?.flat(),
-				orgType: key
+				orgType: key,
+				ownerCompanyIdList: ownerCompanyIdList?.map(e => e.value),
 			}
-			console.log(form, 'form');
-			
-			if(form){
+
+			if (form) {
 				form?.current && form?.current?.setValueByPath && form?.current?.setValueByPath('orgType', 1)
 			}
 			setState({ loading: true })
@@ -438,7 +446,7 @@ const Index: React.FC = () => {
 	})
 
 	const tabs: Partial<TabsProps> = useMemo(() => {
-		return{
+		return {
 			items: [
 				{
 					label: '销售公司咨询单',
@@ -452,7 +460,7 @@ const Index: React.FC = () => {
 				return {
 					...item,
 					ref: form,
-					query: { properties, widgets: { productRange } },
+					query: { properties: properties(form), widgets: { productRange } },
 					columns: tabColumns({ handleMap }),
 					scroll: { x: 3350 },
 					onRequest: values => onRequest(item.key, values),
@@ -471,18 +479,18 @@ const Index: React.FC = () => {
 			<TableRender
 				type='tab'
 				tabs={tabs}
-				// ref={form}
-				// query={{ properties, widgets: { productRange } }}
-				// columns={tabColumns({ handleMap })}
-				// scroll={{ x: 3350 }}
-				// onRequest={onRequest}
-				// // rowSelection={rowSelection}
-				// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
-				// actions={actions}
-				// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
-				// onQueryChange={() => {
-				// 	setState({ selectedRowKeys: [], selectedRows: [] })
-				// }}
+			// ref={form}
+			// query={{ properties, widgets: { productRange } }}
+			// columns={tabColumns({ handleMap })}
+			// scroll={{ x: 3350 }}
+			// onRequest={onRequest}
+			// // rowSelection={rowSelection}
+			// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+			// actions={actions}
+			// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
+			// onQueryChange={() => {
+			// 	setState({ selectedRowKeys: [], selectedRows: [] })
+			// }}
 			/>
 			{projectOpen?.open ? (
 				<ProductSelection
