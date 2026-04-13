@@ -225,7 +225,7 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 									fontWeight: 'bold'
 								}
 							}}
-							label={'合同文件'}
+							label={detail?.contractOption == 2 ? '合同文件' : '无合同说明'}
 							span={3}
 						>
 							<div style={{ width: '100%' }}>

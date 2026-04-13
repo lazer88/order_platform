@@ -261,7 +261,8 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		total: state.total,
 		onSearch,
 		tableInit,
-		getParams: () => history?.params
+		getParams: () => history?.params,
+		setHistory: setHistory
 	}))
 
 	return (

@@ -15,6 +15,8 @@ import OverLine from '@/components/overLine'
 import { isNumber } from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 
+import WpOrderModal from './WpOrderModal'
+
 export interface DataType {
 	deliveryBatchNum: number
 	id: number
@@ -623,6 +625,22 @@ export const getDTOColumns = (
 			title: '订单号',
 			dataIndex: 'orderInfoCode',
 			width: 150
+		},
+		{
+			title: '网批订单号',
+			dataIndex: 'wpOrderCode',
+			width: 150,
+			render: (text: string, record: any) => {
+				return (
+					<WpOrderModal
+						wpOrderCode={text}
+						wpOrderMappingDTO={record.wpOrderMappingDTO}
+						isTheSameAddress={record.isTheSameAddress}
+						// 假设如果存在该字段就是总部履约的网批订单，或者通过其他条件判断，这里简化为始终显示（内部会根据 text 是否为空返回 --）
+						isHqFulfillment={true} 
+					/>
+				)
+			}
 		},
 		{
 			title: '项目编号',

@@ -3,13 +3,14 @@ import {
 	getInEffectStandardPriceList,
 	getInEffectStandardPriceListV2,
 	getOrderCommodityStock,
-	getOrderDeliveryTypeConfig
+	getOrderDeliveryTypeConfig,
+	checkOrderInfoLineForWp
 } from '@/api/send-out-goods/send-order/add'
 import { ICommodityTableItem, IGetDeliveryTypeParams } from './interface'
 import { RefObject } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import { ConfirmProps } from '@/components/confirm-modal'
-import { Button, message } from '@shared/deps/antd'
+import { Button, message, Table } from '@shared/deps/antd'
 import {
 	CHOOSE_PRICE_TYPE_ENUM,
 	dict,
@@ -232,7 +233,8 @@ export const getDeliveryType = (
 	HistoryState: { deliveryId: number; source: string },
 	setModalData: React.Dispatch<React.SetStateAction<ConfirmProps>>,
 	setConfigTypeMethod: React.Dispatch<React.SetStateAction<Record<string, string[]>>>,
-	orderType?: number
+	orderType?: number,
+	hasNetBatch?: boolean
 ) => {
 	getOrderDeliveryTypeConfig({ ...paramsObj, businessType: 2 })
 		.then(({ data }) => {
@@ -273,6 +275,11 @@ export const getDeliveryType = (
 						return { ...i, disabled: ['6', '4'].includes(i.value) ? true : false }
 					}
 				})
+			} else if (hasNetBatch) {
+				//  有网批商品时，禁用外仓提货(6)和外仓(4)选项
+				deliveryTypeOptions = deliveryTypeOptions?.map((i: { value: string; disabled?: boolean }) => {
+					return { ...i, disabled: ['6', '4'].includes(i.value) ? true : !!i.disabled }
+				})
 			}
 
 			/*
@@ -290,10 +297,15 @@ export const getDeliveryType = (
 			if (!HistoryState?.deliveryId) {
 				const deliveryTypeChange =
 					deliveryType &&
-					deliveryTypeOptions.findIndex((i: { value: string }) => i.value === deliveryType) === -1
+					deliveryTypeOptions.findIndex((i: { value: string; disabled?: boolean }) => i.value === deliveryType && !i.disabled) === -1
 				const deliveryMethodChange = deliveryMethod && !configMethod?.[deliveryType]?.includes(deliveryMethod)
-				//  创建时，如果已选了配送类型,选择商品后,获取的配送类型或配送方式配置不包括原选选项,则提示且重置配送类型表单项
-				if (deliveryTypeChange || deliveryMethodChange) {
+				
+				// 如果当前选择了被禁用的类型（比如网批商品禁用了4或6），直接自动切换到“2”（工地）并且清空配送方式，不弹提示
+				if (hasNetBatch && deliveryType && ['4', '6'].includes(deliveryType)) {
+					formRef.current?.setValues({ deliveryType: '2', deliveryMethod: '' })
+					message.info('配送类型已调整，请重新核对配送信息')
+				} else if (deliveryTypeChange || deliveryMethodChange) {
+					//  创建时，如果已选了配送类型,选择商品后,获取的配送类型或配送方式配置不包括原选选项,则提示且重置配送类型表单项
 					formRef.current?.setValues({ deliveryType: '', deliveryMethod: '' })
 					setModalData({
 						title: '配送信息有更新',
@@ -572,4 +584,58 @@ export const calculateAmount = (
 			)
 		})
 	}
+}
+
+// 校验网批订单的配送类型是否合法
+export const validateWpCommodityDeliveryType = async (
+	selectedData: ICommodityTableItem[],
+	deliveryType: string | number,
+	openModal: (modalConfig: any) => void,
+	closeModal: () => void,
+	orderSourceVal?: string | number
+): Promise<boolean> => {
+	const wpCommodityData = selectedData.filter(item => item.orderSource == 2)
+	if (wpCommodityData.length > 0) {
+		const orderInfoLineCodeList = wpCommodityData.map(item => item.code)
+		const currentOrderSource = orderSourceVal ?? wpCommodityData[0]?.orderSource
+		try {
+			const checkWpRes = await checkOrderInfoLineForWp({
+				deliveryType: deliveryType,
+				orderInfoLineCodeList: orderInfoLineCodeList,
+				orderSource: currentOrderSource as string | number
+			})
+			if (checkWpRes.code === '00000' && checkWpRes.data && checkWpRes.data.length > 0) {
+				const columns = [
+					{ title: '订单号', dataIndex: 'orderInfoCode', key: 'orderInfoCode' },
+					{ title: '商品型号', dataIndex: 'commodityModel', key: 'commodityModel' },
+					{ title: '失败原因', dataIndex: 'failReason', key: 'failReason' }
+				]
+				openModal({
+					visible: true,
+					title: '操作失败',
+					single: true,
+					warnMsg: '以下商品的配送类型需要进行调整，请核对',
+					tableColumns: columns,
+					failList: checkWpRes.data,
+					width: 800,
+					onOk: () => closeModal(),
+					footer: [
+						<Button key="cancel" onClick={() => closeModal()}>
+							取消
+						</Button>,
+						<Button key="ok" type="primary" onClick={() => closeModal()}>
+							好的
+						</Button>
+					]
+				})
+				return false
+			}
+		} catch (error: any) {
+			if (error?.response?.data?.msg) {
+				message.error(error.response.data.msg)
+			}
+			return false
+		}
+	}
+	return true
 }

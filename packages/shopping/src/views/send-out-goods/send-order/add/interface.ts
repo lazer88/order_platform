@@ -64,6 +64,9 @@ interface ICommodityTableItem {
 	priceRelationId?: number
 	customizeType: string
 	purchasePrice?: string
+	orderSource?: number
+	wpOrderCode?: string
+	pickUpMerchantName?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
 	contractId?: number
 	opptyProjectInfoDTO?: {
@@ -199,7 +202,7 @@ interface IPriceListData {
 		price: string
 		productionCodeId: number
 		priceTmp: number
-        relationId?: number
+		relationId?: number
 	}[]
 }
 
@@ -228,11 +231,17 @@ interface IInEffectRebatePageItem {
 		price: number | string
 		priceTmp: number | string
 		relationId: number
-        commodityId: number
-        productionCodeId: number
+		commodityId: number
+		productionCodeId: number
 		availableRebateNum: number
 	}[]
 	type: number
+}
+
+interface ICheckOrderInfoLineForWpResItem {
+	commodityModel: string
+	failReason: string
+	orderInfoCode: string
 }
 
 export type {
@@ -247,5 +256,6 @@ export type {
 	IPriceListData,
 	IGetDeliveryTypeParams,
 	IInEffectRebateItem,
-	IInEffectRebatePageItem
+	IInEffectRebatePageItem,
+	ICheckOrderInfoLineForWpResItem
 }

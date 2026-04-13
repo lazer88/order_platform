@@ -40,6 +40,7 @@ interface IProps {
 		orderInfoId: number
 		supplier: number
 		orderType: number
+		hasNetBatch?: boolean
 	}) => void
 	getPayableAmount: () => void
 	editOrderType?: number
@@ -171,7 +172,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 								customerArchivesId: 0,
 								orderInfoId: commodityData[0]?.orderInfoId,
 								supplier: commodityData[0]?.supplier,
-								orderType: commodityData[0]?.orderType
+								orderType: commodityData[0]?.orderType,
+								hasNetBatch: commodityData.some((item: any) => item.orderSource === 2)
 							})
 						}
 					})
@@ -240,6 +242,18 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		setSelectedRowKeys([])
 		form.setFieldValue('commodityDetails', newData)
 		getPayableAmount()
+		
+		if (newData.length > 0) {
+			getDeliveryTypeConfig({
+				customerArchivesId: commodityInfo.customerArchivesId,
+				orderInfoId: newData[0]?.orderInfoId,
+				supplier: newData[0]?.supplier,
+				orderType: newData[0]?.orderType,
+				hasNetBatch: newData.some((item: any) => item.orderSource === 2)
+			})
+		} else {
+			getDeliveryTypeConfig()
+		}
 	})
 
 	//  库存信息是否展示
@@ -280,7 +294,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				customerArchivesId: customerArchivesId,
 				orderInfoId: commodityData[0]?.orderInfoId,
 				supplier: commodityData[0]?.supplier,
-				orderType: commodityData[0]?.orderType
+				orderType: commodityData[0]?.orderType,
+				hasNetBatch: handleData.some((item: any) => item.orderSource === 2)
 			})
 			//  是否展示直发函文件
 			setDirectFileDisplay(
@@ -297,9 +312,9 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 
 	//  获取配送类型
 	const getDeliveryType = useMemoizedFn(
-		(data: { customerArchivesId: number; orderInfoId: number; supplier: number; orderType: number }) => {
-			const { customerArchivesId, orderInfoId, supplier, orderType } = data
-			getDeliveryTypeConfig({ customerArchivesId, orderInfoId, supplier, orderType })
+		(data: { customerArchivesId: number; orderInfoId: number; supplier: number; orderType: number; hasNetBatch?: boolean }) => {
+			const { customerArchivesId, orderInfoId, supplier, orderType, hasNetBatch } = data
+			getDeliveryTypeConfig({ customerArchivesId, orderInfoId, supplier, orderType, hasNetBatch })
 		}
 	)
 
@@ -314,6 +329,24 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		setSelectedRowKeys([])
 		form.setFieldValue('commodityDetails', newData)
 		getPayableAmount()
+
+		if (newData.length > 0) {
+			getDeliveryTypeConfig({
+				customerArchivesId: commodityInfo.customerArchivesId,
+				orderInfoId: newData[0]?.orderInfoId,
+				supplier: newData[0]?.supplier,
+				orderType: newData[0]?.orderType,
+				hasNetBatch: newData.some((item: any) => item.orderSource === 2)
+			})
+		} else {
+			getDeliveryTypeConfig({
+				customerArchivesId: commodityInfo.customerArchivesId,
+				orderInfoId: 0,
+				supplier: 0,
+				orderType: 0,
+				hasNetBatch: false
+			})
+		}
 	})
 
 	//  选择商品
@@ -410,7 +443,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				customerArchivesId: customerArchivesId || 0,
 				orderInfoId: chooseData[0]?.orderInfoId,
 				supplier: chooseData[0]?.supplier,
-				orderType: chooseData[0]?.orderType
+				orderType: chooseData[0]?.orderType,
+				hasNetBatch: chooseData.some((item: any) => item.orderSource === 2)
 			})
 			/*
 		外仓提货选择外仓单商品后，要将选择的外仓回填到提货基地的表单项
@@ -523,7 +557,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 								customerArchivesId: 0,
 								orderInfoId: commodityData[0]?.orderInfoId,
 								supplier: commodityData[0]?.supplier,
-								orderType: commodityData[0]?.orderType
+								orderType: commodityData[0]?.orderType,
+								hasNetBatch: commodityData.some((item: any) => item.orderSource === 2)
 							})
 						}
 					})

@@ -292,6 +292,32 @@ const properties: SchemaBase = {
 			cycle: 6,
 			cycleUnit: 'month'
 		}
+	},
+	wpOrderCodeLike: {
+		type: 'string',
+		title: '网批订单号',
+		placeholder: '请输入网批订单号',
+		props: {
+			allowClear: true,
+			maxLength: 17,
+			onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
+		}
+	},
+	wpOrderLineCodeLike: {
+		type: 'string',
+		title: '网批订单行号',
+		placeholder: '请输入网批订单行号',
+		props: {
+			allowClear: true,
+			maxLength: 32,
+			onInput: (e: ChangeEvent<HTMLInputElement>) => {
+				e.target.value = e.target.value.replace(/[^\d]/g, '')
+				return e
+			}
+		}
 	}
 }
 
@@ -359,6 +385,22 @@ const columns: ColumnsType<Columns> = [
 					</Template>
 				</Template>
 			)
+		}
+	},
+	{
+		width: 180,
+		title: '网批订单号',
+		dataIndex: 'wpOrderCode',
+		render: value => {
+			return value || '--'
+		}
+	},
+	{
+		width: 180,
+		title: '网批订单行号',
+		dataIndex: 'wpOrderLineCode',
+		render: value => {
+			return value || '--'
 		}
 	},
 	{

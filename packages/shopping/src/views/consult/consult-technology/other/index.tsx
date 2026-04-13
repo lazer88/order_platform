@@ -237,8 +237,8 @@ export default function index(props: Iprops) {
 			const { data } = await checkDispatchRuler({
 				categoryIdList: params.categoryIdList,
 				consultType: 2,
-				projectId: params?.opptyProjectId,
-				projectParticipationMode: params.participationMode,
+				projectId: params?.opptyProjectId ? params?.opptyProjectId : undefined,
+				projectParticipationMode: params?.opptyProjectId ? params.participationMode : undefined,
 				opptyId: params?.opptyId,
 			});
 
