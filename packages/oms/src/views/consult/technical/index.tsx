@@ -121,7 +121,8 @@ const Index: React.FC = () => {
 					applicationTimeFrom: changeSendTime(applyTimeStart),
 					applicationTimeTo: changeSendTime(applyTimeEnd),
 					categoryIdList: values?.categoryIdList?.flat(),
-					ownerCompanyIdList: ownerCompanyIdList?.map((e: { value: number }) => e.value)
+					ownerCompanyIdList: ownerCompanyIdList?.map((e: { value: number }) => e.value),
+					orgType: orgType
 				}
 				const param = {
 					exportType,
