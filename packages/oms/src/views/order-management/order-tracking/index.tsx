@@ -12,7 +12,8 @@ import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-
+const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163']
+const INVALID_STATUS = ['77', '124', '125', '126', '84']
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const [messageApi, contextHolder] = message.useMessage()
@@ -134,21 +135,11 @@ const Index: React.FC = () => {
 							console.log(e)
 							let { value } = e.target
 							if (value === '1') {
-								tableRef.current?.setValueByPath?.('orderStatus', null)
+								tableRef.current?.setValueByPath?.('orderStatusList', null)
 							} else if (value === '2') {
-								tableRef.current?.setValueByPath?.('orderStatus', [
-									'128',
-									'127',
-									'129',
-									'80',
-									'81',
-									'82',
-									'83',
-									'17',
-									'163'
-								])
+								tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
 							} else {
-								tableRef.current?.setValueByPath?.('orderStatus', ['77', '124', '125', '126', '84'])
+								tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
 							}
 							tableRef.current?.onSearch?.()
 						}}

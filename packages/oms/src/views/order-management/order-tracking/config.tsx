@@ -45,7 +45,7 @@ const properties: Record<string, SchemaBase> = {
 			options: dict.map.order_type
 		}
 	},
-	orderStatus: {
+	orderStatusList: {
 		type: 'array',
 		title: '订单状态',
 		placeholder: '请选择订单状态',
