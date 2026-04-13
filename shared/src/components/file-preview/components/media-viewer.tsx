@@ -50,7 +50,7 @@ const MediaViewer: React.FC<FCP> = props => {
 			element.setAttribute('name', 'media')
 			element.appendChild(source)
 		} else {
-			element.src = URL.createObjectURL(blob)
+			(element as HTMLImageElement).src = URL.createObjectURL(blob)
 		}
 
 		element.style.maxWidth = '100%'

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from '@shared/deps/react'
 import { Button, Descriptions, Modal, Space } from '@shared/deps/antd'
 import { formatFileSize } from '../upload/util'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { FileUploadManager, FileDownloadManager } from '../../'
+import { FileUploadManager, FileDownloadManager } from '../..'
 import _ from 'lodash'
 
 const Index: React.FC = () => {

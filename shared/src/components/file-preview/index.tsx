@@ -1,43 +1,76 @@
-import React, { useRef, useEffect } from 'react'
+import React, { useRef,  } from 'react'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getFileExtension } from '../../utils'
-import { Modal, Spin } from 'antd'
-import { FORMAT, FORMAT_BASE, format } from './config'
-import { xlsx2Html } from 'xlsx-preview'
-import { getType } from 'mime-lite'
-import { renderAsync } from 'docx-preview'
-import * as pptxPreview from 'pptx-preview'
-import ScrollBar from './../scroll-bar'
-
-interface FCP {
-	open: boolean
-	name: string
-	src: string
-	onCancel: () => void
-}
-
-interface State {
-	loading: boolean
-	data: Blob
-}
+import { getFileExtension } from '@/utils/common'
+import { Modal, Spin, Button, Upload } from 'antd'
+import { UploadOutlined } from '@ant-design/icons'
+import { FORMAT, format } from './config'
+import { FCP, State } from './interface'
+import { syncOssFileToCenter } from '@/api/file-assistant'
+import { FileDownloadManager } from '@/views/file-assistant'
+import ScrollBar from '../scroll-bar'
+import MediaViewer from './components/media-viewer'
+import ExcelViewer from './components/excel-viewer'
+import WordViewer from './components/word-viewer'
+import PptViewer from './components/ppt-viewer'
 
 const xhr = new XMLHttpRequest()
 
+/** 根据文件扩展名获取对应的 FORMAT 枚举值 */
+const getFormat = (extension: string): FORMAT | undefined => {
+	const ext = extension.toLocaleLowerCase()
+	for (const [key, extensions] of Object.entries(format)) {
+		if (extensions.includes(ext)) return key as FORMAT
+	}
+	return undefined
+}
+
+/** 根据 FORMAT 选择对应的预览子组件 */
+type ViewerComponent = React.ComponentType<{ data: ArrayBuffer; container: React.RefObject<HTMLDivElement> }>
+const ViewerMap: Record<FORMAT, ViewerComponent> = {
+	[FORMAT.IMAGE]: MediaViewer as ViewerComponent,
+	[FORMAT.VIDEO]: MediaViewer as ViewerComponent,
+	[FORMAT.AUDIO]: MediaViewer as ViewerComponent,
+	[FORMAT.DOC]: MediaViewer as ViewerComponent,
+	[FORMAT.EXCEL]: ExcelViewer as ViewerComponent,
+	[FORMAT.WORD]: WordViewer as ViewerComponent,
+	[FORMAT.PPT]: PptViewer as ViewerComponent,
+}
+
+/** 从 URL 中提取文件名 */
+function getFileNameFromUrl(url: string): string {
+	const last = url.split('/').pop() || ''
+	return decodeURIComponent(last.split('?')[0]) || 'file'
+}
+
 const Index: React.FC<Partial<FCP>> = props => {
-	const container = useRef<HTMLDivElement>(null)
-	const [state, setState] = useSetState<Partial<State>>({ loading: true })
+	const container = useRef<HTMLDivElement>(undefined!)
+	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
+	const [state, setState] = useSetState<Partial<State>>({
+		loading: true,
+		data: undefined,
+		uploadFileName: '',
+		key: 0,
+	})
 
 	const onDownload = useMemoizedFn((e: React.MouseEvent) => {
-		const { name = '', src = '' } = props
-		const fileExtension = getFileExtension(src).toLocaleLowerCase()
-		const type = getType(fileExtension)
-		const blob = new Blob([state.data!], { type })
-		const link = document.createElement('a')
-		link.href = URL.createObjectURL(blob)
-		link.download = name
-		link.click()
-		URL.revokeObjectURL(link.href)
 		e.stopPropagation()
+		const { fileUrl = '', ossUrl = fileUrl, size } = props
+		const name = state.uploadFileName || props.fileName || ''
+		if (props.blob) {
+			const a = document.createElement('a')
+			a.href = URL.createObjectURL(props.blob)
+			a.download = name
+			a.click()
+		} else if (ossUrl) {
+			setState({ download: true })
+			syncOssFileToCenter([ossUrl])
+				.then(() => {
+					fileDownloadManagerRef.current.create([{ fileName: name, ossUrl, size }])
+				})
+				.finally(() => {
+					setState({ download: false })
+				})
+		}
 	})
 
 	const onCancel = useMemoizedFn(() => {
@@ -47,88 +80,90 @@ const Index: React.FC<Partial<FCP>> = props => {
 		props.onCancel?.()
 	})
 
-	const init = useMemoizedFn(() => {
-		const { src = '' } = props
-		if (src && props.open && !state.data) {
-			const fileExtension = getFileExtension(src).toLocaleLowerCase()
-			const list = Object.entries(format)
-			xhr.open('GET', src, true)
-			xhr.responseType = 'blob'
-			xhr.onload = () => {
-				if (xhr.status === 200) {
-					const [format] = list.find(([key, value]) => value.includes(fileExtension))!
-					if (FORMAT_BASE.includes(format as (typeof FORMAT_BASE)[number])) {
-						const element = document.createElement(format as (typeof FORMAT_BASE)[number])
-						const type = getType(fileExtension)
-						const blob = new Blob([xhr.response], { type })
-						// 文档预览使用iframe需要调整默认样式
-						if (format === FORMAT.DOC) {
-							element.style.display = 'block'
-							element.style.width = '100%'
-							element.style.height = `${window.innerHeight - 184}px`
-						} else {
-							container.current!.style.display = 'flex'
-							container.current!.style.justifyContent = 'center'
-							container.current!.style.alignItems = 'center'
-							container.current!.style.minHeight = '100%'
-						}
-						if ([FORMAT.VIDEO, FORMAT.AUDIO].includes(format as FORMAT)) {
-							const source = document.createElement('source')
-							source.src = URL.createObjectURL(blob)
-							source.type = type
-							element.setAttribute('controls', '')
-							element.setAttribute('name', 'media')
-							element.appendChild(source)
-						} else {
-							element.src = URL.createObjectURL(blob)
-						}
-						element.style.maxWidth = '100%'
-						container.current!.appendChild(element)
-					} else if (format === FORMAT.EXCEL) {
-						xlsx2Html(xhr.response).then(html => {
-							container.current!.innerHTML = html
-							container.current!.style.height = `${window.innerHeight - 184}px`
-							const excelSheets = container.current?.firstChild as HTMLDivElement
-							const excelSheetBar = Array.from(excelSheets.children).find(item =>
-								item.className.includes('sheet-toggle-bar')
-							) as HTMLDivElement
-							excelSheetBar.style.position = 'absolute'
-						})
-					} else if (format === FORMAT.WORD) {
-						renderAsync(xhr.response, container.current!).catch(() => {
-							container.current!.innerHTML = '文件加载失败、可尝试下载后使用其他软件打开'
-						})
-					} else if (format === FORMAT.PPT) {
-						const pptx = pptxPreview.init(container.current!, { width: 960 })
-						pptx.preview(xhr.response)
-					}
-					setState({ loading: false, data: xhr.response })
-				} else {
-					setState({ loading: false })
-				}
+	/** 预览文件（blob + 文件名） */
+	const previewFile = useMemoizedFn((blob: Blob, fileName: string) => {
+		setState({ loading: true, uploadFileName: fileName })
+		blob.arrayBuffer()
+			.then(response => {
+				setState({ loading: false, data: response })
+			})
+			.catch(() => {
+				setState({ loading: false })
+			})
+	})
+
+	/** 从 URL 下载后预览 */
+	const initFromUrl = useMemoizedFn(() => {
+		const { fileUrl = '', ossUrl = fileUrl } = props
+		if (!ossUrl || !props.open || state.data !== undefined) return
+
+		xhr.open('GET', ossUrl, true)
+		xhr.responseType = 'blob'
+		setState({ loading: true })
+		xhr.onload = () => {
+			if (xhr.status === 200) {
+				previewFile(xhr.response, getFileNameFromUrl(ossUrl))
+			} else {
+				setState({ loading: false })
 			}
-			xhr.send()
+		}
+		xhr.onerror = () => setState({ loading: false })
+		xhr.send()
+	})
+
+	/** 本地上传选择文件后预览 */
+	const onLocalUpload = useMemoizedFn((file: File) => {
+		previewFile(file, file.name)
+		return false
+	})
+
+	/** 初始化：根据 blob 或 URL 加载文件 */
+	const init = useMemoizedFn(() => {
+		if (props.blob) {
+			const fileName = props.fileName || (props.blob as File)?.name || 'file'
+			previewFile(props.blob, fileName)
+		} else if (props.open && !state.data) {
+			initFromUrl()
 		}
 	})
 
-	useEffect(init, [props.open])
+	// 每次 open 变化时重置并重新初始化
+	const effectKey = `${props.open}-${props.blob ? 'blob' : 'url'}-${props.ossUrl || props.fileUrl}`
+	const [renderKey, setRenderKey] = useSetState({ k: 0 })
+
+	React.useEffect(() => {
+		if (props.open) {
+			setState({ data: undefined, loading: true, uploadFileName: '' })
+			setRenderKey({ k: Date.now() })
+			init()
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [effectKey])
+
+	// 根据文件扩展名选择预览组件
+	const extension = getFileExtension(state.uploadFileName || props.ossUrl || props.fileUrl || '')
+	const formatKey = getFormat(extension)
+	const Viewer = formatKey ? ViewerMap[formatKey] : null
 
 	return (
 		<Modal
+			key={state.key}
 			title="预览"
 			open={props.open}
 			width={1000}
 			centered
-			okText={'下载'}
-			okButtonProps={{ loading: state.loading }}
+			okText="下载"
+			okButtonProps={{ loading: state.loading || state.download }}
 			onCancel={onCancel}
 			onOk={onDownload}
+			footer={null}
 		>
-			<Spin spinning={state.loading}>
-				<ScrollBar style={{ height: window.innerHeight - 184 }}>
-					<div ref={container} />
-				</ScrollBar>
-			</Spin>
+			<ScrollBar style={{ height: window.innerHeight - 184 }}>
+				<div ref={container} />
+				{Viewer && state.data && container.current && (
+					<Viewer data={state.data} container={container} />
+				)}
+			</ScrollBar>
 		</Modal>
 	)
 }

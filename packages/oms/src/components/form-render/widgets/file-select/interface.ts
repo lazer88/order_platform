@@ -1,5 +1,5 @@
 import { WidgetProps } from '@shared/deps/form-render'
-import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
+import { OssFileColumn } from '@shared/src/views/file-assistant/components/upload/interface'
 import { RESULT } from './config'
 import React from 'react'
 

@@ -1,2 +1,2 @@
-export * from '@oms/views/file-assistant'
-export { default } from '@oms/views/file-assistant'
+export * from '@shared/src/views/file-assistant'
+export { default } from '@shared/src/views/file-assistant'
