@@ -150,7 +150,7 @@ const Index: React.FC = () => {
 							} else {
 								tableRef.current?.setValueByPath?.('orderStatus', ['77', '124', '125', '126', '84'])
 							}
-							tableRef.current?.onSearch()
+							tableRef.current?.onSearch?.()
 						}}
 					/>
 				</Descriptions.Item>
