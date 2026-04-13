@@ -53,6 +53,7 @@ interface TableRefProps extends Partial<FormInstance> {
 	total: number
 	tableInit: (parentParams?: object) => Promise<void>
 	getParams: () => any
+	onSearch: () => any
 	setHistory?: SetState<Partial<TableHistory>>
 }
 
