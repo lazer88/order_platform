@@ -12,8 +12,8 @@ import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163']
-const INVALID_STATUS = ['77', '124', '125', '126', '84']
+const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163', '121', '122', '130'] //有效订单
+const INVALID_STATUS = ['77', '124', '125', '126', '84'] //无效订单
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const [messageApi, contextHolder] = message.useMessage()
