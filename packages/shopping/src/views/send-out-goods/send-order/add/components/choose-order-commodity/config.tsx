@@ -98,10 +98,37 @@ export const getSchema = (): Schema => {
 					{ validator: (_: any, value: string) => /^[a-zA-Z0-9]*$/.test(value), message: '请输入字母和数字' }
 				]
 			},
+			orderSource: {
+				type: 'string',
+				title: '订单来源',
+				placeholder: '请选择订单来源',
+				widget: 'select',
+				props: {
+					options: dict.map.order_source,
+					allowClear: true
+				}
+			},
+			pickUpMerchantNameLike: {
+				type: 'string',
+				title: '提货商家',
+				placeholder: '请输入提货商家',
+				widget: 'input',
+				max: 255
+			},
+			wpOrderCodeLike: {
+				type: 'string',
+				title: '网批订单号',
+				placeholder: '请输入网批订单号',
+				widget: 'input',
+				max: 17,
+				rules: [
+					{ validator: (_: any, value: string) => !value || /^[0-9]*$/.test(value), message: '请输入数字' }
+				]
+			},
 			searchBtn: {
 				type: 'html',
 				widget: 'searchBtnPage',
-				cellSpan: 3
+				cellSpan: 4
 			}
 		}
 	}
@@ -136,6 +163,41 @@ export const getColumns = (
 					{text}
 				</Popover>
 			)
+		},
+		{
+			title: '订单来源',
+			dataIndex: 'orderSource',
+			render: (text: number) => <>{text ? dict.order_source?.[text] : '--'}</>
+		},
+		{
+			title: '网批订单号',
+			dataIndex: 'wpOrderCode',
+			ellipsis: {
+				showTitle: false
+			},
+			render: (text: string) =>
+				text ? (
+					<Popover content={text} placement="topLeft">
+						{text}
+					</Popover>
+				) : (
+					'--'
+				)
+		},
+		{
+			title: '提货商家',
+			dataIndex: 'pickUpMerchantName',
+			ellipsis: {
+				showTitle: false
+			},
+			render: (text: string) =>
+				text ? (
+					<Popover content={text} placement="topLeft">
+						{text}
+					</Popover>
+				) : (
+					'--'
+				)
 		},
 		{
 			title: '型号',

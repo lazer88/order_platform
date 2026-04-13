@@ -59,6 +59,40 @@ export const getCommodityColumns = (
 			)
 		},
 		{
+			title: '网批订单号',
+			dataIndex: 'wpOrderCode',
+			ellipsis: {
+				showTitle: false
+			},
+			width: 150,
+			render: (text: string) => {
+				return text ? (
+					<Popover content={text} placement="topLeft">
+						<span>{text}</span>
+					</Popover>
+				) : (
+					'--'
+				)
+			}
+		},
+		{
+			title: '网批订单行号',
+			dataIndex: 'wpOrderLineCode',
+			ellipsis: {
+				showTitle: false
+			},
+			width: 150,
+			render: (text: string) => {
+				return text ? (
+					<Popover content={text} placement="topLeft">
+						<span>{text}</span>
+					</Popover>
+				) : (
+					'--'
+				)
+			}
+		},
+		{
 			title: '设备运达地点',
 			dataIndex: 'orderEquipmentDeliveryAddressDTO',
 			width: 150,

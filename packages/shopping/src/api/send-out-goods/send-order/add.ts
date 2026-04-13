@@ -11,7 +11,7 @@ import {
 	COMMODITY_API
 } from '@/api/request'
 import { IListResponseData } from '@/interface/api'
-import { IInEffectRebateItem, IInEffectRebatePageItem } from '@/views/send-out-goods/send-order/add/interface'
+import { ICheckOrderInfoLineForWpResItem, IInEffectRebateItem, IInEffectRebatePageItem } from '@/views/send-out-goods/send-order/add/interface'
 
 // 发货单选择订单商品列表 第一步
 export const orderList = (data: object) => post(`${ORDER_CLIENT_API}/orderInfo/orderList`, { data })
@@ -215,3 +215,11 @@ export const getInEffectRebatePriceList = (data: any) =>
 // 分页查询有效返利价列表-订单发货单专用
 export const listRefundPriceForOrderDelivery = (data: any) =>
 	post<IListResponseData<IInEffectRebatePageItem[]>>(`${COMMODITY_API}/common/pageInEffectRebatePricesForOrderDelivery`, { data })
+
+//  校验发货单选商品返回列表中网批订单行的合法性
+export const checkOrderInfoLineForWp = (data: {
+	deliveryType: string | number,
+	orderInfoLineCodeList: string[],
+	orderSource: string | number
+}) =>
+	post<ICheckOrderInfoLineForWpResItem[]>(`${ORDER_CLIENT_API}/deliveryInfo/checkOrderInfoLineForWp`, { data })
