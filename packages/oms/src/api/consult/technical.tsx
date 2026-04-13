@@ -56,5 +56,11 @@ export const getTechnologyExport = (data: object) =>
 export const getCommodityCategoryTreeV3 = () =>
 	get(`${COMMODITY_API}/commodityCategory/getCategoryTreeWithinUserProductLinePermissionsV2`)
 
-export const getDepartmentalSupervisionOrgTreeList = (data: object) =>
-	post(`${ADMIN_API}/org/getDepartmentalSupervisionOrgTreeList`, { data })
+// export const getDepartmentalSupervisionOrgTreeList = (data: object) =>
+// 	post(`${ADMIN_API}/org/getDepartmentalSupervisionOrgTreeList`, { data })
+
+// export const getDepartmentalSupervisionOrgTreeList = (data: object) =>
+// 	post(`${ADMIN_API}/org/getDepartmentalSupervisionOrgTreeList`, { data })
+export const getCompanyOrgTreeList = () =>
+	get(`${ADMIN_API}/org/getCompanyOrgTreeList`)
+

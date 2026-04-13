@@ -1,4 +1,4 @@
-import { getDepartmentalSupervisionOrgTreeList } from '@/api/consult/technical'
+import { getCompanyOrgTreeList } from '@/api/consult/technical'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom'
 
 const rootOrgTreeHandler = () => {
 	return new Promise<ITreeItem[]>(resolve => {
-		getDepartmentalSupervisionOrgTreeList({})
+		getCompanyOrgTreeList()
 			.then(({ data }) => {
 				resolve(data)
 			})
@@ -311,11 +311,11 @@ export const properties = (ref: React.RefObject<TableRefProps>): SchemaBase['pro
 			showSearch: true,
 			fieldNames: {
 				value: 'id',
-				label: 'label',
+				label: 'name',
 				children: 'children'
 			},
 			treeCheckable: true,
-			treeNodeFilterProp: 'label',
+			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree ?? [],
 			treeCheckStrictly: true,
