@@ -175,6 +175,7 @@ export default function Index() {
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
 
 		setDetail(data)
+		setState({ ...state, orderSource: data?.orderSource })
 		form.setFieldsValue({
 			shopping: {
 				pickupMerchantType: data?.pickupMerchantType?.toString(),
@@ -578,7 +579,7 @@ export default function Index() {
 			isIgnorePrompt,
 			plannedDeliveryTime: orderObj?.plannedDeliveryTime,
 			contractInfoId: pa?.contractInfoId,
-			orderSource: state?.orderSource,
+			orderSource: state?.orderSource || detail?.orderSource,
 			commodityList: orderObj?.commodityList?.map((val: any) => ({
 				...val,
 				customizedFileList: val?.customizedFileList?.length

@@ -107,8 +107,8 @@ export default function index({ params }: { params: object }) {
 			let res = await getOrderInfoWpPageData({
 				...pageOption.search,
 				orderTypeReq: pageOption.search.orderType,
-				current: pageOption.page,
-				size: pageOption.size
+				pageNum: pageOption.page,
+				pageSize: pageOption.size
 			})
 			setPageOption({
 				loading: false,
