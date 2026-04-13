@@ -45,7 +45,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const container = useRef<HTMLDivElement>(undefined!)
 	const fileDownloadManagerRef = useRef(FileDownloadManager.getInstance())
 	const [state, setState] = useSetState<Partial<State>>({
-		loading: true,
+		loading: false,
 		data: undefined,
 		uploadFileName: '',
 		key: 0,
@@ -150,11 +150,12 @@ const Index: React.FC<Partial<FCP>> = props => {
 			open={props.open}
 			width={1000}
 			centered
-			okText="下载"
+            okText="下载"
+            cancelText='取消'
 			okButtonProps={{ loading: state.loading || state.download }}
 			onCancel={onCancel}
 			onOk={onDownload}
-			footer={null}
+			// footer={null}
 		>
 			<ScrollBar style={{ height: window.innerHeight - 184 }}>
 				<div ref={container} />

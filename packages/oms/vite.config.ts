@@ -20,7 +20,6 @@ export default defineConfig({
 		react()
 	],
 	resolve: {
-		// 配置路径别名
 		alias: {
 			'@': join(__dirname, './src'),
 			'@oms': join(__dirname, './src'),
@@ -31,7 +30,6 @@ export default defineConfig({
 		preprocessorOptions: {
 			less: {
 				modifyVars: {
-					// 此处也可设置直角、边框色、字体大小等
 					'primary-color': '#503fa6',
 					'heading-color': '#333'
 				},
@@ -39,20 +37,16 @@ export default defineConfig({
 			},
 			scss: {
 				additionalData: `@use "@/assets/style/var.scss" as *;`
-				// javascriptEnabled: true
 			}
 		}
 	},
 	server: {
-		// host: '127.0.0.1',
 		port: 1300,
 		open: true,
 		proxy: {
 			'/gateway': {
-				// target: APP_HOST[APP_ENV || ''],
 				target: orderUrl,
 				changeOrigin: true
-				// rewrite: (path) => path.replace(/^\/gateway/, '')
 			}
 		}
 	},
@@ -82,8 +76,9 @@ export default defineConfig({
 	test: {
 		globals: true,
 		environment: 'jsdom',
-		setupFiles: './RTLInVitest.setup.ts',
-		includeSource: ['src/**/*.{js,ts,tsx}']
+		setupFiles: ['./src/RTLInVitest.setup.ts'],
+		includeSource: ['src/**/*.{js,ts,tsx}'],
+		include: ['src/**/*.{test,spec}.{js,ts,tsx}', '../../shared/src/**/*.{test,spec}.{js,ts,tsx}']
 	},
 	define: {
 		'import.meta.vitest': 'undefined'
