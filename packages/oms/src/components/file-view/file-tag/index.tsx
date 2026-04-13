@@ -3,7 +3,7 @@ import { OssFileColumn } from '@shared/src/views/file-assistant/components/uploa
 import { CloseOutlined, DownloadOutlined, EyeOutlined } from '@ant-design/icons'
 import { Modal, Typography } from '@shared/deps/antd'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
-import { getFileExtension } from '@/utils/common'
+import { getFileExtension } from '@shared/src/utils'
 import { format, MAX_PREVIEW_SIZE } from '@shared/src/components/file-preview/config'
 import { formatFileSize } from '@shared/src/views/file-assistant/components/upload/util'
 import { FileDownloadManager } from '@/views/file-assistant'

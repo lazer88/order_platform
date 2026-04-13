@@ -1,8 +1,7 @@
-import React, { useRef,  } from 'react'
+import React, { useRef } from 'react'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { getFileExtension } from '@/utils/common'
-import { Modal, Spin, Button, Upload } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { getFileExtension } from '../../utils'
+import { Modal } from 'antd'
 import { FORMAT, format } from './config'
 import { FCP, State } from './interface'
 import { syncOssFileToCenter } from '@/api/file-assistant'
@@ -27,13 +26,13 @@ const getFormat = (extension: string): FORMAT | undefined => {
 /** 根据 FORMAT 选择对应的预览子组件 */
 type ViewerComponent = React.ComponentType<{ data: ArrayBuffer; container: React.RefObject<HTMLDivElement> }>
 const ViewerMap: Record<FORMAT, ViewerComponent> = {
-	[FORMAT.IMAGE]: MediaViewer as ViewerComponent,
-	[FORMAT.VIDEO]: MediaViewer as ViewerComponent,
-	[FORMAT.AUDIO]: MediaViewer as ViewerComponent,
-	[FORMAT.DOC]: MediaViewer as ViewerComponent,
-	[FORMAT.EXCEL]: ExcelViewer as ViewerComponent,
-	[FORMAT.WORD]: WordViewer as ViewerComponent,
-	[FORMAT.PPT]: PptViewer as ViewerComponent,
+	[FORMAT.IMAGE]: MediaViewer as any,
+	[FORMAT.VIDEO]: MediaViewer as any,
+	[FORMAT.AUDIO]: MediaViewer as any,
+	[FORMAT.DOC]: MediaViewer as any,
+	[FORMAT.EXCEL]: ExcelViewer as any,
+	[FORMAT.WORD]: WordViewer as any,
+	[FORMAT.PPT]: PptViewer as any,
 }
 
 /** 从 URL 中提取文件名 */
@@ -137,7 +136,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 			setRenderKey({ k: Date.now() })
 			init()
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [effectKey])
 
 	// 根据文件扩展名选择预览组件
@@ -148,7 +146,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	return (
 		<Modal
 			key={state.key}
-			title="预览"
+            title={props.fileName+" 预览"}
 			open={props.open}
 			width={1000}
 			centered
