@@ -321,7 +321,7 @@ export default function Index() {
 						: pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				orderSubmitScene: isSave ? 2 : 1,
-				orderSource: state?.orderSource,
+				orderSource: state?.orderSource || detail?.orderSource,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
