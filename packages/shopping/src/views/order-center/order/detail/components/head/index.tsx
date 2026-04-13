@@ -384,6 +384,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 					state: {
 						isEdit: true,
 						orderType: detail.orderType,
+						orderSource: detail?.orderSource,
 						id: detail.id,
 						placeOrderType: detail.customerArchivesId ? 2 : 1
 					}

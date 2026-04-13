@@ -122,6 +122,7 @@ export default function index({ params }: { params: object }) {
 								commoditySpecifications: string
 							}
 							productSpecificationList: {
+								code: string
 								productionCodeId: number
 								id: number
 								displayName: string
@@ -144,8 +145,8 @@ export default function index({ params }: { params: object }) {
 						} else if (v?.productSpecificationList?.[0]) {
 							v.displayNameObj = {
 								displayName: v?.productSpecificationList?.[0]?.displayName,
-								productionCode: v?.productSpecificationList?.[0]?.productionCode,
-								productionCodeId: v?.productSpecificationList?.[0]?.productionCodeId,
+								productionCode: v?.productSpecificationList?.[0]?.code,
+								productionCodeId: v?.productSpecificationList?.[0]?.id,
 								commoditySpecifications: v?.productSpecificationList?.[0]?.propertyList
 									? JSON.stringify(
 											v?.productSpecificationList?.[0]?.propertyList?.map(
