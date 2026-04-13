@@ -27,7 +27,7 @@ const Index: FC = () => {
 		})
 	})
 
-	const seeDetail = useMemoizedFn((record) => {
+	const seeDetail = useMemoizedFn(record => {
 		// if (record?.processInstanceId) {
 		// 	navigate('/admin/second-order-management/receipt-approval/look', {
 		// 		state: {
@@ -40,8 +40,7 @@ const Index: FC = () => {
 		// 	return
 		// }
 		navigate('/admin/second-order-management/receipt-approval/look', {
-			state:
-			{
+			state: {
 				id: record.id,
 				businessKey: record.id,
 				path: '/admin/second-order-management/receipt-approval',
@@ -62,11 +61,9 @@ const Index: FC = () => {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/admin/second-order-management/receipt-approval',
 									processKey: 'order_delivery_info_receipt_file_approval'
 								}
 							})
-
 						}}
 					>
 						审批
@@ -93,8 +90,7 @@ const Index: FC = () => {
 							// seeDetail(record)
 							setState({
 								processInstanceId: record?.processInstanceId,
-								progressOpen: true,
-
+								progressOpen: true
 							})
 						}}
 					>
@@ -105,23 +101,24 @@ const Index: FC = () => {
 		}
 	})
 
-
-	return <>
-		<TableRender
-			ref={tableForm}
-			query={{ properties: getSearchSchema() }}
-			columns={getTableColumns(getOperate)}
-			scroll={{ x: 1830, y: 500 }}
-			onRequest={onRequest}
-			rowKey={'id'}
-		/>
-		<Progress
-			open={state.progressOpen}
-			showProgressName
-			processInstanceId={state.processInstanceId}
-			onClose={() => setState({ progressOpen: false })}
-		/>
-	</>
+	return (
+		<>
+			<TableRender
+				ref={tableForm}
+				query={{ properties: getSearchSchema() }}
+				columns={getTableColumns(getOperate)}
+				scroll={{ x: 1830, y: 500 }}
+				onRequest={onRequest}
+				rowKey={'id'}
+			/>
+			<Progress
+				open={state.progressOpen}
+				showProgressName
+				processInstanceId={state.processInstanceId}
+				onClose={() => setState({ progressOpen: false })}
+			/>
+		</>
+	)
 }
 
 export default Index
