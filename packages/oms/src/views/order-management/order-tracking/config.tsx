@@ -46,11 +46,12 @@ const properties: Record<string, SchemaBase> = {
 		}
 	},
 	orderStatus: {
-		type: 'string',
+		type: 'array',
 		title: '订单状态',
 		placeholder: '请选择订单状态',
 		widget: 'select',
 		props: {
+			mode: 'multiple',
 			allowClear: true,
 			options: dict.map.order_status?.filter(item => item.value !== '92')
 		}

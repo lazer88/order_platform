@@ -147,7 +147,15 @@ export default function index({ params }: { params: object }) {
 								productionCode: v?.productSpecificationList?.[0]?.productionCode,
 								productionCodeId: v?.productSpecificationList?.[0]?.productionCodeId,
 								commoditySpecifications: v?.productSpecificationList?.[0]?.propertyList
-									? JSON.stringify(v?.productSpecificationList?.[0]?.propertyList)
+									? JSON.stringify(
+											v?.productSpecificationList?.[0]?.propertyList?.map(
+												(v: { propertyName: any; propertyValue: any }) => ({
+													...v,
+													name: v.propertyName,
+													value: v.propertyValue
+												})
+											)
+									  )
 									: ''
 							}
 							form.setFieldValue(

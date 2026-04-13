@@ -120,7 +120,15 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 										displayName: option?.displayName,
 										productionCode: option?.productionCode || option?.code,
 										productionCodeId: e,
-										commoditySpecifications: JSON.stringify(option?.propertyList)
+										commoditySpecifications: JSON.stringify(
+											option?.propertyList?.map(
+												(v: { propertyName: any; propertyValue: any }) => ({
+													...v,
+													name: v.propertyName,
+													value: v.propertyValue
+												})
+											)
+										)
 									}
 								})
 							}}
