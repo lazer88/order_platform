@@ -36,6 +36,7 @@ type TPageOption = {
 type TCusOpen = {
 	open: boolean
 	commodityCus: {
+		code: string
 		commodityId: number
 		commodityModel: string
 		commodityCode: string
@@ -76,6 +77,7 @@ export default function index({ params }: { params: object }) {
 		open: false,
 		commodityCus: {
 			commodityId: 0,
+			code: '',
 			commodityModel: 'string',
 			commodityCode: 'string'
 		}
@@ -270,17 +272,20 @@ export default function index({ params }: { params: object }) {
 	const displayNameFn = useMemoizedFn((record: Partial<Columns>) => {
 		console.log(record)
 		let data: Columns[] = deepCopy(pageOption.tableData)
+		let { displayNameObj } = record
 		data.map(val => {
 			if (val.code == record?.code) {
-				let { displayNameObj } = record
-				val.displayNameObj = {
-					displayName: displayNameObj?.displayName,
-					productionCode: displayNameObj?.productionCode,
-					productionCodeId: displayNameObj?.productionCodeId,
-					commoditySpecifications: displayNameObj?.commoditySpecifications
-				}
+				val.displayNameObj = { ...displayNameObj }
 			}
 		})
+		//规格选择变化后，也要更新selectRow的值
+		let Items: Partial<Columns>[] = deepCopy(selectedRows)
+		Items?.map(val => {
+			if (val.code == record.code) {
+				val.displayNameObj = { ...displayNameObj }
+			}
+		})
+		setSelectedRows(Items)
 		setPageOption({
 			tableData: data
 		})
@@ -292,6 +297,11 @@ export default function index({ params }: { params: object }) {
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
 			let standardList = selectedRows?.filter(val => val.attribute == 1 && !val.customize?.fileList?.length)
+			let noStandardList = selectedRows?.filter(
+				val => (val.attribute == 1 && val.customize?.fileList?.length) || val.attribute == 2
+			)
+			console.log(standardList)
+
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
@@ -328,7 +338,7 @@ export default function index({ params }: { params: object }) {
 					commodityPriceType: null,
 					commodityTotalQty: o.headPerformNum,
 					deliveryPeriod: null,
-					isCustomize: o.isCustomize === 1,
+					isCustomize: orderType === '1' ? false : o.customize ? true : false,
 					productLine: o.productLine,
 					customized: o.customize
 						? {
@@ -450,11 +460,11 @@ export default function index({ params }: { params: object }) {
 							// tableId={pageOption.search.orderType}
 							rowSelection={{
 								selectedRowKeys,
-								getCheckboxProps: record => ({
-									disabled: Boolean(
-										record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
-									)
-								}),
+								// getCheckboxProps: record => ({
+								// 	disabled: Boolean(
+								// 		record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
+								// 	)
+								// }),
 								onSelectAll: (selected: Boolean, rows, changeRows) => {
 									// console.log('全选变化', selected, selectedRows, changeRows)
 									let keys: React.Key[] = deepCopy(selectedRowKeys)
@@ -578,7 +588,7 @@ export default function index({ params }: { params: object }) {
 					}
 					let data: Columns[] = deepCopy(pageOption.tableData)
 					data.map(val => {
-						if (val.commodityId == cusOpen.commodityCus?.commodityId) {
+						if (val.code == cusOpen.commodityCus?.code) {
 							val.customize = cusDatas
 						}
 					})
@@ -586,6 +596,14 @@ export default function index({ params }: { params: object }) {
 					setPageOption({
 						tableData: data
 					})
+					//更新selectRow的定制信息
+					let Items: Partial<Columns>[] = deepCopy(selectedRows)
+					Items?.map(val => {
+						if (val.code == cusOpen.commodityCus?.code) {
+							val.customize = cusDatas
+						}
+					})
+					setSelectedRows(Items)
 					setCusOpen({ open: false })
 				}}
 			></CustomerAdd>
