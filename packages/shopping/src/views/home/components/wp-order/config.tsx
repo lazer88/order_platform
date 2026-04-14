@@ -166,7 +166,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'isCustomize',
 			title: '定制属性',
-			render: text => (text === null ? '--' : text === 1 ? '定制' : '非定制')
+			render: text => (orderType === '1' ? '非定制' : '--')
 		},
 		{
 			width: 120,

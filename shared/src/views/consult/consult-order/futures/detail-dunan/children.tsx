@@ -83,6 +83,8 @@ const defaultProductFormVal = {
 }
 export default function children(props: Partial<PContextProps>) {
 	const { onUpdateConfig, setDrawerConfig, state, getPageList, formRef, showTablePrice } = props
+	console.log(state)
+
 	const { showType, apiFn } = state ?? {}
 	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
 		open: false
@@ -583,7 +585,7 @@ export default function children(props: Partial<PContextProps>) {
 	// 导出报价清单
 	const exportQuoteDetail = useMemoizedFn(async () => {
 		return new Promise<void>(resolve => {
-			if (!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.length) {
+			if (!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId) {
 				message.warning('暂无价格数据')
 				return resolve()
 			}
@@ -899,7 +901,11 @@ export default function children(props: Partial<PContextProps>) {
 												?.exportQuoteDetailButton.check &&
 												secondClassReplyOption === '1' &&
 												showType == 'approval') ||
-												showType == 'adjust') && (
+												showType == 'adjust' ||
+												(showType == 'see' &&
+													!consultDetail?.invisibleFieldTags?.includes(
+														'exportQuoteDetailButton'
+													))) && (
 												<AsyncButton
 													type="primary"
 													style={{ marginBottom: '20px' }}
