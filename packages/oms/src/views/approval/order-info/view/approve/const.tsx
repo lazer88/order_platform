@@ -565,7 +565,12 @@ const getApproveGoodsListColumns = (
 										value !== orderLinkOppty?.executiveSubjectName && (
 											<Tooltip title="与项目的执行单位不一致，请仔细核对后审批">
 												<span
-													style={{ marginRight: '6px', fontSize: '18px', cursor: 'pointer' }}
+													style={{
+														marginRight: '6px',
+														fontSize: '18px',
+														cursor: 'pointer',
+														color: 'red'
+													}}
 												>
 													<ExclamationCircleOutlined />
 												</span>
