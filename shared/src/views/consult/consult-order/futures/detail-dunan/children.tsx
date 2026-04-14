@@ -892,7 +892,7 @@ export default function children(props: Partial<PContextProps>) {
 												</Button>
 											)}
 											{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-												?.exportQuoteDetailButton.edit &&
+												?.exportQuoteDetailButton.check &&
 												secondClassReplyOption === '1' &&
 												showType == 'approval') ||
 												showType == 'adjust') && (
