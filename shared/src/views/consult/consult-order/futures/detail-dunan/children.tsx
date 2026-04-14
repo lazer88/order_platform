@@ -250,8 +250,7 @@ export default function children(props: Partial<PContextProps>) {
 			})
 		})
 		// data.replyDeviceDetailsVO.replyDeviceDetailsVO = {  check: false, edit: false }
-		// 如果是查看，所有的可编辑变成不可编辑
-		if (showType == 'see' || showType == 'receive' || !state?.processInstanceId) {
+		if (showType == 'see' || showType == 'receive' || showType == 'adjust' || !state?.processInstanceId) {
 			Object.values(data).map(v => {
 				Object.values(v)?.map(val => {
 					val.check = true
@@ -901,7 +900,6 @@ export default function children(props: Partial<PContextProps>) {
 												?.exportQuoteDetailButton.check &&
 												secondClassReplyOption === '1' &&
 												showType == 'approval') ||
-												showType == 'adjust' ||
 												(showType == 'see' &&
 													!consultDetail?.invisibleFieldTags?.includes(
 														'exportQuoteDetailButton'
