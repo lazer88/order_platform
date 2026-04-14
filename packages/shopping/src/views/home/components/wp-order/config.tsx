@@ -70,12 +70,16 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			title: '工程项目名称',
 			render: text => (text ? text : '--')
 		},
-		{
-			width: 120,
-			dataIndex: 'projectCode',
-			title: '工程单号',
-			render: text => (text ? text : '--')
-		},
+		...(orderType === '1'
+			? []
+			: ([
+					{
+						width: 120,
+						dataIndex: 'projectCode',
+						title: '工程单号',
+						render: text => (text ? text : '--')
+					}
+			  ] as ColumnsType<Partial<Columns>>)),
 		{
 			width: 120,
 			dataIndex: 'code',
@@ -143,7 +147,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'skuCode',
 			title: '商品编码',
-			render: text => (text ? text : '--')
+			render: text => (text && orderType === '1' ? text : '--')
 		},
 		{
 			width: 120,
