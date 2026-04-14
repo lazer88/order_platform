@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, act } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import ConfirmModal from '..'
 import { Button } from '@shared/deps/antd'
@@ -13,10 +13,11 @@ const baseProps = {
 }
 
 describe('ConfirmModal', () => {
-	it('基础渲染测试包含title和fotter', () => {
+	it('基础渲染测试包含title和footer', () => {
 		render(<ConfirmModal {...baseProps} />)
 
-		expect(screen.getByRole('dialog')).toBeVisible()
+		// jsdom 无法正确计算 antd Modal 动画元素的 visibility，改用 toBeInTheDocument
+		expect(screen.getByRole('dialog')).toBeInTheDocument()
 		expect(screen.getByText('Test Modal')).toBeInTheDocument()
 		expect(screen.getByText('取 消')).toBeInTheDocument()
 		expect(screen.getByText('确 认')).toBeInTheDocument()
@@ -75,20 +76,35 @@ describe('ConfirmModal', () => {
 		})
 
 		it('自定义按钮正确显示', async () => {
+			// 创建一个会返回 Promise 的 onClick，用于触发 AsyncButton 的 loading 状态
+			const promiseFn = vi.fn(() => new Promise(resolve => setTimeout(resolve, 100)))
 			const customFooter = [
-				{ btnText: 'Custom 1', showLoading: true, key: '1', onClick: vi.fn() },
+				{ btnText: 'Custom 1', showLoading: true, key: '1', onClick: promiseFn },
 				{ btnText: 'Custom 2', key: '2', onClick: vi.fn() }
 			]
 
-			render(<ConfirmModal {...baseProps} footer={customFooter} loading={true} />)
+			render(<ConfirmModal {...baseProps} footer={customFooter} />)
 
 			// 验证按钮文本
 			expect(screen.getByText('Custom 1')).toBeInTheDocument()
 			expect(screen.getByText('Custom 2')).toBeInTheDocument()
 
-			// 验证加载状态
+			// 点击 Custom 1 按钮，触发 AsyncButton 的内部 loading 状态
 			const button1 = screen.getByText('Custom 1').closest('button')
-			expect(button1).toHaveClass('ant-btn-loading')
+			await userEvent.click(button1!)
+
+			// 等待 loading 状态出现（AsyncButton 会在 onClick 执行时设置 innerLoading）
+			await waitFor(() => {
+				expect(button1).toHaveClass('ant-btn-loading')
+			})
+
+			// 等待 Promise 完成，loading 状态应消失
+			await act(async () => {
+				await promiseFn()
+			})
+			await waitFor(() => {
+				expect(button1).not.toHaveClass('ant-btn-loading')
+			})
 		})
 
 		it('JSX 类型底部测试', () => {
