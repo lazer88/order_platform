@@ -14,6 +14,7 @@ import MyModal, { ModalState } from '@/views/order-center/order/components/my-mo
 import { submitOrder } from '@/api/order'
 import { useNavigate } from 'react-router-dom'
 import { Specification } from '@/views/detail/header'
+import { FilterByName } from '@/utils/common'
 const iconCustom = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<path
@@ -50,7 +51,7 @@ export default function index({ params }: { params: object }) {
 	const [form] = Form.useForm()
 	const navigate = useNavigate()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
+	const [selectedRows, setSelectedRows] = useState<Partial<Columns>[]>([])
 	const [customizeList, setCustomizeList] = useState<{ code: string }[]>([])
 	const [displayNameList, setDisplayNameList] = useState<
 		{
@@ -194,6 +195,10 @@ export default function index({ params }: { params: object }) {
 	}, [])
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (current, size) => {
+		console.log(current, size)
+		if (pageOption.size !== size) {
+			current = 1
+		}
 		// 分页切换时，保存当前的定制要求,和商品规格
 		let data = await form.validateFields()
 		let list = pageOption.tableData
@@ -450,9 +455,53 @@ export default function index({ params }: { params: object }) {
 										record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
 									)
 								}),
-								onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-									setSelectedRowKeys(selectedRowKeys)
-									setSelectedRows(selectedRows)
+								onSelectAll: (selected: Boolean, rows, changeRows) => {
+									// console.log('全选变化', selected, selectedRows, changeRows)
+									let keys: React.Key[] = deepCopy(selectedRowKeys)
+									let Items: Partial<Columns>[] = deepCopy(selectedRows)
+									if (selected) {
+										let ids: string[] = []
+										changeRows.map(v => {
+											ids.push(v.code!)
+										})
+										Items.push(...changeRows)
+										keys.push(...ids)
+									} else {
+										let ids: string[] = []
+										changeRows.map(v => ids.push(v.code!))
+
+										ids.map(v => {
+											let i = keys.findIndex(val => val === v)
+											let i2 = Items.findIndex((val: any) => val.code === v)
+											if (i > -1) {
+												keys.splice(i, 1)
+											}
+											if (i2 > -1) {
+												Items.splice(i2, 1)
+											}
+										})
+									}
+									Items = FilterByName(Items, 'code')
+									setSelectedRowKeys(keys)
+									setSelectedRows(Items)
+								},
+								onSelect: (record, selected, rows) => {
+									console.log(record, selected, rows)
+									let keys: React.Key[] = deepCopy(selectedRowKeys)
+									let Items: Partial<Columns>[] = deepCopy(selectedRows)
+									if (selected) {
+										keys.push(record.code!)
+										Items.push(record)
+									} else {
+										let key = keys.findIndex(v => v == record.code)
+										keys.splice(key, 1)
+										Items.splice(key, 1)
+									}
+									Items = FilterByName(Items, 'code')
+									console.log(Items, keys)
+
+									setSelectedRowKeys(keys)
+									setSelectedRows(Items)
 								}
 							}}
 							scroll={{ x: 1600 }}

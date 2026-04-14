@@ -396,7 +396,7 @@ const Index: React.FC = () => {
 			type: 4,
 			state: {
 				id: e.id,
-				processInstanceId: void 0,
+				processInstanceId: e?.processInstanceId,
 				showType: 'adjust',
 				consultType: e?.consultType
 			},
