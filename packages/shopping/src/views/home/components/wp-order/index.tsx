@@ -291,7 +291,7 @@ export default function index({ params }: { params: object }) {
 		console.log(data, selectedRows, pageOption)
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
-			let standardList = selectedRows?.filter(val => val.attribute == 1)
+			let standardList = selectedRows?.filter(val => val.attribute == 1 && !val.customize?.fileList?.length)
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
