@@ -583,6 +583,10 @@ export default function children(props: Partial<PContextProps>) {
 	// 导出报价清单
 	const exportQuoteDetail = useMemoizedFn(async () => {
 		return new Promise<void>(resolve => {
+			if (!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.length) {
+				message.warning('暂无价格数据')
+				return resolve()
+			}
 			exportQuoteDetailApi({ consultId: state?.id, processInstanceId: state?.processInstanceId })
 				.then(res => {
 					console.log(res)
