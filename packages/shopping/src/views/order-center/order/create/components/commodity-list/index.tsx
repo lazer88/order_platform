@@ -510,16 +510,20 @@ const Index: React.FC<Props> = props => {
 					</Space>
 				)}
 				{/* 修改订单时候新增商品弹窗 */}
-				{state?.isEdit && detail?.actualPaymentAmount == 0 && !isFromConsult && !isFromContract && (
-					<SelectGoods
-						productLine={productLine}
-						standardOrder={state?.orderType == 1}
-						supplierOutletsId={detail?.supplier}
-						addons={addons}
-						detail={detail}
-						onChange={updateForm}
-					></SelectGoods>
-				)}
+				{state?.isEdit &&
+					state?.orderSource === 1 &&
+					detail?.actualPaymentAmount == 0 &&
+					!isFromConsult &&
+					!isFromContract && (
+						<SelectGoods
+							productLine={productLine}
+							standardOrder={state?.orderType == 1}
+							supplierOutletsId={detail?.supplier}
+							addons={addons}
+							detail={detail}
+							onChange={updateForm}
+						></SelectGoods>
+					)}
 				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
 			<Form.List name={['goodsList']}>
