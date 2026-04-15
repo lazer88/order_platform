@@ -428,7 +428,8 @@ const getApproveGoodsListColumns = (
 					{
 						width: 180,
 						title: '工程项目名称',
-						dataIndex: 'projectName'
+						dataIndex: 'projectName',
+						render: (text?: string) => (text ? text : '--')
 					},
 					{
 						title: '工程项目商家名称',
