@@ -139,7 +139,7 @@ const participationModeOption = [
 	{ value: '4', label: '销售公司直接操作' }
 ]
 
-const CONSULT_PERMISSION_PREFIX = '/consult/technical'
+export const CONSULT_PERMISSION_PREFIX = '/consult/technical'
 
 export const CONSULT_TECHNICAL_PERMISSION = {
 	// 查看
