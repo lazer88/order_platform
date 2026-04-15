@@ -426,7 +426,8 @@ const searchSchema: Schema = {
 }
 
 const tabColumns = ({
-	handleMap
+	handleMap,
+	itemKey
 }: // 产品选型用setProjectOpen, 其他技术做区分
 	any) => {
 	const tabColumnss: ColumnsType<Columns> = [
@@ -589,6 +590,7 @@ const tabColumns = ({
 			title: '所属科室',
 			dataIndex: 'orgName',
 			width: 160,
+			hidden: itemKey !== '2',
 			render: text => {
 				return text ? text : '/'
 			}
