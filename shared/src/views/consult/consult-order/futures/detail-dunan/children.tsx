@@ -592,7 +592,7 @@ export default function children(props: Partial<PContextProps>) {
 				(!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId &&
 					Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 1) ||
 				(Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 2 &&
-					!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.length)
+					!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId)
 			) {
 				//答复选项：有非标，价格表是有id的；无非标，价格表没有id
 				message.warning('暂无价格数据')
