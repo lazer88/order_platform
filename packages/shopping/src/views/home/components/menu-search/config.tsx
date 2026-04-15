@@ -210,23 +210,27 @@ const items: (setState?: (e: any) => void, resetState?: () => void, formRef?: an
 					}
 			  ]
 			: []),
-		{
-			label: '网批订单',
-			key: '10',
-			children: (
-				<HeaderForm
-					colon={false}
-					hasDivider={false}
-					schema={schema(3)}
-					submit={(e: any) => {
-						setState?.(e)
-					}}
-					reset={() => resetState?.()}
-					disabled={!getBtnJurisdiction('/home/rebate')}
-					ref={formRef}
-				/>
-			)
-		}
+		...(getBtnJurisdiction('/home/wp-order')
+			? [
+					{
+						label: '网批订单',
+						key: '10',
+						children: (
+							<HeaderForm
+								colon={false}
+								hasDivider={false}
+								schema={schema(3)}
+								submit={(e: any) => {
+									setState?.(e)
+								}}
+								reset={() => resetState?.()}
+								disabled={!getBtnJurisdiction('/home/wp-order')}
+								ref={formRef}
+							/>
+						)
+					}
+			  ]
+			: [])
 	]
 }
 
