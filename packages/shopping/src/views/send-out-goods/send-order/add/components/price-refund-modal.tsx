@@ -61,21 +61,21 @@ const PriceListModal: FC<IProps> = ({
 	}, [open, headerState])
 
 	const getList = () => {
-		if (!existIsCustomize) {
-			//  定制商品没有价格表
-			setTableData({ loading: true })
-			const params = {
-				...headerState,
-				commodityKeyList: commodityKeyList,
-			}
-			listRefundPriceForOrderDelivery(params)
-				.then(({ data }) => {
-					setTableData({ data: data.records, total: data.total })
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
+		// if (!existIsCustomize) {
+		// 	//  定制商品没有价格表
+		// }
+		setTableData({ loading: true })
+		const params = {
+			...headerState,
+			commodityKeyList: commodityKeyList,
 		}
+		listRefundPriceForOrderDelivery(params)
+			.then(({ data }) => {
+				setTableData({ data: data.records, total: data.total })
+			})
+			.finally(() => {
+				setTableData({ loading: false })
+			})
 	}
 
 	// 分页变化处理函数

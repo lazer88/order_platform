@@ -61,7 +61,9 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				commodityKeyList: [{ commodityId: record.commodityId, productionCodeId: record.productionCodeId }]
 			}
 			const designPrice =
-				record?.isCustomize === 1 ? { data: [] } : await listSpecifiedPrice4OrderWithBatch(params)
+				// record?.isCustomize === 1 ? 
+				// { data: [] } :
+				 await listSpecifiedPrice4OrderWithBatch(params)
 			const priceApply = await getListForDelivery({
 				applicantId: customerSource === 1 ? channelOutletsId : customerArchivesId,
 				applicantType: customerSource === 1 ? 1 : 2,

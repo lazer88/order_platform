@@ -60,24 +60,25 @@ const PriceListModal: FC<IProps> = ({
 	}, [open, headerState])
 
 	const getList = () => {
-		if (!existIsCustomize) {
-			//  定制商品没有价格表
-			setTableData({ loading: true })
-			const params = {
-				...headerState,
-				channelOutletsId: channelOutletsId,
-				commodityKeyList: commodityKeyList,
-				parentChannelOutletsId: supplierOutletsId,
-				orderType
-			}
-			listSpecifiedPrice4OrderWithBatch(params)
-				.then(({ data }) => {
-					setTableData({ data: data })
-				})
-				.finally(() => {
-					setTableData({ loading: false })
-				})
+		// if (!existIsCustomize) {
+
+		// }
+		//  定制商品没有价格表
+		setTableData({ loading: true })
+		const params = {
+			...headerState,
+			channelOutletsId: channelOutletsId,
+			commodityKeyList: commodityKeyList,
+			parentChannelOutletsId: supplierOutletsId,
+			orderType
 		}
+		listSpecifiedPrice4OrderWithBatch(params)
+			.then(({ data }) => {
+				setTableData({ data: data })
+			})
+			.finally(() => {
+				setTableData({ loading: false })
+			})
 	}
 
 	const schema: Schema = {
