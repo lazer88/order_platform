@@ -460,11 +460,11 @@ export default function index({ params }: { params: object }) {
 							// tableId={pageOption.search.orderType}
 							rowSelection={{
 								selectedRowKeys,
-								// getCheckboxProps: record => ({
-								// 	disabled: Boolean(
-								// 		record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
-								// 	)
-								// }),
+								getCheckboxProps: record => ({
+									disabled: Boolean(
+										record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
+									)
+								}),
 								onSelectAll: (selected: Boolean, rows, changeRows) => {
 									// console.log('全选变化', selected, selectedRows, changeRows)
 									let keys: React.Key[] = deepCopy(selectedRowKeys)
