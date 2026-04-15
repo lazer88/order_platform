@@ -95,9 +95,11 @@ export default function index(props: props) {
 						file: detail?.shippingFile
 							? [{ ...detail?.shippingFile, src: detail?.shippingFile?.ossUrl }]
 							: [],
-						uploadAgain: () => {
-							setUploadAgain(true)
-						}
+						uploadAgain: getBtnJurisdiction('/second-order-management/second-delivery/send-file-again')
+							? () => {
+									setUploadAgain(true)
+							  }
+							: null
 					}
 				},
 				submitBtn: {
