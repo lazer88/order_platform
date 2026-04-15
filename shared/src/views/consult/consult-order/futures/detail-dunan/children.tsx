@@ -584,6 +584,10 @@ export default function children(props: Partial<PContextProps>) {
 	// 导出报价清单
 	const exportQuoteDetail = useMemoizedFn(async () => {
 		return new Promise<void>(resolve => {
+			if (!state?.processInstanceId) {
+				message.warning('暂无权限')
+				return resolve()
+			}
 			if (
 				(!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId &&
 					Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 1) ||
