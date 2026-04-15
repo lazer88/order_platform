@@ -898,7 +898,6 @@ export default function children(props: Partial<PContextProps>) {
 											)}
 											{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
 												?.exportQuoteDetailButton.check &&
-												secondClassReplyOption === '1' &&
 												showType == 'approval') ||
 												(showType == 'see' &&
 													!consultDetail?.invisibleFieldTags?.includes(
