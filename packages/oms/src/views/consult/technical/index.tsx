@@ -9,7 +9,8 @@ import {
 	State,
 	EXPORT_TYPE_MAP,
 	EXPORT_TYPE,
-	changeSendTime
+	changeSendTime,
+	CONSULT_PERMISSION_PREFIX
 } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
@@ -33,6 +34,7 @@ import _ from '@shared/deps/lodash'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { useSelector } from 'react-redux'
 import { CounterState } from '@/store'
+import NoPer from '@/components/no-permission'
 
 export interface MyDrawerProps extends DrawerProps {
 	type: number
@@ -108,7 +110,7 @@ const Index: React.FC = () => {
 				console.log(formData, 'formData');
 
 				const { applyTime, updateTime, createTime, ownerCompanyIdList, ...values } = formData ?? {}
-				
+
 				const [timeStart, timeEnd] = createTime ?? []
 				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
@@ -271,7 +273,7 @@ const Index: React.FC = () => {
 	const onRequest = (
 		key: string,	// 顶上tab 组织类型，1-销售公司 2-总部
 		values: Partial<{
-			applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any, 
+			applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any,
 			ownerCompanyIdList: {
 				label?: string | undefined;
 				value: number;
@@ -451,13 +453,15 @@ const Index: React.FC = () => {
 			items: [
 				{
 					label: '销售公司咨询单',
-					key: '1'
+					key: '1',
+					path: 'sale-company-consult'
 				},
 				{
 					label: '总部咨询单',
-					key: '2'
+					key: '2',
+					path: 'header-consult'
 				}
-			].map(item => {
+			].filter(i => getBtnJurisdiction(`${CONSULT_PERMISSION_PREFIX}/${i.path}`)).map(item => {
 				return {
 					...item,
 					ref: form,
@@ -477,22 +481,29 @@ const Index: React.FC = () => {
 
 	return (
 		<>
-			<TableRender
-				type='tab'
-				tabs={tabs}
-			// ref={form}
-			// query={{ properties, widgets: { productRange } }}
-			// columns={tabColumns({ handleMap })}
-			// scroll={{ x: 3350 }}
-			// onRequest={onRequest}
-			// // rowSelection={rowSelection}
-			// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
-			// actions={actions}
-			// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
-			// onQueryChange={() => {
-			// 	setState({ selectedRowKeys: [], selectedRows: [] })
-			// }}
-			/>
+			{
+				tabs?.items && tabs?.items?.length > 0 ? (
+					<TableRender
+						type='tab'
+						tabs={tabs}
+					// ref={form}
+					// query={{ properties, widgets: { productRange } }}
+					// columns={tabColumns({ handleMap })}
+					// scroll={{ x: 3350 }}
+					// onRequest={onRequest}
+					// // rowSelection={rowSelection}
+					// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+					// actions={actions}
+					// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
+					// onQueryChange={() => {
+					// 	setState({ selectedRowKeys: [], selectedRows: [] })
+					// }}
+					/>
+				) : (
+					<NoPer></NoPer>
+				)
+			}
+
 			{projectOpen?.open ? (
 				<ProductSelection
 					projectOpen={projectOpen}
