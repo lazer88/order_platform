@@ -469,8 +469,8 @@ const Index: React.FC = () => {
 			}
 		].filter(i => getBtnJurisdiction(`${CONSULT_PERMISSION_PREFIX}/${i.path}`))
 
-		// 只有一个tab时，且与缓存的tabKey不一致时，设置为默认tab
-		if(endItem?.length === 1 && (endItem?.[0]?.key !== historyState?.tabKey)) {
+		// 只有一个tab时，缓存里有tabKey，且与缓存的tabKey不一致时，设置为默认tab
+		if(endItem?.length === 1 && historyState?.tabKey && (endItem?.[0]?.key !== historyState?.tabKey)) {
 			setIsSetDetaultTab({ isSet: true, tabKey: endItem?.[0]?.key })
 			eventBus.$emit('update-sub-menu', { ...historyState, tabKey: endItem?.[0]?.key })
 		}else{
