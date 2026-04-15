@@ -483,7 +483,7 @@ const Index: React.FC = () => {
 					...item,
 					ref: form,
 					query: { properties: properties(form), widgets: { productRange } },
-					columns: tabColumns({ handleMap }),
+					columns: tabColumns({ handleMap, itemKey: item.key }),
 					scroll: { x: 3350 },
 					onRequest: values => onRequest(item.key, values),
 					actions: getActions(item.key),
