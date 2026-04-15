@@ -15,7 +15,7 @@ import {
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
@@ -24,7 +24,7 @@ import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from '@shared/src/views/consult-technology/product-selection/config'
-import { getBtnJurisdiction, ReactBus } from '@/utils/common'
+import { eventBus, getBtnJurisdiction, ReactBus } from '@/utils/common'
 import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
@@ -448,20 +448,37 @@ const Index: React.FC = () => {
 		setState({ selectedRowKeys, selectedRows })
 	})
 
+	const [isSetDetaultTab, setIsSetDetaultTab] = useSetState({
+		isSet: false,
+		tabKey: '0'
+	})
+
+	const { state: historyState } = useLocation()
+
 	const tabs: Partial<TabsProps> = useMemo(() => {
+		const endItem = [
+			{
+				label: '销售公司咨询单',
+				key: '1',
+				path: 'sale-company-consult'
+			},
+			{
+				label: '总部咨询单',
+				key: '2',
+				path: 'header-consult'
+			}
+		].filter(i => getBtnJurisdiction(`${CONSULT_PERMISSION_PREFIX}/${i.path}`))
+
+		// 只有一个tab时，且与缓存的tabKey不一致时，设置为默认tab
+		if(endItem?.length === 1 && (endItem?.[0]?.key !== historyState?.tabKey)) {
+			setIsSetDetaultTab({ isSet: true, tabKey: endItem?.[0]?.key })
+			eventBus.$emit('update-sub-menu', { ...historyState, tabKey: endItem?.[0]?.key })
+		}else{
+			setIsSetDetaultTab({ isSet: false })
+		}
+		
 		return {
-			items: [
-				{
-					label: '销售公司咨询单',
-					key: '1',
-					path: 'sale-company-consult'
-				},
-				{
-					label: '总部咨询单',
-					key: '2',
-					path: 'header-consult'
-				}
-			].filter(i => getBtnJurisdiction(`${CONSULT_PERMISSION_PREFIX}/${i.path}`)).map(item => {
+			items: endItem.map(item => {
 				return {
 					...item,
 					ref: form,
@@ -473,11 +490,22 @@ const Index: React.FC = () => {
 					rowSelection: { type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect },
 					onQueryChange: () => {
 						setState({ selectedRowKeys: [], selectedRows: [] })
-					}
+					},
 				}
-			})
+			}),
 		}
 	}, [getActions])
+
+	useEffect(() => {
+		// 当isSet为true时，刷新页面，因为设置缓存后需要刷新获取最新缓存
+			if(isSetDetaultTab?.isSet === true) {
+			window.location.reload()
+			setIsSetDetaultTab({
+				isSet: false,
+			})
+		}
+	}, [isSetDetaultTab?.isSet])
+	
 
 	return (
 		<>
