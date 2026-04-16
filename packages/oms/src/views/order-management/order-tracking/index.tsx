@@ -35,7 +35,10 @@ const Index: React.FC = () => {
 		}
 	})
 	useEffect(() => {
-		tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+		console.log('HistoryState', HistoryState)
+		if (HistoryState === null) {
+			tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+		}
 		// tableRef.current?.onSearch?.()
 	}, [])
 	const COUNTDOWN = useMemo(() => {
@@ -114,12 +117,13 @@ const Index: React.FC = () => {
 			}
 		]
 	}, [loading, COUNTDOWN])
+	const [filterKey, setFilterKey] = useState<null | string>('2')
 	const dependencies = useMemo(() => {
 		return (
 			<Descriptions style={{ width: '380px' }}>
 				<Descriptions.Item
 					label={
-						<div style={{ height: '32px', lineHeight: '32px' }}>
+						<div>
 							数据范围
 							<Tooltip
 								title={
@@ -136,24 +140,23 @@ const Index: React.FC = () => {
 						</div>
 					}
 				>
-					<Form.Item name="filterStatus">
-						<Radio.Group
-							options={filterOptions}
-							defaultValue={'2'}
-							onChange={e => {
-								console.log(e)
-								let { value } = e.target
-								if (value === '1') {
-									tableRef.current?.setValueByPath?.('orderStatusList', null)
-								} else if (value === '2') {
-									tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
-								} else {
-									tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
-								}
-								tableRef.current?.onSearch?.()
-							}}
-						/>
-					</Form.Item>
+					<Radio.Group
+						options={filterOptions}
+						defaultValue={'2'}
+						value={filterKey}
+						onChange={e => {
+							console.log(e)
+							let { value } = e.target
+							if (value === '1') {
+								tableRef.current?.setValueByPath?.('orderStatusList', null)
+							} else if (value === '2') {
+								tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+							} else {
+								tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
+							}
+							tableRef.current?.onSearch?.()
+						}}
+					/>
 				</Descriptions.Item>
 			</Descriptions>
 		)
@@ -164,16 +167,31 @@ const Index: React.FC = () => {
 	const onRequest = useMemoizedFn(formData => {
 		return new Promise<TableRest>((resolve, reject) => {
 			console.log(formData)
-			if (!('orderStatusList' in formData)) {
-				formData.orderStatusList = EFFECTIVE_STATUS
-			}
 
-			const { createTime, plannedDeliveryTime, ...rest } = formData
+			const { createTime, plannedDeliveryTime, orderStatusList, ...rest } = formData
 			const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 			const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+			if (
+				orderStatusList &&
+				[...INVALID_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('3')
+			} else if (
+				orderStatusList &&
+				[...EFFECTIVE_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('2')
+			} else if (orderStatusList === null) {
+				setFilterKey('1')
+			} else {
+				setFilterKey(null)
+			}
 			const params = {
 				...rest,
 				scenarioType: 1,
+				orderStatusList,
 				beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 				lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 				beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
