@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { Button, message, Spin, Tabs } from '@shared/deps/antd'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom'
 import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
+import { keyObj } from './components/config'
 
 export default () => {
 	// formRender实例
@@ -25,7 +26,9 @@ export default () => {
 	const [goodsNum, setGoodsNum] = useState<GoodsNum>({
 		standard: 0,
 		nonstandard: 0,
-		secondOrder: 0
+		secondOrder: 0,
+		specializedTool: 0,
+		auxiliaryMaterials: 0
 	})
 	// 选择合同弹窗
 	const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
@@ -34,10 +37,14 @@ export default () => {
 		nonstandardList: GoodsList[]
 		standardList: GoodsList[]
 		secondClassList: GoodsList[]
+		specializedToolList: GoodsList[]
+		auxiliaryMaterialsList: GoodsList[]
 	}>({
 		nonstandardList: [],
 		standardList: [],
-		secondClassList: []
+		secondClassList: [],
+		specializedToolList: [],
+		auxiliaryMaterialsList: []
 	})
 	// 合同信息
 	const [contractInfo, setContractInfo] = useState<{
@@ -104,7 +111,13 @@ export default () => {
 	}) => {
 		setTableLoading(true)
 		const res: {
-			data: { nonstandardList: GoodsList[]; standardList: GoodsList[]; secondClassList: GoodsList[] }
+			data: {
+				nonstandardList: GoodsList[]
+				standardList: GoodsList[]
+				secondClassList: GoodsList[]
+				specializedToolList: GoodsList[]
+				auxiliaryMaterialsList: GoodsList[]
+			}
 		} = await getContractOrderCommodity({
 			contractId: id,
 			quotationInfoList: orderQuotationForOrderDTOList?.map(v => ({
@@ -127,14 +140,30 @@ export default () => {
 			res?.data?.secondClassList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
+		const handleSpecializedToolList =
+			res?.data?.specializedToolList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
+		const handleAuxiliaryMaterialsList =
+			res?.data?.auxiliaryMaterialsList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
 		setIsOrder({
-			canOrder: handleNonstandardList?.length + handleStandardList?.length + handleSecondClassList?.length > 0,
+			canOrder:
+				handleNonstandardList?.length +
+					handleStandardList?.length +
+					handleSecondClassList?.length +
+					handleSpecializedToolList?.length +
+					handleAuxiliaryMaterialsList?.length >
+				0,
 			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
 		})
 		setTableList({
 			nonstandardList: handleNonstandardList,
 			standardList: handleStandardList,
-			secondClassList: handleSecondClassList
+			secondClassList: handleSecondClassList,
+			specializedToolList: handleSpecializedToolList,
+			auxiliaryMaterialsList: handleAuxiliaryMaterialsList
 		})
 	}
 	// 选择合同
@@ -265,9 +294,13 @@ export default () => {
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
 					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
+					getGoodsNum={(
+						standard: number,
+						nonstandard: number,
+						secondOrder: number,
+						specializedTool: number,
+						auxiliaryMaterials: number
+					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
 				/>
 			)
 		},
@@ -284,9 +317,13 @@ export default () => {
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
 					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
+					getGoodsNum={(
+						standard: number,
+						nonstandard: number,
+						secondOrder: number,
+						specializedTool: number,
+						auxiliaryMaterials: number
+					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
 				/>
 			)
 		},
@@ -303,9 +340,59 @@ export default () => {
 					contractName={contractInfo?.contractName as string}
 					type={tabsType}
 					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
+					getGoodsNum={(
+						standard: number,
+						nonstandard: number,
+						secondOrder: number,
+						specializedTool: number,
+						auxiliaryMaterials: number
+					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
+				/>
+			)
+		},
+		{
+			label: `专用工具(${goodsNum.specializedTool})`,
+			key: '5',
+			children: (
+				<GoodsTable
+					getTableData={getTableData}
+					tableList={tableList}
+					setTableList={setTableList}
+					// ref={tableRef}
+					contractId={contractInfo?.id as number}
+					contractName={contractInfo?.contractName as string}
+					type={tabsType}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
+					getGoodsNum={(
+						standard: number,
+						nonstandard: number,
+						secondOrder: number,
+						specializedTool: number,
+						auxiliaryMaterials: number
+					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
+				/>
+			)
+		},
+		{
+			label: `工程辅材(${goodsNum.auxiliaryMaterials})`,
+			key: '6',
+			children: (
+				<GoodsTable
+					getTableData={getTableData}
+					tableList={tableList}
+					setTableList={setTableList}
+					// ref={tableRef}
+					contractId={contractInfo?.id as number}
+					contractName={contractInfo?.contractName as string}
+					type={tabsType}
+					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
+					getGoodsNum={(
+						standard: number,
+						nonstandard: number,
+						secondOrder: number,
+						specializedTool: number,
+						auxiliaryMaterials: number
+					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
 				/>
 			)
 		}
@@ -328,7 +415,11 @@ export default () => {
 
 		try {
 			setBtnLoading(true)
+			let canOrder = true
 			const commodityList: CommodityList[] = (tabData?.selectedRows as GoodsList[]).map(item => {
+				if (item.commodityTotalQty > item.canOrderNum) {
+					canOrder = false
+				}
 				return {
 					priceApplicationNature: item.nature,
 					commodityId: item.commodityId,
@@ -351,7 +442,11 @@ export default () => {
 				}
 			})
 			console.log('commodityList', commodityList)
-
+			if (!canOrder) {
+				setBtnLoading(false)
+				message.error('请检查商品数量')
+				return
+			}
 			const res: any = await orderSettleContract({
 				contractId: contractInfo?.id as number,
 				orderType: Number(tabsType),
