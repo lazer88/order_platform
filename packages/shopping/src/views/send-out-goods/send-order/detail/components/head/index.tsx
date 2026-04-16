@@ -75,6 +75,8 @@ export default function index({
 	updateOrderList: any
 }) {
 	// console.log('detail', detail, dict)
+	console.log(DELIVERY_CHANGE_OPTIONS)
+
 	const [modalData, setModalData] = useSetState<ConfirmProps>({
 		title: '',
 		description: '',

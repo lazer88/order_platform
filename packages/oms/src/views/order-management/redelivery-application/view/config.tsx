@@ -483,12 +483,12 @@ const schemaFactory: SFC = config => {
 			},
 			allocateVehicleInfoList: {
 				type: 'array',
-				title: '车型与数量',
+				title: '配车方案',
 				widget: 'allocateVehicleInfo',
 				readOnlyWidget: 'table',
 				span: 24,
 				readOnly: BASE_READ_ONLY,
-				rules: [{ required: true, message: '请选择车型与数量' }],
+				rules: [{ required: true, message: '请选择配车方案' }],
 				hidden: `{{ formData.deliveryMethod !== '4' }}`,
 				props: {
 					columns: [
@@ -501,7 +501,7 @@ const schemaFactory: SFC = config => {
 							}
 						},
 						{
-							title: '数量',
+							title: '车辆数',
 							dataIndex: 'qty'
 						}
 					],

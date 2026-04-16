@@ -54,7 +54,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 						width: 150,
 						title: '操作',
 						render: record => {
-							return record === 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
+							return record?.isCustomize === 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
 						}
 					}
 			  ] as ColumnsType<Partial<Columns>>)),
@@ -70,12 +70,16 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			title: '工程项目名称',
 			render: text => (text ? text : '--')
 		},
-		{
-			width: 120,
-			dataIndex: 'projectCode',
-			title: '工程单号',
-			render: text => (text ? text : '--')
-		},
+		...(orderType === '1'
+			? []
+			: ([
+					{
+						width: 120,
+						dataIndex: 'projectCode',
+						title: '工程单号',
+						render: text => (text ? text : '--')
+					}
+			  ] as ColumnsType<Partial<Columns>>)),
 		{
 			width: 120,
 			dataIndex: 'code',
@@ -120,7 +124,15 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 										displayName: option?.displayName,
 										productionCode: option?.productionCode || option?.code,
 										productionCodeId: e,
-										commoditySpecifications: JSON.stringify(option?.propertyList)
+										commoditySpecifications: JSON.stringify(
+											option?.propertyList?.map(
+												(v: { propertyName: any; propertyValue: any }) => ({
+													...v,
+													name: v.propertyName,
+													value: v.propertyValue
+												})
+											)
+										)
 									}
 								})
 							}}
@@ -135,7 +147,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'skuCode',
 			title: '商品编码',
-			render: text => (text ? text : '--')
+			render: text => (text && orderType === '1' ? text : '--')
 		},
 		{
 			width: 120,
@@ -154,7 +166,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'isCustomize',
 			title: '定制属性',
-			render: text => (text === null ? '--' : text === 1 ? '定制' : '非定制')
+			render: text => (orderType === '1' ? '非定制' : '--')
 		},
 		{
 			width: 120,

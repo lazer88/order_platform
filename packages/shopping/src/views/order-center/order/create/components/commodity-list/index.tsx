@@ -141,6 +141,7 @@ const Index: React.FC<Props> = props => {
 	}, [commodityList?.length])
 	const updateForm = useMemoizedFn(data => {
 		// onChange(data)
+		console.log(data)
 
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
@@ -258,6 +259,7 @@ const Index: React.FC<Props> = props => {
 		if (record?.customizedFileList?.length) {
 			setCustomizedVal({
 				...record,
+				goodsListKey: index,
 				userCustomization: record?.customized?.isUserCustomization,
 				customizedItemList: record?.customizedItemList,
 				userCustomizationContent: record?.customized?.userCustomizationContent
@@ -508,16 +510,20 @@ const Index: React.FC<Props> = props => {
 					</Space>
 				)}
 				{/* 修改订单时候新增商品弹窗 */}
-				{state?.isEdit && detail?.actualPaymentAmount == 0 && !isFromConsult && !isFromContract && (
-					<SelectGoods
-						productLine={productLine}
-						standardOrder={state?.orderType == 1}
-						supplierOutletsId={detail?.supplier}
-						addons={addons}
-						detail={detail}
-						onChange={updateForm}
-					></SelectGoods>
-				)}
+				{state?.isEdit &&
+					state?.orderSource === 1 &&
+					detail?.actualPaymentAmount == 0 &&
+					!isFromConsult &&
+					!isFromContract && (
+						<SelectGoods
+							productLine={productLine}
+							standardOrder={state?.orderType == 1}
+							supplierOutletsId={detail?.supplier}
+							addons={addons}
+							detail={detail}
+							onChange={updateForm}
+						></SelectGoods>
+					)}
 				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
 			<Form.List name={['goodsList']}>
@@ -571,7 +577,7 @@ const Index: React.FC<Props> = props => {
 			{cusOpen && (
 				<CustomerAdd
 					type="edit"
-					unUsePost={state?.isEdit}
+					unUsePost={state?.isEdit || Boolean(state?.orderSource === 2)}
 					open={cusOpen}
 					commodityId={customizedVal?.commodityId!}
 					commodityKey={customizedVal?.commodityKey}
@@ -589,14 +595,19 @@ const Index: React.FC<Props> = props => {
 						onCusOpen.off()
 						let keyList: string[] = []
 						let arr: TProduct[] = addons.getValueByPath('goodsList')
-						let list = arr.map(item => {
+						console.log(arr, cusDatas, state)
+
+						let list = arr.map((item, index) => {
 							if (
-								(item.isCustomize && !state?.isEdit) ||
+								(item.isCustomize && !state?.isEdit && state?.orderSource !== 2) ||
 								(state?.isEdit && cusDatas?.fileList && item.commodityKey)
 							) {
 								keyList.push(item.commodityKey)
 							}
-							if (state?.isEdit && customizedVal?.id == item.id && cusDatas?.fileList) {
+							if (
+								(state?.isEdit && customizedVal?.id == item.id) ||
+								(state?.orderSource === 2 && customizedVal?.goodsListKey == index)
+							) {
 								item.customizedFileList = cusDatas?.fileList.map((v: { name: any }) => ({
 									...v,
 									fileName: v.name
@@ -660,6 +671,8 @@ const Index: React.FC<Props> = props => {
 								return item
 							})
 						}
+						console.log(list)
+
 						updateForm(list)
 					}}
 				></CustomerAdd>

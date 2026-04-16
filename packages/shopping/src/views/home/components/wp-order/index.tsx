@@ -14,6 +14,7 @@ import MyModal, { ModalState } from '@/views/order-center/order/components/my-mo
 import { submitOrder } from '@/api/order'
 import { useNavigate } from 'react-router-dom'
 import { Specification } from '@/views/detail/header'
+import { FilterByName } from '@/utils/common'
 const iconCustom = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<path
@@ -35,6 +36,7 @@ type TPageOption = {
 type TCusOpen = {
 	open: boolean
 	commodityCus: {
+		code: string
 		commodityId: number
 		commodityModel: string
 		commodityCode: string
@@ -50,7 +52,7 @@ export default function index({ params }: { params: object }) {
 	const [form] = Form.useForm()
 	const navigate = useNavigate()
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-	const [selectedRows, setSelectedRows] = useState<Columns[]>([])
+	const [selectedRows, setSelectedRows] = useState<Partial<Columns>[]>([])
 	const [customizeList, setCustomizeList] = useState<{ code: string }[]>([])
 	const [displayNameList, setDisplayNameList] = useState<
 		{
@@ -75,6 +77,7 @@ export default function index({ params }: { params: object }) {
 		open: false,
 		commodityCus: {
 			commodityId: 0,
+			code: '',
 			commodityModel: 'string',
 			commodityCode: 'string'
 		}
@@ -107,8 +110,8 @@ export default function index({ params }: { params: object }) {
 			let res = await getOrderInfoWpPageData({
 				...pageOption.search,
 				orderTypeReq: pageOption.search.orderType,
-				current: pageOption.page,
-				size: pageOption.size
+				pageNum: pageOption.page,
+				pageSize: pageOption.size
 			})
 			setPageOption({
 				loading: false,
@@ -122,6 +125,7 @@ export default function index({ params }: { params: object }) {
 								commoditySpecifications: string
 							}
 							productSpecificationList: {
+								code: string
 								productionCodeId: number
 								id: number
 								displayName: string
@@ -144,10 +148,18 @@ export default function index({ params }: { params: object }) {
 						} else if (v?.productSpecificationList?.[0]) {
 							v.displayNameObj = {
 								displayName: v?.productSpecificationList?.[0]?.displayName,
-								productionCode: v?.productSpecificationList?.[0]?.productionCode,
-								productionCodeId: v?.productSpecificationList?.[0]?.productionCodeId,
+								productionCode: v?.productSpecificationList?.[0]?.code,
+								productionCodeId: v?.productSpecificationList?.[0]?.id,
 								commoditySpecifications: v?.productSpecificationList?.[0]?.propertyList
-									? JSON.stringify(v?.productSpecificationList?.[0]?.propertyList)
+									? JSON.stringify(
+											v?.productSpecificationList?.[0]?.propertyList?.map(
+												(v: { propertyName: any; propertyValue: any }) => ({
+													...v,
+													name: v.propertyName,
+													value: v.propertyValue
+												})
+											)
+									  )
 									: ''
 							}
 							form.setFieldValue(
@@ -185,6 +197,10 @@ export default function index({ params }: { params: object }) {
 	}, [])
 	// 分页变化监听
 	const onPaginationChange: PaginationProps['onChange'] = async (current, size) => {
+		console.log(current, size)
+		if (pageOption.size !== size) {
+			current = 1
+		}
 		// 分页切换时，保存当前的定制要求,和商品规格
 		let data = await form.validateFields()
 		let list = pageOption.tableData
@@ -256,17 +272,20 @@ export default function index({ params }: { params: object }) {
 	const displayNameFn = useMemoizedFn((record: Partial<Columns>) => {
 		console.log(record)
 		let data: Columns[] = deepCopy(pageOption.tableData)
+		let { displayNameObj } = record
 		data.map(val => {
 			if (val.code == record?.code) {
-				let { displayNameObj } = record
-				val.displayNameObj = {
-					displayName: displayNameObj?.displayName,
-					productionCode: displayNameObj?.productionCode,
-					productionCodeId: displayNameObj?.productionCodeId,
-					commoditySpecifications: displayNameObj?.commoditySpecifications
-				}
+				val.displayNameObj = { ...displayNameObj }
 			}
 		})
+		//规格选择变化后，也要更新selectRow的值
+		let Items: Partial<Columns>[] = deepCopy(selectedRows)
+		Items?.map(val => {
+			if (val.code == record.code) {
+				val.displayNameObj = { ...displayNameObj }
+			}
+		})
+		setSelectedRows(Items)
 		setPageOption({
 			tableData: data
 		})
@@ -277,7 +296,12 @@ export default function index({ params }: { params: object }) {
 		console.log(data, selectedRows, pageOption)
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
-			let standardList = selectedRows?.filter(val => val.attribute == 1)
+			let standardList = selectedRows?.filter(val => val.attribute == 1 && !val.customize?.fileList?.length)
+			let noStandardList = selectedRows?.filter(
+				val => (val.attribute == 1 && val.customize?.fileList?.length) || val.attribute == 2
+			)
+			console.log(standardList)
+
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
@@ -314,7 +338,7 @@ export default function index({ params }: { params: object }) {
 					commodityPriceType: null,
 					commodityTotalQty: o.headPerformNum,
 					deliveryPeriod: null,
-					isCustomize: o.isCustomize === 1,
+					isCustomize: orderType === '1' ? false : o.customize ? true : false,
 					productLine: o.productLine,
 					customized: o.customize
 						? {
@@ -441,9 +465,53 @@ export default function index({ params }: { params: object }) {
 										record?.skuModelAbnormalReasonRetail || record?.skuModelAbnormalReasonProject
 									)
 								}),
-								onChange: (selectedRowKeys: React.Key[], selectedRows: any) => {
-									setSelectedRowKeys(selectedRowKeys)
-									setSelectedRows(selectedRows)
+								onSelectAll: (selected: Boolean, rows, changeRows) => {
+									// console.log('全选变化', selected, selectedRows, changeRows)
+									let keys: React.Key[] = deepCopy(selectedRowKeys)
+									let Items: Partial<Columns>[] = deepCopy(selectedRows)
+									if (selected) {
+										let ids: string[] = []
+										changeRows.map(v => {
+											ids.push(v.code!)
+										})
+										Items.push(...changeRows)
+										keys.push(...ids)
+									} else {
+										let ids: string[] = []
+										changeRows.map(v => ids.push(v.code!))
+
+										ids.map(v => {
+											let i = keys.findIndex(val => val === v)
+											let i2 = Items.findIndex((val: any) => val.code === v)
+											if (i > -1) {
+												keys.splice(i, 1)
+											}
+											if (i2 > -1) {
+												Items.splice(i2, 1)
+											}
+										})
+									}
+									Items = FilterByName(Items, 'code')
+									setSelectedRowKeys(keys)
+									setSelectedRows(Items)
+								},
+								onSelect: (record, selected, rows) => {
+									console.log(record, selected, rows)
+									let keys: React.Key[] = deepCopy(selectedRowKeys)
+									let Items: Partial<Columns>[] = deepCopy(selectedRows)
+									if (selected) {
+										keys.push(record.code!)
+										Items.push(record)
+									} else {
+										let key = keys.findIndex(v => v == record.code)
+										keys.splice(key, 1)
+										Items.splice(key, 1)
+									}
+									Items = FilterByName(Items, 'code')
+									console.log(Items, keys)
+
+									setSelectedRowKeys(keys)
+									setSelectedRows(Items)
 								}
 							}}
 							scroll={{ x: 1600 }}
@@ -520,7 +588,7 @@ export default function index({ params }: { params: object }) {
 					}
 					let data: Columns[] = deepCopy(pageOption.tableData)
 					data.map(val => {
-						if (val.commodityId == cusOpen.commodityCus?.commodityId) {
+						if (val.code == cusOpen.commodityCus?.code) {
 							val.customize = cusDatas
 						}
 					})
@@ -528,6 +596,14 @@ export default function index({ params }: { params: object }) {
 					setPageOption({
 						tableData: data
 					})
+					//更新selectRow的定制信息
+					let Items: Partial<Columns>[] = deepCopy(selectedRows)
+					Items?.map(val => {
+						if (val.code == cusOpen.commodityCus?.code) {
+							val.customize = cusDatas
+						}
+					})
+					setSelectedRows(Items)
 					setCusOpen({ open: false })
 				}}
 			></CustomerAdd>

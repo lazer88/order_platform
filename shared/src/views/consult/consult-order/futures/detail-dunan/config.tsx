@@ -427,6 +427,8 @@ const productColumns = (
 	showTablePrice?: boolean,
 	detail?: any
 ) => {
+	console.log(checkEditPermission)
+
 	let isAdjust = showType == 'adjust'
 	const columns: ColumnsType<TProductColumns> = [
 		{

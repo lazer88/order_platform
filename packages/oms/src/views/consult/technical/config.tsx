@@ -1,4 +1,4 @@
-import { getDepartmentalSupervisionOrgTreeList } from '@/api/consult/technical'
+import { getCompanyOrgTreeList } from '@/api/consult/technical'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
@@ -14,7 +14,7 @@ import { Link } from 'react-router-dom'
 
 const rootOrgTreeHandler = () => {
 	return new Promise<ITreeItem[]>(resolve => {
-		getDepartmentalSupervisionOrgTreeList({})
+		getCompanyOrgTreeList()
 			.then(({ data }) => {
 				resolve(data)
 			})
@@ -139,7 +139,7 @@ const participationModeOption = [
 	{ value: '4', label: '销售公司直接操作' }
 ]
 
-const CONSULT_PERMISSION_PREFIX = '/consult/technical'
+export const CONSULT_PERMISSION_PREFIX = '/consult/technical'
 
 export const CONSULT_TECHNICAL_PERMISSION = {
 	// 查看
@@ -311,11 +311,11 @@ export const properties = (ref: React.RefObject<TableRefProps>): SchemaBase['pro
 			showSearch: true,
 			fieldNames: {
 				value: 'id',
-				label: 'label',
+				label: 'name',
 				children: 'children'
 			},
 			treeCheckable: true,
-			treeNodeFilterProp: 'label',
+			treeNodeFilterProp: 'name',
 			popupMatchSelectWidth: false,
 			treeData: rootOrgTree ?? [],
 			treeCheckStrictly: true,
@@ -426,7 +426,8 @@ const searchSchema: Schema = {
 }
 
 const tabColumns = ({
-	handleMap
+	handleMap,
+	itemKey
 }: // 产品选型用setProjectOpen, 其他技术做区分
 	any) => {
 	const tabColumnss: ColumnsType<Columns> = [
@@ -589,6 +590,7 @@ const tabColumns = ({
 			title: '所属科室',
 			dataIndex: 'orgName',
 			width: 160,
+			hidden: itemKey !== '2',
 			render: text => {
 				return text ? text : '/'
 			}

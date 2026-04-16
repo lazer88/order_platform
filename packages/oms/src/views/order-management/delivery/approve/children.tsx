@@ -206,9 +206,7 @@ export default function index() {
 			// 当前发货单对应的订单为二类订单，则发货基地默认为 N42
 			if (isSecondOrderType && canSetEdit) {
 				 approvalItemDTOList?.forEach((i: any) => {
-					if (!i.warehouseCode) {
-						i.warehouseCode = 'N42'
-					}
+					i.warehouseCode = 'N42'
 				})
 			}
 

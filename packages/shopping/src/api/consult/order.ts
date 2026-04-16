@@ -1,4 +1,5 @@
 import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API } from '@/api/request'
+import { IResponseData } from '@/interface/api'
 
 // 货期咨询分页
 export const getConsultOrderDeliveryPage = (data: object) =>
@@ -109,3 +110,6 @@ export const getReferDetailTech = (id: string | number) => get(`${CONSULT_API}/m
 
 // 价格咨询查看引用技术咨询单
 export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/detailForPriceConsult`, { data })
+
+// 二类咨询单导出报价清单
+export const exportQuoteDetailApi: (params: object) => Promise<IResponseData<any>> = (params: object) => get(`${CONSULT_API}/manager/consult-order-delivery-reply/exportSecondDeviceDetailList`, { params, responseType: 'blob' })

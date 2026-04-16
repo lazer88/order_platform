@@ -11,6 +11,7 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 import _ from '@shared/deps/lodash'
+import { inputLimitedReg } from '@/utils/common'
 
 const keys = `order_warehouse_info,order_type,order_status,order_source`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
@@ -210,9 +211,9 @@ const properties: Record<string, SchemaBase> = {
 			{
 				// 根据 key 的类型，判断 value 是否符合正则
 				validator: (rule, value: string) => {
-					return !(value && !/^\d+$/.test(value))
+					return !(value && inputLimitedReg(2).test(value))
 				},
-				message: '请输入数字'
+				message: '请输入英文数字'
 			}
 		],
 		props: {

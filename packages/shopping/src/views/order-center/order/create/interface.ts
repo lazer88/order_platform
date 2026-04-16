@@ -4,6 +4,7 @@ import { TFile } from './components/new-inline-upload'
 import { TProject } from './components/select-oppty'
 import { Dayjs } from '@shared/deps/dayjs'
 export type TProduct = {
+	goodsListKey?: number
 	saleOrderLineCode: number | undefined
 	saleOrderCode: number | undefined
 	wpOrderLineCode: number | undefined

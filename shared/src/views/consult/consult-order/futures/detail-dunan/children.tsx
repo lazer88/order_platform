@@ -39,18 +39,20 @@ import {
 	getProjectDetailById,
 	secondOrderConsultImportSure,
 	secondOrderConsultAdjustPriceImportSure,
-	viewConsultDetail
+	viewConsultDetail,
+	exportQuoteDetailApi
 } from '@/api/consult/order'
 import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import FormRender, { FormInstance } from '@/components/form-render'
 import UploadModal from '../../../components/device-import'
 import { STRUCTURE, getDictInfo } from '@/utils/dict.handler'
-import { deepCopy } from '@/utils/common'
+import { deepCopy, downloadFileFromStream } from '@/utils/common'
 import { TaskInfo } from '../../../components/approval/interface'
 import DetailDunAn from './'
 import TransferModal, {
 	ModuleProps
 } from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
+import AsyncButton from '@shared/src/components/async-button'
 
 interface PContextProps extends AFCP {
 	onUpdateConfig: SetState<Partial<PContextProps>>
@@ -81,6 +83,8 @@ const defaultProductFormVal = {
 }
 export default function children(props: Partial<PContextProps>) {
 	const { onUpdateConfig, setDrawerConfig, state, getPageList, formRef, showTablePrice } = props
+	console.log(state)
+
 	const { showType, apiFn } = state ?? {}
 	const [transferModal, setTransferModal] = useSetState<ModuleProps>({
 		open: false
@@ -217,6 +221,7 @@ export default function children(props: Partial<PContextProps>) {
 			},
 			replyDeviceDetailsVO: {
 				importDeviceDetailButton: { check: false, edit: false }, // 导入按钮权限
+				exportQuoteDetailButton: { check: false, edit: false }, // 导出报价清单按钮权限
 				unitPriceInclTax: { check: false, edit: false }, //机组价格
 				unitElectricalPriceInclTax: { check: false, edit: false }, //电气价格
 				unitSparePartsPriceInclTax: { check: false, edit: false }, //散件拼装费
@@ -245,8 +250,7 @@ export default function children(props: Partial<PContextProps>) {
 			})
 		})
 		// data.replyDeviceDetailsVO.replyDeviceDetailsVO = {  check: false, edit: false }
-		// 如果是查看，所有的可编辑变成不可编辑
-		if (showType == 'see' || showType == 'receive' || !state?.processInstanceId) {
+		if (showType == 'see' || showType == 'receive' || showType == 'adjust' || !state?.processInstanceId) {
 			Object.values(data).map(v => {
 				Object.values(v)?.map(val => {
 					val.check = true
@@ -577,6 +581,38 @@ export default function children(props: Partial<PContextProps>) {
 			}
 		}
 	}
+	// 导出报价清单
+	const exportQuoteDetail = useMemoizedFn(async () => {
+		return new Promise<void>(resolve => {
+			if (!state?.processInstanceId) {
+				message.warning('暂无权限')
+				return resolve()
+			}
+			if (
+				(!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId &&
+					Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 1) ||
+				(Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 2 &&
+					!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId)
+			) {
+				//答复选项：有非标，价格表是有id的；无非标，价格表没有id
+				message.warning('暂无价格数据')
+				return resolve()
+			}
+			exportQuoteDetailApi({ consultId: state?.id, processInstanceId: state?.processInstanceId })
+				.then(res => {
+					console.log(res)
+					downloadFileFromStream(
+						res.data,
+						`二类订单咨询单报价明细-${consultDetail.itemCode}-导出-${dayjs().format(
+							'YYYY-MM-DD-HHmm'
+						)}.xlsx`
+					)
+				})
+				.finally(() => {
+					resolve()
+				})
+		})
+	})
 	const columns = useMemo(() => {
 		return productColumns(
 			checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO],
@@ -854,25 +890,38 @@ export default function children(props: Partial<PContextProps>) {
 										}}
 									>
 										二类产品列表:
-										{
-											checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-												?.importDeviceDetailButton.edit
-										}
 									</div>
 									<div style={{ flex: 1, width: 0 }}>
-										{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
-											?.importDeviceDetailButton.edit &&
-											secondClassReplyOption === '1' &&
-											showType == 'approval') ||
-											showType == 'adjust') && (
-											<Button
-												type="primary"
-												style={{ marginBottom: '20px' }}
-												onClick={() => setShowUpload.on()}
-											>
-												导入设备明细
-											</Button>
-										)}
+										<Space>
+											{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+												?.importDeviceDetailButton.edit &&
+												secondClassReplyOption === '1' &&
+												showType == 'approval') ||
+												showType == 'adjust') && (
+												<Button
+													type="primary"
+													style={{ marginBottom: '20px' }}
+													onClick={() => setShowUpload.on()}
+												>
+													导入设备明细
+												</Button>
+											)}
+											{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
+												?.exportQuoteDetailButton.check &&
+												showType == 'approval') ||
+												(showType == 'see' &&
+													!consultDetail?.invisibleFieldTags?.includes(
+														'exportQuoteDetailButton'
+													))) && (
+												<AsyncButton
+													type="primary"
+													style={{ marginBottom: '20px' }}
+													onClick={async () => await exportQuoteDetail()}
+												>
+													导出报价清单
+												</AsyncButton>
+											)}
+										</Space>
 										<Form form={form} component={false}>
 											<Table
 												style={{ marginBottom: '20px' }}
