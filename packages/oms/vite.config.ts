@@ -1,5 +1,5 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vitest/config'
+import { defineConfig } from 'vite'
 import { join } from 'path'
 import react from '@vitejs/plugin-react'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
@@ -72,15 +72,5 @@ export default defineConfig({
 	optimizeDeps: {
 		exclude: ['@antv/x6'],
 		include: ['mousetrap']
-	},
-	test: {
-		globals: true,
-		environment: 'jsdom',
-		setupFiles: ['./src/RTLInVitest.setup.ts'],
-		includeSource: ['src/**/*.{js,ts,tsx}'],
-		include: ['src/**/*.{test,spec}.{js,ts,tsx}', '../../shared/src/**/*.{test,spec}.{js,ts,tsx}']
-	},
-	define: {
-		'import.meta.vitest': 'undefined'
 	}
 })

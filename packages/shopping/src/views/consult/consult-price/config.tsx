@@ -6,7 +6,7 @@ import { StatusColorConfig } from './common/create/config'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@shared/deps/form-render'
-const dict = await getDictDetails('consult_order_price_status')
+const dict = await getDictDetails('consult_order_price_status,consult_price_material_type')
 
 const showFirstComm = (
         _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
@@ -18,7 +18,7 @@ const showFirstComm = (
         if (!itemList || itemList?.length === 0) return '--'
         const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
         const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
-            return item[name as keyof typeof item].toString();
+            return item[name as keyof typeof item]?.toString();
     };      
     
         if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
@@ -47,7 +47,7 @@ const chooseSchema: Record<string, Schema> = {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: dict
+                options: dict['consult_order_price_status']
             }
         },
         codeLike: {
@@ -131,7 +131,7 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             return (
                 <>
                     <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                        {dict?.find((i: { label: string; value: number }) => i.value == _)?.label}
+                        {dict['consult_order_price_status'].find((i: { label: string; value: number }) => i.value == _)?.label}
                     </span>
                     {(_ == 165 || _ == 130) && (
                         <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
@@ -181,6 +181,12 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             )
         }
     },
+    ...tabType !== 'device' ?[{
+        title: '引用咨询单',
+        width: 280,
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'consultItemCode')
+    }]as ColumnsType<IConsultTableItem>: [],
     ...tabType !== 'uncoded' ? [{
         width: 280,
         title: '商品型号',
@@ -216,11 +222,23 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
         title: '产品参数、质保、配件要求',
         dataIndex: 'priceWbmItemPageResultDTOList',
         render: (_, record) => showFirstComm(_,record, 'productParamsWarrantyAccessoryRequirements')
-    }] as ColumnsType<IConsultTableItem>: [],
+        }] as ColumnsType<IConsultTableItem> : [],
+    ...tabType !== 'device' ?[{
+        title: '物料类型',
+        width: 180,
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'materialType', dict['consult_price_material_type'])
+    },
+    {
+        title: '单位',
+        width: 120,
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'unit')
+    }] as ColumnsType<IConsultTableItem> : [],
     {
         width: 120,
         title: '数量',
-        dataIndex: 'priceWbmItemPageResultDTOList',
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
         render: (_, record) => showFirstComm(_,record, 'qty')
     },
         {

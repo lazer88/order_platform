@@ -25,7 +25,7 @@ vi.mock('@/hooks', () => ({
 }))
 
 vi.mock('@shared/deps/ahooks', () => ({
-	useSetState: (initial) => React.useState(initial)
+	useSetState: (initial: unknown) => React.useState(initial)
 }))
 
 vi.mock('@/utils/common', () => ({
