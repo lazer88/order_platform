@@ -128,9 +128,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 		} else {
 			return 0
 		}
-	}, [selectedRowKeys, tableList.standardList, tableList.nonstandardList, tableList.secondClassList])
-	console.log('刷新')
-	let keyName = keyObj?.[type as keyof typeof keyObj]
+	}, [selectedRowKeys, tableList])
 	useEffect(() => {
 		console.log('tableList', tableList, selectedRows)
 		getTableData({
@@ -140,14 +138,12 @@ const Index = React.forwardRef((props: Props, ref) => {
 			totalPrice: totalPrice,
 			selectedRows: selectedRows
 		})
-	}, [selectedRows, tableList.standardList, tableList.nonstandardList, tableList.secondClassList])
+	}, [selectedRows, tableList])
+	let keyName = keyObj?.[type as keyof typeof keyObj]
 
-	const updateList = (e: any) => {
-		console.log(e)
-	}
 	return (
 		<>
-			<Form form={form} onValuesChange={updateList}>
+			<Form form={form}>
 				<Table
 					columns={getColumns({
 						selectedRowKeys,
@@ -161,17 +157,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 					rowKey={record => record.quotationPriceListId}
 					rowSelection={{ type: 'checkbox', ...rowSelection }}
 					// loading={tableLoading}
-					dataSource={
-						type === '1'
-							? tableList.standardList
-							: type === '2'
-							? tableList.nonstandardList
-							: type === '4'
-							? tableList.secondClassList
-							: type === '5'
-							? tableList?.specializedToolList
-							: tableList?.auxiliaryMaterialsList
-					}
+					dataSource={tableList[keyName]}
 					scroll={{ y: 420, x: 1200 }}
 					pagination={false}
 					// style={{ height: '465px' }}
