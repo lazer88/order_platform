@@ -1,5 +1,6 @@
 import { expect, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import "@testing-library/jest-dom";
 import matchers, {
     TestingLibraryMatchers,
 } from "@testing-library/jest-dom/matchers";

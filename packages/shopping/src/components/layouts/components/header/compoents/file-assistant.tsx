@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom'
 import { Badge, Button } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'
-import FileUploadManager from '@oms/views/file-assistant/components/upload/progress/upload-manager'
-import FileDownloadManager from '@oms/views/file-assistant/components/download/download-manager'
+import FileUploadManager from '@shared/src/views/file-assistant/components/upload/progress/upload-manager'
+import FileDownloadManager from '@shared/src/views/file-assistant/components/download/download-manager'
 import _ from 'lodash'
 
 const FolderOpenTwoTone = (props: Partial<CustomIconComponentProps>) => {

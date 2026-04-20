@@ -4,6 +4,7 @@ import { useEffect, useState } from '@shared/deps/react'
 import { InquiryCommodityItem } from '@/interface/price-consult'
 import UploadModal from '@/components/import-modal'
 import OperationFactory from '../../../operationFactory'
+import ChooseModal from '@/components/choose-modal'
 
 interface Item extends InquiryCommodityItem {
     key: number
@@ -11,12 +12,13 @@ interface Item extends InquiryCommodityItem {
 
 export default ({
     form,
-    channelId,
+    dict,
     consultType,
     oppoId,
     tabName
 }: {
-    form: any
+        form: any
+    dict:any
     channelId: number
     consultType?: number
     oppoId?: number
@@ -59,6 +61,7 @@ export default ({
                                         >
                                             添加商品
                                         </Button>
+                                        <Button>引用咨询单</Button>
                                         <Button type="primary" onClick={() => setShowImportModal(true)}>
                                             导入
                                         </Button>
@@ -72,10 +75,11 @@ export default ({
                                         hasDel: consultType != 23,
                                         delFn: remove,
                                         form,
-                                        onSetModel: onset
+                                        onSetModel: onset,
+                                        dict
                                     })}
                                     scroll={{
-                                        x: tabName == 'uncoded'? 2500: 1200
+                                        x: tabName == 'uncoded'? 2500: 1400
                                     }}
                                     pagination={false}
                                     rowClassName="editable-row"
@@ -90,6 +94,17 @@ export default ({
                     )
                 }}
             </Form.List>
+            <ChooseModal
+                visible={false}
+                title='引用咨询单'
+                type='checkbox'
+                columns={[{
+                    title: '咨询类型'
+                }]}
+                onSubmit={()=> {} }
+                onClose={ ()=>{}}
+                getList={()=>{} }
+            />
             {showImportModal && (
                 <UploadModal
                     visible={showImportModal}

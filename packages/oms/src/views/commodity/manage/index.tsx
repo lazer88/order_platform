@@ -378,7 +378,13 @@ export default () => {
 								}
 							</div>
 						)
-					},
+                    },
+                    {
+                        title: '咨询单号',
+                        dataIndex: 'consultationCode',
+                        width: 200,
+                        render: (_: string) => _ || '-'
+                    },
 					{
 						title: '录入审批',
 						dataIndex: 'manualEntryStatus',
@@ -1131,7 +1137,7 @@ export default () => {
 				actions={actions}
 				columns={columns}
 				rowSelection={getBtnJurisdiction('/commodity/manage/change-status') ? rowSelection : undefined}
-				scroll={{ x: 2500 }}
+				scroll={{ x: 2800 }}
 				onRequest={onRequest}
 				virtual
 				onQueryChange={() => {

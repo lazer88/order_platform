@@ -20,6 +20,13 @@ export const uncodedMaterialColumn = [
         line: 2,
         dataIndex: 'materialName',
         maxLength: 100
+    },{
+        title: '物料类型',
+        width: 180,
+        required: true,
+        widget: 'select',
+        dataIndex: 'materialType',
+        maxLength: 100
 
     }, {
         title: '标书品牌指定范围',
@@ -327,9 +334,15 @@ export const uncodedMaterialColumn = [
 
 export const ProjectInfo = [
         {
+	    	label: '总部参与方式',
+			key: 'participationMode',
+			span: 1,
+			render: (val: any,dict: any) => val ? dict.oppty_participation_mode?.[val] : '--'
+		},
+        {
             label: '是否改造项目',
             key: 'isRenovationProject',
-            span: 3,
+            span: 2,
             render: (_: number, { }, val: any) => {
                 const item = val && { 1: '是',0: '否' }[_]
                 return item || '--'
