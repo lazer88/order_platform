@@ -141,11 +141,11 @@ export default () => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		const handleSpecializedToolList =
-			res?.data?.specializedToolList?.map(item => {
+			res?.data?.secondClassList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		const handleAuxiliaryMaterialsList =
-			res?.data?.auxiliaryMaterialsList?.map(item => {
+			res?.data?.secondClassList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		setIsOrder({
@@ -498,12 +498,8 @@ export default () => {
 			setModal_obj({ open: false })
 			return
 		}
-		let data =
-			tabsType === '1'
-				? tableList.standardList
-				: tabsType === '2'
-				? tableList.nonstandardList
-				: tableList.secondClassList
+		let keyName = keyObj?.[tabsType as keyof typeof keyObj]
+		let data = tableList?.[keyName]
 
 		orderList?.map(v => {
 			let key = data.findIndex(
@@ -511,12 +507,7 @@ export default () => {
 			)
 			key > -1 && (data[key].canOrderNum = v.canOrderNum)
 		})
-		let obj: Record<string, string> = {
-			'1': 'standardList',
-			'2': 'nonstandardList',
-			'3': 'secondClassList'
-		}
-		setTableList({ ...tableList, [obj?.[tabsType]]: data })
+		setTableList({ ...tableList, [keyName]: data })
 		setModal_obj({ open: false })
 	}
 

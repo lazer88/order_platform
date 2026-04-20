@@ -115,6 +115,11 @@ const getColumns = ({
 			dataIndex: 'commodityCode'
 		},
 		{
+			title: '采购编码',
+			width: 120,
+			dataIndex: 'purchaseCode'
+		},
+		{
 			title: '规格',
 			width: 140,
 			ellipsis: { showTitle: true },

@@ -92,12 +92,7 @@ export const getTabColumns = ({
 			dataIndex: 'operation',
 			required: true,
 			fixed: 'left',
-			width:
-				state?.orderType == ORDER_TYPE.STANDARD_ORDER
-					? 250
-					: state?.orderType == ORDER_TYPE.DEPOSIT_ORDER
-					? 100
-					: 330,
+			width: state?.orderType == ORDER_TYPE.STANDARD_ORDER ? 250 : 330,
 			render: (text: string, record: TProduct, index: number) => {
 				return (
 					<Space size={16}>
@@ -171,6 +166,18 @@ export const getTabColumns = ({
 			// 		</Form.Item>
 			// 	)
 			// }
+		},
+		{
+			title: '采购编码',
+			width: 140,
+			dataIndex: 'purchaseCode',
+			render: text => (text ? text : '--')
+		},
+		{
+			title: '单位',
+			width: 140,
+			dataIndex: 'unit',
+			render: text => (text ? text : '--')
 		},
 		{
 			title: '规格',
@@ -377,16 +384,12 @@ export const getTabColumns = ({
 						}
 					}
 			  ]),
-		...(state?.orderType === ORDER_TYPE.DEPOSIT_ORDER
-			? []
-			: [
-					{
-						title: '机外余压值',
-						required: true,
-						width: 200,
-						dataIndex: 'externalResidualPressure'
-					}
-			  ]),
+		{
+			title: '机外余压值',
+			required: true,
+			width: 200,
+			dataIndex: 'externalResidualPressure'
+		},
 		{
 			title: '价格(元)',
 			width: 160,
@@ -475,7 +478,7 @@ export const getTabColumns = ({
 			align: 'right',
 			dataIndex: 'notes'
 		},
-		...(state?.orderType == 3 || state?.orderType === ORDER_TYPE.DEPOSIT_ORDER
+		...(state?.orderType == 3
 			? []
 			: productLine != 1 || state?.orderType == 1
 			? []

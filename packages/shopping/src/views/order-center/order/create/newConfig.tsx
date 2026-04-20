@@ -21,13 +21,14 @@ const dict = await getDictDetails(
 	false,
 	ObjectMapStructure
 )
-/** 1-标准订单 2-非标订单 3-月计划订单 4-二类订单 5-寄存订单 **/
+/** 1-标准订单 2-非标订单 3-月计划订单 4-二类订单 5-专用工具订单 6-工程辅材订单 **/
 export enum ORDER_TYPE {
 	STANDARD_ORDER = 1 /** 标准订单 */,
 	NONSTANDARD_ORDER = 2,
 	MONTH_PLAN_ORDER = 3,
 	SECOND_ORDER = 4,
-	DEPOSIT_ORDER = 5
+	SPECIALIZEDTOOL_ORDER = 5,
+	AUXILIARYMATERIALS_ORDER = 6
 }
 export const getOrderType = (type: number) => {
 	const obj: { [key: number]: string } = {
@@ -35,7 +36,8 @@ export const getOrderType = (type: number) => {
 		2: '非标订单',
 		3: '月计划订单',
 		4: '二类订单',
-		5: '寄存订单'
+		5: '专用工具订单',
+		6: '工程辅材订单'
 	}
 	return obj[type]
 }
@@ -341,7 +343,7 @@ export const getSchema = ({
 				  }
 				: null),
 			// 商机信息
-			...(Number(productLine) === 1 && state?.orderType != ORDER_TYPE?.DEPOSIT_ORDER
+			...(Number(productLine) === 1
 				? {
 						title3: {
 							widget: 'titleBar',
@@ -384,6 +386,30 @@ export const getSchema = ({
 							hidden: true,
 							type: 'number'
 						},
+						...(orderType == ORDER_TYPE.SPECIALIZEDTOOL_ORDER ||
+						orderType == ORDER_TYPE.AUXILIARYMATERIALS_ORDER
+							? {
+									contractOrTechnologyFile: {
+										title: '合同要求或技术要求',
+										required: false,
+										widget: 'inlineUpload',
+										props: {
+											accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr',
+											maxNum: 3,
+											singleMaxSize: 100,
+											singleDocumentMaxSize: 100,
+											onClick: (e: any) => {
+												console.log(6666, '下载')
+											}
+										}
+									},
+									contractCode: {
+										title: '合同编号',
+										disabled: true,
+										type: 'string'
+									}
+							  }
+							: {}),
 						...(orderType == ORDER_TYPE.NONSTANDARD_ORDER || orderType == ORDER_TYPE.SECOND_ORDER
 							? {
 									bidFile: {
