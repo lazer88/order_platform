@@ -17,7 +17,26 @@ import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { keyObj } from './components/config'
-
+const IconSettle = () => (
+	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<g clipPath="url(#clip0_1534_73288)">
+			<path
+				d="M7.99998 14.6667C11.6819 14.6667 14.6666 11.6819 14.6666 8C14.6666 4.31809 11.6819 1.33333 7.99998 1.33333C4.31808 1.33333 1.33331 4.31809 1.33331 8C1.33331 11.6819 4.31808 14.6667 7.99998 14.6667Z"
+				stroke="white"
+				strokeLinejoin="round"
+			/>
+			<path d="M6 7.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M6 9.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M8.00275 7.33333V11.3333" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M10 5L8 7L6 5" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+		</g>
+		<defs>
+			<clipPath id="clip0_1534_73288">
+				<rect width="16" height="16" fill="white" />
+			</clipPath>
+		</defs>
+	</svg>
+)
 export default () => {
 	// formRender实例
 	// const tableRef = useRef<HTMLFormElement>(null)
@@ -50,6 +69,8 @@ export default () => {
 	const [contractInfo, setContractInfo] = useState<{
 		id: number
 		contractName: string
+		contractNo: string
+		companyNo: string
 		orderQuotationForOrderDTOList: QuotationList[]
 	}>()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
@@ -80,11 +101,13 @@ export default () => {
 	const handleConfirm = (info: {
 		id: number
 		contractName: string
+		companyNo: string
+		contractNo: string
 		orderQuotationForOrderDTOList: QuotationList[]
 	}) => {
 		console.log('handleConfirm', info)
-		const { id, contractName, orderQuotationForOrderDTOList } = info
-		setContractInfo({ id, contractName, orderQuotationForOrderDTOList })
+		const { id, companyNo, contractNo, contractName, orderQuotationForOrderDTOList } = info
+		setContractInfo({ id, contractName, companyNo, contractNo, orderQuotationForOrderDTOList })
 		if (
 			id !== null &&
 			orderQuotationForOrderDTOList !== null &&
@@ -259,142 +282,54 @@ export default () => {
 			selectedRows: e.selectedRows
 		})
 	}
-	const IconSettle = () => (
-		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-			<g clipPath="url(#clip0_1534_73288)">
-				<path
-					d="M7.99998 14.6667C11.6819 14.6667 14.6666 11.6819 14.6666 8C14.6666 4.31809 11.6819 1.33333 7.99998 1.33333C4.31808 1.33333 1.33331 4.31809 1.33331 8C1.33331 11.6819 4.31808 14.6667 7.99998 14.6667Z"
-					stroke="white"
-					strokeLinejoin="round"
-				/>
-				<path d="M6 7.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M6 9.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M8.00275 7.33333V11.3333" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M10 5L8 7L6 5" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-			</g>
-			<defs>
-				<clipPath id="clip0_1534_73288">
-					<rect width="16" height="16" fill="white" />
-				</clipPath>
-			</defs>
-		</svg>
-	)
+
+	const GoodsListDom = useMemo(() => {
+		return (
+			<GoodsTable
+				getTableData={getTableData}
+				// ref={tableRef}
+				tableList={tableList}
+				setTableList={setTableList}
+				contractId={contractInfo?.id as number}
+				contractName={contractInfo?.contractName as string}
+				type={tabsType}
+				quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
+				getGoodsNum={(
+					standard: number,
+					nonstandard: number,
+					secondOrder: number,
+					specializedTool: number,
+					auxiliaryMaterials: number
+				) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
+			/>
+		)
+	}, [tableList, contractInfo, tabsType])
 	// 商品信息tab
 	const tabItem: { label: string; key: string; children: JSX.Element }[] = [
 		{
 			label: `标准商品(${goodsNum.standard})`,
 			key: '1',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					// ref={tableRef}
-					tableList={tableList}
-					setTableList={setTableList}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(
-						standard: number,
-						nonstandard: number,
-						secondOrder: number,
-						specializedTool: number,
-						auxiliaryMaterials: number
-					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `非标商品(${goodsNum.nonstandard})`,
 			key: '2',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(
-						standard: number,
-						nonstandard: number,
-						secondOrder: number,
-						specializedTool: number,
-						auxiliaryMaterials: number
-					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `二类商品(${goodsNum.secondOrder})`,
 			key: '4',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(
-						standard: number,
-						nonstandard: number,
-						secondOrder: number,
-						specializedTool: number,
-						auxiliaryMaterials: number
-					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `专用工具(${goodsNum.specializedTool})`,
 			key: '5',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(
-						standard: number,
-						nonstandard: number,
-						secondOrder: number,
-						specializedTool: number,
-						auxiliaryMaterials: number
-					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `工程辅材(${goodsNum.auxiliaryMaterials})`,
 			key: '6',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(
-						standard: number,
-						nonstandard: number,
-						secondOrder: number,
-						specializedTool: number,
-						auxiliaryMaterials: number
-					) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
-				/>
-			)
+			children: GoodsListDom
 		}
 	]
 

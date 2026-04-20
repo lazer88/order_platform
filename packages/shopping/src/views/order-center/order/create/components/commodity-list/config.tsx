@@ -103,6 +103,10 @@ export const getTabColumns = ({
 							!isFromConsult &&
 							!isFromContract &&
 							record?.isCustomize) ||
+							([ORDER_TYPE.SPECIALIZEDTOOL_ORDER, ORDER_TYPE.AUXILIARYMATERIALS_ORDER].includes(
+								state?.orderType
+							) &&
+								isFromContract) ||
 							(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								record.commodityAttribute == 2 &&
 								isFromContract)) && (

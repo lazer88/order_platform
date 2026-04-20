@@ -3,18 +3,7 @@ import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Modal, Steps, Button, Row, Col, message, Popover, Typography } from '@shared/deps/antd'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
-import {
-	secondOrderConsultImportTemplateDownload,
-	secondOrderConsultImportDeviceList,
-	secondOrderConsultImportFailList,
-	secondOrderConsultAdjustPriceImport
-} from '@/api/consult/order'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
-// import {
-// 	financeQuotationPriceListImport,
-// 	financeQuotationPriceListTemplate,
-// 	getCurrentOrgProductLine
-// } from '@/api/finance/quotation'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import {

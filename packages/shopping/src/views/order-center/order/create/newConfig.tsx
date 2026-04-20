@@ -170,7 +170,7 @@ export const getSchema = ({
 	const schema: Schema = {
 		type: 'object',
 		column: 3,
-		labelWidth: 130,
+		labelWidth: 155,
 		displayType: 'row',
 		colon: false,
 		properties: {
@@ -391,8 +391,14 @@ export const getSchema = ({
 							? {
 									contractOrTechnologyFile: {
 										title: '合同要求或技术要求',
-										required: false,
+										required: true,
 										widget: 'inlineUpload',
+										rules: [
+											{
+												required: true,
+												message: '请上传合同要求或技术要求'
+											}
+										],
 										props: {
 											accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr',
 											maxNum: 3,

@@ -106,7 +106,7 @@ export default function Index() {
 		if (state?.isEdit) {
 			getEditDetial()
 		} else {
-			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
+			isMontyly ? getMonthlyOrderDetail() : getCreateDetail()
 		}
 	}, [])
 	// 获取旗下经销商列表
@@ -115,30 +115,6 @@ export default function Index() {
 		let res = await getSalesChannelOutlets()
 
 		setSaleOutletsOptions(res.data?.map((v: { id: number; name: string }) => ({ value: v.id, label: v.name })))
-	})
-	// 新增寄存订单获取基础数据
-	const getDepositDetail = useMemoizedFn(() => {
-		setPageHandle({
-			canSubmit: true,
-			isFromConsult: false,
-			pageLoading: false,
-			tableData: [
-				{
-					productLine: 1,
-					linkInfo: {
-						isDeliveryOnOrder: false,
-						isNeedPayForOrder: true,
-						linkVersionId: 1559,
-						deliveryConfig: [],
-						nextNodeCode: 'takeOrderApproval',
-						payRatio: undefined,
-						processKey: 'order_info_commercial_receive',
-						productLine: 1
-					},
-					commodityList: undefined
-				}
-			]
-		})
 	})
 	// 新增订单获取商品数据
 	const getCreateDetail = useMemoizedFn(async () => {
