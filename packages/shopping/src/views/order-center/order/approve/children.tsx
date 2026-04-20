@@ -17,6 +17,7 @@ import { getOrderList, orderApproveDetail, queryTaskFormFieldPermission } from '
 import { useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import dayjs from '@shared/deps/dayjs'
+import { handleContract } from '@shared/src/views/order/config'
 
 interface Item {
 	id: number
@@ -59,21 +60,21 @@ export default function index(props: Partial<PContextProps>) {
 					const { taskKey } = taskInfo ?? {}
 					const params = taskKey
 						? {
-							okButtonProps: {
-								onClick: onSubmit
-							},
-							cancelButtonProps: {
-								value: undefined
-							}
-						}
+								okButtonProps: {
+									onClick: onSubmit
+								},
+								cancelButtonProps: {
+									value: undefined
+								}
+						  }
 						: {
-							okButtonProps: {
-								show: false
-							},
-							cancelButtonProps: {
-								value: '关闭'
-							}
-						}
+								okButtonProps: {
+									show: false
+								},
+								cancelButtonProps: {
+									value: '关闭'
+								}
+						  }
 					onUpdateConfig?.(params)
 					getOrderApproveDetail(orderId)
 					queryTaskFormFieldPermission({
@@ -84,7 +85,7 @@ export default function index(props: Partial<PContextProps>) {
 						setPermission(data)
 					})
 				})
-				.finally(() => { })
+				.finally(() => {})
 		}
 	}, [])
 	const checkRequiredFields = async (actionType: number | undefined, canWarehouse: boolean, form1: any) => {
@@ -165,7 +166,7 @@ export default function index(props: Partial<PContextProps>) {
 				if (code === '00000') {
 					toggle
 					data?.orderType == 4 && setIsSecondOrder(true)
-					setData(data)
+					setData(handleContract(data))
 				}
 			})
 			.finally(toggle)
