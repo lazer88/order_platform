@@ -17,7 +17,7 @@ import { getOrderList, orderApproveDetail, queryTaskFormFieldPermission } from '
 import { useSetState } from '@shared/deps/ahooks'
 import { todoTaskType } from '@/views/approval/finance-price-application/view/interface'
 import dayjs from '@shared/deps/dayjs'
-import { handleContract } from '@shared/src/views/order/config'
+import { handleContractData } from '@shared/src/views/order/config'
 
 interface Item {
 	id: number
@@ -159,6 +159,7 @@ export default function index(props: Partial<PContextProps>) {
 				})
 		})
 	}
+
 	const getOrderApproveDetail = (id: number) => {
 		orderApproveDetail(id)
 			.then((res: any) => {
@@ -166,7 +167,14 @@ export default function index(props: Partial<PContextProps>) {
 				if (code === '00000') {
 					toggle
 					data?.orderType == 4 && setIsSecondOrder(true)
-					setData(handleContract(data))
+					const newData = {
+						...data,
+						orderLinkOppty: {
+							...(data.orderLinkOppty ?? {}),
+							...handleContractData(data)
+						}
+					}
+					setData(newData)
 				}
 			})
 			.finally(toggle)

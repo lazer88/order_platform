@@ -99,7 +99,7 @@ export const contractColumns = [
 	}
 ]
 
-export const handleContract = (data: any) => {
+export const handleContractData = (data: any) => {
 	const orderLink = data?.orderLinkContractDTO
 	const signTypeDTO = orderLink?.contractSignTypeDTO
 	const detailList = signTypeDTO?.contractSignTypeDetailDTOList
@@ -111,16 +111,10 @@ export const handleContract = (data: any) => {
 		...signTypeDTO,
 		partyList,
 		fileList: data?.fileList ?? [],
-		contractNo: orderLink?.companyNo ?? orderLink?.contractNo,
+		contractNo: orderLink?.companyNo || orderLink?.contractNo,
 		primaryAccountCode: data?.primaryAccountCode ?? null,
 		secondaryAccountCode: data?.secondaryAccountCode ?? null
 	}
 
-	return {
-		...data,
-		orderLinkOppty: {
-			...(data.orderLinkOppty ?? {}),
-			...contractData
-		}
-	}
+	return contractData
 }
