@@ -43,59 +43,94 @@ export default ({
         setShowImportModal(false)
     }
 
-    const handleReferItems = (data: any, func: any) => {
-        const fieldsData = form.getFieldValue(['inquiryCommodityDTOList'])
-        if (!oppoId && Array.from(new Set(data.map((o: any) => o.opptyProjectId))).length > 1) {
-            modal.open({
-                title: '操作失败',
-                warningMsg: '操作失败，请检查！',
-                description: '引用咨询单',
-                content: '勾选咨询单的关联项目不一致，不可同时引用',
-                footer: [{ btnText: '确定', type: 'primary', key: 'a', onClick: () => modal.close() }]
-            })
-        } else if (
-            fieldsData?.filter((o: any) => o.sourceType > 5).length > 0 &&
-            fieldsData?.filter((o: any) => o.sourceType > 5)?.[0].opptyProjectId !== data[0].opptyProjectId
-        ) {
+    // 情况1：显示错误提示，不关闭选择弹窗
+    const handleReferItems_error = () => {
+        modal.open({
+            title: '操作失败',
+            warningMsg: '操作失败，请检查！',
+            description: '引用咨询单',
+            content: '勾选咨询单的关联项目不一致，不可同时引用',
+            footer: [{ btnText: '确定', type: 'primary', key: 'a', onClick: () => modal.close() }]
+        })
+    }
+
+    // 情况2：显示确认弹窗，返回Promise让ChooseModal等待用户操作
+    const handleReferItems_confirm = (data: any, func: any): Promise<any> => {
+        return new Promise((resolve,reject) => {
             modal.open({
                 title: '引用确认',
                 warningMsg: '将覆盖已引用咨询单，请确认，是否继续？',
                 description: '引用技术',
                 content: '当前选择咨询单与已引用咨询单关联项目不一致，',
                 footer: [
-                    { btnText: '取消', key: 'a1', onClick: () => modal.close() },
+                    { btnText: '取消', key: 'a1', onClick: () => { modal.close(); reject() } },
                     {
-                        btnText: '覆盖', type: 'primary', key: 'a', onClick: () => onCover(data.map((item: any) => ({
-                            ...item,
-                            consultCode: item.code,
-                            commodityProductionCode: item.productionCode,
-                            model: item.materialName,
-                            materialType: item.consultType,
-                            consultItemCode: item.itemCode,
-                            "consultItemId": item.itemId,
-                            "consultMaterialItemId": item.materialItemId,
-                            sourceType: tabName == 'coded' ? 6 : 8
-                        })), func)
+                        btnText: '覆盖', 
+                        type: 'primary', 
+                        key: 'a', 
+                        onClick: () => {
+                            onCover(data.map((item: any) => ({
+                                ...item,
+                                consultCode: item.code,
+                                commodityProductionCode: item.productionCode,
+                                model: item.materialName,
+                                materialType: item.consultType,
+                                consultItemCode: item.itemCode,
+                                "consultItemId": item.itemId,
+                                "consultMaterialItemId": item.materialItemId,
+                                sourceType: tabName == 'coded' ? 6 : 8
+                            })), func)
+                            setShowReferModal(false)
+                            modal.close()
+                            resolve([])
+                        } 
                     }
                 ]
             })
-        } else {
-            addReferItems(data.map((item: any) => ({
-                ...item,
-                consultCode: item.code,
-                commodityProductionCode: item.commodityCode,
-                model: item.materialName,
-                materialType: item.consultType,
-                consultItemCode: item.itemCode,
-                "consultItemId": item.itemId,
-                "consultMaterialItemId": item.materialItemId,
-                materialName: item.model,
-                sourceType: tabName == 'coded' ? 6 : 8
-            })), func)
-            setShowReferModal(false)
-        }
-
+        })
     }
+
+    // 情况3：正常添加，返回Promise
+    const handleReferItems_success = (data: any, func: any): Promise<any> => {
+        addReferItems(data.map((item: any) => ({
+            ...item,
+            consultCode: item.code,
+            commodityProductionCode: item.commodityCode,
+            model: item.materialName,
+            materialType: item.consultType,
+            consultItemCode: item.itemCode,
+            "consultItemId": item.itemId,
+            "consultMaterialItemId": item.materialItemId,
+            materialName: item.model,
+            sourceType: tabName == 'coded' ? 6 : 8
+        })), func)
+        
+        setShowReferModal(false)
+        return Promise.resolve()
+    }
+
+    // 统一入口：根据条件调用不同的处理函数
+    const handleReferItems = (data: any, func: any): Promise<any> => {
+        const fieldsData = form.getFieldValue(['inquiryCommodityDTOList'])
+        
+        // 情况1：项目ID不一致，显示错误弹窗
+        if (!oppoId && Array.from(new Set(data.map((o: any) => o.opptyProjectId))).length > 1) {
+            handleReferItems_error()
+            return Promise.reject()  // 返回Promise但不关闭选择弹窗
+        }
+        
+        // 情况2：需要覆盖确认，显示确认弹窗
+        if (
+            fieldsData?.filter((o: any) => o.sourceType > 5).length > 0 &&
+            fieldsData?.filter((o: any) => o.sourceType > 5)?.[0].opptyProjectId !== data[0].opptyProjectId
+        ) {
+            return handleReferItems_confirm(data, func)
+        }
+        
+        // 情况3：正常添加
+        return handleReferItems_success(data, func)
+    }
+
     const addReferItems = (items: any[], func: Function) => {
         items.map(i => func({ ...omit(i, ['id']) }))
         if (!oppoId) {
@@ -157,11 +192,6 @@ export default ({
                                     rowClassName="editable-row"
                                 />
                             </div>
-                            {/* <Form.Item shouldUpdate>
-                                {() => {
-                                    return <pre>{JSON.stringify(form.getFieldsValue(), null, 2)}</pre>
-                                }}
-                            </Form.Item> */}
                             <ChooseModal
                                 visible={showReferModal}
                                 title='引用咨询单'
@@ -170,7 +200,8 @@ export default ({
                                     opptyProjectId: oppoId,
                                     commodityCodeEmpty: tabName == 'coded'? false: true
                                 }}
-                                // disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.consultItemId)}
+                                keyName='materialItemId'
+                                disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.materialItemId.toString())}
                                 columns={codeChooseReferColumns(tabName)}
                                 schemaList={codeChooseReferSchema(tabName)}
                                 onSubmit={(e: any)=> handleReferItems(e, add)}

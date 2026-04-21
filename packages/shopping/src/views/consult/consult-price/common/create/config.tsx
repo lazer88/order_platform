@@ -398,7 +398,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 							<Typography.Link type="danger" onClick={() => delFn?.(index)}>
 								删除
 							</Typography.Link>
-						)}
+                        )}
 					</Space>
 				)
 			}
@@ -584,8 +584,8 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 										precision={0}
 										placeholder="请输入"
 									/>
-								) :  o.widget == 'select' ?(<Select placeholder="请选择" options={dict['consult_price_material_type']}></Select>):(
-									<Input placeholder="请输入" maxLength={o.maxLength} />
+								) :  o.widget == 'select' ?(<Select disabled={record.sourceType == 8} placeholder="请选择" options={dict['consult_price_material_type']}></Select>):(
+                                        <Input placeholder="请输入" disabled={['materialName', 'unit'].includes(o.dataIndex)&&record.sourceType == 8} maxLength={o.maxLength} />
 								)}
 							</Form.Item>
 						)

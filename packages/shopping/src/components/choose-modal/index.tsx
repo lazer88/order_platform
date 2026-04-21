@@ -115,13 +115,21 @@ const ChooseModal = (props: IChooseModalProps) => {
 	}
 	const handleOk = () => {
 		if (selectedRows.length > 0) {
-			if (props?.type == 'checkbox') {
-				props.onSubmit(selectedRows)
+			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
+            const result = props.onSubmit(arg)
+            console.log(result)
+			if (result && typeof result.then === 'function') {
+				setLoading(true)
+				result
+					.then(() => {
+						props.onClose()
+					})
+					.finally(() => {
+						setLoading(false)
+					})
 			} else {
-				let obj = selectedRows[0]
-				props.onSubmit(obj)
+				props.onClose()
 			}
-			props.onClose()
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
 		}
