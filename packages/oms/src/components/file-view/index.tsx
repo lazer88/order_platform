@@ -31,9 +31,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 		})
 	}, [files])
 
-	return (
+    return (
 		<div className={style.file_view_container}>
-			<FileTag className={style.file_first} download={props.download} {...first} onClose={props.onClose} />
+            {first ? <FileTag className={style.file_first} download={props.download} {...first} onClose={props.onClose} /> : '-'}
 			<Template open={fold.length > 0}>
 				<Popover
 					content={
@@ -49,7 +49,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 					<div className={style.file_view_fold_count}>{fold.length}</div>
 				</Popover>
 			</Template>
-		</div>
+        </div>
 	)
 }
 

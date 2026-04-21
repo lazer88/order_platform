@@ -389,7 +389,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 }
 
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
-	const { delFn, onSetModel, form, tabName, hasDel } = params
+	const { delFn, onSetModel, form, tabName, hasDel, dict } = params
 	return [
 		{
 			title: '序号',
@@ -409,11 +409,26 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 					</Space>
 				)
 			}
-		},
+        },
+        {
+            title: '引用咨询单',
+            width: 180,
+			dataIndex: 'consultCode',
+			render: (_, record, index) => {
+				return (
+					<Form.Item shouldUpdate>
+						{({ getFieldValue }) => {
+							const list = getFieldValue('inquiryCommodityDTOList')
+							return list[index].consultCode || '--'
+						}}
+					</Form.Item>
+				)
+			}
+        },
 		...(tabName == 'coded'
 			? ([
 					{
-						title: '商品型号',
+						title: '物料名称',
 						width: 450,
 						dataIndex: 'model',
 						render: (_, record, index) => {
@@ -441,7 +456,19 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 								</Form.Item>
 							)
 						}
-					},
+                },
+                {
+                    title: '单位',
+                    width: 100,
+                    dataIndex: 'unit',
+                    render: (_, record, index) =>
+                        <Form.Item shouldUpdate>
+                            {({ getFieldValue }) => {
+                                const list = getFieldValue('inquiryCommodityDTOList')
+                                return list[index].unit || '--'
+                            }}
+						</Form.Item>
+                    },
 					{
 						title: '生产用编码',
 						width: 250,
@@ -487,7 +514,33 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 								</Form.Item>
 							)
 						}
-					},
+                },
+                {
+                    title: '物料类型',
+                    dataIndex: 'materialType',
+                    render: (_, record, index) => {
+                        return (
+                            <Form.Item shouldUpdate>
+                                {({ getFieldValue }) => {
+                                    console.log(dict['consult_price_material_type'])
+                                    const list = getFieldValue('inquiryCommodityDTOList')[index]
+                                    return (
+                                        <>
+                                            <Form.Item
+                                                name={[index, 'materialType']}
+                                                rules={[{ required: true, message: '请选择' }]}
+                                            // initialValue={0}
+                                            >
+                                                <Select
+                                                    placeholder="请选择"
+                                                    options={dict['consult_price_material_type']}
+                                                ></Select>
+                                            </Form.Item>
+                                        </>)
+                                }}
+                            </Form.Item>)
+                        }
+                    },
 					{
 						title: '数量',
 						dataIndex: 'qty',
@@ -525,7 +578,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 								required={o.required}
 								rules={[{ required: o.required, message: `请输入${o.title}` }]}
 							>
-								{o.widget == 'inputNumber' ? (
+								{o.widget == 'inputNumber' ?(
 									<InputNumber
 										min={1}
 										max={99999}
@@ -533,7 +586,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 										precision={0}
 										placeholder="请输入"
 									/>
-								) : (
+								) :  o.widget == 'select' ?(<Select placeholder="请选择" options={dict['consult_price_material_type']}></Select>):(
 									<Input placeholder="请输入" maxLength={o.maxLength} />
 								)}
 							</Form.Item>

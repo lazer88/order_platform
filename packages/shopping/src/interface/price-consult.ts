@@ -74,13 +74,18 @@ export interface PriceItemPageResultDTO {
     commodityCode: string
     commodityProductionCode: string
     consultOrderPriceId: number
+    consultItemCode: string
+    consultItemId: number
+    consultMaterialItemId: number
     createdBy: number
     createdTime: string
     inquiryResultsPrice: number
     isCustomize: number
     itemCode: string
     model: string
+    materialType: number
     qty: number
+    unit: string
     remark: string
     updatedBy: number
     updatedTime: number
@@ -90,10 +95,15 @@ export interface PriceWbmItemPageResultDTO {
     createdBy: number
     createdTime: number
     inquiryResultsPrice: number
+    consultItemCode: string
+    consultItemId: number
+    consultMaterialItemId: number
     materialName: string
     priceWbmId: number
     productParamsWarrantyAccessoryRequirements: string
+    materialType: number
     qty: number
+    unit: string
     remark: string
     updatedBy: number
     updatedTime: number

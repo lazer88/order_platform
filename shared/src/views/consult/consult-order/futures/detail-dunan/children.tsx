@@ -584,7 +584,17 @@ export default function children(props: Partial<PContextProps>) {
 	// 导出报价清单
 	const exportQuoteDetail = useMemoizedFn(async () => {
 		return new Promise<void>(resolve => {
-			if (!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId) {
+			if (!state?.processInstanceId) {
+				message.warning('暂无权限')
+				return resolve()
+			}
+			if (
+				(!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId &&
+					Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 1) ||
+				(Number(consultDetail?.deliveryReply?.secondClassReplyOption) === 2 &&
+					!consultDetail?.replyDeviceDetailsVO?.deviceDetailVOList?.[0]?.deviceDetailId)
+			) {
+				//答复选项：有非标，价格表是有id的；无非标，价格表没有id
 				message.warning('暂无价格数据')
 				return resolve()
 			}
@@ -898,7 +908,6 @@ export default function children(props: Partial<PContextProps>) {
 											)}
 											{((checkEditPermission[REPLY_TYPE.REPLYDEVICEDETAILSVO]
 												?.exportQuoteDetailButton.check &&
-												secondClassReplyOption === '1' &&
 												showType == 'approval') ||
 												(showType == 'see' &&
 													!consultDetail?.invisibleFieldTags?.includes(

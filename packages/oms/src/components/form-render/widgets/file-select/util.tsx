@@ -3,6 +3,7 @@ import { FCP, OssFileColumn, Result } from './interface'
 import { Space, Tag, Typography } from 'antd'
 import { MAX_SIZE, MAX_COUNT, RESULT } from './config'
 import _ from 'lodash'
+import { getFileExtension } from '@shared/src/utils'
 
 const magicNumbers: Record<string, string | string[]> = {
 	// Documents
@@ -50,29 +51,6 @@ const getFileMagicNumber = (file: File) => {
 		reader.onerror = () => resolve('')
 		reader.readAsArrayBuffer(blob)
 	})
-}
-
-const getFileExtension = (filename: string) => {
-	if (typeof filename !== 'string' || !filename.trim()) return ''
-
-	// 1. 提取最后的文件名部分（兼容 Windows 和 Unix 路径）
-	const baseName = filename.split(/[\\/]/).pop() ?? ''
-
-	// 2. 找到最后一个点的位置（兼容中英文点）
-	const lastDotIndex = Math.max(baseName.lastIndexOf('.'), baseName.lastIndexOf('。'))
-
-	// 3. 拦截没有后缀，或者点在开头（如 .gitignore, .env）的情况
-	if (lastDotIndex <= 0) return ''
-
-	// 4. 截取点后面的完整内容
-	// 对于 "测试带#名称文件.docx"，这里拿到的是 "docx"
-	// 对于 "file.png?v=1#top"，这里拿到的是 "png?v=1#top"
-	const extWithParams = baseName.slice(lastDotIndex + 1)
-
-	// 5. 剔除可能的 URL 参数和锚点，只保留纯扩展名
-	const cleanExt = extWithParams.split(/[?#]/)[0]
-
-	return cleanExt.trim()
 }
 
 const getOmitAccept = async (files: File[], config: Partial<FCP>) => {
@@ -165,4 +143,4 @@ const getFileSelect = (config: Partial<FCP>) => {
 	})
 }
 
-export { getFileExtension, getFileSelect }
+export { getFileSelect }
