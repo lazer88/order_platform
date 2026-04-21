@@ -31,7 +31,7 @@ const showFirstComm = (
                                 body: { color: '#333' }
                             }}
                 >
-                    {(dictStr(getValue(itemList[0])) as string).slice(0, 20)}...
+                    {(dictStr(getValue(itemList[0])) as string)?.slice(0, 20)}...
                 </Tooltip>
             )
         } else {
@@ -278,5 +278,101 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             render: (_: string) => showStringByLength(_, 12)
         }
     ])
+export const codeChooseReferSchema: (type: string) => Schema = (type) => ({
+	consultTypeList: {
+		type: 'string',
+		title: '咨询类型',
+		widget: 'select',
+		placeholder: '请选择咨询类型',
+        props: {
+            options: dict['consult_price_material_type'],
+            mode: 'multiple',
+			allowClear: true
+		}
+	},
+	itemCodeLike: {
+		type: 'string',
+		title: '咨询子单号',
+		max: 100,
+		widget: 'input',
+		placeholder: '请输入咨询子单号',
+		props: {
+			allowClear: true
+		}
+    },
+    materialNameLike: {
+		type: 'string',
+		title: '物料名称',
+		max: 100,
+		widget: 'input',
+		placeholder: '请输入物料名称',
+		props: {
+			allowClear: true
+		}
+    },
+    ...type == 'coded' ? {
+        commodityCodeLike: {
+            type: 'string',
+            title: '商品编码',
+            max: 100,
+            widget: 'input',
+            placeholder: '请输入商品编码',
+            props: {
+                allowClear: true
+            }
+        },
+        modelLike: {
+            type: 'string',
+            title: '商品型号',
+            max: 100,
+            widget: 'input',
+            placeholder: '请输入商品型号',
+            props: {
+                allowClear: true
+            }
+        }
+    }: {}
+})
 
+export const codeChooseReferColumns = (type: string) => [{
+    title: '序号',
+    dataIndex: 'id',
+    width: '60px',
+    fixed: true,
+    render: (text: string, _: any, index: number) => <>{index + 1}</>
+},
+{
+    title: '咨询子单号',
+    dataIndex: 'itemCode',
+    render: (v: string) => v || '--'
+}, {
+    title: '状态',
+    dataIndex: 'status',
+    render: (_: number) => dict['consult_order_price_status'].find((o: any) => o.value == _).label
+}, {
+    title: '咨询类型',
+    dataIndex: 'consultType',
+    render: (_: number) => dict['consult_price_material_type'].find((o: any) => o.value == _).label
+}, {
+    title: '类目',
+    dataIndex: 'categoryPathName'
+}, {
+    title: '物料名称',
+    dataIndex: type == 'coded' ? 'materialName' : 'model',
+    render: (_: string) => _ || '--'
+},
+...type == 'coded' ? [{
+    title: '商品编码',
+    dataIndex: 'commodityCode'
+}, {
+    title: '商品型号',
+    dataIndex: 'model'
+        }] : [],
+    {
+    title: '数量',
+    dataIndex: 'qty'
+}, {
+    title: '单位',
+    dataIndex: 'unit'
+}]
 export {dict, columnsList, chooseSchema}

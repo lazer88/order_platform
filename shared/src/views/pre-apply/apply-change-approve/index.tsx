@@ -212,6 +212,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                 }
 
                 const businessData = {
+                    isRenovationProject:projectInfo?.isRenovationProject,
                     industryCategory: projectInfo?.industryCategoryName,
                     industrySegmentation: projectInfo?.industrySegmentationName,
                     projectType: projectInfo?.projectType,

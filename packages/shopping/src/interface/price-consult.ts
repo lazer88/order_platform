@@ -18,6 +18,9 @@ export interface InquiryCommodityItem {
     consultOrderPriceId?: number //订单咨询-价格咨询id
     customItemList: CustomItem[]
     id: number
+    materialName: string
+    materialType: number
+    materialItemId: number
     isCustomize: number //1-定制，0-非定制
     materialDetailList: MenuaterialDetailItem[]
     model: string

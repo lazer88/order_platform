@@ -346,7 +346,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     <TitleBar label="咨询信息" />
                     <ConsultInfo tabName={tabName} data={data} refForm={formConsult} dict={dictList} oppoInput={InputRender} readonly={false} />
                 </div>
-                <Form form={form} validateTrigger="onChange">
+                <Form form={form} validateTrigger="onChange" preserve={false}>
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"
@@ -365,7 +365,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                             consultType={data?.status}
                                             oppoId={data.opptyProjectId}
                                         />
-                                        : <CodeTable form={form} dict={dictList} channelId={data.channelId || 1}
+                                        : <CodeTable setOppo={(e: number) => onSetOppty(e)} form={form} dict={dictList} channelId={data.channelId || 1}
                                         tabName={tabName}
                                     consultType={data?.status}
                                     oppoId={data.opptyProjectId}/>

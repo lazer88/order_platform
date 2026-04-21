@@ -80,3 +80,5 @@ export const getCreateMaterialFailData = (params: object) => get(`${CONSULT_API}
 // 审批核价
 export const applyApprovalPricing = (data: object) =>
     post(`${CONSULT_API}/external/pricing-system/applyPricingForWl`, { data })
+
+export const getReferList =  (data: object) => post(`${CONSULT_API}/client/consultCommercialTool/materialListPage`, { data })
