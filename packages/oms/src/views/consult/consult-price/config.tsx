@@ -5,8 +5,9 @@ import dayjs from '@shared/deps/dayjs'
 import { DictHandler, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
-const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status,consult_price_material_type')
-
+import { STRUCTURE } from '@/utils/dict.handler'
+const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status,consult_price_material_type',{ structure: STRUCTURE.OBJECT })
+const dictList = await DictHandler('consult_order_price_status,')
 export const listStatusColor = (status: number) => {
 	console.log(status)
 	const obj: { [key: number]: string } = {
@@ -138,7 +139,7 @@ const showFirstComm = (
         _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
         record: IConsultTableItem,
         name: keyof (PriceItemPageResultDTO & PriceWbmItemPageResultDTO),
-        dict?: { [key: string | number]: string }
+        dict?: Record<string, string | undefined>
     ) => {
         const itemList = _
         if (!itemList || itemList?.length === 0) return '--'
@@ -191,7 +192,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: dict['consult_order_price_status']
+                options: dictList['consult_order_price_status']
             }
         },
         codeLike: {
@@ -291,7 +292,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
                 return (
                     <>
                         <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                            {dict['consult_order_price_status']?.find((i: any) => i.value == _)?.label}
+                            {dict['consult_order_price_status']?._}
                         </span>
                         {(_ == 165 || _ == 130) && (
                             <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
@@ -336,7 +337,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             title: '核价申请',
             width: 140,
             dataIndex: 'priceItemPageResultDTOList',
-            render: (_: any) => dict['consult_price_apply_pricing_status']?.find(o=>o.value == _[0].applyPricingStatus)?.label
+            render: (_: any) => dict['consult_price_apply_pricing_status']?.[_[0].applyPricingStatus]
         }]:[],
         {
             width: 320,
@@ -398,7 +399,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             width: 280,
             title: '物料类型',
             dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'materialType',dict['consult_price_material_type'])
+            render: (_, record) => showFirstComm(_,record, 'materialType', dict['consult_price_material_type'])
         },{
             width: 280,
             title: '单位',
