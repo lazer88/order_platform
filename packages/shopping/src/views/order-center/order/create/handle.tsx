@@ -167,6 +167,8 @@ export const handleEditOrderData = async (
 		| undefined
 ) => {
 	let {
+		fileList,
+		contractInfoNo,
 		opptyInfo,
 		productLine,
 		consigneeInfo,
@@ -283,6 +285,10 @@ export const handleEditOrderData = async (
 		commodityList,
 		productLine,
 		isConsultOrder,
+		contractNo: contractInfoNo,
+		contractOrTechnologyFile: fileList
+			?.filter((v: { classification: number }) => v.classification == 11)
+			?.map((v: { ossUrl: string }) => ({ ...v, src: v?.ossUrl })),
 		send_type: consigneeInfo?.deliveryType,
 		send_way: consigneeInfo?.deliveryMethod,
 		warehouseCode: consigneeInfo?.warehouseCode,

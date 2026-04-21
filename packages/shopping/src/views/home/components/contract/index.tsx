@@ -105,7 +105,6 @@ export default () => {
 		contractNo: string
 		orderQuotationForOrderDTOList: QuotationList[]
 	}) => {
-		console.log('handleConfirm', info)
 		const { id, companyNo, contractNo, contractName, orderQuotationForOrderDTOList } = info
 		setContractInfo({ id, contractName, companyNo, contractNo, orderQuotationForOrderDTOList })
 		if (
@@ -346,8 +345,6 @@ export default () => {
 
 	const [btnLoading, setBtnLoading] = useState<boolean>(false)
 	const _orderSettleContract = async () => {
-		console.log('_orderSettleContract_orderSettleContract', tabData?.selectedRows)
-
 		try {
 			setBtnLoading(true)
 			let canOrder = true
@@ -376,7 +373,6 @@ export default () => {
 					commoditySpecifications: item.commoditySpecifications
 				}
 			})
-			console.log('commodityList', commodityList)
 			if (!canOrder) {
 				setBtnLoading(false)
 				message.error('请检查商品数量')
@@ -384,13 +380,13 @@ export default () => {
 			}
 			const res: any = await orderSettleContract({
 				contractId: contractInfo?.id as number,
+				contractNo: contractInfo?.companyNo! || contractInfo?.contractNo!,
 				orderType: Number(tabsType),
 				placeOrderType: 2,
 				contractName: contractInfo?.contractName as string,
 				orderSource: 1,
 				commodityList
 			})
-			console.log(res)
 			setBtnLoading(false)
 			if (!res.data.flag) {
 				// 更新可用数量  res.data.orderSettleContractCheckDTOList?.length

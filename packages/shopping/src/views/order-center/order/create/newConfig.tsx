@@ -402,14 +402,16 @@ export const getSchema = ({
 										props: {
 											accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr',
 											maxNum: 3,
+											multiple: true,
 											singleMaxSize: 100,
+											upName: '上传',
 											singleDocumentMaxSize: 100,
 											onClick: (e: any) => {
 												console.log(6666, '下载')
 											}
 										}
 									},
-									contractCode: {
+									contractNo: {
 										title: '合同编号',
 										disabled: true,
 										type: 'string'
