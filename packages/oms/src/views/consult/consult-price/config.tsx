@@ -5,7 +5,7 @@ import dayjs from '@shared/deps/dayjs'
 import { DictHandler, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
-const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status')
+const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status,consult_price_material_type')
 
 export const listStatusColor = (status: number) => {
 	console.log(status)
@@ -144,7 +144,7 @@ const showFirstComm = (
         if (!itemList || itemList?.length === 0) return '--'
         const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
         const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
-            return item[name as keyof typeof item].toString();
+            return item[name as keyof typeof item]?.toString();
         };    
         if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
             return (
@@ -353,7 +353,13 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
                 )
             }
         },
-        ...tabType !== 'uncoded' ? [{
+        ...tabType !== 'device' ?[{
+        title: '引用咨询单',
+        width: 280,
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'consultItemCode')
+    }]as ColumnsType<IConsultTableItem>: [],
+        ...tabType !== 'uncoded' ?[...tabType == 'device' ? [{
             width: 280,
             title: '商品型号',
             dataIndex: 'priceItemPageResultDTOList',
@@ -370,14 +376,41 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             title: '生产用编码',
             dataIndex: 'priceItemPageResultDTOList',
             render: (_, record) => showFirstComm(_,record, 'commodityProductionCode')
-        }]as ColumnsType<IConsultTableItem> : [],
+        }]as ColumnsType<IConsultTableItem> :[{
+            width: 280,
+            title: '物料名称',
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'model')
+            },
+        
+        {
+            width: 200,
+            title: '商品编码',
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'commodityCode')
+        },
+        {
+            width: 200,
+            title: '生产用编码',
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'commodityProductionCode')
+                }, {
+            width: 280,
+            title: '物料类型',
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'materialType',dict['consult_price_material_type'])
+        },{
+            width: 280,
+            title: '单位',
+            dataIndex: 'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'unit')
+        },]as ColumnsType<IConsultTableItem>]:[],
         ...tabType == 'device' ? [{
             width: 120,
             title: '是否定制',
             dataIndex: 'priceItemPageResultDTOList',
             render: (_, record) => showFirstComm(_,record, 'isCustomize', { 1: '定制', 0: '非定制' })
         }] as ColumnsType<IConsultTableItem> : [],
-        
         ...tabType == 'uncoded' ?[{
             width: 200,
             title: '物料名称',
@@ -388,6 +421,17 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
             title: '产品参数、质保、配件要求',
             dataIndex: 'priceWbmItemPageResultDTOList',
             render: (_, record) => showFirstComm(_,record, 'productParamsWarrantyAccessoryRequirements')
+        },{
+        title: '物料类型',
+        width: 180,
+        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+        render: (_, record) => showFirstComm(_,record, 'materialType', dict['consult_price_material_type'])
+        },
+        {
+            title: '单位',
+            width: 120,
+            dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
+            render: (_, record) => showFirstComm(_,record, 'unit')
         }] as ColumnsType<IConsultTableItem>: [],
         {
             width: 80,

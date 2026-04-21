@@ -5,6 +5,7 @@ import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { getBaanCommodity, getBannForUncustomed, getBannForWl } from '@/api/consult/price'
 interface Props {
+    disabled?: boolean
     value?: string
     consultId?: number
     type?: string
@@ -82,6 +83,7 @@ const Index = (props: Props) => {
 		<Select
             showSearch
             allowClear
+            disabled={props.disabled}
 			popupMatchSelectWidth={550}
 			ref={selectRef}
 			value={props.value}

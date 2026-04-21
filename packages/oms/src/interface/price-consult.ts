@@ -95,10 +95,13 @@ export interface PriceItemPageResultDTO {
     commodityProductionCode: string
     consultOrderPriceId: number
     createdBy: number
+    consultItemCode: string
     createdTime: string
     inquiryResultsPrice: number
     isCustomize: number
     itemCode: string
+    materialType: number
+    unit: string 
     model: string
     qty: number
     remark: string
