@@ -566,6 +566,7 @@ const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
         title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
         dataIndex: 'purchaseCode',
         width: 140,
+        hidden: consultType === 10,
     },
     {
         title: '数量',

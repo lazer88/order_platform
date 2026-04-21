@@ -75,10 +75,14 @@ export default function Index(props: IProps) {
 		label: { justifyContent: 'right', width: 130 }
 	}
 
+	const [downLoading, setDownLoading] = useState(false)
+
 	const getTemplate = useMemoizedFn(() => {
+		setDownLoading(true)
 		sparePartsMaterialTemplateUrl().then(({ data }) => {
 			const fileName = `咨询物料清单模板-${dayjs().format('YYYY-MM-DD')}.xlsx`
 			downloadFileFromUrl(data, fileName)
+			setDownLoading(false)
 		})
 	})
 
@@ -99,7 +103,7 @@ export default function Index(props: IProps) {
 						{...props}
 					/>
 					{props?.showDownload && (
-						<Button ghost type="primary" style={{ marginLeft: 4 }} onClick={getTemplate}>
+						<Button ghost type="primary" style={{ marginLeft: 4 }} onClick={getTemplate} loading={downLoading}>
 							<DownloadOutlined /> 下载模板
 						</Button>
 					)}
@@ -132,7 +136,7 @@ export default function Index(props: IProps) {
 			technologyRequirement: item?.technologyRequirement,
 			isSpecifiedManufacturer: item?.isSpecifiedManufacturer,
 			specifiedManufacturer: item?.specifiedManufacturer,
-			category: props?.type !== '10' 
+			category: props?.type !== '10'
 				? { value: item?.categoryId, label: item?.categoryName }
 				: buildCascaderPath(item?.categoryId, cateOptions),
 			equipmentModel: item?.equipmentModel,
@@ -149,6 +153,10 @@ export default function Index(props: IProps) {
 	})
 
 	const handleSelectModalGoods = useMemoizedFn(values => {
+		if (!values?.model) {
+			message.error('无设备型号，请重新选择')
+			return
+		}
 		if (currentName !== undefined) {
 			setPricingInfo(values.consultId, currentName)
 			cardForm.setFieldValue(['consultInfo', currentName, 'referConsultTechnologyId'], values.consultId);
@@ -227,7 +235,11 @@ export default function Index(props: IProps) {
 														>
 															{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel']) ? (
 																<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-																	<Tag closable onClose={() => cardForm.setFieldValue(['consultInfo', name, 'equipmentModel'], undefined)}>
+																	<Tag
+																		bordered={false}
+																		style={{ marginInlineEnd: 4, backgroundColor: '#edecf6' }}
+																		closable
+																		onClose={() => cardForm.setFieldValue(['consultInfo', name, 'equipmentModel'], undefined)}>
 																		{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel'])}
 																	</Tag>
 																	<Button type="link" onClick={() => handleOpenModal(name)}>关联设备型号</Button>
@@ -276,7 +288,7 @@ export default function Index(props: IProps) {
 										<TitleBar label={'咨询内容'} style={{ marginTop: '32px' }} />
 										<Descriptions column={1} colon={false}>
 											{props?.type === '10' && (
-												<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333' }}>咨询物料清单</span>}>
+												<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>咨询物料清单</span>}>
 													<Form.Item style={{ width: '220px' }} name={[name, 'consultMaterialList']} rules={[{ required: true, message: '请上传咨询物料清单' }]}>
 														<FormInlineUploadAdapter
 															showDownload

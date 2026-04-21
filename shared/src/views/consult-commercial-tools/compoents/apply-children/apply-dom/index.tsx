@@ -51,7 +51,8 @@ export default function Index(props: IProps) {
     const titleName = dict?.consult_reply_module_type?.[replyType]
 
     const listDom = useMemo(() => {
-        const taskDisabled = ['采购部答复', '商经部订单管理科答复']
+        // 专用工具，工程辅材这两个节点不放开编辑权限，备品备件都放开编辑权限
+        const taskDisabled = consultType === 8 || consultType === 9 ? ['采购部答复', '商经部订单管理科答复'] : []
         // 全部禁用 || 查看 || 无编辑权限 || 260121 为采购部答复节点，或订单管理科答复节点，后端需要数据，流程放开编辑权限，但是前端先限制不可编辑，后续确认要放开编辑权限再放开
         const disabledList = isAllDisabled || openType === 'check' || !checkEditPermission?.deliveryReply?.materialItemList.edit || taskDisabled?.includes(titleName)
 

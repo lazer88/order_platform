@@ -205,7 +205,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                     return <Form.Item
                                         name={[index, "materialName"]}
                                         rules={[
-                                            { required: true, message: "请输入" },
+                                            { required: isShow ? true : false, message: "请输入" },
                                             ({ getFieldValue, setFields }) => ({
                                                 validator(_, value) {
                                                     const values = getFieldValue(TYPE)
@@ -269,6 +269,30 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                                             }
                                                         },
                                                     },
+                                                    ({ getFieldValue, setFields }) => ({
+
+                                                        validator(_, value) {
+                                                            if (consultType === 10) {
+                                                                return Promise.resolve();
+                                                            }
+                                                            const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
+
+                                                            // 如果 采购编码 有值，则 商品编码 必填
+                                                            if (fieldAValue && !value) {
+                                                                return Promise.reject(new Error('请输入'));
+                                                            }
+
+                                                            const values = getFieldValue(TYPE)
+                                                            const hasRepeatValue = values.some(
+                                                                (i: any, idx: number) => idx !== index && i.commodityCode === value
+                                                            )
+                                                            if (hasRepeatValue && value) {
+                                                                return Promise.reject('商品编码重复')
+                                                            }
+
+                                                            return Promise.resolve();
+                                                        },
+                                                    }),
                                                 ]}
                                             >
                                                 <SearchCode
@@ -329,6 +353,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: <div><span style={{ color: 'red' }}>*</span>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
                     width: 140,
+                    // hidden: consultType === 10,
                     render: (value, record, index) => {
                         return (
                             <Form.Item shouldUpdate >
@@ -337,7 +362,31 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                     const isShow = !list[index]?.noCode?.includes(1)
                                     return isShow ? <Form.Item
                                         name={[index, "purchaseCode"]}
-                                        rules={[{ required: true, message: "请输入" }]}
+                                        rules={[
+                                            { required: true, message: "请输入" },
+                                            ({ getFieldValue, setFields }) => ({
+                                                validator(_, value) {
+                                                    if (consultType === 10) {
+                                                        return Promise.resolve();
+                                                    }
+                                                    const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
+                                                    // 如果 商品编码 有值，则 采购编码 必填
+                                                    if (fieldAValue && !value) {
+                                                        return Promise.reject(new Error('请输入'));
+                                                    }
+
+                                                    const values = getFieldValue(TYPE)
+                                                    const hasRepeatValue = values.some(
+                                                        (i: any, idx: number) => idx !== index && i.purchaseCode === value
+                                                    )
+                                                    if (hasRepeatValue && value) {
+                                                        return Promise.reject('采购编码重复')
+                                                    }
+
+                                                    return Promise.resolve();
+                                                },
+                                            }),
+                                        ]}
                                     > <Input
                                             placeholder="请输入"
                                             max={100}
@@ -346,42 +395,6 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                 }}
 
                             </Form.Item>
-                            // <Form.Item
-                            //     name={[index, "purchaseCode"]}
-                            //     dependencies={[[index, 'commodityCode']]}
-                            //     rules={[
-                            //         ({ getFieldValue, setFields }) => ({
-                            //             validator(_, value) {
-                            //                 const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
-                            //                 // 如果 商品编码 有值，则 采购编码 必填
-                            //                 if (fieldAValue && !value) {
-                            //                     return Promise.reject(new Error('请输入'));
-                            //                 }
-
-                            //                 const values = getFieldValue(TYPE)
-                            //                 const hasRepeatValue = values.some(
-                            //                     (i: any, idx: number) => idx !== index && i.purchaseCode === value
-                            //                 )
-                            //                 if (hasRepeatValue && value) {
-                            //                     return Promise.reject('采购编码重复')
-                            //                 }
-
-                            //                 return Promise.resolve();
-                            //             },
-                            //         }),
-                            //     ]}
-                            // >
-                            //     <Input
-                            //         max={100}
-                            //         placeholder="请输入"
-                            //     // onChange={e => {
-                            //     //     form.setFields([{
-                            //     //         name: [TYPE, index, 'purchaseCode'],
-                            //     //         rules: 
-                            //     //     }])
-                            //     // }}
-                            //     />
-                            // </Form.Item>
                         )
                     }
                 },
@@ -501,8 +514,6 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     render: (value) => {
                         // return value === 1 ? '是' : '否'
                         // const endValue = value === 1 ? [1] : undefined
-                        console.log(value, 'vvv');
-                        
                         return <Checkbox.Group
                             disabled
                             value={value}
@@ -536,6 +547,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
                     width: 140,
+                    hidden: consultType === 10,
                 },
                 {
                     title: '数量',

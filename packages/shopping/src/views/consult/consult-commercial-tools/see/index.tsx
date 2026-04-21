@@ -40,6 +40,8 @@ export default function Index({ projectOpen, setProjectOpen }: IProps) {
         }
     }, [detailValue])
 
+    const [downLoading, setDownLoading] = useState<boolean>(false)
+
     const whiteTrue = useMemo(() => {
         const rootOrgId = user.rootOrgId || ''
         return dict?.consult_commercial_tool_root_org_whitelist_config?.[rootOrgId] !== undefined
@@ -154,13 +156,15 @@ export default function Index({ projectOpen, setProjectOpen }: IProps) {
                                                     {detailValue?.commercialToolVO?.consultType === 10 && Number(detailValue?.commercialToolVO?.status) === 90 && index === detailValue.replyVOList.length - 1 && <Button
                                                         style={{ marginBottom: 16 }}
                                                         type="primary"
+                                                        loading={downLoading}
                                                         onClick={() => {
+                                                            setDownLoading(true)
                                                             exportMaterialList({ consultId: detailValue?.commercialToolVO?.id }).then(res => {
                                                                 downloadFileFromStream(
                                                                     res.data,
-                                                                    `物料清单-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
+                                                                    `备品备件咨询物料导出明细-${detailValue?.itemInfoVO?.code}-${dayjs().format('YYYY-MM-DD-HHmm')}.xlsx`
                                                                 )
-                                                                      
+                                                                setDownLoading(false)
                                                             })
                                                         }}
                                                     >导出物料清单</Button>}
