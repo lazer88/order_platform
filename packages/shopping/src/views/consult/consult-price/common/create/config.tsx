@@ -84,7 +84,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 						<Form.Item
 							noStyle
 							shouldUpdate={(prev, cur) =>
-								prev['inquiryCommodityDTOList'][index]?.isCustomize !==
+								prev['inquiryCommodityDTOList']?.[index]?.isCustomize !==
 								cur['inquiryCommodityDTOList'][index]?.isCustomize
 							}
 						>

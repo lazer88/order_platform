@@ -542,6 +542,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                         columns={
                                             approveUncodedConsultColumn({
                                                 tabName,
+                                                isOms: false,
                                                 visibleFieldTags: todoTask.visibleFieldTags,
                                                 uneditableFieldTags: todoTask.uneditableFieldTags,
                                                 editableFieldTags: todoTask.editableFieldTags,
@@ -553,6 +554,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                     data?.commodityList[0].hasWbmPricingRecord,
                                                 applyPrice: handleApplyWblPrice,
                                                 editingKey,
+                                                dict,
                                                 onSetEdit: setEditingKey,
                                                 save: onSaveUncodedMaterial,
                                                 onCancel: () => setEditingKey(null),

@@ -597,7 +597,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 											rowKey="id"
 											scroll={{ x: 3800 }}
 											columns={approveUncodedConsultColumn({
-												tabName,
+                                                tabName,
+                                                dict,
 												visibleFieldTags: todoTask.visibleFieldTags,
 												uneditableFieldTags: todoTask.uneditableFieldTags,
 												editableFieldTags: todoTask.editableFieldTags,
@@ -608,7 +609,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 														todoTask.visibleFieldTags?.includes('pricingInfo')) &&
 													data?.commodityList[0].hasWbmPricingRecord,
 												applyPrice: handleApplyWblPrice,
-												editingKey,
+                                                editingKey,
+                                                ifOms: true,
+                                                showReferModal,
 												onSetEdit: setEditingKey,
 												save: onSaveUncodedMaterial,
 												onCancel: () => setEditingKey(null)

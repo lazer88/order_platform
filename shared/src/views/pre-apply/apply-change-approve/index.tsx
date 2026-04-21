@@ -200,24 +200,30 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     // }
                     return returnData
                 })
-
+                const validParams:any = {}
+                if (projectInfo?.projectBusinessParameters.includes('industryCategoryId')) {
+                    validParams.industryCategory = projectInfo?.industryCategoryName
+                }
+                if (projectInfo?.projectBusinessParameters.includes('industrySegmentationId')) {
+                    validParams.industrySegmentationName = projectInfo?.industrySegmentationName
+                }
+                if (projectInfo?.projectBusinessParameters.includes('strategicContractCode')) {
+                    validParams.strategicParticipationMode = projectInfo?.strategicParticipationMode
+                }
                 const variablesMap = {
                     isSpecialApproval: summary?.isSpecialApproval,
                     sceneType: summary?.sceneType,
                     isAdjustPrice,
-                    industryCategory: projectInfo?.industryCategoryName,
-                    industrySegmentation: projectInfo?.industrySegmentationName,
+                    isRenovationProject: projectInfo?.isRenovationProject,
                     projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
+                    ...validParams
                 }
 
                 const businessData = {
-                    isRenovationProject:projectInfo?.isRenovationProject,
-                    industryCategory: projectInfo?.industryCategoryName,
-                    industrySegmentation: projectInfo?.industrySegmentationName,
+                    isRenovationProject: projectInfo?.isRenovationProject,
                     projectType: projectInfo?.projectType,
-                    strategicParticipationMode: projectInfo?.strategicProjectParticipationMode,
-                    priceLists: actionType === 1 ? submitPriceList : undefined
+                    priceLists: actionType === 1 ? submitPriceList : undefined,
+                    ...validParams
                 }
 
                 const businessDataJson = JSON.stringify(businessData)

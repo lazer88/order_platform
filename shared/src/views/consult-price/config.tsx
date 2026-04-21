@@ -90,7 +90,7 @@ export const uncodedMaterialColumn = [
     export const approveUncodedConsultColumn = (params: any) => {
         const {
             visibleFieldTags,
-            uneditableFieldTags,
+            showReferModal,
             editableFieldTags,
             type,
             editingKey,
@@ -99,7 +99,8 @@ export const uncodedMaterialColumn = [
             status,
             applyPrice,
             hasPricingFlag,
-            tabName,
+            dict,
+            ifOms,
             onSetEdit
         } = params
     
@@ -295,7 +296,7 @@ export const uncodedMaterialColumn = [
                 width: 180,
                 dataIndex: 'consultCode',
                 render: (_: string, record: any) => {
-                    return '--'
+                    return record.consultCode ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link>: _ : '--'
                 }
             },
             ...uncodedMaterialColumn.map(
@@ -314,24 +315,27 @@ export const uncodedMaterialColumn = [
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
+                            const val = item.widget == 'select' ? dict['consult_price_material_type']?.find((o:any) => o.value == _).label : _
                             return (
-                                editable?  <Form.Item
-                                name={item.dataIndex}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: `请输入${item.title}`
-                                    }
-                                ]}
-                                initialValue={_}
-                            >
-                                {
-                                    item.widget == 'inputNumber' ? <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
-                                        :
-                                    <Input placeholder="请输入" maxLength={item.maxLength} />
-                                }   
-                            </Form.Item>:_ ? item.line?
-                                        <OverLine overLine={item.line}>{_}</OverLine>: _
+                                editable ?
+                                    <Form.Item
+                                        name={item.dataIndex}
+                                        rules={[
+                                            {
+                                                required: true,
+                                                message: `请输入${item.title}`
+                                            }
+                                        ]}
+                                        initialValue={_}
+                                    >
+                                        {
+                                            item.widget == 'inputNumber' ?
+                                                <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
+                                                :
+                                            <Input placeholder="请输入" maxLength={item.maxLength} />
+                                        }   
+                                    </Form.Item>:_ ? item.line?
+                                        <OverLine overLine={item.line}>{_}</OverLine>: val
                                                 : '--'
                                 
                             )
@@ -675,7 +679,7 @@ export const ProjectInfo = [
             title: '物料类型',
             dataIndex: 'materialType',
             width: 90,
-            render:(_:number) => dict['consult_price_material_type'][_]
+            render:(_:number) => dict['consult_price_material_type']?.find((o:any) => o.value == _).label
         },
         ...tabName == 'device' ? [{
             title: '是否定制',
