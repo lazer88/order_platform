@@ -43,6 +43,11 @@ const Index: React.FC = () => {
 				label: <span>专用工具咨询</span>,
 				key: 9
 				// icon: <UserOutlined />,
+			},
+			{
+				label: <span>备品备件咨询</span>,
+				key: 10
+				// icon: <UserOutlined />,
 			}
 		],
 		onClick: handleMenuClick

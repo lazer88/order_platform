@@ -33,6 +33,7 @@ interface IProps {
     source?: string
     AContext: React.Context<Partial<ACP>>
     queryTaskFormFieldPermission: (data: any) => Promise<IResponseData<any>>
+    consultTechnologyReplyPricingPageByItemId?: (data: any) => Promise<IResponseData<any>>
 }
 
 const keys = `consult_commodity_unit,consult_reply_module_type`
@@ -41,7 +42,7 @@ const dict = await DictHandler(keys, {
 })
 
 export default function Index(props: IProps) {
-    const { onUpdateConfig, openType, state, AContext, queryTaskFormFieldPermission, setProjectOpen, detail, onReset } = props
+    const { onUpdateConfig, openType, state, AContext, queryTaskFormFieldPermission, setProjectOpen, detail, onReset, consultTechnologyReplyPricingPageByItemId } = props
     const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, onVariablesMapChange } = useContext(AContext)
     const [taskKey, setTaskKey] = useState('')
     const [btnLoading, setBtnLoading] = useState(false)
@@ -84,6 +85,20 @@ export default function Index(props: IProps) {
     }
     const { SJBJHReplyForm } = SJBJHCommerceEconomics
 
+    // 商经部招投标支持科答复
+    const [pricingingSJSform] = Form.useForm()
+    const SJJSCommerceEconomics = {
+        SJJSReplyForm: useRef<FormInstance>(null),
+    }
+    const { SJJSReplyForm } = SJJSCommerceEconomics
+
+    // 商经部招投标支持科审核
+    const [pricingingSJSApprovalform] = Form.useForm()
+    const SJJSApprovalCommerceEconomics = {
+        SJJSApprovalReplyForm: useRef<FormInstance>(null),
+    }
+    const { SJJSApprovalReplyForm } = SJJSApprovalCommerceEconomics
+
     // 是否有商经部业务科室节点的答复信息
     const [hasSJBYWReply, setHasSJBYWReply] = useState<boolean>(false)
 
@@ -107,6 +122,16 @@ export default function Index(props: IProps) {
         '4': {
             replyForm: SJBJHReplyForm,
             pricingingform: pricingingSJBform
+        },
+        // 商经部招投标支持科答复
+        '5': {
+            replyForm: SJJSReplyForm,
+            pricingingform: pricingingSJSform
+        },
+        // 商经部招投标支持科审核
+        '6': {
+            replyForm: SJJSApprovalReplyForm,
+            pricingingform: pricingingSJSApprovalform
         }
     }
 
@@ -191,27 +216,37 @@ export default function Index(props: IProps) {
         })
         // 当前节点没有物料内容，则取采购部的覆盖显示
         const materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
-        
+
+        // 到当前节点，如果没有采购数据，且为nowTaskName，则需要新增一条数据
+        const shouldSetNewDataTaskName = ['商技服答复', '商经部招投标支持科答复', '采购部答复', '商经部招投标支持科审核']
+
         // 审批页面才默认添加一条数据
-        if(taskName === '商技服答复' && !materialItemVOList && openType === 'approve'){
+        if ((taskName && shouldSetNewDataTaskName?.includes(taskName)) && !materialItemVOList && openType === 'approve') {
+            const categoryNameMap: Record<number, string> = {
+                8: '工程辅材',
+                9: '专用工具',
+                10: '备品备件'
+            }
+            console.log('都来到这了')
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
                     {
                         key: 'default',
-                        categoryId: findPathByName(captions, consultType === 8 ? '工程辅材' :'专用工具')
+                        categoryId: findPathByName(captions, categoryNameMap[consultType as number] || '专用工具')
                     }
                 ]
             })
-        }else{
+        } else {
             pricingingform?.setFieldsValue({
                 materialDetailList: materialItemVOList?.map((item) => {
                     return {
                         ...item,
                         categoryId: findPathByValue(captions, item.categoryId),
-                        unit: item.unit && String(item.unit),
+                        unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
                         // 新节点，没有ReplyDTOId，里面的也不传id
-                        id: replyValue?.id ? item?.id : undefined
+                        id: replyValue?.id ? item?.id : undefined,
+                        noCode: item.noCode === 1 ? [1] : undefined,
                     }
                 })
             })
@@ -225,17 +260,66 @@ export default function Index(props: IProps) {
         CGBReply?: ReplyVOList,
         SJBBusinessReply?: ReplyVOList,
         SJBPlanReply?: ReplyVOList,
+        SJJSReply?: ReplyVOList,
+        SJJSApprovalReply?: ReplyVOList,
         captions: ICapions[] = [],
         consultType?: number
     ) => {
         // 赋值商技服内容用于查看
-        SJFReply && publicSetState(captions, replyForm, pricingingform, SJFReply, taskName === '商技服答复' ? SJFReply : undefined, taskName, consultType)
+        SJFReply && publicSetState(
+            captions,
+            replyForm,
+            pricingingform,
+            SJFReply,
+            taskName === '商技服答复' ? SJFReply : undefined,
+            taskName === '商技服答复' ? taskName : undefined,
+            consultType)
         // 赋值采购部内容 
-        CGBReply && publicSetState(captions, CGBReplyForm, pricingingSGBform, CGBReply, taskName === '采购部答复' ? SJFReply : undefined, undefined, consultType)
+        CGBReply && publicSetState(
+            captions, 
+            CGBReplyForm, 
+            pricingingSGBform, 
+            CGBReply, 
+            taskName === '采购部答复' ? SJFReply : undefined, 
+            taskName === '采购部答复' ? taskName : undefined, 
+            consultType)
         // 赋值商经部业务科室答复
-        SJBBusinessReply && publicSetState(captions, SJBYWReplyForm, undefined, SJBBusinessReply, taskName === '商经部业务科室答复' ? SJFReply : undefined, undefined, consultType)
-        // 赋值商经部订单管理科答复
-        SJBPlanReply && publicSetState(captions, SJBJHReplyForm, pricingingSJBform, SJBPlanReply, taskName === '商经部订单管理科答复' ? SJFReply : undefined, undefined, consultType)
+        SJBBusinessReply && publicSetState(
+            captions, 
+            SJBYWReplyForm, 
+            undefined, 
+            SJBBusinessReply, 
+            taskName === '商经部业务科室答复' ? SJFReply : undefined, 
+            undefined,
+            consultType)
+        // // 赋值商经部订单管理科答复
+        SJBPlanReply && publicSetState(
+            captions, 
+            SJBJHReplyForm, 
+            pricingingSJBform, 
+            SJBPlanReply, 
+            taskName === '商经部订单管理科答复' ? SJFReply : undefined, 
+            undefined,
+            consultType)    
+        // // 赋值商经部招投标支持科答复
+        SJJSReply && publicSetState(
+            captions, 
+            SJJSReplyForm, 
+            pricingingSJSform, 
+            SJJSReply, 
+            taskName === '商经部招投标支持科答复' ? SJFReply : undefined, 
+            taskName === '商经部招投标支持科答复' ? taskName : undefined, 
+            consultType)
+        // // 赋值商经部招投标支持科审批
+        SJJSApprovalReply && publicSetState(
+            captions, 
+            SJJSApprovalReplyForm, 
+            pricingingSJSApprovalform, 
+            SJJSApprovalReply, 
+            taskName === '商经部招投标支持科审核' ? SJFReply : undefined, 
+            taskName === '商经部招投标支持科审核' ? taskName : undefined,
+            consultType)
+
     }
 
     // 工具函数：根据权限过滤参数
@@ -258,7 +342,6 @@ export default function Index(props: IProps) {
 
     const onSubmitData = useMemoizedFn(() => {
         // 商技服
-        console.log('提交数据')
         // 当前节点模块值
         const replyModule = dict?.map?.consult_reply_module_type?.filter(item => item.label === nowTaskName)?.[0]?.value
 
@@ -304,6 +387,7 @@ export default function Index(props: IProps) {
                             categoryId: item.categoryId[item.categoryId.length - 1],
                             consultCommercialToolId: commericalValue?.commercialToolVO?.id,
                             consultCommercialToolItemId: commericalValue?.itemInfoVO?.id,
+                            noCode: item.noCode?.includes(1) ? 1 : 0,
                         }
                     }),
                     replyContent: conSultRes?.replyContent,
@@ -377,6 +461,8 @@ export default function Index(props: IProps) {
                         let CGBReply: ReplyVOList = {};
                         let SJBBusinessReply: ReplyVOList = {};
                         let SJBPlanReply: ReplyVOList = {};
+                        let SJJSReply: ReplyVOList = {};
+                        let SJJSApprovalReply: ReplyVOList = {};
 
                         // 遍历数组，根据replyModule值分配到对应对象
                         data?.replyVOList?.forEach((item: ReplyVOList) => {
@@ -394,11 +480,17 @@ export default function Index(props: IProps) {
                                 case 4:
                                     SJBPlanReply = item;
                                     break;
+                                case 5:
+                                    SJJSReply = item;
+                                    break;
+                                case 6:
+                                    SJJSApprovalReply = item;
+                                    break;
                                 default:
                                     console.warn(`未知的replyModule值: ${item.replyModule}`);
                             }
                         });
-                        taskNameSetState(taskName, SJFReply, CGBReply, SJBBusinessReply, SJBPlanReply, captionsValue?.data, data?.commercialToolVO?.consultType)
+                        taskNameSetState(taskName, SJFReply, CGBReply, SJBBusinessReply, SJBPlanReply, SJJSReply, SJJSApprovalReply, captionsValue?.data, data?.commercialToolVO?.consultType)
                     })
                     if (state?.processInstanceId) {
                         queryTaskFormFieldPermission({
@@ -472,32 +564,50 @@ export default function Index(props: IProps) {
                 isFactory={commericalValue?.itemInfoVO?.isSpecifiedManufacturer}
                 factoryName={commericalValue?.itemInfoVO?.specifiedManufacturer}
                 file={commericalValue?.itemInfoVO?.file}
+                consultType={commericalValue?.commercialToolVO?.consultType}
+                referConsultTechnologyId={commericalValue?.itemInfoVO?.referConsultTechnologyId}
+                equipmentModel={commericalValue?.itemInfoVO?.equipmentModel}
+                equipmentModelMaterialCode={commericalValue?.itemInfoVO?.equipmentModelMaterialCode}
+                consultMaterialList={commericalValue?.itemInfoVO?.consultMaterialList}
+                consultTechnologyReplyPricingPageByItemId={consultTechnologyReplyPricingPageByItemId}
             />
             {
-                dict?.map?.consult_reply_module_type?.map(item => {
-                    const { value, label } = item
-                    const replyTypeValue = value ? Number(value) : 1
-                    // 处于商经部节点，或者有商经部业务科室答复内容才显示商经部业务科室答复模块
-                    const showSJBReplyRender = value === '3' 
-                        ? (nowTaskName === '商经部业务科室答复' || hasSJBYWReply)
-                        : true;
+                (() => {
+                    const consultType = commericalValue?.commercialToolVO?.consultType;
+                    let filteredItems = dict?.map?.consult_reply_module_type || [];
 
-                    if (!showSJBReplyRender) return null;
 
-                    return <ApplyDom
-                        key={value}
-                        openType={openType}
-                        replyType={replyTypeValue}
-                        pricingingform={value ? totalReplyForm?.[value]?.pricingingform : pricingingform}
-                        replyForm={value ? totalReplyForm?.[value]?.replyForm : replyForm}
-                        checkEditPermission={checkEditPermission}
-                        dict={dict}
-                        captions={captions}
-                        isAllDisabled={label !== nowTaskName}
-                        consultType={commericalValue?.commercialToolVO?.consultType}
-                    />
-                    
-                })
+
+                    if (consultType === 8 || consultType === 9) {
+                        filteredItems = filteredItems.filter(item => [1, 2, 3, 4].includes(Number(item.value)));
+                        filteredItems.sort((a, b) => [1, 2, 3, 4].indexOf(Number(a.value)) - [1, 2, 3, 4].indexOf(Number(b.value)));
+                    } else if (consultType === 10) {
+                        filteredItems = filteredItems.filter(item => [5, 2, 6].includes(Number(item.value)));
+                        filteredItems.sort((a, b) => [5, 2, 6].indexOf(Number(a.value)) - [5, 2, 6].indexOf(Number(b.value)));
+                    }
+
+                    return filteredItems.map(item => {
+                        const { value, label } = item
+                        const replyTypeValue = value ? Number(value) : 1
+                        const showSJBReplyRender = value === '3'
+                            ? (nowTaskName === '商经部业务科室答复' || hasSJBYWReply)
+                            : true;
+                        // console.log(totalReplyForm?.[value]?.replyForm, 'totalReplyForm?.[value]?.replyForm')
+                        if (!showSJBReplyRender) return null;
+                        return <ApplyDom
+                            key={value}
+                            openType={openType}
+                            replyType={replyTypeValue}
+                            pricingingform={value ? totalReplyForm?.[value]?.pricingingform : pricingingform}
+                            replyForm={value ? totalReplyForm?.[value]?.replyForm : replyForm}
+                            checkEditPermission={checkEditPermission}
+                            dict={dict}
+                            captions={captions}
+                            isAllDisabled={label !== nowTaskName}
+                            consultType={commericalValue?.commercialToolVO?.consultType}
+                        />
+                    })
+                })()
             }
         </div>
     </>

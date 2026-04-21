@@ -16,6 +16,7 @@ export interface TechnologyItemDTO {
 	model: string
 	selectionRequirement: string
 	file: string
+	consultMaterialList?: string
 	consultDelivery: boolean
 	consultPrice: boolean
 	consultPricingInfo: boolean
@@ -23,6 +24,9 @@ export interface TechnologyItemDTO {
 	technologyRequirement?: string
     isSpecifiedManufacturer?: number
     specifiedManufacturer?: string
+    equipmentModel?: string
+    equipmentModelMaterialCode?: string
+    referConsultTechnologyId?: number | string
 }
 
 export interface IDetailValue {

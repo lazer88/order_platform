@@ -18,7 +18,7 @@ export interface IProps {
     dangerTxt?: string
     title: string
     textData?: TextData
-    template: TemplateInfo
+    template?: TemplateInfo
     getFinalResult?: (data: object) => Promise<IResponseData<any>>
     getSuccessData?: (data: any) => void//获取成功数据 此时不显示最后一步
     handleFile: (data: object) => Promise<IResponseData<any>>
