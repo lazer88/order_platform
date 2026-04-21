@@ -85,7 +85,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 							noStyle
 							shouldUpdate={(prev, cur) =>
 								prev['inquiryCommodityDTOList']?.[index]?.isCustomize !==
-								cur['inquiryCommodityDTOList'][index]?.isCustomize
+								cur['inquiryCommodityDTOList']?.[index]?.isCustomize
 							}
 						>
 							{({ getFieldValue }) => {
