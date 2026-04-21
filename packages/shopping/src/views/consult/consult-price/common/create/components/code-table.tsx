@@ -201,7 +201,7 @@ export default ({
                                     commodityCodeEmpty: tabName == 'coded'? false: true
                                 }}
                                 keyName='materialItemId'
-                                disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.materialItemId.toString())}
+                                disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.materialItemId?.toString())}
                                 columns={codeChooseReferColumns(tabName)}
                                 schemaList={codeChooseReferSchema(tabName)}
                                 onSubmit={(e: any)=> handleReferItems(e, add)}
