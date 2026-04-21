@@ -505,7 +505,7 @@ const getToolColumns = ({
 			width: 130,
 			title: '单位',
 			dataIndex: 'unit',
-			render: value => (value ? dict?.consult_commodity_unit?.[value] : '--')
+			render: value => (value ? value : '--')
 		},
 		{
 			width: 130,

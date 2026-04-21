@@ -165,6 +165,12 @@ export default function index(props: props) {
 			dataIndex: 'commodityCode'
 		},
 		{
+			title: '采购编码',
+			width: 140,
+			dataIndex: 'purchaseCode',
+			render: (text: string) => <>{text ? text : '--'}</>
+		},
+		{
 			width: 170,
 			title: '网批订单号',
 			dataIndex: 'wpOrderCode',
