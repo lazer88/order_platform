@@ -145,6 +145,7 @@ export default function index(props: props) {
 			: [])
 	]
 	const otherDataColumns: FormDatasColumns = [
+		...contractColumns.slice(0, 1),
 		...(detail?.orderType == 2 || detail?.orderType == 4
 			? [
 					...(oppData?.isBidding && detail?.orderType == 2
