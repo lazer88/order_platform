@@ -33,6 +33,7 @@ export interface IChooseModalProps {
 	cancelButtonProps?: ButtonProps
 	isLocalSearch?: boolean
 	showNoData?: boolean
+	widgets?: object
 }
 
 interface item {
@@ -88,7 +89,6 @@ const ChooseModal = (props: IChooseModalProps) => {
 			.getList(obj)
 			.then((res: any) => {
 				const { code, data } = res
-
 				if (code === '00000' && data) {
 					if (props?.isLocalSearch && params?.nameAllLike) {
 						let arr = (data.records || data) ?? []
@@ -208,6 +208,7 @@ const ChooseModal = (props: IChooseModalProps) => {
 							showReset={props.showReset}
 							reset={() => resetState()}
 							hasDivider={hasDivider}
+							widgets={props.widgets}
 						></HeaderForm>
 					) : (
 						<></>

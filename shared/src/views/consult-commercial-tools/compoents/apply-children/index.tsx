@@ -33,6 +33,7 @@ interface IProps {
     source?: string
     AContext: React.Context<Partial<ACP>>
     queryTaskFormFieldPermission: (data: any) => Promise<IResponseData<any>>
+    consultTechnologyReplyPricingPageByItemId?: (data: any) => Promise<IResponseData<any>>
 }
 
 const keys = `consult_commodity_unit,consult_reply_module_type`
@@ -41,7 +42,7 @@ const dict = await DictHandler(keys, {
 })
 
 export default function Index(props: IProps) {
-    const { onUpdateConfig, openType, state, AContext, queryTaskFormFieldPermission, setProjectOpen, detail, onReset } = props
+    const { onUpdateConfig, openType, state, AContext, queryTaskFormFieldPermission, setProjectOpen, detail, onReset, consultTechnologyReplyPricingPageByItemId } = props
     const { toggle, onAsyncInit, onParamsHandler, onCancel, onSetApprovalState, onVariablesMapChange } = useContext(AContext)
     const [taskKey, setTaskKey] = useState('')
     const [btnLoading, setBtnLoading] = useState(false)
@@ -194,12 +195,18 @@ export default function Index(props: IProps) {
         
         // 审批页面才默认添加一条数据
         if(taskName === '商技服答复' && !materialItemVOList && openType === 'approve'){
+            const categoryNameMap: Record<number, string> = {
+                8: '工程辅材',
+                9: '专用工具',
+                10: '备品备件'
+            }
+
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
                     {
                         key: 'default',
-                        categoryId: findPathByName(captions, consultType === 8 ? '工程辅材' :'专用工具')
+                        categoryId: findPathByName(captions, categoryNameMap[consultType as number] || '专用工具')
                     }
                 ]
             })
@@ -209,9 +216,10 @@ export default function Index(props: IProps) {
                     return {
                         ...item,
                         categoryId: findPathByValue(captions, item.categoryId),
-                        unit: item.unit && String(item.unit),
+                        unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
                         // 新节点，没有ReplyDTOId，里面的也不传id
-                        id: replyValue?.id ? item?.id : undefined
+                        id: replyValue?.id ? item?.id : undefined,
+                        noCode: item.noCode === 1 ? [1] : undefined,
                     }
                 })
             })
@@ -228,6 +236,8 @@ export default function Index(props: IProps) {
         captions: ICapions[] = [],
         consultType?: number
     ) => {
+        console.log(SJFReply, CGBReply)
+        
         // 赋值商技服内容用于查看
         SJFReply && publicSetState(captions, replyForm, pricingingform, SJFReply, taskName === '商技服答复' ? SJFReply : undefined, taskName, consultType)
         // 赋值采购部内容 
@@ -304,6 +314,7 @@ export default function Index(props: IProps) {
                             categoryId: item.categoryId[item.categoryId.length - 1],
                             consultCommercialToolId: commericalValue?.commercialToolVO?.id,
                             consultCommercialToolItemId: commericalValue?.itemInfoVO?.id,
+                            noCode: item.noCode?.includes(1) ? 1 : 0,
                         }
                     }),
                     replyContent: conSultRes?.replyContent,
@@ -472,6 +483,12 @@ export default function Index(props: IProps) {
                 isFactory={commericalValue?.itemInfoVO?.isSpecifiedManufacturer}
                 factoryName={commericalValue?.itemInfoVO?.specifiedManufacturer}
                 file={commericalValue?.itemInfoVO?.file}
+                consultType={commericalValue?.commercialToolVO?.consultType}
+				referConsultTechnologyId={commericalValue?.itemInfoVO?.referConsultTechnologyId}
+				equipmentModel={commericalValue?.itemInfoVO?.equipmentModel}
+				equipmentModelMaterialCode={commericalValue?.itemInfoVO?.equipmentModelMaterialCode}
+				consultMaterialList={commericalValue?.itemInfoVO?.consultMaterialList}
+				consultTechnologyReplyPricingPageByItemId={consultTechnologyReplyPricingPageByItemId}
             />
             {
                 dict?.map?.consult_reply_module_type?.map(item => {
