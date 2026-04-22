@@ -208,7 +208,7 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     validParams.industrySegmentation = projectInfo?.industrySegmentationName
                 }
                 if (projectInfo?.projectBusinessParameters.includes('strategicContractCode')) {
-                    validParams.strategicParticipationMode = projectInfo?.strategicParticipationMode
+                    validParams.strategicParticipationMode = projectInfo?.strategicProjectParticipationMode
                 }
                 const variablesMap = {
                     isSpecialApproval: summary?.isSpecialApproval,
