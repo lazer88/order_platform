@@ -1,6 +1,6 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
-import { Checkbox, Descriptions, message, Radio, Tooltip } from '@shared/deps/antd'
+import { Checkbox, Descriptions, Form, message, Radio, Tooltip } from '@shared/deps/antd'
 import { properties, wareHousesHandler } from './config'
 import {
 	downloadOrderInfoTrackFilesByUniqueId,
@@ -12,10 +12,14 @@ import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { deepCopy, ReactBus } from '@/utils/common'
+import { useLocation } from 'react-router-dom'
+import type { HistoryState } from './interface'
 const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163', '121', '122', '130'] //有效订单
 const INVALID_STATUS = ['77', '124', '125', '126', '84'] //无效订单
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
+	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [messageApi, contextHolder] = message.useMessage()
 	const [targetDate, setTargetDate] = useLocalStorageState<number>('oms-order-tracking-export')
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
@@ -30,7 +34,13 @@ const Index: React.FC = () => {
 			setTargetDate(0)
 		}
 	})
-
+	useEffect(() => {
+		console.log('HistoryState', HistoryState)
+		if (HistoryState === null) {
+			tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+		}
+		// tableRef.current?.onSearch?.()
+	}, [])
 	const COUNTDOWN = useMemo(() => {
 		const date = Math.round(countdown / 1000)
 		return date > 0 ? `(${date})` : ''
@@ -57,12 +67,15 @@ const Index: React.FC = () => {
 	})
 
 	const onExport = useMemoizedFn(async () => {
-		const { createTime, plannedDeliveryTime, ...rest } = tableRef.current?.getParams() ?? {}
+		const { createTime, plannedDeliveryTime, approvalPassTime, ...rest } = tableRef.current?.getParams() ?? {}
 		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
 		const params = {
 			...rest,
 			scenarioType: 1,
+			approvalPassTimeStart,
+			approvalPassTimeEnd,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -107,6 +120,7 @@ const Index: React.FC = () => {
 			}
 		]
 	}, [loading, COUNTDOWN])
+	const [filterKey, setFilterKey] = useState<null | string>('2')
 	const dependencies = useMemo(() => {
 		return (
 			<Descriptions style={{ width: '380px' }}>
@@ -131,6 +145,8 @@ const Index: React.FC = () => {
 				>
 					<Radio.Group
 						options={filterOptions}
+						defaultValue={'2'}
+						value={filterKey}
 						onChange={e => {
 							console.log(e)
 							let { value } = e.target
@@ -153,12 +169,38 @@ const Index: React.FC = () => {
 
 	const onRequest = useMemoizedFn(formData => {
 		return new Promise<TableRest>((resolve, reject) => {
-			const { createTime, plannedDeliveryTime, ...rest } = formData
+			console.log(formData)
+
+			const { createTime, plannedDeliveryTime, orderStatusList, approvalPassTime, ...rest } = formData
 			const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 			const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+			const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
+			if (
+				orderStatusList &&
+				[...INVALID_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('3')
+				tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
+			} else if (
+				orderStatusList &&
+				[...EFFECTIVE_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('2')
+				tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+			} else if (orderStatusList === null || orderStatusList === void 0 || !orderStatusList?.length) {
+				setFilterKey('1')
+				tableRef.current?.setValueByPath?.('orderStatusList', null)
+			} else {
+				setFilterKey(null)
+			}
 			const params = {
 				...rest,
 				scenarioType: 1,
+				orderStatusList,
+				approvalPassTimeStart,
+				approvalPassTimeEnd,
 				beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 				lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 				beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,

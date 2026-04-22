@@ -106,11 +106,10 @@ export default ({
                 formData.append(postName, files[0])
                 if (extraPostObject) {
                     Object.entries(extraPostObject).forEach(([key, value]) => {
-                    formData.append(key, value.toString());
+                    formData.append(key, value?.toString());
                 });
                 }
                 if (formData) {
-                    console.log(formData, importFile(formData))
 					importFile(formData)
 						.then((res: any) => {
 							message.success('上传成功')

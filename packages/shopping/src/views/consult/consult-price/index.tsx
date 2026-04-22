@@ -486,7 +486,7 @@ export default () => {
 					query: {
 						properties:chooseSchema
                     },
-                    scroll: { x: 2500 },
+                    scroll: { x: 3000 },
                     actions: actions(item.key as TabType),
 					columns: columnsList(createActionRenderer(item.key as TabType), navigateToView, item.key),
 					onRequest: values => onRequest(item.key, values)

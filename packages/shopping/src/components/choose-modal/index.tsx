@@ -33,6 +33,7 @@ export interface IChooseModalProps {
 	cancelButtonProps?: ButtonProps
 	isLocalSearch?: boolean
 	showNoData?: boolean
+	widgets?: object
 }
 
 interface item {
@@ -88,7 +89,6 @@ const ChooseModal = (props: IChooseModalProps) => {
 			.getList(obj)
 			.then((res: any) => {
 				const { code, data } = res
-
 				if (code === '00000' && data) {
 					if (props?.isLocalSearch && params?.nameAllLike) {
 						let arr = (data.records || data) ?? []
@@ -110,21 +110,35 @@ const ChooseModal = (props: IChooseModalProps) => {
 			})
 	}
 
-	const handleCancel = () => {
+	const handleCancel = (e?: React.MouseEvent) => {
+		if (e && e.preventDefault) {
+			e.preventDefault()
+		}
 		props.onClose()
 	}
-	const handleOk = () => {
+		const handleOk = (e?: React.MouseEvent) => {
 		if (selectedRows.length > 0) {
-			if (props?.type == 'checkbox') {
-				props.onSubmit(selectedRows)
+			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
+            const result = props.onSubmit(arg)
+			if (result && typeof result.then === 'function') {
+				setLoading(true)
+				result
+					.then(() => {
+						props.onClose()
+					})
+					.catch(() => {
+						// Promise reject 不关闭弹窗
+					})
+					.finally(() => {
+						setLoading(false)
+					})
 			} else {
-				let obj = selectedRows[0]
-				props.onSubmit(obj)
+				props.onClose()
 			}
-			props.onClose()
+
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-		}
+        }
 	}
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
@@ -164,13 +178,14 @@ const ChooseModal = (props: IChooseModalProps) => {
 						<div key={0}></div>
 					),
 					<Space key={1}>
-						<Button onClick={() => handleCancel()} {...(props.cancelButtonProps ?? {})}>
+						<Button htmlType="button" onClick={handleCancel} {...(props.cancelButtonProps ?? {})}>
 							取消
 						</Button>
 						<Button
 							type="primary"
+							htmlType="button"
 							disabled={selectedRows.length == 0}
-							onClick={() => handleOk()}
+							onClick={handleOk}
 							{...(props.okButtonProps ?? {})}
 						>
 							{!props.okButtonProps?.value ? '确定' : props.okButtonProps?.value}
@@ -208,6 +223,7 @@ const ChooseModal = (props: IChooseModalProps) => {
 							showReset={props.showReset}
 							reset={() => resetState()}
 							hasDivider={hasDivider}
+							widgets={props.widgets}
 						></HeaderForm>
 					) : (
 						<></>

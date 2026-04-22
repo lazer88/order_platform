@@ -95,3 +95,6 @@ export const singleEvaluation = (data: object) => post(`${CONSULT_API}/client/co
 // 批量评价审批单据
 export const batchEvaluation = (data: object) => post(`${CONSULT_API}/client/consultTechnology/batchEvaluation`, { data })
 
+// 分页查询带核价信息的产品选型技术咨询单
+export const pageListWithPricing = (data: object) => post(`${CONSULT_API}/client/consultTechnology/pageListWithPricing`, { data })
+

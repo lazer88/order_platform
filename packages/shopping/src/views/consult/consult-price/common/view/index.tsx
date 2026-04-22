@@ -39,7 +39,7 @@ interface IRecord {
 	type: number
 }
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_price_material_type,oppty_participation_mode',
 	false,
 	ObjectMapStructure
 )
@@ -248,7 +248,7 @@ export default ({ tabName }: { tabName: TabType }) => {
 										setTabs: setTabs
 									})}
 									dataSource={commodityList}
-									scroll={{ x: tabName=='uncoded'? 3800: 1500 }}
+									scroll={{ x: tabName=='uncoded'? 4000: 1800 }}
 									pagination={false}
 									rowKey="id"
 									expandable={{

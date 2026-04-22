@@ -26,3 +26,12 @@ export const consultCommercialToolReplyList = (data: object) => post(`${CONSULT_
 
 // 删除咨询单草稿
 export const consultCommercialToolDeleteById = (id: number | string) => del(`/gree-business-order-consult/consult-api/v1/client/consultCommercialTool/deleteById/${id}`)
+
+// 商用工具-备品备件-自助咨询单物料模板文件下载
+export const sparePartsMaterialTemplateUrl = () => get(`${CONSULT_API}/client/consultCommercialTool/sparePartsMaterialTemplateUrl`)
+
+// 根据技术咨询条目ID分页查询答复核价列表
+export const consultTechnologyReplyPricingPageByItemId = (data: object) => post(`${CONSULT_API}/client/consultTechnologyReplyPricing/listById`, { data })
+
+// 导出物料清单
+export const exportMaterialList = (data: object) => post(`${CONSULT_API}/client/consultCommercialTool/exportMaterialList`, { data, responseType: 'blob' })

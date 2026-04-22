@@ -132,6 +132,7 @@ export type productColumns = {
 	pickupTime?: Dayjs | string | null
 	warehouseCode2?: string
 	selfPickupFile?: TFile[]
+	contractOrTechnologyFile?: TFile[]
 	delivery?: any
 	opptyInfo?: any
 	projectCode?: number
@@ -144,6 +145,7 @@ export type productColumns = {
 	drawingFile?: TFile[]
 	orderProxyContractFile?: TFile[]
 	arriveAddress?: { code: { value: number, label: string }[], detail: string }
+	contractNo?: string
 }
 
 export type TLinkInfo = {
@@ -242,6 +244,7 @@ export type invoiceType = {
 }
 
 export type TSubmitData = {
+	contractOrTechnologyFile?: TFile[]
 	companyWarehouseCode: any
 	userCustomizationContent?: string
 	userCustomization?: boolean

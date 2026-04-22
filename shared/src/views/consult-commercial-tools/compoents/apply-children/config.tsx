@@ -19,14 +19,14 @@ export const findPathByName = (tree: ICapions[], targetName: string) => {
     let deepestPath: number[] = [];
     let maxDepth = -1;
 
-    const dfs = (node: ICapions, path: number[]) =>  {
+    const dfs = (node: ICapions, path: number[], isRootMatch: boolean) => {
         if (!node) return;
 
         // 将当前节点ID加入路径
         path.push(Number(node?.id));
 
-        // 如果找到目标节点，记录路径深度
-        if (node?.name === targetName) {
+        // 如果找到目标节点且第一级匹配，记录路径深度
+        if (node?.name === targetName && isRootMatch) {
             const currentDepth = path.length;
             if (currentDepth > maxDepth) {
                 maxDepth = currentDepth;
@@ -37,7 +37,7 @@ export const findPathByName = (tree: ICapions[], targetName: string) => {
         // 递归搜索子节点（无论是否匹配都继续搜索）
         if (node?.children && node?.children.length > 0) {
             for (let child of node?.children) {
-                dfs(child, path);
+                dfs(child, path, isRootMatch);
             }
         }
 
@@ -45,9 +45,12 @@ export const findPathByName = (tree: ICapions[], targetName: string) => {
         path.pop();
     }
 
-    // 遍历每棵树
+    // 只遍历第一级节点
     for (let node of tree) {
-        dfs(node, []);
+        // 只有第一级节点名称匹配时才进行深度搜索
+        if (node?.name === targetName) {
+            dfs(node, [], true);
+        }
     }
 
     return deepestPath;

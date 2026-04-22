@@ -11,6 +11,7 @@ import { showStringByLength } from '@/utils/common'
 import { PARTICIPATIONMODEMAP } from '@shared/src/views/consult/consult-order/futures/config'
 import FileShow from '@/components/file-show'
 import { QuestionCircleOutlined } from '@ant-design/icons'
+import { contractColumns, handleContractData } from '@shared/src/views/order/config'
 
 type props = {
 	id: number
@@ -35,7 +36,8 @@ export default function index(props: props) {
 			.then((res: any) => {
 				const { code, data } = res
 				if (code === '00000') {
-					setOppData(data)
+					const newData = { ...data, ...handleContractData(data) }
+					setOppData(newData)
 					onLoading.off()
 				}
 			})
@@ -127,6 +129,7 @@ export default function index(props: props) {
 			: [])
 	]
 	const otherDataColumns = [
+		...contractColumns.slice(0, 1),
 		...(orderType == 2 || orderType == 4
 			? [
 					...(oppData?.isBidding && orderType == 2
@@ -266,6 +269,12 @@ export default function index(props: props) {
 				<div>
 					<TitleBar label="项目信息"></TitleBar>
 					<FormDatas columns={opptyColumns} datas={oppData} />
+					{oppData?.orderLinkContractDTO?.id && (
+						<>
+							<TitleBar label="合同信息"></TitleBar>
+							<FormDatas columns={contractColumns.slice(1)} datas={oppData} />
+						</>
+					)}
 					<TitleBar label="其他信息"></TitleBar>
 					<FormDatas columns={otherDataColumns} datas={oppData} />
 				</div>

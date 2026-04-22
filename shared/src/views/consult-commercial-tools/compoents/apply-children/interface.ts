@@ -108,6 +108,10 @@ export interface ItemInfoVO {
 	technologyRequirement?: string
     isSpecifiedManufacturer?: number
     specifiedManufacturer?: string
+	referConsultTechnologyId?: number
+	equipmentModel?: string
+	equipmentModelMaterialCode?: string
+	consultMaterialList?: string
 }
 
 export interface CommercialToolVO {
@@ -137,6 +141,7 @@ export interface MaterialItemVOList {
 	unit?: number;
 	commodityCode: string;
 	brand?: string;
+	noCode?: number | number[] | boolean;
 }
 
 export interface ReplyVOList {

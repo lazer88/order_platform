@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
 import { DownOutlined } from '@ant-design/icons'
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { useLocalStorageState, useSetState } from "@shared/deps/ahooks"
 import { IProjectOpen } from "./interface"
 import ProdectSelectDraw from './see'
@@ -13,11 +13,13 @@ import { useDispatch, useSelector } from "react-redux"
 import { StoreState } from "@/store"
 import { setUser, User } from "@/store/features/counter"
 import { getConstultUserDetail } from "@/api/consult/technical"
+import ReactBus from '@/utils/react-bus'
 
 const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
 	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+	const { state: HistoryState } = useLocation() as { state: any }
 
     const form = useRef<TableRefProps>(null)
     const navigate: any = useNavigate()
@@ -42,6 +44,11 @@ const Index: React.FC = () => {
 			{
 				label: <span>专用工具咨询</span>,
 				key: 9
+				// icon: <UserOutlined />,
+			},
+			{
+				label: <span>备品备件咨询</span>,
+				key: 10
 				// icon: <UserOutlined />,
 			}
 		],
@@ -95,6 +102,16 @@ const Index: React.FC = () => {
 				setUserState({ ...user, mobile: data?.mobile })
 			})
 		}
+
+		if (HistoryState?.sysCRM) {
+			setProjectOpen({
+				open: true,
+				 id: HistoryState?.id ?? 0,
+				type: 'see'
+			})
+			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
+		}
+
 	}, [])
     
     return (

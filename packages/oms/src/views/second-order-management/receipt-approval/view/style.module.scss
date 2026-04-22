@@ -46,25 +46,24 @@
 			}
 		}
 	}
-
 }
 
 .fileData {
 	display: flex;
 	align-items: center;
 
-	>div {
-		width: 400px;
-		display: flex;
-		align-items: center;
-		margin-right: 15px;
-
-		>span {
-			width: 120px;
+	> div {
+		:global {
+			.ant-form-item {
+				margin-bottom: 0;
+			}
+		}
+		> span {
+			width: 130px;
 			text-align: right;
 		}
 
-		>div {
+		> div {
 			flex: 1;
 			width: 0;
 		}

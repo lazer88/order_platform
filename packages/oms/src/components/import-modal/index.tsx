@@ -6,7 +6,7 @@ import module from './upload-modal.module.scss'
 import { useBoolean } from '@/hooks'
 import { useSetState } from '@shared/deps/ahooks'
 import { IProps, File, ImportNum, TemplateInfo, FailList } from './interface'
-import {DbCheckContent, TxtContent} from './const'
+import { DbCheckContent, TxtContent } from './const'
 import { downloadFileFromStream, downloadFileFromUrl } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import useConfirmModal from '@/hooks/use-confirm-modal'
@@ -27,12 +27,12 @@ const UploadModal: React.FC<IProps> = props => {
 	const uploadRef = useRef<any>()
 	const [current, setCurrent] = useState(0)
 	const [loading, setLoading] = useBoolean(false)
-    const [hasFile, setHasFile] = useState(false)
-    const [fileSave, setFileSave] = useState<any>()
-    const [modal, ModalDOM] = useConfirmModal()
-    const [dbCheckData, setDbCheckData] = useState<any[]>([])
-    const [isImporting, setIsImporting] = useState(false) // 是否正在导入
-    const [isStopping, setIsStopping] = useState(false) // 是否正在终止
+	const [hasFile, setHasFile] = useState(false)
+	const [fileSave, setFileSave] = useState<any>()
+	const [modal, ModalDOM] = useConfirmModal()
+	const [dbCheckData, setDbCheckData] = useState<any[]>([])
+	const [isImporting, setIsImporting] = useState(false) // 是否正在导入
+	const [isStopping, setIsStopping] = useState(false) // 是否正在终止
 	const [pollingInterval, setPollingInterval] = useState<NodeJS.Timeout | null>(null) // 轮询定时器
 	const [progress, setProgress] = useState(0) // 导入进度百分比
 
@@ -55,12 +55,12 @@ const UploadModal: React.FC<IProps> = props => {
 		const interval = setInterval(async () => {
 			try {
 				// 调用进度查询接口
-                const response = await props.progressConfig?.getImportProgress?.({ successDataKey: file?.successDataKey  })
+				const response = await props.progressConfig?.getImportProgress?.({ successDataKey: file?.successDataKey })
 				const progressData = response?.data || {}
-				
+
 				// 更新进度状态
 				setImportNum(progressData)
-				
+
 				// 计算进度百分比
 				const total = progressData.successNum + progressData.failNum + progressData.importingNum
 				const completed = progressData.successNum + progressData.failNum
@@ -71,17 +71,17 @@ const UploadModal: React.FC<IProps> = props => {
 				if (progressData.isFinish) {
 					clearInterval(interval)
 					setPollingInterval(null)
-                    setIsImporting(false)
-                    setIsStopping(false)
-                    try {
-                        const finalResult:any = await props?.getFinalResult?.({ successDataKey: file?.successDataKey })
-                        setFailTableData(finalResult?.data || [])
-                    } catch (error) {
+					setIsImporting(false)
+					setIsStopping(false)
+					try {
+						const finalResult: any = await props?.getFinalResult?.({ successDataKey: file?.successDataKey })
+						setFailTableData(finalResult?.data || [])
+					} catch (error) {
 						console.error('获取最终结果失败:', error)
 					}
 					setCurrent(2) // 跳转到结果页面
-                    message.success('导入完成')
-                    
+					message.success('导入完成')
+
 				}
 			} catch (error) {
 				console.error('查询导入进度失败:', error)
@@ -95,26 +95,26 @@ const UploadModal: React.FC<IProps> = props => {
 	// 终止导入
 	const stopImport = async () => {
 		if (!file.successDataKey) return
-		
-        try {
-            setIsStopping(true)
+
+		try {
+			setIsStopping(true)
 			setLoading.on()
-			await props.progressConfig?.stopImport?.({successDataKey: file.successDataKey})
-			
+			await props.progressConfig?.stopImport?.({ successDataKey: file.successDataKey })
+
 			// // 清理轮询
 			// if (pollingInterval) {
 			// 	clearInterval(pollingInterval)
 			// 	setPollingInterval(null)
 			// }
-			
+
 			// setIsImporting(false)
 			// setCurrent(0) // 返回第一步
-            message.info('导入已终止')
-            modal.close()
+			message.info('导入已终止')
+			modal.close()
 		} catch (error) {
 			console.error('终止导入失败:', error)
-            message.error('终止导入失败')
-            setIsStopping(false)
+			message.error('终止导入失败')
+			setIsStopping(false)
 		} finally {
 			setLoading.off()
 		}
@@ -126,8 +126,8 @@ const UploadModal: React.FC<IProps> = props => {
 			clearInterval(pollingInterval)
 			setPollingInterval(null)
 		}
-        setIsImporting(false)
-        setIsStopping(false)
+		setIsImporting(false)
+		setIsStopping(false)
 		setProgress(0)
 		setImportNum({
 			importingNum: 0,
@@ -162,85 +162,85 @@ const UploadModal: React.FC<IProps> = props => {
 	}
 	const next = () => {
 		setLoading.on()
-        const { uploadFile, getFileList }: { uploadFile: Function;getFileList: Function } = uploadRef.current
+		const { uploadFile, getFileList }: { uploadFile: Function; getFileList: Function } = uploadRef.current
 		uploadFile()
 			.then((res: any) => {
 				setFile(res.data)
-                setCurrent(1)
-                res.data?.successDataKey && props.dbCheckConfig?.url?.({ successDataKey: res.data?.successDataKey }).then(res => {
-                    setDbCheckData(res.data)
-                })
+				setCurrent(1)
+				res.data?.successDataKey && props.dbCheckConfig?.url?.({ successDataKey: res.data?.successDataKey }).then(res => {
+					setDbCheckData(res.data)
+				})
 			})
 			.finally(() => {
 				setLoading.off()
-            })
-        setFileSave(getFileList())
-    }
-    const sortedData = (data: any) => {
-        const statusOrder: any = props.resultOrder
-
-        return data.length > 0? [...data].sort((a, b) => {
-            // 按状态优先级排序
-            return statusOrder[a.importStatus] - statusOrder[b.importStatus];
-        }): [];
-    }
-    const handleDownload = (api: Function) => {
-        api().then(({data}:{data: string}) => {
-            downloadFileFromUrl(data, `${props.template.name}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
-        })
-    }
-    const templateDom = (template: TemplateInfo) => {
-        return (
-            <a
-                onClick={() => {
-                    template?.url
-                        ? downloadFileFromUrl(template.url, `${template.name}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
-                        :template.api && handleDownload(template.api)
-                }}
-            >
-                <DownloadOutlined />
-                下载模板
-            </a>
-        )
-    }
-    const onHandleApproval = () => {
-        props.handleFile?.({ successDataKey: file?.successDataKey }).then(({ data }) => {
-                console.log(data)
-                if (props.getSuccessData) {
-                    props.getSuccessData(data)
-                } else {
-                    setImportNum(data)
-
-					setFailTableData(data?.failList || data?.failPriceCodes)
-					setResult({ executeFailKey: data?.executeFailKey, failNum: data?.failNum })
-
-                    setCurrent(2)
-                    props.progressConfig?.getImportProgress && setIsImporting(true)
-                  	props.progressConfig?.getImportProgress &&  startPollingProgress()
-                }
 			})
-		
+		setFileSave(getFileList())
 	}
-    const showStopConfirm = () => {
-        modal.open({
-            title: '终止确认',
-            description: '终止导入审批信息',
-            content: <div>终止后，导入的单据将不再执行导入，</div>,
-            warningMsg: '请确认，是否继续？',
-            onConfirm: () => stopImport(),
-            onCancel: () => modal.close(),
-        })
-    }
-    const handleClose = () => {
-        if (isImporting && current == 2) {
-            showStopConfirm()
-        } else {
-            resetImportState()
-            setCurrent(0)
-            onClose()
-        }
-    }
-    useEffect(() => {
+	const sortedData = (data: any) => {
+		const statusOrder: any = props.resultOrder
+
+		return data.length > 0 ? [...data].sort((a, b) => {
+			// 按状态优先级排序
+			return statusOrder[a.importStatus] - statusOrder[b.importStatus];
+		}) : [];
+	}
+	const handleDownload = (api: Function) => {
+		api().then(({ data }: { data: string }) => {
+			downloadFileFromUrl(data, `${props?.template?.name}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+		})
+	}
+	const templateDom = (template: TemplateInfo) => {
+		return (
+			<a
+				onClick={() => {
+					template?.url
+						? downloadFileFromUrl(template.url, `${template.name}-${dayjs().format('YYYY-MM-DD')}.xlsx`)
+						: template.api && handleDownload(template.api)
+				}}
+			>
+				<DownloadOutlined />
+				下载模板
+			</a>
+		)
+	}
+	const onHandleApproval = () => {
+		props.handleFile?.({ successDataKey: file?.successDataKey }).then(({ data }) => {
+			console.log(data)
+			if (props.getSuccessData) {
+				props.getSuccessData(data)
+			} else {
+				setImportNum(data)
+
+				setFailTableData(data?.failList || data?.failPriceCodes)
+				setResult({ executeFailKey: data?.executeFailKey, failNum: data?.failNum })
+
+				setCurrent(2)
+				props.progressConfig?.getImportProgress && setIsImporting(true)
+				props.progressConfig?.getImportProgress && startPollingProgress()
+			}
+		})
+
+	}
+	const showStopConfirm = () => {
+		modal.open({
+			title: '终止确认',
+			description: '终止导入审批信息',
+			content: <div>终止后，导入的单据将不再执行导入，</div>,
+			warningMsg: '请确认，是否继续？',
+			onConfirm: () => stopImport(),
+			onCancel: () => modal.close(),
+		})
+	}
+	const handleClose = () => {
+		if (isImporting && current == 2) {
+			showStopConfirm()
+		} else {
+			resetImportState()
+			setCurrent(0)
+			onClose()
+		}
+	}
+	useEffect(() => {
 		return () => {
 			modal.close()
 		}
@@ -286,21 +286,24 @@ const UploadModal: React.FC<IProps> = props => {
 									getFile={(type: boolean) => setHasFile(type)}
 									setFile={setFileSuccess}
 								/>
-								<div
-									style={{
-										display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-										fontSize: 12,
-										paddingRight: 21,
-										border: '1px solid #503fa6',
-										padding: '2px 6px',
-										width: 88,
-										marginLeft: 18
-									}}
-								>
-									{templateDom(props.template)}
-								</div>
+								{
+									props.template && <div
+										style={{
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+											fontSize: 12,
+											paddingRight: 21,
+											border: '1px solid #503fa6',
+											padding: '2px 6px',
+											width: 88,
+											marginLeft: 18
+										}}
+									>
+										{templateDom(props.template)}
+									</div>
+								}
+
 							</div>
 						</Space>
 					</div>
@@ -382,8 +385,7 @@ const UploadModal: React.FC<IProps> = props => {
 								percent={progress}
 								status="active"
 								format={() =>
-									`${importNum.successNum + importNum.failNum}/${
-										importNum.successNum + importNum.failNum + importNum.importingNum
+									`${importNum.successNum + importNum.failNum}/${importNum.successNum + importNum.failNum + importNum.importingNum
 									}`
 								}
 							/>
@@ -461,16 +463,16 @@ const UploadModal: React.FC<IProps> = props => {
 			),
 			footer: isImporting
 				? [
-						// 导入中显示终止按钮
-						<Button key="stop" danger type="default" loading={isStopping} onClick={() => showStopConfirm()}>
-							终止导入
-						</Button>
-				  ]
+					// 导入中显示终止按钮
+					<Button key="stop" danger type="default" loading={isStopping} onClick={() => showStopConfirm()}>
+						终止导入
+					</Button>
+				]
 				: [
-						<Button ghost type="primary" onClick={handleClose}>
-							关闭
-						</Button>
-				  ]
+					<Button ghost type="primary" onClick={handleClose}>
+						关闭
+					</Button>
+				]
 		}
 	]
 

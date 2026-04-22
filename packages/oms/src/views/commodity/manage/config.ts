@@ -179,6 +179,17 @@ export const formInputList = (ifGree: boolean, treeData: any, prodOptions: any) 
         widget: 'dateRange',
         props: {}
         // hidden: `{{formData.status !== 19}}`
+    },
+    consultationCodeAllLike: {
+        title: '咨询单号',
+        widget: 'input',
+        placeholder: '请输入咨询单号',
+        type: 'string',
+        max: 255,
+        hidden: !ifGree,
+        props: {
+            allowClear: true
+        }
     }
 })
 export const middleFormList = (treeData: any, optionsGroup: any) => ({

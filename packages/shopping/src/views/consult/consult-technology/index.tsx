@@ -5,24 +5,22 @@ import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/a
 import { IDetailValue, IOtherDrawer, IProjectOpen } from './product-selection/interface'
 import { IApprovalView, ISelectData } from './interface'
 import { batchEvaluation, consultTechnologyPage, getConstultUserDetail, singleEvaluation } from '@/api/consult/technical'
-import { Button, Cascader, Dropdown, Form, MenuProps, Tooltip } from '@shared/deps/antd'
+import { Button, Dropdown, MenuProps } from '@shared/deps/antd'
 import { DownOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import ProdectSelectDraw from './product-selection/see'
 import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
 import ConsultTechnologyInner from '@/views/approval/consult/consult-technology-inner'
-import { cloneDeep } from '@shared/deps/lodash'
-import { getCategoryTree } from '@/api/consult/other-consult'
+
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { setUser, User } from '@/store/features/counter'
 import RateModal, { RateModalProps } from './components/rate-modal'
+import ProductRange from './components/product-range'
 import { message } from 'antd/lib'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { getBtnJurisdiction } from '@/utils'
-
-type SingleValueType = (string | number)[]
 
 type cationList = {
 	id: number
@@ -37,8 +35,6 @@ const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
 	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
-	// 产品系列树
-	const [cateOptions, setCateOptions] = useState<undefined | cationList[]>(undefined)
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
 	const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ open: false, detailValue: null, type: 'see' })
@@ -84,22 +80,7 @@ const Index: React.FC = () => {
 		navigate('/consult/consult-technology/add', { state: { type: e?.key } })
 	}
 
-	const getCateData = async () => {
-		const res = await getCategoryTree()
-		let tempData = res.data
-		const convertData = (data: Array<any>) => {
-			data.forEach(item => {
-				if (item.children) {
-					convertData(item.children)
-				}
-				item.key = item.id
-			})
-		}
-		convertData(tempData)
-		setCateOptions(tempData)
-	}
 	useEffect(() => {
-		getCateData()
 		if (!user?.mobile) {
 			getConstultUserDetail(user?.id ?? 0).then(({ data }) => {
 				dispatch(setUser({ ...user, mobile: data?.mobile }))
@@ -211,93 +192,8 @@ const Index: React.FC = () => {
 		}
 	]
 
-	const productRange = (props: {
-		id: number | string
-		value: any
-		disabled: boolean
-		onChange: (e: SingleValueType[]) => void
-		className: string
-		placeholder: string
-	}) => {
-		const { id, value, disabled, onChange, className, placeholder } = props
-		let catO: any = cloneDeep(cateOptions)
-		const [popValue, setPopValue] = useState<any>(null)
-		const getPopValue = (changeValue: SingleValueType[]) => {
-			let endList = []
-			for (let i in changeValue) {
-				let labels: string[] = []
-				const traverse = (nodes?: cationList[]) => {
-					nodes?.forEach((node: cationList) => {
-						if (changeValue[i].includes(node.key)) {
-							labels.push(node.name)
-						}
-						if (node.children) {
-							traverse(node.children)
-						}
-					})
-				}
-				traverse(cateOptions as any)
-				endList.push(labels.join('/'))
-			}
-			endList.length > 0
-				? setPopValue(
-					endList.map((item, index) => {
-						return <div key={index}>{item}</div>
-					})
-				)
-				: setPopValue(null)
-		}
-		useEffect(() => {
-			getPopValue(value)
-		}, [value])
-		return (
-			<Form.Item name={id} style={{ width: 200, marginBottom: 0 }}>
-				<Tooltip
-					color="#fff"
-					title={popValue && <div style={{ color: '#333', maxHeight: '100px', overflow: 'scroll' }}>{popValue}</div>}
-					styles={{
-						root: {
-							maxWidth: 'none', // 移除最大宽度限制，让宽度根据内容自适应
-							wordBreak: 'break-all', // 允许在任意字符间断开
-							whiteSpace: 'normal' // 允许文本自动换行
-						}
-					}}
-				>
-					{/* <Popover content={popValue} title="" > */}
-					<Cascader
-						showSearch
-						placeholder={placeholder}
-						displayRender={(label, selectedOptions) => {
-							let resultList: string[] = []
-							for (let i in label) {
-								if (i === '0' || i === String(label.length - 1)) {
-									resultList.push(label[i])
-								} else {
-									resultList.push('...')
-								}
-							}
-							return resultList.join('/')
-						}}
-						options={catO}
-						fieldNames={{
-							label: 'name',
-							value: 'id',
-							children: 'children'
-						}}
-						value={value}
-						showCheckedStrategy="SHOW_CHILD"
-						allowClear
-						multiple
-						maxTagCount="responsive"
-						onChange={e => {
-							getPopValue(e)
-							onChange(e)
-						}}
-					></Cascader>
-					{/* </Popover> */}
-				</Tooltip>
-			</Form.Item>
-		)
+	const productRange = (props: any) => {
+		return <ProductRange {...props} />
 	}
 
 	return (

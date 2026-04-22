@@ -4,7 +4,9 @@ import { useRef } from '@shared/deps/react'
 import { Button } from '@shared/deps/antd'
 import { ReactBus } from '@/utils/common'
 
-export default () => {
+export default (props: { listType?: 'order' }) => {
+	const { listType } = props
+
 	const atr = useRef<ACP>(null)
 	const onCancel = () => {
 		ReactBus.$emit('closeCurrentPage')
@@ -26,7 +28,7 @@ export default () => {
 	}
 	return (
 		<Approval ref={atr} subtractHeight={70}>
-			<View onAsyncInit={init}></View>
+			<View listType={listType} onAsyncInit={init}></View>
 		</Approval>
 	)
 }

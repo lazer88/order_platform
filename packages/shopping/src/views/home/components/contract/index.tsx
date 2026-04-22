@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { Button, message, Spin, Tabs } from '@shared/deps/antd'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
@@ -16,7 +16,27 @@ import { useNavigate } from 'react-router-dom'
 import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
-
+import { keyObj } from './components/config'
+const IconSettle = () => (
+	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<g clipPath="url(#clip0_1534_73288)">
+			<path
+				d="M7.99998 14.6667C11.6819 14.6667 14.6666 11.6819 14.6666 8C14.6666 4.31809 11.6819 1.33333 7.99998 1.33333C4.31808 1.33333 1.33331 4.31809 1.33331 8C1.33331 11.6819 4.31808 14.6667 7.99998 14.6667Z"
+				stroke="white"
+				strokeLinejoin="round"
+			/>
+			<path d="M6 7.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M6 9.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M8.00275 7.33333V11.3333" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+			<path d="M10 5L8 7L6 5" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+		</g>
+		<defs>
+			<clipPath id="clip0_1534_73288">
+				<rect width="16" height="16" fill="white" />
+			</clipPath>
+		</defs>
+	</svg>
+)
 export default () => {
 	// formRender实例
 	// const tableRef = useRef<HTMLFormElement>(null)
@@ -25,7 +45,9 @@ export default () => {
 	const [goodsNum, setGoodsNum] = useState<GoodsNum>({
 		standard: 0,
 		nonstandard: 0,
-		secondOrder: 0
+		secondOrder: 0,
+		specializedTool: 0,
+		auxiliaryMaterials: 0
 	})
 	// 选择合同弹窗
 	const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
@@ -34,15 +56,21 @@ export default () => {
 		nonstandardList: GoodsList[]
 		standardList: GoodsList[]
 		secondClassList: GoodsList[]
+		specializedToolList: GoodsList[]
+		auxiliaryMaterialsList: GoodsList[]
 	}>({
 		nonstandardList: [],
 		standardList: [],
-		secondClassList: []
+		secondClassList: [],
+		specializedToolList: [],
+		auxiliaryMaterialsList: []
 	})
 	// 合同信息
 	const [contractInfo, setContractInfo] = useState<{
 		id: number
 		contractName: string
+		contractNo: string
+		companyNo: string
 		orderQuotationForOrderDTOList: QuotationList[]
 	}>()
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
@@ -73,11 +101,12 @@ export default () => {
 	const handleConfirm = (info: {
 		id: number
 		contractName: string
+		companyNo: string
+		contractNo: string
 		orderQuotationForOrderDTOList: QuotationList[]
 	}) => {
-		console.log('handleConfirm', info)
-		const { id, contractName, orderQuotationForOrderDTOList } = info
-		setContractInfo({ id, contractName, orderQuotationForOrderDTOList })
+		const { id, companyNo, contractNo, contractName, orderQuotationForOrderDTOList } = info
+		setContractInfo({ id, contractName, companyNo, contractNo, orderQuotationForOrderDTOList })
 		if (
 			id !== null &&
 			orderQuotationForOrderDTOList !== null &&
@@ -104,7 +133,13 @@ export default () => {
 	}) => {
 		setTableLoading(true)
 		const res: {
-			data: { nonstandardList: GoodsList[]; standardList: GoodsList[]; secondClassList: GoodsList[] }
+			data: {
+				nonstandardList: GoodsList[]
+				standardList: GoodsList[]
+				secondClassList: GoodsList[]
+				specializedToolList: GoodsList[]
+				auxiliaryMaterialsList: GoodsList[]
+			}
 		} = await getContractOrderCommodity({
 			contractId: id,
 			quotationInfoList: orderQuotationForOrderDTOList?.map(v => ({
@@ -127,14 +162,30 @@ export default () => {
 			res?.data?.secondClassList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
+		const handleSpecializedToolList =
+			res?.data?.secondClassList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
+		const handleAuxiliaryMaterialsList =
+			res?.data?.secondClassList?.map(item => {
+				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			}) ?? []
 		setIsOrder({
-			canOrder: handleNonstandardList?.length + handleStandardList?.length + handleSecondClassList?.length > 0,
+			canOrder:
+				handleNonstandardList?.length +
+					handleStandardList?.length +
+					handleSecondClassList?.length +
+					handleSpecializedToolList?.length +
+					handleAuxiliaryMaterialsList?.length >
+				0,
 			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
 		})
 		setTableList({
 			nonstandardList: handleNonstandardList,
 			standardList: handleStandardList,
-			secondClassList: handleSecondClassList
+			secondClassList: handleSecondClassList,
+			specializedToolList: handleSpecializedToolList,
+			auxiliaryMaterialsList: handleAuxiliaryMaterialsList
 		})
 	}
 	// 选择合同
@@ -230,84 +281,54 @@ export default () => {
 			selectedRows: e.selectedRows
 		})
 	}
-	const IconSettle = () => (
-		<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-			<g clipPath="url(#clip0_1534_73288)">
-				<path
-					d="M7.99998 14.6667C11.6819 14.6667 14.6666 11.6819 14.6666 8C14.6666 4.31809 11.6819 1.33333 7.99998 1.33333C4.31808 1.33333 1.33331 4.31809 1.33331 8C1.33331 11.6819 4.31808 14.6667 7.99998 14.6667Z"
-					stroke="white"
-					strokeLinejoin="round"
-				/>
-				<path d="M6 7.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M6 9.33333H10" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M8.00275 7.33333V11.3333" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-				<path d="M10 5L8 7L6 5" stroke="white" strokeLinecap="round" strokeLinejoin="round" />
-			</g>
-			<defs>
-				<clipPath id="clip0_1534_73288">
-					<rect width="16" height="16" fill="white" />
-				</clipPath>
-			</defs>
-		</svg>
-	)
+
+	const GoodsListDom = useMemo(() => {
+		return (
+			<GoodsTable
+				getTableData={getTableData}
+				// ref={tableRef}
+				tableList={tableList}
+				setTableList={setTableList}
+				contractId={contractInfo?.id as number}
+				contractName={contractInfo?.contractName as string}
+				type={tabsType}
+				quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
+				getGoodsNum={(
+					standard: number,
+					nonstandard: number,
+					secondOrder: number,
+					specializedTool: number,
+					auxiliaryMaterials: number
+				) => setGoodsNum({ standard, nonstandard, secondOrder, specializedTool, auxiliaryMaterials })}
+			/>
+		)
+	}, [tableList, contractInfo, tabsType])
 	// 商品信息tab
 	const tabItem: { label: string; key: string; children: JSX.Element }[] = [
 		{
 			label: `标准商品(${goodsNum.standard})`,
 			key: '1',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					// ref={tableRef}
-					tableList={tableList}
-					setTableList={setTableList}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `非标商品(${goodsNum.nonstandard})`,
 			key: '2',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
-				/>
-			)
+			children: GoodsListDom
 		},
 		{
 			label: `二类商品(${goodsNum.secondOrder})`,
 			key: '4',
-			children: (
-				<GoodsTable
-					getTableData={getTableData}
-					tableList={tableList}
-					setTableList={setTableList}
-					// ref={tableRef}
-					contractId={contractInfo?.id as number}
-					contractName={contractInfo?.contractName as string}
-					type={tabsType}
-					quotationIdList={contractInfo?.orderQuotationForOrderDTOList as QuotationList[]}
-					getGoodsNum={(standard: number, nonstandard: number, secondOrder: number) =>
-						setGoodsNum({ standard, nonstandard, secondOrder })
-					}
-				/>
-			)
+			children: GoodsListDom
+		},
+		{
+			label: `专用工具(${goodsNum.specializedTool})`,
+			key: '5',
+			children: GoodsListDom
+		},
+		{
+			label: `工程辅材(${goodsNum.auxiliaryMaterials})`,
+			key: '6',
+			children: GoodsListDom
 		}
 	]
 
@@ -324,11 +345,13 @@ export default () => {
 
 	const [btnLoading, setBtnLoading] = useState<boolean>(false)
 	const _orderSettleContract = async () => {
-		console.log('_orderSettleContract_orderSettleContract', tabData?.selectedRows)
-
 		try {
 			setBtnLoading(true)
+			let canOrder = true
 			const commodityList: CommodityList[] = (tabData?.selectedRows as GoodsList[]).map(item => {
+				if (item.commodityTotalQty > item.canOrderNum) {
+					canOrder = false
+				}
 				return {
 					priceApplicationNature: item.nature,
 					commodityId: item.commodityId,
@@ -350,17 +373,20 @@ export default () => {
 					commoditySpecifications: item.commoditySpecifications
 				}
 			})
-			console.log('commodityList', commodityList)
-
+			if (!canOrder) {
+				setBtnLoading(false)
+				message.error('请检查商品数量')
+				return
+			}
 			const res: any = await orderSettleContract({
 				contractId: contractInfo?.id as number,
+				contractNo: contractInfo?.companyNo! || contractInfo?.contractNo!,
 				orderType: Number(tabsType),
 				placeOrderType: 2,
 				contractName: contractInfo?.contractName as string,
 				orderSource: 1,
 				commodityList
 			})
-			console.log(res)
 			setBtnLoading(false)
 			if (!res.data.flag) {
 				// 更新可用数量  res.data.orderSettleContractCheckDTOList?.length
@@ -403,12 +429,8 @@ export default () => {
 			setModal_obj({ open: false })
 			return
 		}
-		let data =
-			tabsType === '1'
-				? tableList.standardList
-				: tabsType === '2'
-				? tableList.nonstandardList
-				: tableList.secondClassList
+		let keyName = keyObj?.[tabsType as keyof typeof keyObj]
+		let data = tableList?.[keyName]
 
 		orderList?.map(v => {
 			let key = data.findIndex(
@@ -416,12 +438,7 @@ export default () => {
 			)
 			key > -1 && (data[key].canOrderNum = v.canOrderNum)
 		})
-		let obj: Record<string, string> = {
-			'1': 'standardList',
-			'2': 'nonstandardList',
-			'3': 'secondClassList'
-		}
-		setTableList({ ...tableList, [obj?.[tabsType]]: data })
+		setTableList({ ...tableList, [keyName]: data })
 		setModal_obj({ open: false })
 	}
 

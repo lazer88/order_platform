@@ -293,12 +293,19 @@ export default function Approval(props: any) {
 
                 todoTask?.editableFieldTags?.includes('contractOption') ?
                     businessData.contractOption = statusData?.valInput?.contractOption || queryData?.data?.contractOption || null : null
-
+                const validParams:any = {}
+                if (queryData?.projectDetailState?.projectBusinessParameters.includes('industryCategoryId')) {
+                    validParams.industryCategory = queryData?.projectDetailState?.industryCategoryName
+                }
+                if (queryData?.projectDetailState?.projectBusinessParameters.includes('industrySegmentationId')) {
+                    validParams.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName
+                }
+                if (queryData?.projectDetailState?.projectBusinessParameters.includes('strategicContractCode')) {
+                    validParams.strategicParticipationMode = queryData?.projectDetailState?.strategicProjectParticipationMode
+                }
                 if (queryData?.data?.projectId) {
-                    businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || null
-                    businessData.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName || null
                     businessData.projectType = queryData?.projectDetailState?.projectType || null
-                    businessData.strategicParticipationMode = queryData?.projectDetailState?.strategicProjectParticipationMode || null
+                    businessData.isRenovationProject = queryData?.projectDetailState?.isRenovationProject || null
                 }
                 businessData.priceLists = rowSelect?.map(i => {
                     let priceList: Record<string, string | number> = {}
@@ -324,15 +331,14 @@ export default function Approval(props: any) {
                 // console.log("** ~~ businessData:", editableFieldTags?.includes('isCompanySpecialApproval') ? 1 : '11', businessData)
                 const params = {
                     ...value,
-                    businessDataJson: JSON.stringify(businessData),
+                    businessDataJson: JSON.stringify({ ...businessData ,...validParams}),
                     variablesMap: {
                         isSpecialApproval: (statusData?.valInput?.isCompanySpecialApproval || queryData?.data?.isCompanySpecialApproval) ? 1 : 0,
                         sceneType: queryData?.data?.sceneType,
                         isAdjustPrice: editableFieldTags?.includes('adjustPrice') ? isAdjustPrice : 0,
-                        industryCategory: queryData?.projectDetailState?.industryCategoryName || null,
-                        industrySegmentation: queryData?.projectDetailState?.industrySegmentationName || null,
                         projectType: queryData?.projectDetailState?.projectType || null,
-                        strategicParticipationMode: queryData?.projectDetailState?.strategicProjectParticipationMode || null,
+                        isRenovationProject: queryData?.projectDetailState?.isRenovationProject || null,
+                        ...validParams
                     }
                 }
 

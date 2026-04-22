@@ -4,6 +4,7 @@ import { Descriptions, Table } from '@shared/deps/antd'
 import { useEffect } from '@shared/deps/react'
 import { useLocation } from "react-router-dom"
 import dayjs from '@shared/deps/dayjs'
+import { isNumber } from "@shared/deps/lodash"
 
 export default ({ detailState, dict }: { detailState: any, dict: any }) => {
     // console.log("** ~~ detailState:", detailState)
@@ -15,8 +16,14 @@ export default ({ detailState, dict }: { detailState: any, dict: any }) => {
                 {
                     label: '总部参与方式',
                     key: 'participationMode',
-                    span: 3,
+                    span: 1,
                     render: (val: any) => val.participationMode ? dict?.oppty_participation_mode?.[val.participationMode] : ''
+                },
+                {
+                    label: '是否改造项目',
+                    key: 'isRenovationProject',
+                    span: 2,
+                    render: (val: any) => isNumber(val?.isRenovationProject) ? Number(val?.isRenovationProject) === 1 ? '是' : '否' : ''
                 },
                 {
                     label: '客户名称',

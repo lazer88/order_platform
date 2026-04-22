@@ -3,7 +3,7 @@ import { Badge, message, Modal, Popconfirm, Space, Table, Typography } from '@sh
 import { FCP } from './interface'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { CloudUploadOutlined, columns, STATUS } from './config'
-import { getFileExtension } from '@/utils/common'
+import { getFileExtension } from '../../../../../utils'
 import { getFileFingerprint, getFileMap } from '../util'
 import { OssChunkUpload } from '../interface'
 import { ACTION, FileStorageManager } from '@/views/file-assistant'

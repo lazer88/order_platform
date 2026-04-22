@@ -1,4 +1,4 @@
-import { MAX_SIZE } from '@oms/views/file-assistant/components/upload'
+import { MAX_SIZE } from '@shared/src/views/file-assistant/components/upload'
 
 enum RESULT {
 	FILE = 'file',

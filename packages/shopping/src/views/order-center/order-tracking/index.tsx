@@ -51,12 +51,17 @@ const Index: React.FC = () => {
 	})
 
 	const onExport = useMemoizedFn(async () => {
-		const { createTime, plannedDeliveryTime, page, size, ...rest } = tableRef.current?.getParams() ?? {}
+		const { createTime, plannedDeliveryTime, page, size, approvalPassTime, ...rest } =
+			tableRef.current?.getParams() ?? {}
 		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
+
 		const params = {
 			...rest,
 			scenarioType: 1,
+			approvalPassTimeStart,
+			approvalPassTimeEnd,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -97,28 +102,33 @@ const Index: React.FC = () => {
 		]
 	}, [loading, COUNTDOWN])
 
-	const onRequest = useMemoizedFn((formData: Partial<{ createTime: string[]; plannedDeliveryTime: string[] }>) => {
-		return new Promise<TableRest<Partial<Columns>>>((resolve, reject) => {
-			const { createTime, plannedDeliveryTime, ...rest } = formData
-			const [createTimeStart, createTimeStop] = createTime ?? []
-			const [plannedDeliveryTimeStart, plannedDeliveryTimeStop] = plannedDeliveryTime ?? []
-			const params = {
-				...rest,
-				scenarioType: 1,
-				beginCreatedTime: createTimeStart ? new Date(createTimeStart) : void 0,
-				lastCreatedTime: createTimeStop ? new Date(createTimeStop) : void 0,
-				beginPlannedDeliveryTime: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
-				lastPlannedDeliveryTime: plannedDeliveryTimeStop ? new Date(plannedDeliveryTimeStop) : void 0
-			}
-			setTrue()
-			getOrderTrackingTableInfo(params)
-				.then(({ data }) => {
-					resolve(data)
-				})
-				.catch(reject)
-				.finally(setFalse)
-		})
-	})
+	const onRequest = useMemoizedFn(
+		(formData: Partial<{ approvalPassTime?: number[]; createTime: string[]; plannedDeliveryTime: string[] }>) => {
+			return new Promise<TableRest<Partial<Columns>>>((resolve, reject) => {
+				const { createTime, plannedDeliveryTime, approvalPassTime, ...rest } = formData
+				const [createTimeStart, createTimeStop] = createTime ?? []
+				const [plannedDeliveryTimeStart, plannedDeliveryTimeStop] = plannedDeliveryTime ?? []
+				const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
+				const params = {
+					...rest,
+					scenarioType: 1,
+					approvalPassTimeStart,
+					approvalPassTimeEnd,
+					beginCreatedTime: createTimeStart ? new Date(createTimeStart) : void 0,
+					lastCreatedTime: createTimeStop ? new Date(createTimeStop) : void 0,
+					beginPlannedDeliveryTime: plannedDeliveryTimeStart ? new Date(plannedDeliveryTimeStart) : void 0,
+					lastPlannedDeliveryTime: plannedDeliveryTimeStop ? new Date(plannedDeliveryTimeStop) : void 0
+				}
+				setTrue()
+				getOrderTrackingTableInfo(params)
+					.then(({ data }) => {
+						resolve(data)
+					})
+					.catch(reject)
+					.finally(setFalse)
+			})
+		}
+	)
 
 	return (
 		<>
