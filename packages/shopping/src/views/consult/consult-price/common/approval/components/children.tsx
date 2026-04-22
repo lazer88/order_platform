@@ -24,7 +24,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import TableConfig from '@/components/table-config'
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status,consult_price_material_type,oppty_participation_mode',
 	undefined,
 	undefined,
 	true
@@ -510,7 +510,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                             }) 
 										}
 										dataSource={data?.commodityList}
-										scroll={{ x: 2500 }}
+										scroll={{ x: 2800 }}
 										pagination={false}
 										rowKey="id"
 										expandable={{
@@ -542,6 +542,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                         columns={
                                             approveUncodedConsultColumn({
                                                 tabName,
+                                                isOms: false,
                                                 visibleFieldTags: todoTask.visibleFieldTags,
                                                 uneditableFieldTags: todoTask.uneditableFieldTags,
                                                 editableFieldTags: todoTask.editableFieldTags,
@@ -553,6 +554,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                     data?.commodityList[0].hasWbmPricingRecord,
                                                 applyPrice: handleApplyWblPrice,
                                                 editingKey,
+                                                dict,
                                                 onSetEdit: setEditingKey,
                                                 save: onSaveUncodedMaterial,
                                                 onCancel: () => setEditingKey(null),

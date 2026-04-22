@@ -2,6 +2,7 @@ import React from '@shared/deps/react'
 import { Dependent } from '../../order-redelivery-apply-list/interface'
 import { DrawerProps } from '@/components/drawer'
 import { ErpDTO } from '@/views/send-out-goods/redelivery-application/update/interface'
+import { DELIVERY_TYPE } from '../config'
 
 interface FCP extends DrawerProps {
 	dependent: Partial<Dependent<Partial<Columns>[]>>
@@ -19,7 +20,7 @@ interface State {
 interface Columns {
 	id: number
 	code: string
-	deliveryType: string
+	deliveryType: DELIVERY_TYPE
 	deliveryMethod: string
 	warehouseCode: string
 	canRedevelopmentQty: number
@@ -31,6 +32,7 @@ interface Columns {
 	originalDeliveryPlanItemId: number
 	erpDTOList: Partial<ErpDTO>[]
 	deliveryPlanItemStatus: number
+	orderSource: number
 }
 
 export type { FCP, State, Columns }

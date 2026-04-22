@@ -1,1 +1,11 @@
-export {}
+enum ORDER_SOURCE {
+	BUSINESS = 1, // 商用
+	HOUSEHOLD = 2 // 个人
+}
+
+enum DELIVERY_TYPE {
+	SMALL_LIBRARY = '1', // 小库
+	CONSTRUCTION_SITE = '2' // 工地
+}
+
+export { ORDER_SOURCE, DELIVERY_TYPE }

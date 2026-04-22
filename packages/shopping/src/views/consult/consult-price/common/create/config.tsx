@@ -13,17 +13,10 @@ import {
 import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import SelectInput from './components/product-type'
-import Template from '@/components/template'
-import AsyncButton from '@shared/src/components/async-button'
 import SearchCode from '../approval/components/search-code'
-import dayjs from '@shared/deps/dayjs'
-import { Decimal } from '@shared/deps'
-import { debounce } from '@shared/deps/lodash'
-import OverLine from '@/components/overLine'
 import { uncodedMaterialColumn } from '@shared/src/views/consult-price/config'
 import { ExclamationCircleOutlined, QuestionCircleFilled } from '@ant-design/icons'
 import FileSelect from '@oms/components/form-render/widgets/file-select'
-import FileShow from '@/components/file-show'
 
 const ICascader = ({
 	treeOptions,
@@ -91,8 +84,8 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 						<Form.Item
 							noStyle
 							shouldUpdate={(prev, cur) =>
-								prev['inquiryCommodityDTOList'][index]?.isCustomize !==
-								cur['inquiryCommodityDTOList'][index]?.isCustomize
+								prev['inquiryCommodityDTOList']?.[index]?.isCustomize !==
+								cur['inquiryCommodityDTOList']?.[index]?.isCustomize
 							}
 						>
 							{({ getFieldValue }) => {
@@ -389,7 +382,7 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 }
 
 export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
-	const { delFn, onSetModel, form, tabName, hasDel } = params
+	const { delFn, onSetModel, form, tabName, hasDel, dict } = params
 	return [
 		{
 			title: '序号',
@@ -405,15 +398,30 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 							<Typography.Link type="danger" onClick={() => delFn?.(index)}>
 								删除
 							</Typography.Link>
-						)}
+                        )}
 					</Space>
 				)
 			}
-		},
+        },
+        {
+            title: '引用咨询单',
+            width: 250,
+			dataIndex: 'consultCode',
+			render: (_, record, index) => {
+				return (
+					<Form.Item shouldUpdate>
+						{({ getFieldValue }) => {
+							const list = getFieldValue('inquiryCommodityDTOList')
+							return list[index].consultItemCode || '--'
+						}}
+					</Form.Item>
+				)
+			}
+        },
 		...(tabName == 'coded'
 			? ([
 					{
-						title: '商品型号',
+						title: '物料名称',
 						width: 450,
 						dataIndex: 'model',
 						render: (_, record, index) => {
@@ -441,53 +449,96 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 								</Form.Item>
 							)
 						}
-					},
+                },
+                {
+                    title: '单位',
+                    width: 100,
+                    dataIndex: 'unit',
+                    render: (_, record, index) =>
+                        <Form.Item shouldUpdate>
+                            {({ getFieldValue }) => {
+                                const list = getFieldValue('inquiryCommodityDTOList')
+                                return list[index].unit || '--'
+                            }}
+						</Form.Item>
+                    },
 					{
 						title: '生产用编码',
 						width: 250,
 						dataIndex: 'commodityProductionCode',
 						render: (_, record, index) => {
-							return (
-								<Form.Item
-									name={[index, 'commodityProductionCode']}
-									rules={[
-										{ required: true, message: '请输入生产用编码' },
-										{
-											validator(rule, value, callback) {
-												const msg = form.getFieldValue('inquiryCommodityDTOList')[index].tipMsg
-												console.log(value, msg)
-												if (value && msg) {
-													callback(msg)
-												} else {
-													const reg = /[^0-9]/g
-													if (value && reg.test(value[0])) {
-														callback('请输入物料')
-													}
-													callback()
-												}
-											}
-										},
-										{
-											validator(rule, value, callback) {
-												const itemList = form
-													.getFieldValue('inquiryCommodityDTOList')
-													.filter((i: any, idx: number) => {
-														return i.commodityProductionCode == value && idx != index
-													})
-												const isRemplicate = itemList.length > 0
-												if (value && isRemplicate) {
-													callback('生产用编码存在重复')
-												}
-												callback()
-											}
-										}
-									]}
-								>
-									<SearchCode type="coded" onSetModel={(res: object) => onSetModel(index, res)} />
-								</Form.Item>
-							)
-						}
-					},
+                            return (
+                                <Form.Item shouldUpdate>
+                                    {({ getFieldValue }) => {
+                                        const list = getFieldValue('inquiryCommodityDTOList')[index]
+                                        return (
+                                            <Form.Item
+                                                name={[index, 'commodityProductionCode']}
+                                                rules={[
+                                                    { required: true, message: '请输入生产用编码' },
+                                                    {
+                                                        validator(rule, value, callback) {
+                                                            const msg = form.getFieldValue('inquiryCommodityDTOList')[index].tipMsg
+                                                            if (value && msg) {
+                                                                callback(msg)
+                                                            } else {
+                                                                const reg = /[^0-9]/g
+                                                                if (value && reg.test(value[0])) {
+                                                                    callback('请输入物料')
+                                                                }
+                                                                callback()
+                                                            }
+                                                        }
+                                                    },
+                                                    {
+                                                        validator(rule, value, callback) {
+                                                            const itemList = form
+                                                                .getFieldValue('inquiryCommodityDTOList')
+                                                                .filter((i: any, idx: number) => {
+                                                                    return i.commodityProductionCode == value && idx != index
+                                                                })
+                                                            const isRemplicate = itemList.length > 0
+                                                            if (value && isRemplicate) {
+                                                                callback('生产用编码存在重复')
+                                                            }
+                                                            callback()
+                                                        }
+                                                    }
+                                                ]}
+                                            >
+                                                <SearchCode type="coded" disabled={[6, 8].includes(list.sourceType)} onSetModel={(res: object) => onSetModel(index, res)} />
+                                            </Form.Item>
+                                        )
+                                    }}
+                                    </Form.Item>
+                                    )}
+                },
+                {
+                    title: '物料类型',
+                    dataIndex: 'materialType',
+                    render: (_, record, index) => {
+                        return (
+                            <Form.Item shouldUpdate>
+                                {({ getFieldValue }) => {
+                                    const list = getFieldValue('inquiryCommodityDTOList')[index]
+                                    return (
+                                        <>
+                                            <Form.Item
+                                                name={[index, 'materialType']}
+                                                rules={[{ required: true, message: '请选择' }]}
+                                            // initialValue={0}
+                                            >
+                                                <Select
+                                                    placeholder="请选择"
+                                                    disabled={[6, 8].includes(list.sourceType)}
+                                                    options={dict['consult_price_material_type']}
+                                                ></Select>
+                                            </Form.Item>
+                                        </>)
+                                }}
+                            </Form.Item>)
+                        }
+                    },
 					{
 						title: '数量',
 						dataIndex: 'qty',
@@ -525,7 +576,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 								required={o.required}
 								rules={[{ required: o.required, message: `请输入${o.title}` }]}
 							>
-								{o.widget == 'inputNumber' ? (
+								{o.widget == 'inputNumber' ?(
 									<InputNumber
 										min={1}
 										max={99999}
@@ -533,8 +584,8 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 										precision={0}
 										placeholder="请输入"
 									/>
-								) : (
-									<Input placeholder="请输入" maxLength={o.maxLength} />
+								) :  o.widget == 'select' ?(<Select disabled={record.sourceType == 8} placeholder="请选择" options={dict['consult_price_material_type']}></Select>):(
+                                        <Input placeholder="请输入" disabled={['materialName', 'unit'].includes(o.dataIndex)&&record.sourceType == 8} maxLength={o.maxLength} />
 								)}
 							</Form.Item>
 						)
@@ -753,3 +804,4 @@ export const nonMaterialCreate = (isGree: boolean, dict: any) => {
 		}
 	]
 }
+

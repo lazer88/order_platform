@@ -20,6 +20,12 @@ export const uncodedMaterialColumn = [
         line: 2,
         dataIndex: 'materialName',
         maxLength: 100
+    },{
+        title: '物料类型',
+        width: 180,
+        required: true,
+        widget: 'select',
+        dataIndex: 'materialType',
 
     }, {
         title: '标书品牌指定范围',
@@ -84,7 +90,7 @@ export const uncodedMaterialColumn = [
     export const approveUncodedConsultColumn = (params: any) => {
         const {
             visibleFieldTags,
-            uneditableFieldTags,
+            showReferModal,
             editableFieldTags,
             type,
             editingKey,
@@ -93,7 +99,8 @@ export const uncodedMaterialColumn = [
             status,
             applyPrice,
             hasPricingFlag,
-            tabName,
+            dict,
+            ifOms,
             onSetEdit
         } = params
     
@@ -284,6 +291,14 @@ export const uncodedMaterialColumn = [
                     }
                 ]
                 : []),
+            {
+                title: '引用咨询单',
+                width: 180,
+                dataIndex: 'consultCode',
+                render: (_: string, record: any) => {
+                    return record.consultCode ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link>: _ : '--'
+                }
+            },
             ...uncodedMaterialColumn.map(
                 item =>
                     ({
@@ -300,22 +315,27 @@ export const uncodedMaterialColumn = [
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
+                            const val = item.widget == 'select' ? dict['consult_price_material_type']?.find((o:any) => o.value == _).label : _
                             return (
-                                editable?  <Form.Item
-                                name={item.dataIndex}
-                                rules={[
-                                    {
-                                        required: true,
-                                        message: `请输入${item.title}`
-                                    }
-                                ]}
-                                initialValue={_}
-                            >
-                                {
-                                    item.widget == 'inputNumber' ? <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" /> : <Input placeholder="请输入" maxLength={item.maxLength} />
-                                }   
-                            </Form.Item>:_ ? item.line?
-                                        <OverLine overLine={item.line}>{_}</OverLine>:    _
+                                editable ?
+                                    <Form.Item
+                                        name={item.dataIndex}
+                                        rules={[
+                                            {
+                                                required: true,
+                                                message: `请输入${item.title}`
+                                            }
+                                        ]}
+                                        initialValue={_}
+                                    >
+                                        {
+                                            item.widget == 'inputNumber' ?
+                                                <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
+                                                :
+                                            <Input placeholder="请输入" maxLength={item.maxLength} />
+                                        }   
+                                    </Form.Item>:_ ? item.line?
+                                        <OverLine overLine={item.line}>{_}</OverLine>: val
                                                 : '--'
                                 
                             )
@@ -327,9 +347,15 @@ export const uncodedMaterialColumn = [
 
 export const ProjectInfo = [
         {
+	    	label: '总部参与方式',
+			key: 'participationMode',
+			span: 1,
+			render: (val: any,dict: any) => val ? Array.isArray(dict.oppty_participation_mode) ?dict.oppty_participation_mode?.find((o:any) => o.value ==val).label: dict.oppty_participation_mode?.[val] : '--'
+		},
+        {
             label: '是否改造项目',
             key: 'isRenovationProject',
-            span: 3,
+            span: 2,
             render: (_: number, { }, val: any) => {
                 const item = val && { 1: '是',0: '否' }[_]
                 return item || '--'
@@ -547,8 +573,8 @@ export const ProjectInfo = [
             width: 140,
             dataIndex: 'applyPricingStatus',
             render: (_: number | undefined) => _ ? dict['consult_price_apply_pricing_status'].find((i: { label: string; value: number }) => i.value == _)?.label : '--'
-        }]: [],
-        ...tabName == 'device' ? [{
+        }] : [],
+        {
             title: '引用咨询单',
             width: 180,
             dataIndex: 'consultCode',
@@ -556,6 +582,7 @@ export const ProjectInfo = [
                 return record.consultCode ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link>: _ : '--'
             }
         },
+        ...tabName == 'device' ? [
         {
             title: '选型报告',
             width: 242,
@@ -576,17 +603,26 @@ export const ProjectInfo = [
             width: 300,
             dataIndex: 'categoryPathName',
             render: (_: string) => _ || '--'
-        }] : [],
-        {
+        },{
             title: '商品型号',
             dataIndex: 'model',
             width: 180,
-        },
+        },] : [{
+            title: '物料名称',
+            dataIndex: 'model',
+            width: 180,
+            render: (_: string) => _ || '--'
+        }],
         {
             title: '商品编码',
             dataIndex: 'commodityCode',
             width: 180,
             render: (_: string) => _ || '--'
+        },
+        {
+            title: '单位',
+            width: 90,
+            dataIndex: 'unit',
         },
         {
             title: '生产用编码',
@@ -640,6 +676,12 @@ export const ProjectInfo = [
                     : _
             )
         },
+        ...tabName !== 'device' ? [{
+            title: '物料类型',
+            dataIndex: 'materialType',
+            width: 90,
+            render:(_:number) => dict['consult_price_material_type']?.find((o:any) => o.value == _)?.label
+        }]: [],
         ...tabName == 'device' ? [{
             title: '是否定制',
             dataIndex: 'isCustomize',
@@ -903,12 +945,8 @@ export const querySchema: {[key: string]: object} = {
     }
 }
 
-const columnConfig: { [key: string]: ColumnsType<any> } = {
-    'device': [{
-        title: '引用咨询单',
-        dataIndex: 'consultCode',
-        render: _ => _ || '--'
-    },
+const columnConfig:(dict:any)=> Record<string, ColumnsType> = (dict)=>({
+    'device': [
         {
             title: '选型报告',
             width: 242,
@@ -955,8 +993,13 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         dataIndex: 'qty'
     }],
     'coded': [{
-        title: '商品型号',
+        title: '物料名称',
         dataIndex: 'model'
+    },
+    {
+        title: '物料类型',
+        dataIndex: 'materialType',
+        render: (_) => dict['consult_price_material_type']?.[_]
     },
     {
         title: '商品编码',
@@ -968,6 +1011,9 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         dataIndex: 'commodityProductionCode',
         render: _ => _ || '--'
     }, {
+        title: '单位',
+        dataIndex: 'unit',
+    }, {
         title: '数量',
         dataIndex: 'qty',
     }],
@@ -976,12 +1022,13 @@ const columnConfig: { [key: string]: ColumnsType<any> } = {
         dataIndex: item.dataIndex,
         width: item.line == 2?290:item.line == 3? 480: 200,
         render: (_, record) => {
+            const val = item.widget == 'select' ? dict['consult_price_material_type']?.[_] : _
             return _ ? item.line ?
-                <OverLine overLine={item.line}>{_}</OverLine> : _
+                <OverLine overLine={item.line}>{val}</OverLine> : val
                 : '--'
         }
     }))
-}
+})
 export const viewConsultColumn = (params: any): ColumnsType<any> => {
     const { dict, type, setTabs, expandedRowKeys, tabName } = params
     return [
@@ -1066,7 +1113,13 @@ export const viewConsultColumn = (params: any): ColumnsType<any> => {
                 }
             ]
             : []),
-        ...columnConfig[tabName] ?? []
+        {
+        title: '引用咨询单',
+        dataIndex: 'consultItemCode',
+        width: 200,
+        render: _ => _ || '--'
+    },
+        ...columnConfig(dict)[tabName] ?? []
         // {
         // 	title: '询价结果单价（元）',
         // 	dataIndex: 'inquiryResultsPrice',

@@ -178,22 +178,26 @@ const getErleiColumns = ({
 		{
 			width: 130,
 			title: '机组名称（系列）',
-			dataIndex: 'series'
+			dataIndex: 'series',
+			render: text => <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>{text}</div>
 		},
 		{
 			width: 130,
 			title: '设备编号',
-			dataIndex: 'deviceNum'
+			dataIndex: 'deviceNum',
+			render: text => <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>{text}</div>
 		},
 		{
 			width: 130,
 			title: '机组型号',
-			dataIndex: 'unitModel'
+			dataIndex: 'unitModel',
+			render: text => <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>{text}</div>
 		},
 		{
 			width: 130,
 			title: '商品型号',
-			dataIndex: 'commodityModel'
+			dataIndex: 'commodityModel',
+			render: text => <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>{text}</div>
 		},
 		{
 			width: 130,
@@ -257,10 +261,9 @@ const getErleiColumns = ({
 						width: 130,
 						title: 'ERP-商品型号',
 						dataIndex: 'erpCommodityModel',
-						render: (value: string) => {
-							console.log(value)
-							return value
-						}
+						render: (text: string) => (
+							<div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>{text}</div>
+						)
 					}
 			  ]
 			: [])

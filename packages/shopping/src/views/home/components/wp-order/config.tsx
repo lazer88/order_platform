@@ -3,6 +3,7 @@ import dayjs from '@shared/deps/dayjs'
 import { Schema, SchemaBase } from '@shared/deps/form-render'
 import styles from './index.module.scss'
 interface Columns {
+	merchantCode: string
 	id: number
 	commodityId?: number
 	commodityModel?: string
@@ -19,13 +20,20 @@ interface Columns {
 	isCustomize?: number
 	productSpecificationList?: []
 	customize?: any
-	displayName?: number
+	displayNameObj?: {
+		displayName?: string
+		productionCode?: string
+		productionCodeId?: number
+		commoditySpecifications?: string
+	}
 	headPerformNum?: number
 	attribute: number
 	price?: number
 	priceType?: number
 	productLine?: number
-	productionCode?: number
+	productionCode?: string
+	productionCodeId?: number
+	commoditySpecifications?: string
 }
 const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNameFn: (e: Partial<Columns>) => void) => {
 	const columns: ColumnsType<Partial<Columns>> = [
@@ -46,7 +54,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 						width: 150,
 						title: '操作',
 						render: record => {
-							return record === 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
+							return record?.isCustomize === 1 ? <a onClick={e => customizeFn(record)}>定制</a> : '--'
 						}
 					}
 			  ] as ColumnsType<Partial<Columns>>)),
@@ -62,12 +70,16 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			title: '工程项目名称',
 			render: text => (text ? text : '--')
 		},
-		{
-			width: 120,
-			dataIndex: 'projectCode',
-			title: '工程单号',
-			render: text => (text ? text : '--')
-		},
+		...(orderType === '1'
+			? []
+			: ([
+					{
+						width: 120,
+						dataIndex: 'projectCode',
+						title: '工程单号',
+						render: text => (text ? text : '--')
+					}
+			  ] as ColumnsType<Partial<Columns>>)),
 		{
 			width: 120,
 			dataIndex: 'code',
@@ -98,13 +110,31 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 				return value ? (
 					<Form.Item name={[index, 'displayName']}>
 						<Select
-							options={[
-								{ label: '规格1', value: 1 },
-								{ label: '规格2', value: 2 }
-							]}
-							onChange={e => {
-								console.log(e, record)
-								displayNameFn({ ...record, displayName: e })
+							placeholder="请选择"
+							options={value?.map((v: { id: number; productionCodeId: number; displayName: any }) => ({
+								...v,
+								value: v.productionCodeId || v.id,
+								label: v.displayName
+							}))}
+							onChange={(e, option: any) => {
+								console.log(e, option, record)
+								displayNameFn({
+									...record,
+									displayNameObj: {
+										displayName: option?.displayName,
+										productionCode: option?.productionCode || option?.code,
+										productionCodeId: e,
+										commoditySpecifications: JSON.stringify(
+											option?.propertyList?.map(
+												(v: { propertyName: any; propertyValue: any }) => ({
+													...v,
+													name: v.propertyName,
+													value: v.propertyValue
+												})
+											)
+										)
+									}
+								})
 							}}
 						></Select>
 					</Form.Item>
@@ -117,7 +147,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'skuCode',
 			title: '商品编码',
-			render: text => (text ? text : '--')
+			render: text => (text && orderType === '1' ? text : '--')
 		},
 		{
 			width: 120,
@@ -136,7 +166,7 @@ const tabColumns = (orderType: string, customizeFn: (e: any) => void, displayNam
 			width: 120,
 			dataIndex: 'isCustomize',
 			title: '定制属性',
-			render: text => (text === null ? '--' : text === 1 ? '定制' : '非定制')
+			render: text => (orderType === '1' ? '非定制' : '--')
 		},
 		{
 			width: 120,

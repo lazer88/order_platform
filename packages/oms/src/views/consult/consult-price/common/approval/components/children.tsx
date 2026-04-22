@@ -26,7 +26,7 @@ import TableConfig from '@/components/table-config'
 import ReferDetail from './refer-detail'
 
 const dict = await getDictInfo(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_order_price_stage,consult_price_apply_pricing_status,consult_price_material_type,oppty_participation_mode',
 	undefined,
 	undefined,
 	true
@@ -565,7 +565,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                                                 ifOms: true
 											})}
 											dataSource={data?.commodityList}
-											scroll={{ x: 2800 }}
+											scroll={{ x: 3200 }}
 											pagination={false}
 											rowKey="id"
 											expandable={{
@@ -597,7 +597,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 											rowKey="id"
 											scroll={{ x: 3800 }}
 											columns={approveUncodedConsultColumn({
-												tabName,
+                                                tabName,
+                                                dict,
 												visibleFieldTags: todoTask.visibleFieldTags,
 												uneditableFieldTags: todoTask.uneditableFieldTags,
 												editableFieldTags: todoTask.editableFieldTags,
@@ -608,7 +609,9 @@ export default ({ onUpdateConfig, tabType }: any) => {
 														todoTask.visibleFieldTags?.includes('pricingInfo')) &&
 													data?.commodityList[0].hasWbmPricingRecord,
 												applyPrice: handleApplyWblPrice,
-												editingKey,
+                                                editingKey,
+                                                ifOms: true,
+                                                showReferModal,
 												onSetEdit: setEditingKey,
 												save: onSaveUncodedMaterial,
 												onCancel: () => setEditingKey(null)

@@ -57,12 +57,12 @@ interface TechItem {
 	referenceModelMaterialCode: string
 }
 const dict = await getDictDetails(
-	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_project_status,oppty_cross_regional_approval_result',
+	'consult_order_price_status,consult_adjustment_type,oppty_project_type,oppty_project_status,oppty_cross_regional_approval_result,oppty_participation_mode',
 	false,
 	ObjectMapStructure
 )
 const dictList = await getDictDetails(
-	'consult_price_wbm_inquiry_type,',
+	'consult_price_wbm_inquiry_type,consult_price_material_type',
     false,
     undefined,
     true
@@ -346,7 +346,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                     <TitleBar label="咨询信息" />
                     <ConsultInfo tabName={tabName} data={data} refForm={formConsult} dict={dictList} oppoInput={InputRender} readonly={false} />
                 </div>
-                <Form form={form} validateTrigger="onChange">
+                <Form form={form} validateTrigger="onChange" preserve={false}>
 				<div style={{ minHeight: 600 }}>
                     <Tabs
                         defaultActiveKey="1"
@@ -365,7 +365,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
                                             consultType={data?.status}
                                             oppoId={data.opptyProjectId}
                                         />
-                                        : <CodeTable form={form} channelId={data.channelId || 1}
+                                        : <CodeTable setOppo={(e: number) => onSetOppty(e)} form={form} dict={dictList} channelId={data.channelId || 1}
                                         tabName={tabName}
                                     consultType={data?.status}
                                     oppoId={data.opptyProjectId}/>

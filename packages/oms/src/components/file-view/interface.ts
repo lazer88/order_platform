@@ -1,4 +1,4 @@
-import { OssFileColumn } from '@oms/views/file-assistant/components/upload/interface'
+import { OssFileColumn } from '@shared/src/views/file-assistant/components/upload/interface'
 interface FCP {
 	value: Partial<OssFileColumn> | Partial<OssFileColumn>[] | File | File[]
 	download: boolean

@@ -11,7 +11,9 @@ interface FCP {
 interface State {
 	loading: boolean
 	download: boolean
-	data: ArrayBuffer
+	data: ArrayBuffer | undefined
+	uploadFileName: string
+	key: number
 }
 
 export type { FCP, State }

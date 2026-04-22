@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import TableRender, { TableRefProps } from '@/components/table-render'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
 	properties,
 	tabColumns,
@@ -9,12 +9,13 @@ import {
 	State,
 	EXPORT_TYPE_MAP,
 	EXPORT_TYPE,
-	changeSendTime
+	changeSendTime,
+	CONSULT_PERMISSION_PREFIX
 } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
@@ -23,7 +24,7 @@ import Detail from './other-technology/detail'
 import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from '@shared/src/views/consult-technology/product-selection/config'
-import { getBtnJurisdiction, ReactBus } from '@/utils/common'
+import { eventBus, getBtnJurisdiction, ReactBus } from '@/utils/common'
 import { pagination } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
@@ -31,6 +32,9 @@ import dayjs from '@shared/deps/dayjs'
 import { useCountDown } from '@/hooks'
 import _ from '@shared/deps/lodash'
 import { CloudDownloadOutlined } from '@ant-design/icons'
+import { useSelector } from 'react-redux'
+import { CounterState } from '@/store'
+import NoPer from '@/components/no-permission'
 
 export interface MyDrawerProps extends DrawerProps {
 	type: number
@@ -42,6 +46,7 @@ export interface MyDrawerProps extends DrawerProps {
 const Index: React.FC = () => {
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
+	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	// const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	// const [selectedRows, setSelectedRows] = useState<Columns[]>([])
 	// const onSelect = (record: Columns, selected: boolean) => {
@@ -93,7 +98,7 @@ const Index: React.FC = () => {
 		total: 0
 	})
 
-	const onExport = useMemoizedFn((exportType: 1 | 2 | 3 | 4, ids?: React.Key[]) => {
+	const onExport = useMemoizedFn((exportType: 1 | 2 | 3 | 4, ids?: React.Key[], orgType?: string) => {
 		return new Promise<void>((resolve, reject) => {
 			if (state.total) {
 				if ([1, 3]?.includes(exportType) && (ids?.length ?? 0) === 0) {
@@ -102,7 +107,10 @@ const Index: React.FC = () => {
 					return false
 				}
 				const formData = form.current?.getParams()
-				const { applyTime, updateTime, createTime, ...values } = formData ?? {}
+				console.log(formData, 'formData');
+
+				const { applyTime, updateTime, createTime, ownerCompanyIdList, ...values } = formData ?? {}
+
 				const [timeStart, timeEnd] = createTime ?? []
 				const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 				const [applyTimeStart, applyTimeEnd] = applyTime ?? []
@@ -114,17 +122,20 @@ const Index: React.FC = () => {
 					updatedTimeTo: changeSendTime(updateTimeEnd),
 					applicationTimeFrom: changeSendTime(applyTimeStart),
 					applicationTimeTo: changeSendTime(applyTimeEnd),
-					categoryIdList: values?.categoryIdList?.flat()
+					categoryIdList: values?.categoryIdList?.flat(),
+					ownerCompanyIdList: ownerCompanyIdList?.map((e: { value: number }) => e.value),
+					orgType: orgType
 				}
 				const param = {
 					exportType,
 					...([1, 3]?.includes(exportType)
 						? {
-								ids
-						  }
+							ids,
+							orgType: orgType
+						}
 						: {
-								pageQuery: params
-						  })
+							pageQuery: params
+						})
 				}
 				getTechnologyExport(param)
 					.then(res => {
@@ -260,10 +271,17 @@ const Index: React.FC = () => {
 		form?.current?.tableInit()
 	}
 	const onRequest = (
-		values: Partial<{ applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any }>
+		key: string,	// 顶上tab 组织类型，1-销售公司 2-总部
+		values: Partial<{
+			applyTime: string[]; updateTime: string[]; createTime: string[]; categoryIdList: any,
+			ownerCompanyIdList: {
+				label?: string | undefined;
+				value: number;
+			}[]
+		}>
 	) => {
 		return new Promise<{ records: Partial<Columns>[]; total: number }>((resolve, reject) => {
-			const { applyTime, updateTime, createTime, ...rest } = values
+			const { applyTime, updateTime, createTime, ownerCompanyIdList, ...rest } = values
 			const [timeStart, timeEnd] = createTime ?? []
 			const [updateTimeStart, updateTimeEnd] = updateTime ?? []
 			const [applyTimeStart, applyTimeEnd] = applyTime ?? []
@@ -275,7 +293,13 @@ const Index: React.FC = () => {
 				updatedTimeTo: changeSendTime(updateTimeEnd),
 				applicationTimeFrom: changeSendTime(applyTimeStart),
 				applicationTimeTo: changeSendTime(applyTimeEnd),
-				categoryIdList: rest?.categoryIdList?.flat()
+				categoryIdList: rest?.categoryIdList?.flat(),
+				orgType: key,
+				ownerCompanyIdList: ownerCompanyIdList?.map(e => e.value),
+			}
+
+			if (form) {
+				form?.current && form?.current?.setValueByPath && form?.current?.setValueByPath('orgType', 1)
 			}
 			setState({ loading: true })
 			consultTechnologyPage(params)
@@ -339,7 +363,7 @@ const Index: React.FC = () => {
 		return isHasSelect
 	}, [state?.selectedRows, state?.selectedRows])
 
-	const EXPORT_CONTENT = useMemo(() => {
+	const getExportContent = useCallback((key: string) => {
 		return (
 			<Dropdown
 				disabled={disabled}
@@ -348,10 +372,12 @@ const Index: React.FC = () => {
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
-							onClick: () => onStart(EXPORT_TYPE.PART, state.selectedRowKeys),
+							onClick: () => {
+								onStart(EXPORT_TYPE.PART, state.selectedRowKeys, key)
+							},
 							key: 1
 						},
-						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => onStart(EXPORT_TYPE.ALL, undefined, key), key: 2 }
 					]
 				}}
 			>
@@ -361,9 +387,9 @@ const Index: React.FC = () => {
 				</Button>
 			</Dropdown>
 		)
-	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading])
+	}, [state.selectedRowKeys, timeRemain, loading, disabled, state.loading, onStart])
 
-	const EXPORT_APPROVAL_CONTENT = useMemo(() => {
+	const getExportApprovalContent = useCallback((key: string) => {
 		return (
 			<Dropdown
 				disabled={approvalDisabled}
@@ -372,10 +398,10 @@ const Index: React.FC = () => {
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
 							// disabled: (state.selectedRowKeys?.length ?? 0) === 0,
-							onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_PART, state.selectedRowKeys),
+							onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_PART, state.selectedRowKeys, key),
 							key: 1
 						},
-						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_ALL), key: 2 }
+						{ label: EXPORT_TYPE_MAP[EXPORT_TYPE.ALL], onClick: () => approvalOnStart(EXPORT_TYPE.APPROVAL_ALL, undefined, key), key: 2 }
 					]
 				}}
 			>
@@ -385,9 +411,9 @@ const Index: React.FC = () => {
 				</Button>
 			</Dropdown>
 		)
-	}, [state.selectedRowKeys, approvalTimeRemain, approvalLoading, approvalDisabled, state.loading])
+	}, [state.selectedRowKeys, approvalTimeRemain, approvalLoading, approvalDisabled, state.loading, approvalOnStart])
 
-	const actions = useMemo(() => {
+	const getActions = useCallback((key: string) => {
 		return [
 			{
 				type: 'html',
@@ -408,36 +434,104 @@ const Index: React.FC = () => {
 			{
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/export`,
-				children: EXPORT_CONTENT
+				children: getExportContent(key)
 			},
 			{
 				type: 'html',
 				src: `${location.pathname.replaceAll('/admin', '')}/approval-export`,
-				children: EXPORT_APPROVAL_CONTENT
+				children: getExportApprovalContent(key)
 			}
 		]
-	}, [EXPORT_CONTENT, isHasSelect, EXPORT_APPROVAL_CONTENT])
+	}, [isHasSelect, getExportContent, getExportApprovalContent])
 
 	const onRowSelect = useMemoizedFn((selectedRowKeys: React.Key[], selectedRows: Columns[]) => {
 		setState({ selectedRowKeys, selectedRows })
 	})
 
+	const [isSetDetaultTab, setIsSetDetaultTab] = useSetState({
+		isSet: false,
+		tabKey: '0'
+	})
+
+	const { state: historyState } = useLocation()
+
+	const tabs: Partial<TabsProps> = useMemo(() => {
+		const endItem = [
+			{
+				label: '销售公司咨询单',
+				key: '1',
+				path: 'sale-company-consult'
+			},
+			{
+				label: '总部咨询单',
+				key: '2',
+				path: 'header-consult'
+			}
+		].filter(i => getBtnJurisdiction(`${CONSULT_PERMISSION_PREFIX}/${i.path}`))
+
+		// 只有一个tab时，缓存里有tabKey，且与缓存的tabKey不一致时，设置为默认tab
+		if(endItem?.length === 1 && historyState?.tabKey && (endItem?.[0]?.key !== historyState?.tabKey)) {
+			setIsSetDetaultTab({ isSet: true, tabKey: endItem?.[0]?.key })
+			eventBus.$emit('update-sub-menu', { ...historyState, tabKey: endItem?.[0]?.key })
+		}else{
+			setIsSetDetaultTab({ isSet: false })
+		}
+		
+		return {
+			items: endItem.map(item => {
+				return {
+					...item,
+					ref: form,
+					query: { properties: properties(form), widgets: { productRange } },
+					columns: tabColumns({ handleMap, itemKey: item.key }),
+					scroll: { x: 3350 },
+					onRequest: values => onRequest(item.key, values),
+					actions: getActions(item.key),
+					rowSelection: { type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect },
+					onQueryChange: () => {
+						setState({ selectedRowKeys: [], selectedRows: [] })
+					},
+				}
+			}),
+		}
+	}, [getActions])
+
+	useEffect(() => {
+		// 当isSet为true时，刷新页面，因为设置缓存后需要刷新获取最新缓存
+			if(isSetDetaultTab?.isSet === true) {
+			window.location.reload()
+			setIsSetDetaultTab({
+				isSet: false,
+			})
+		}
+	}, [isSetDetaultTab?.isSet])
+	
+
 	return (
 		<>
-			<TableRender
-				ref={form}
-				query={{ properties, widgets: { productRange } }}
-				columns={tabColumns({ handleMap })}
-				scroll={{ x: 3350 }}
-				onRequest={onRequest}
-				// rowSelection={rowSelection}
-				// actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
-				actions={actions}
-				rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
-				onQueryChange={() => {
-					setState({ selectedRowKeys: [], selectedRows: [] })
-				}}
-			/>
+			{
+				tabs?.items && tabs?.items?.length > 0 ? (
+					<TableRender
+						type='tab'
+						tabs={tabs}
+					// ref={form}
+					// query={{ properties, widgets: { productRange } }}
+					// columns={tabColumns({ handleMap })}
+					// scroll={{ x: 3350 }}
+					// onRequest={onRequest}
+					// // rowSelection={rowSelection}
+					// // actions={getBtnJurisdiction(handleMap['接单']?.permissionId) && isHasSelect ? actions : undefined}
+					// actions={actions}
+					// rowSelection={{ type: 'checkbox', selectedRowKeys: state.selectedRowKeys, onChange: onRowSelect }}
+					// onQueryChange={() => {
+					// 	setState({ selectedRowKeys: [], selectedRows: [] })
+					// }}
+					/>
+				) : (
+					<NoPer></NoPer>
+				)
+			}
+
 			{projectOpen?.open ? (
 				<ProductSelection
 					projectOpen={projectOpen}

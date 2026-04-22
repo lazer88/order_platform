@@ -197,7 +197,19 @@ export default function index() {
 				res.data.consigneeInfoDTO.directFile = JSON.parse(res.data.consigneeInfoDTO?.directFile)
 			}
 			setShowDownloadDeliveryFileButton(res.data.isShowDownloadDeliveryFileButton)
-			const approvalItemDTOList = initUpdateBatchNum(res.data?.approvalItemDTOList, isEditBatchNum, res.data?.deliveryInfoType)
+			let approvalItemDTOList = initUpdateBatchNum(res.data?.approvalItemDTOList, isEditBatchNum, res.data?.deliveryInfoType)
+
+			// 是否为二类订单
+			const isSecondOrderType = res.data?.approvalItemDTOList?.[0].orderType === 4 ? true : false
+			// 可以指定发货基地
+			const canSetEdit = res.data?.consigneeInfoDTO?.deliveryType !== '6' && isEditBatchNum
+			// 当前发货单对应的订单为二类订单，则发货基地默认为 N42
+			if (isSecondOrderType && canSetEdit) {
+				 approvalItemDTOList?.forEach((i: any) => {
+					i.warehouseCode = 'N42'
+				})
+			}
+
 			setApprovalConfig({
 				supplierOutletsId: res.data?.supplierOutletsId,
 				detail: {
@@ -237,7 +249,7 @@ export default function index() {
 							: res.data?.consigneeInfoDTO?.warehouseCode
 				}
 			})
-			setIsSecondOrderType(res.data?.approvalItemDTOList?.[0].orderType === 4 ? true : false)
+			setIsSecondOrderType(isSecondOrderType)
 			if (res.data?.orderFileApprovalVO?.ossUrl) {
 				//  存在发货函时回显数据
 				const { name, ossUrl, size } = res.data?.orderFileApprovalVO

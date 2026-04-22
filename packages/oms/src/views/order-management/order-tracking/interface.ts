@@ -30,7 +30,7 @@ interface ExportState {
 	timeEnd: number
 }
 
-interface Params extends Pagination {}
+interface Params extends Pagination { }
 
 interface Columns {
 	logisticsCode: string
@@ -52,4 +52,4 @@ interface TableInfoHandlerProps {
 	state: Partial<State>
 }
 
-export type { Locations, Pagination, State, ExportState, Columns, TableInfoHandlerProps }
+export type { Locations, Pagination, State, ExportState, Columns, TableInfoHandlerProps, HistoryState }

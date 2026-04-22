@@ -125,7 +125,7 @@ export const formInputList = (listType?: number, orderType?: string) => {
 						}
 					}
 			  }),
-		...(orderType && ['1', '2'].includes(orderType)
+		...(orderType && ['1', '2', '5', '6'].includes(orderType)
 			? {
 					wpOrderCodeAllLike: {
 						type: 'string',
@@ -247,7 +247,7 @@ export const getColumns = ({
 			dataIndex: 'code',
 			render: (text: string, record: DataType) => text
 		},
-		...(['1', '2'].includes(activePane)
+		...(['1', '2', '5', '6'].includes(activePane)
 			? [
 					{
 						title: '订单来源',
@@ -306,21 +306,26 @@ export const getColumns = ({
 				</span>
 			)
 		},
+		...(activePane === '1'
+			? [
+					{
+						title: '取消状态',
+						width: 120,
+						dataIndex: 'cancelStatus',
+						render: (value: string | number) => (value ? dict?.order_cancel_apply_status?.[value] : '--')
+					},
+					{
+						title: '退款状态',
+						width: 120,
+						dataIndex: 'refundStatus',
+						render: (value: any) => value ?? '--'
+					}
+			  ]
+			: []),
+
 		...(activePane === '3'
 			? []
 			: ([
-					// {
-					// 	title: '取消状态',
-					// 	width: 120,
-					// 	dataIndex: 'cancelStatus',
-					// 	render: value => (value ? dict?.order_cancel_apply_status?.[value] : '--')
-					// },
-					// {
-					// 	title: '退款状态',
-					// 	width: 120,
-					// 	dataIndex: 'refundStatus',
-					// 	render: value => value ?? '--'
-					// },
 					{
 						title: '项目编号',
 						width: 120,

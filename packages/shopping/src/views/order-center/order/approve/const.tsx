@@ -15,6 +15,7 @@ import {
 import { downloadOrderLinkOpptyFile, listConsultApproval } from '@/api/order/detail'
 import { getBtnJurisdiction } from '@/utils/common'
 import FileShow from '@/components/file-show'
+import { contractColumns } from '@shared/src/views/order/config'
 
 type File = {
 	classification: number
@@ -247,7 +248,8 @@ const relateColumns = (oppData: any, orderId: number, orderType: number, isSecon
 					  ]
 					: [])
 		  ]
-		: [])
+		: []),
+	...contractColumns
 ]
 const payColumns = (hasPriceVisible: boolean, isNeedPay: boolean, dict: Record<string, any>) => [
 	{
@@ -366,25 +368,6 @@ export const beautySpecification = (str: string) => {
 		return ''
 	}
 }
-const getFileByUrl = (arr: File[]) => {
-	return (
-		<>
-			{arr.map(i => {
-				return (
-					<span style={{ backgroundColor: '#f5f4fb', padding: '2px 6px' }}>
-						{showFileStringByLength(i.name, 12)}
-						<span
-							style={{ marginLeft: ' 6px', color: '#503fa6' }}
-							onClick={() => downloadFileFromUrl(i.ossUrl, i.name)}
-						>
-							<DownloadOutlined />
-						</span>
-					</span>
-				)
-			})}
-		</>
-	)
-}
 
 const getApproveGoodsListColumns = (
 	canWarehouse: boolean,
@@ -428,7 +411,8 @@ const getApproveGoodsListColumns = (
 					{
 						width: 180,
 						title: '工程项目名称',
-						dataIndex: 'projectName'
+						dataIndex: 'projectName',
+						render: (text?: string) => (text ? text : '--')
 					},
 					{
 						title: '工程项目商家名称',
