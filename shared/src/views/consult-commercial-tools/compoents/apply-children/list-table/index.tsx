@@ -56,6 +56,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                 modelOrName: obj?.type < 3 ? item.skuName : item.model,
                 skuName: item.skuName,
                 materialName: item.skuName,
+                model: item.model,
                 unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
                 tipMsg: item.tipMsg,
                 warningMsg: item.warningMsg,
@@ -321,31 +322,25 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     }
                 },
                 {
-                    title: <div><span style={{ color: 'red' }}>*</span>商品型号</div>,
+                    title: <div>商品型号</div>,
                     dataIndex: 'model',
                     width: 140,
                     render: (value, record, index) => {
-                        return (<Form.Item
-                            name={[index, "model"]}
-                            rules={[
-                                { required: true, message: "请输入" },
-                                ({ getFieldValue, setFields }) => ({
-                                    validator(_, value) {
-                                        const values = getFieldValue(TYPE)
-                                        const hasRepeatValue = values.some(
-                                            (i: any, idx: number) => idx !== index && i.model === value
-                                        )
-                                        if (hasRepeatValue && value) {
-                                            return Promise.reject('商品型号重复')
-                                        }
+                        return (
+                            <Form.Item shouldUpdate >
+                                {({ getFieldValue }) => {
+                                    const list = getFieldValue(TYPE);
+                                    const isShow = list[index]?.noCode?.includes(1)
+                                    return <Form.Item
+                                        name={[index, "model"]}
+                                        // rules={[
+                                        //     { required: isShow ? true : false, message: "请输入" },
+                                        // ]}
+                                    > {isShow ? <>{list[index]?.model || '--'}</> : <>{list[index]?.model || '--'}</>}
+                                    </Form.Item>
+                                }}
 
-                                        return Promise.resolve();
-                                    },
-                                }),
-                            ]}
-                        >
-                            <Input placeholder="请输入" max={100} />
-                        </Form.Item>
+                            </Form.Item>
                         )
                     }
                 },
@@ -353,7 +348,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: <div><span style={{ color: 'red' }}>*</span>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
                     width: 140,
-                    // hidden: consultType === 10,
+                    hidden: consultType === 10,
                     render: (value, record, index) => {
                         return (
                             <Form.Item shouldUpdate >
@@ -423,29 +418,51 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: <div><span style={{ color: 'red' }}>*</span>单位</div>,
                     dataIndex: 'unit',
                     width: 100,
+
                     render: (value, record, index) => {
+                        
                         return (
-                            <Form.Item
-                                name={[index, "unit"]}
-                                rules={[{ required: true, message: "请选择" }]}
-                            >
-                                <Select
-                                    // disabled={editRow[record.key as any] ? false : true}
-                                    placeholder="请选择"
-                                    options={dict?.map?.consult_commodity_unit} />
+                            <Form.Item shouldUpdate >
+                                {({ getFieldValue }) => {
+                                    const list = getFieldValue(TYPE);
+                                    console.log(list, 'unit')
+                                    const isShow = list[index]?.noCode?.includes(1)
+                                    return <Form.Item
+                                        name={[index, "unit"]}
+                                        rules={[
+                                            { required: isShow ? true : false, message: "请输入" },
+                                        ]}
+                                    > {isShow ? <Select
+                                        // disabled={editRow[record.key as any] ? false : true}
+                                        placeholder="请选择"
+                                        options={dict?.map?.consult_commodity_unit} /> : <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>}
+                                    </Form.Item>
+                                }}
+
                             </Form.Item>
                         )
+                        // return (
+                        //     <Form.Item
+                        //         name={[index, "unit"]}
+                        //         rules={[{ required: true, message: "请选择" }]}
+                        //     >
+                        //         <Select
+                        //             // disabled={editRow[record.key as any] ? false : true}
+                        //             placeholder="请选择"
+                        //             options={dict?.map?.consult_commodity_unit} />
+                        //     </Form.Item>
+                        // )
                     }
                 },
                 {
-                    title: <div><span style={{ color: 'red' }}>*</span>指定品牌/厂家</div>,
+                    title: <div>指定品牌/厂家</div>,
                     dataIndex: 'specifiedBrand',
                     width: 120,
                     render: (value, record, index) => {
                         return (
                             <Form.Item
                                 name={[index, "specifiedBrand"]}
-                                rules={[{ required: true, message: "请输入" }]}
+                                // rules={[{ required: true, message: "请输入" }]}
                             >
                                 <Input placeholder="请输入" max={100} />
                             </Form.Item>
@@ -453,14 +470,14 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     }
                 },
                 {
-                    title: <div><span style={{ color: 'red' }}>*</span>采购品牌/厂家</div>,
+                    title: <div>采购品牌/厂家</div>,
                     dataIndex: 'purchaseBrand',
                     width: 120,
                     render: (value, record, index) => {
                         return (
                             <Form.Item
                                 name={[index, "purchaseBrand"]}
-                                rules={[{ required: true, message: "请输入" }]}
+                                // rules={[{ required: true, message: "请输入" }]}
                             >
                                 <Input placeholder="请输入" max={100} />
                             </Form.Item>
@@ -527,32 +544,38 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: '商品品类',
                     dataIndex: 'categoryPathName',
                     width: 240,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '物料名称',
                     dataIndex: 'materialName',
                     width: 120,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
                     dataIndex: 'commodityCode',
                     width: 140,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '商品型号',
                     dataIndex: 'model',
                     width: 140,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
                     dataIndex: 'purchaseCode',
                     width: 140,
                     hidden: consultType === 10,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '数量',
                     dataIndex: 'qty',
                     width: 100,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '单位',
@@ -566,23 +589,27 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     title: '指定品牌/厂家',
                     dataIndex: 'specifiedBrand',
                     width: 120,
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '采购品牌/厂家',
                     dataIndex: 'purchaseBrand',
-                    width: 120,
+                    width: 120, 
+                    render: value => value ? value : '--'
                 },
                 {
                     title: '主要参数',
                     dataIndex: 'mainParams',
                     hidden: consultType !== 10,
                     width: 120,
+                    render: value => value ? value : '--'   
                 },
                 {
                     title: '产地',
                     dataIndex: 'originPlace',
                     hidden: consultType !== 10,
                     width: 120,
+                    render: value => value ? value : '--'   
                 },
             ]
     }

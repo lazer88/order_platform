@@ -7,7 +7,7 @@ import { PContextProps } from "@shared/src/views/consult-technology/product-sele
 import { IResponseData } from "@shared/src/views/login/interface"
 import modules from './index.module.scss'
 import { checkTechnologicalConsult, getCommodityCategoryTree, getOpptyProjectInfoDetail, viewTechnologicalConsult } from "@/api/consult/technical"
-import { ICapions, ICommercialParams, ICommercialValue, IReplyDTO, ReplyVOList } from './interface'
+import { ICapions, ICommercialParams, ICommercialValue, IReplyDTO, MaterialItemVOList, ReplyVOList } from './interface'
 import ApplyDetailInfo from "../apply-detail-info"
 import TitleBar from "@/components/title-bar"
 import ApplyDom from './apply-dom'
@@ -206,7 +206,8 @@ export default function Index(props: IProps) {
         replyValue?: ReplyVOList,
         SJBReplyValue?: ReplyVOList,
         taskName?: string,
-        consultType?: number
+        consultType?: number,
+        CGBReply?: ReplyVOList
     ) => {
 
         setReplyDTOId(replyValue?.id)
@@ -214,8 +215,15 @@ export default function Index(props: IProps) {
             file: changeFileValue(replyValue?.file),
             replyContent: replyValue?.replyContent
         })
-        // 当前节点没有物料内容，则取采购部的覆盖显示
-        const materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
+        
+        let materialItemVOList:  MaterialItemVOList[] | undefined = []
+        if(consultType === 10){
+            // 备品备件 当前 商经部招投标支持科审核 节点没有物料内容，则取采购部的覆盖显示
+            materialItemVOList  = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : CGBReply?.materialItemVOList
+        }else{
+            // 商用工具 工程辅材 当前节点没有物料内容，则取商技部部的覆盖显示
+            materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
+        }
 
         // 到当前节点，如果没有采购数据，且为nowTaskName，则需要新增一条数据
         const shouldSetNewDataTaskName = ['商技服答复', '商经部招投标支持科答复', '采购部答复', '商经部招投标支持科审核']
@@ -243,7 +251,6 @@ export default function Index(props: IProps) {
                     return {
                         ...item,
                         categoryId: findPathByValue(captions, item.categoryId),
-                        unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
                         // 新节点，没有ReplyDTOId，里面的也不传id
                         id: replyValue?.id ? item?.id : undefined,
                         noCode: item.noCode === 1 ? [1] : undefined,
@@ -318,7 +325,9 @@ export default function Index(props: IProps) {
             SJJSApprovalReply, 
             taskName === '商经部招投标支持科审核' ? SJFReply : undefined, 
             taskName === '商经部招投标支持科审核' ? taskName : undefined,
-            consultType)
+            consultType,
+            CGBReply
+        )
 
     }
 
