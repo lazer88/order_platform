@@ -66,6 +66,7 @@ interface ICommodityTableItem {
 	purchasePrice?: string
 	orderSource?: number
 	wpOrderCode?: string
+	purchaseCode?: string
 	pickUpMerchantName?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
 	contractId?: number

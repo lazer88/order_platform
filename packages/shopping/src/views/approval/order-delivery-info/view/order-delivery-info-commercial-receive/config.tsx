@@ -715,6 +715,11 @@ export const getDTOColumns = (
 			dataIndex: 'commodityCode',
 			width: 160
 		},
+		{
+			title: '采购编码',
+			dataIndex: 'purchaseCode',
+			width: 160
+		},
         {
 			title: '是否标品',
 			width: 160,
