@@ -6,8 +6,8 @@ import { StatusColorConfig } from './common/create/config'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@shared/deps/form-render'
-const dict = await getDictDetails('consult_order_price_status,consult_price_material_type')
-
+import { STRUCTURE } from '@/utils/dict.handler'
+const dict = await getDictDetails('consult_order_price_status,consult_price_material_type', true, STRUCTURE.OBJECT_MAP)
 const showFirstComm = (
         _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
         record: IConsultTableItem,
@@ -20,7 +20,6 @@ const showFirstComm = (
         const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
             return item[name as keyof typeof item]?.toString();
     };      
-    
         if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
             return (
                 <Tooltip
@@ -131,7 +130,7 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
             return (
                 <>
                     <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                        {dict['consult_order_price_status'].find((i: { label: string; value: number }) => i.value == _)?.label}
+                        {dict['consult_order_price_status'][_]}
                     </span>
                     {(_ == 165 || _ == 130) && (
                         <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
@@ -189,7 +188,7 @@ const columnsList: (actionListConf: any, navigateToView: any, tabType: string) =
     }]as ColumnsType<IConsultTableItem>: [],
     ...tabType !== 'uncoded' ? [{
         width: 280,
-        title: '商品型号',
+        title: tabType == 'coded'?'物料名称':'商品型号',
         dataIndex: 'priceItemPageResultDTOList',
         render: (_, record) => showFirstComm(_,record, 'model')
     },
@@ -285,7 +284,7 @@ export const codeChooseReferSchema: (type: string) => Schema = (type) => ({
 		widget: 'select',
 		placeholder: '请选择咨询类型',
         props: {
-            options: dict['consult_price_material_type'],
+            options: dict.map['consult_price_material_type'].options,
             mode: 'multiple',
 			allowClear: true
 		}
@@ -348,11 +347,13 @@ export const codeChooseReferColumns = (type: string) => [{
 }, {
     title: '状态',
     dataIndex: 'status',
-    render: (_: number) => dict['consult_order_price_status'].find((o: any) => o.value == _).label
+    render: (_: number) => {
+        return dict['consult_order_price_status'][_]
+    }
 }, {
     title: '咨询类型',
     dataIndex: 'consultType',
-    render: (_: number) => dict['consult_price_material_type'].find((o: any) => o.value == _).label
+    render: (_: number) => dict['consult_price_material_type'][_]
 }, {
     title: '类目',
     dataIndex: 'categoryPathName'

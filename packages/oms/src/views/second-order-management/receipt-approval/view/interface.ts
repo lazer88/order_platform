@@ -6,6 +6,7 @@ interface Locations extends Location {
 interface HistoryState {
 	id: number
 	businessKey: string
+	listType: string
 	formData: {
 		[key: string]: any
 	}
@@ -13,6 +14,8 @@ interface HistoryState {
 
 interface FCP {
 	onAsyncInit: () => void
+	listType?: string
+	editableFieldTags?: string[]
 }
 
 interface State {

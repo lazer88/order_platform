@@ -13,7 +13,7 @@ export const headerData = [
 	{ title: 'commodityCode', dataIndex: '物料编码' },
 	{ title: 'deviceCode', dataIndex: '设备编码' },
 	{ title: 'unit', dataIndex: '单位' },
-	{ title: 'commodityTotalQty', dataIndex: '数量' },
+	{ title: 'effectiveCommodityQty', dataIndex: '数量' },
 	{ title: 'purchasePrice', dataIndex: '单价（含税）' },
 	{ title: 'purchasePriceExcludeTax', dataIndex: '单价（不含税）' },
 	{ title: 'selectionNum', dataIndex: '评审单号' },

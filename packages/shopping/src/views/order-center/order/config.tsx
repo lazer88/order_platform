@@ -33,6 +33,13 @@ export type orderColumns = {
 
 // 搜索栏配置
 export const schemaSearch = (dict: any, orderType?: string) => {
+	const getSpan = (orderType: string) => {
+		const obj: Record<string, number> = {
+			'3': 12,
+			'4': 18
+		}
+		return obj[orderType] || 6
+	}
 	const schema: Schema = {
 		type: 'object',
 		column: 4,
@@ -47,7 +54,6 @@ export const schemaSearch = (dict: any, orderType?: string) => {
 				placeholder: '请选择',
 				props: {
 					allowClear: true,
-
 					mode: 'multiple',
 					options: []
 				}
@@ -109,7 +115,7 @@ export const schemaSearch = (dict: any, orderType?: string) => {
 							}
 						}
 				  }),
-			...(orderType && ['1', '2'].includes(orderType)
+			...(orderType && ['1', '2', '5', '6'].includes(orderType)
 				? {
 						wpOrderCodeAllLike: {
 							type: 'string',
@@ -161,7 +167,7 @@ export const schemaSearch = (dict: any, orderType?: string) => {
 				widget: 'dateRange'
 			},
 			search: {
-				span: orderType === '3' ? 12 : 6,
+				span: orderType && getSpan(orderType),
 				cellSpan: '6',
 				type: 'html',
 				widget: 'searchBtnPage'
@@ -280,7 +286,7 @@ export const tabColumns = (
 				</div>
 			)
 		},
-		...(['1', '2'].includes(orderType)
+		...(['1', '2', '5', '6'].includes(orderType)
 			? ([
 					{
 						title: '订单来源',

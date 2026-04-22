@@ -349,15 +349,49 @@ const getToolColumns = ({
 			title: '产品系列',
 			dataIndex: 'series'
 		},
-		// {
-		// 	width: 130,
-		// 	title: '物料名称',
-		// 	dataIndex: 'deviceNum'
-		// },
+		{
+			width: 130,
+			title: '物料名称',
+			dataIndex: 'materialName',
+			render: value => (value ? value : '--')
+		},
 		{
 			width: 130,
 			title: '商品型号',
-			dataIndex: 'commodityModel'
+			dataIndex: 'commodityModel',
+			render: (value, record, index) => {
+				if (editableFieldTags?.includes('importApplyResult')) {
+					return (
+						<Form.Item
+							name={['tool', index, 'commodityModel']}
+							rules={[
+								{
+									validator: (_, value) => {
+										console.log(value)
+										const rows = form.getFieldValue('tool')
+										// 检查当前值是否与其他行重复
+										const duplicates = rows.filter(
+											(row: { commodityModel: any }, key: number) =>
+												index !== key && row?.commodityModel === value
+										)
+										if (duplicates.length > 0 && value) {
+											return Promise.reject(new Error('商品型号已存在，不可重复'))
+										}
+										if (!value) {
+											return Promise.reject(new Error('请输入商品型号'))
+										}
+										return Promise.resolve()
+									}
+								}
+							]}
+						>
+							<Input max={80} placeholder="请输入"></Input>
+						</Form.Item>
+					)
+				} else {
+					return value ? value : '--'
+				}
+			}
 		},
 
 		{
@@ -471,7 +505,7 @@ const getToolColumns = ({
 			width: 130,
 			title: '单位',
 			dataIndex: 'unit',
-			render: value => (value ? dict?.consult_commodity_unit?.[value] : '--')
+			render: value => (value ? value : '--')
 		},
 		{
 			width: 130,

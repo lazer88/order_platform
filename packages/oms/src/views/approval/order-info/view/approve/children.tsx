@@ -29,6 +29,7 @@ import { PContextProps } from './interface'
 import dayjs from '@shared/deps/dayjs'
 import PrintModal from './print-modal'
 import { TaskInfo } from '@/components/approval/interface'
+import { handleContractData } from '@shared/src/views/order/config'
 
 interface Item {
 	id: number
@@ -190,7 +191,14 @@ export default function index(props: Partial<PContextProps>) {
 				const { code, data } = res
 				if (code === '00000') {
 					data?.orderType == 4 && setIsSecondOrder(true)
-					setData(data)
+					const newData = {
+						...data,
+						orderLinkOppty: {
+							...(data.orderLinkOppty ?? {}),
+							...handleContractData(data)
+						}
+					}
+					setData(newData)
 				}
 			})
 			.finally(toggle)

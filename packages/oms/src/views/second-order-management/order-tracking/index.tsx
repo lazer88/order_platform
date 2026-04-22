@@ -6,7 +6,12 @@ import { message } from '@shared/deps/antd'
 import { useNavigate } from 'react-router-dom'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 
-import { downloadOrderInfoTrackFilesByUniqueId, getDownloadOrderInfoTrackFormsKey, getOrderTrackingTableInfo, getTrackDownProgressByKey } from '@/api/order-management/order-tracking'
+import {
+	downloadOrderInfoTrackFilesByUniqueId,
+	getDownloadOrderInfoTrackFormsKey,
+	getOrderTrackingTableInfo,
+	getTrackDownProgressByKey
+} from '@/api/order-management/order-tracking'
 import dayjs from '@shared/deps/dayjs'
 
 const Index: FC = () => {
@@ -46,11 +51,14 @@ const Index: FC = () => {
 		})
 	})
 	const onRequest = useMemoizedFn(async (formData: any) => {
-		let { createTime, plannedDeliveryTime, ...rest } = formData ?? {}
-		console.log('formData', formData);
+		let { createTime, plannedDeliveryTime, approvalPassTime, ...rest } = formData ?? {}
+		console.log('formData', formData)
+		const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
 
 		const params = {
 			...rest,
+			approvalPassTimeStart,
+			approvalPassTimeEnd,
 			beginCreatedTime: createTime ? new Date(createTime?.[0]) : void 0,
 			lastCreatedTime: createTime ? new Date(createTime?.[1]) : void 0,
 			beginPlannedDeliveryTime: plannedDeliveryTime ? new Date(plannedDeliveryTime?.[0]) : void 0,
@@ -66,12 +74,15 @@ const Index: FC = () => {
 		})
 	})
 	const onExport = useMemoizedFn(async () => {
-		const { createTime, plannedDeliveryTime, ...rest } = tableRef.current?.getParams() ?? {}
+		const { createTime, plannedDeliveryTime, approvalPassTime, ...rest } = tableRef.current?.getParams() ?? {}
 		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
 		const params = {
 			...rest,
 			scenarioType: 2,
+			approvalPassTimeStart,
+			approvalPassTimeEnd,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -104,7 +115,7 @@ const Index: FC = () => {
 		}
 	})
 	const actions = useMemo(() => {
-		console.log(countdown);
+		console.log(countdown)
 		return [
 			{
 				type: 'primary',
@@ -117,18 +128,19 @@ const Index: FC = () => {
 		]
 	}, [loading, COUNTDOWN])
 
-
-	return <>
-		<TableRender
-			ref={tableRef}
-			query={{ properties: getSearchSchema() }}
-			columns={getTableColumns()}
-			scroll={{ x: 1830, y: 500 }}
-			actions={actions}
-			onRequest={onRequest}
-			rowKey={'id'}
-		/>
-	</>
+	return (
+		<>
+			<TableRender
+				ref={tableRef}
+				query={{ properties: getSearchSchema() }}
+				columns={getTableColumns()}
+				scroll={{ x: 1830, y: 500 }}
+				actions={actions}
+				onRequest={onRequest}
+				rowKey={'id'}
+			/>
+		</>
+	)
 }
 
 export default Index

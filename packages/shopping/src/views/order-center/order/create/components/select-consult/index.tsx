@@ -2,13 +2,14 @@ import React, { useEffect } from '@shared/deps/react'
 // import { TFinancePriceOpen, TProduct, productColumns } from '../../config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
-import { getConsultOfProduct, getFinancePriceApplication } from '@/api/order'
+import { getConsultOfProduct, getFinancePriceApplication, getToolConsultOfProduct } from '@/api/order'
 import ChooseModal from '@/components/choose-modal'
 import { deepCopy } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { title } from 'process'
 import { TFile } from '../new-inline-upload'
 import { TConsultOpen, TProduct } from '../../interface'
+import { ORDER_TYPE } from '../../newConfig'
 type props = {
 	consultOpen: TConsultOpen
 	setConsultOpen: any
@@ -22,7 +23,7 @@ type props = {
 // }
 const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: props) => {
 	// console.log(dict)
-	console.log(commodityList);
+	console.log(commodityList)
 
 	const columns = [
 		{
@@ -43,39 +44,39 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 		},
 		consultOpen.orderType == 4
 			? {
-				title: '产品系列',
-				dataIndex: 'itemPageOrderVOS',
-				render: (itemPageOrderVOS: { categoryName: string }[]) => itemPageOrderVOS?.[0]?.categoryName ?? '/'
-			}
+					title: '产品系列',
+					dataIndex: 'itemPageOrderVOS',
+					render: (itemPageOrderVOS: { categoryName: string }[]) => itemPageOrderVOS?.[0]?.categoryName ?? '/'
+			  }
 			: {
-				title: '产品系列',
-				dataIndex: 'replyPageOrderVO',
-				render: (replyPageOrderVO: { series: string }) => replyPageOrderVO?.series ?? '/'
-			},
+					title: '产品系列',
+					dataIndex: 'replyPageOrderVO',
+					render: (replyPageOrderVO: { series: string }) => replyPageOrderVO?.series ?? '/'
+			  },
 		consultOpen.orderType == 4
 			? {
-				title: '机组型号',
-				dataIndex: 'replyDeviceDetailsPageOrderVO',
-				render: (replyDeviceDetailsPageOrderVO: { greeCommodityModel: string }) =>
-					replyDeviceDetailsPageOrderVO.greeCommodityModel ?? '/'
-			}
+					title: '机组型号',
+					dataIndex: 'replyDeviceDetailsPageOrderVO',
+					render: (replyDeviceDetailsPageOrderVO: { greeCommodityModel: string }) =>
+						replyDeviceDetailsPageOrderVO.greeCommodityModel ?? '/'
+			  }
 			: {
-				title: '机组型号',
-				dataIndex: 'replyPageOrderVO',
-				render: (replyPageOrderVO: { applicationModel: string }) => replyPageOrderVO.applicationModel ?? '/'
-			},
+					title: '机组型号',
+					dataIndex: 'replyPageOrderVO',
+					render: (replyPageOrderVO: { applicationModel: string }) => replyPageOrderVO.applicationModel ?? '/'
+			  },
 		consultOpen.orderType == 4
 			? {
-				title: '供货期（天）',
-				dataIndex: 'replyDeviceDetailsPageOrderVO',
-				render: (replyDeviceDetailsPageOrderVO: { deliveryTime: string }) =>
-					replyDeviceDetailsPageOrderVO?.deliveryTime ?? '/'
-			}
+					title: '供货期（天）',
+					dataIndex: 'replyDeviceDetailsPageOrderVO',
+					render: (replyDeviceDetailsPageOrderVO: { deliveryTime: string }) =>
+						replyDeviceDetailsPageOrderVO?.deliveryTime ?? '/'
+			  }
 			: {
-				title: '供货期（天）',
-				dataIndex: 'replyPageOrderVO',
-				render: (replyPageOrderVO: { deliveryCycle: string }) => replyPageOrderVO?.deliveryCycle ?? '/'
-			},
+					title: '供货期（天）',
+					dataIndex: 'replyPageOrderVO',
+					render: (replyPageOrderVO: { deliveryCycle: string }) => replyPageOrderVO?.deliveryCycle ?? '/'
+			  },
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
@@ -110,7 +111,7 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 					name: v.fileName,
 					src: v.fileUrl
 				}))
-			} catch (error) { }
+			} catch (error) {}
 		}
 		commodityList[consultOpen?.index] = {
 			...commodityList[consultOpen.index],
@@ -131,17 +132,29 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 			title={'选择咨询单'}
 			keyName={'id'}
 			type={'radio'}
-			searchObj={{
-				model: consultOpen?.model,
-				isQuerySecondOrderConsult: consultOpen?.orderType == 4,
-				opptyProjectIdList: [consultOpen?.opptyProjectId]
-			}}
+			searchObj={
+				[ORDER_TYPE.SPECIALIZEDTOOL_ORDER, ORDER_TYPE.AUXILIARYMATERIALS_ORDER].includes(consultOpen?.orderType)
+					? {
+							consultType: consultOpen?.orderType,
+							modelAllLike: consultOpen?.model,
+							projectId: consultOpen?.opptyProjectId,
+							status: 90
+					  }
+					: {
+							model: consultOpen?.model,
+							isQuerySecondOrderConsult: consultOpen?.orderType == 4,
+							opptyProjectIdList: [consultOpen?.opptyProjectId]
+					  }
+			}
 			columns={columns}
 			onSubmit={onSubmit}
 			onClose={() => setConsultOpen({ open: false })}
-			getList={getConsultOfProduct}
+			getList={
+				[ORDER_TYPE.SPECIALIZEDTOOL_ORDER, ORDER_TYPE.AUXILIARYMATERIALS_ORDER].includes(consultOpen?.orderType)
+					? getToolConsultOfProduct
+					: getConsultOfProduct
+			}
 		></ChooseModal>
 	)
 }
 export default React.memo(Index)
-

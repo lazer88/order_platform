@@ -110,19 +110,30 @@ const ChooseModal = (props: IChooseModalProps) => {
 			})
 	}
 
-	const handleCancel = () => {
+	const handleCancel = (e?: React.MouseEvent) => {
+		if (e && e.preventDefault) {
+			e.preventDefault()
+		}
 		props.onClose()
 	}
-	const handleOk = () => {
+		const handleOk = (e?: React.MouseEvent) => {
+            // 阻止触发表单提交（footer 按钮默认 type="submit"）
+            e?.stopPropagation();
+		if (e && e.preventDefault) {
+			e.preventDefault()
+		}
 		if (selectedRows.length > 0) {
 			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
             const result = props.onSubmit(arg)
-            console.log(result)
+            props.onClose()
 			if (result && typeof result.then === 'function') {
 				setLoading(true)
 				result
 					.then(() => {
 						props.onClose()
+					})
+					.catch(() => {
+						// Promise reject 不关闭弹窗
 					})
 					.finally(() => {
 						setLoading(false)
@@ -132,7 +143,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 			}
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-		}
+        }
+            return false;
 	}
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
@@ -172,13 +184,14 @@ const ChooseModal = (props: IChooseModalProps) => {
 						<div key={0}></div>
 					),
 					<Space key={1}>
-						<Button onClick={() => handleCancel()} {...(props.cancelButtonProps ?? {})}>
+						<Button htmlType="button" onClick={handleCancel} {...(props.cancelButtonProps ?? {})}>
 							取消
 						</Button>
 						<Button
 							type="primary"
+							htmlType="button"
 							disabled={selectedRows.length == 0}
-							onClick={() => handleOk()}
+							onClick={handleOk}
 							{...(props.okButtonProps ?? {})}
 						>
 							{!props.okButtonProps?.value ? '确定' : props.okButtonProps?.value}

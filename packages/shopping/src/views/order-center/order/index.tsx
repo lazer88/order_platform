@@ -67,6 +67,16 @@ const tabsConf = [
 		label: `二类订单`,
 		key: '4',
 		permission: getBtnJurisdiction('/order-center/order/second-order')
+	},
+	{
+		label: `专用工具订单`,
+		key: '5',
+		permission: getBtnJurisdiction('/order-center/order/special-tool-order')
+	},
+	{
+		label: `工程辅材订单`,
+		key: '6',
+		permission: getBtnJurisdiction('/order-center/order/engineer-auxiliary-order')
 	}
 ]
 export default function index() {

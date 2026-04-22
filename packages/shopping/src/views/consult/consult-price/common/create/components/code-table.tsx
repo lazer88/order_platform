@@ -36,11 +36,38 @@ export default ({
     const [showReferModal, setShowReferModal] = useState<boolean>(false)
     const onset = (index: number, item: any) => {
         const currentItem = form.getFieldValue(['inquiryCommodityDTOList', index])
-        form.setFieldValue(['inquiryCommodityDTOList', index], { ...item, key: currentItem.key, model: tabName=='coded'? item.skuName:item.model, qty: currentItem.qty ,...currentItem.id? {id: currentItem.id}: {}})
+        form.setFieldValue(
+            ['inquiryCommodityDTOList', index],
+            {
+                ...item,
+                key: currentItem.key,
+                model: tabName == 'coded' ? item.skuName : item.model,
+                qty: currentItem.qty,
+                ...currentItem.id ? { id: currentItem.id } : {},
+                // 将 tipMsg 写入 form 数据，供 validator 读取
+                ...(item.tipMsg !== undefined && { tipMsg: item.tipMsg })
+            }
+        )
+        // 有 tipMsg 时，手动触发该字段的校验错误显示
+        if (item.tipMsg) {
+            console.log('========')
+            form.validateFields([['inquiryCommodityDTOList', index, 'commodityProductionCode']])
+        }
     }
     const handleImportItems = (data: any) => {
-        form.setFieldValue('inquiryCommodityDTOList', data.map((item: any) => ({ ...item, commodityProductionCode: item.productionCode, model: tabName == 'coded'?item.skuName:item.model })))
+        const mapped = data.map((item: any) => ({
+            ...item,
+            commodityProductionCode: item.productionCode,
+            model: tabName == 'coded' ? item.skuName : item.model
+        }))
+        form.setFieldValue('inquiryCommodityDTOList', mapped)
         setShowImportModal(false)
+        // 批量触发所有有 tipMsg 的行的校验错误显示
+        mapped.forEach((item: any, index: number) => {
+            if (item.tipMsg) {
+                form.validateFields([['inquiryCommodityDTOList', index, 'commodityProductionCode']])
+            }
+        })
     }
 
     // 情况1：显示错误提示，不关闭选择弹窗
@@ -136,7 +163,9 @@ export default ({
         if (!oppoId) {
             setOppo(items[0].opptyProjectId)
         }
-        close()
+        console.log('====33====')
+        form.validateFields(['inquiryCommodityDTOList'])
+        modal.close()
     }
     const onCover = (items: any[], func: Function) => {
         form.setFieldValue('inquiryCommodityDTOList', form.getFieldValue('inquiryCommodityDTOList').filter((o: Item) => o.sourceType < 3))
@@ -201,7 +230,7 @@ export default ({
                                     commodityCodeEmpty: tabName == 'coded'? false: true
                                 }}
                                 keyName='materialItemId'
-                                disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.materialItemId.toString())}
+                                disabledIds={fieldsData?.filter(i => i.sourceType > 2).map(o => o.materialItemId?.toString())}
                                 columns={codeChooseReferColumns(tabName)}
                                 schemaList={codeChooseReferSchema(tabName)}
                                 onSubmit={(e: any)=> handleReferItems(e, add)}
@@ -227,6 +256,7 @@ export default ({
                     uploadConfig={{
                         accept: '.xlsx',
                         postName: 'file',
+                        extraPostObject: { projectId: oppoId},
                         max: 1,
                         importFile: typeApis.uploadCreateMaterialImportFile
                     }}
