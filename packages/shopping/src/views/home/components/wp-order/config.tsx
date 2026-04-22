@@ -11,6 +11,7 @@ interface Columns {
 	commodityCode?: string
 	projectName?: string
 	projectCode?: string
+	purchaseCode?: string
 	code: string
 	skuModel?: string
 	skuCode?: string

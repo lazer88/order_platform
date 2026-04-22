@@ -58,3 +58,6 @@ export const downloadConsultSkuCommodityTemplate = (params: object) => get(`${CO
 
 // 成品码申请-商用工具咨询单-下载模板数据
 export const downloadConsultSkuToolTemplate = (params: object) => get(`${CONSULT_API}/client/consultSkuCodeApplicationCommercialToolCommodityList/download`, { params, responseType: 'blob' })
+
+// 导出商品列表
+export const exportCommodityList = (data: { id: number }) => post(`${CONSULT_API}/client/consultSkuCodeApplication/exportCommodityList/${data.id}`, { data, responseType: 'blob' })

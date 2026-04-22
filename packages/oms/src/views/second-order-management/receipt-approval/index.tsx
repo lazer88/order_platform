@@ -6,9 +6,11 @@ import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-
 import { Typography } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import Progress from '@/views/approval/components/progress'
-import { receiptApprovalPage } from '@/api/order-management/receipt-approval'
+import { notSecondCategoryOrderPage, receiptApprovalPage } from '@/api/order-management/receipt-approval'
 
-const Index: FC = () => {
+const Index = (props: { listType?: 'order' }) => {
+	const { listType } = props
+	let baseUrl = listType ? 'order-management' : 'second-order-management'
 	const tableForm = useRef<TableRefProps>(null)
 
 	const navigate: any = useNavigate()
@@ -19,7 +21,8 @@ const Index: FC = () => {
 			...formData
 		}
 		return new Promise<{ records: Partial<IDeliveryCancelApplyListItem>[]; total: number }>((resolve, reject) => {
-			receiptApprovalPage(params).then(res => {
+			let api = listType ? notSecondCategoryOrderPage : receiptApprovalPage
+			api(params).then(res => {
 				if (res.code == '00000') {
 					resolve({ records: res.data?.records || [], total: res.data?.total || 0 })
 				}
@@ -28,22 +31,12 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		// if (record?.processInstanceId) {
-		// 	navigate('/admin/second-order-management/receipt-approval/look', {
-		// 		state: {
-		// 			businessKey: record.id,
-		// 			processInstanceId: record.processInstanceId,
-		// 			path: '/admin/second-order-management/receipt-approval',
-		// 			processKey: 'order_delivery_cancel_apply'
-		// 		}
-		// 	})
-		// 	return
-		// }
-		navigate('/admin/second-order-management/receipt-approval/look', {
+		navigate(`/admin/${baseUrl}/receipt-approval/look`, {
 			state: {
+				listType,
 				id: record.id,
 				businessKey: record.id,
-				path: '/admin/second-order-management/receipt-approval',
+				path: `/admin/${baseUrl}/receipt-approval`,
 				processKey: 'order_delivery_info_receipt_file_approval',
 				processInstanceId: record.processInstanceId
 			}
@@ -57,8 +50,9 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/admin/second-order-management/receipt-approval/approval', {
+							navigate(`/admin/${baseUrl}/receipt-approval/approval`, {
 								state: {
+									listType,
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
 									processKey: 'order_delivery_info_receipt_file_approval'
@@ -87,7 +81,6 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							// seeDetail(record)
 							setState({
 								processInstanceId: record?.processInstanceId,
 								progressOpen: true

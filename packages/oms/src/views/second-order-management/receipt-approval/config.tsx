@@ -47,6 +47,16 @@ export const getSearchSchema = () => {
 			props: {
 				maxLength: 20
 			}
+		},
+		approvalStatus: {
+			type: 'string',
+			title: '审批状态',
+			placeholder: '请选择',
+			widget: 'select',
+			props: {
+				options: dict?.map?.activiti_approval_status ?? [],
+				allowClear: true
+			}
 		}
 	}
 	return schema
