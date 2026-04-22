@@ -359,7 +359,7 @@ export const codeChooseReferColumns = (type: string) => [{
     dataIndex: 'categoryPathName'
 }, {
     title: '物料名称',
-    dataIndex: type == 'coded' ? 'materialName' : 'model',
+    dataIndex: 'materialName',
     render: (_: string) => _ || '--'
 },
 ...type == 'coded' ? [{

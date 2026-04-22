@@ -123,12 +123,10 @@ export default ({
             ...item,
             consultCode: item.code,
             commodityProductionCode: item.commodityCode,
-            model: item.materialName,
             materialType: item.consultType,
             consultItemCode: item.itemCode,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
-            materialName: item.model,
             sourceType: tabName == 'coded' ? 6 : 8
         })), func)
         
@@ -163,7 +161,6 @@ export default ({
         if (!oppoId) {
             setOppo(items[0].opptyProjectId)
         }
-        console.log('====33====')
         form.validateFields(['inquiryCommodityDTOList'])
         modal.close()
     }
