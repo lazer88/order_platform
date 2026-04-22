@@ -82,11 +82,11 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
     };
 
     // useEffect(() => {
-        // 初始化，一开始不要请求数据
-        // setIsImport(true);
-        // setTimeout(() => {
-            // setIsImport(false);
-        // }, 1000);
+    // 初始化，一开始不要请求数据
+    // setIsImport(true);
+    // setTimeout(() => {
+    // setIsImport(false);
+    // }, 1000);
     // }, []);
 
     const handleImportItems = (data: any[]) => {
@@ -198,7 +198,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     render: (value, record, index) => {
 
                         return (
-                            <Form.Item shouldUpdate >
+                            <Form.Item shouldUpdate noStyle>
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
                                     const isShow = list[index]?.noCode?.includes(1)
@@ -354,7 +354,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     hidden: consultType === 10,
                     render: (value, record, index) => {
                         return (
-                            <Form.Item shouldUpdate >
+                            <Form.Item shouldUpdate noStyle>
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
                                     const isShow = !list[index]?.noCode?.includes(1)
@@ -424,26 +424,49 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
 
                     render: (value, record, index) => {
                         return (
-                            <Form.Item shouldUpdate >
+                            <Form.Item shouldUpdate noStyle >
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
-                                    const isShow = list[index]?.noCode?.includes(1)
-                                    return (
-                                        isShow ? <Form.Item
-                                            name={[index, "unit"]}
-                                            rules={[
-                                                // { required: isShow ? true : false, message: "请输入" },
-                                                { required: true, message: "请输入" },
-                                            ]}
-                                        > <Select
-                                                // disabled={editRow[record.key as any] ? false : true}
-                                                placeholder="请选择"
-                                                options={dict?.map?.consult_commodity_unit} />
-                                        </Form.Item> : <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>
-                                    )
-                                }}
+                                    const isShow = list[index]?.noCode?.includes(1);
 
+                                    // 重点：return 直接返回 带name的表单项，不嵌套！
+                                    return isShow ? (
+                                        // 内层：真正的表单项，带 name，负责校验 + 收集数据
+                                        <Form.Item
+                                            name={[index, "unit"]}
+                                            rules={[{ required: true, message: "请选择单位" }]}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                options={dict?.map?.consult_commodity_unit}
+                                            />
+                                        </Form.Item>
+                                    ) : (
+                                        <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>
+                                    );
+                                }
+                                }
                             </Form.Item>
+                            // <Form.Item shouldUpdate>
+                            //     {({ getFieldValue }) => {
+                            //         const list = getFieldValue(TYPE);
+                            //         const isShow = list[index]?.noCode?.includes(1)
+                            //         return (
+                            //             isShow ? <Form.Item
+                            //                 name={[index, "unit"]}
+                            //                 rules={[
+                            //                     // { required: isShow ? true : false, message: "请输入" },
+                            //                     { required: true, message: "请输入" },
+                            //                 ]}
+                            //             > <Select
+                            //                     // disabled={editRow[record.key as any] ? false : true}
+                            //                     placeholder="请选择"
+                            //                     options={dict?.map?.consult_commodity_unit} />
+                            //             </Form.Item> : <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>
+                            //         )
+                            //     }}
+
+                            // </Form.Item>
                         )
                         // return (
                         //     <Form.Item
