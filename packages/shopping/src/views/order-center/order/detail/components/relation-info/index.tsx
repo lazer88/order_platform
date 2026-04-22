@@ -11,6 +11,7 @@ import PrintModal from '../print-modal'
 import FileShow from '@/components/file-show'
 import TitleBar from '@/components/title-bar'
 import { PARTICIPATIONMODEMAP } from '@shared/src/views/consult/consult-order/futures/config'
+import { contractColumns, handleContractData } from '@shared/src/views/order/config'
 
 type props = {
 	id: number
@@ -35,7 +36,8 @@ export default function index(props: props) {
 			.then((res: any) => {
 				const { code, data } = res
 				if (code === '00000') {
-					setOppData(data)
+					const newData = { ...data, ...handleContractData(data) }
+					setOppData(newData)
 					onLoading.off()
 				}
 			})
@@ -143,6 +145,7 @@ export default function index(props: props) {
 			: [])
 	]
 	const otherDataColumns: FormDatasColumns = [
+		...contractColumns.slice(0, 1),
 		...(detail?.orderType == 2 || detail?.orderType == 4
 			? [
 					...(oppData?.isBidding && detail?.orderType == 2
@@ -242,6 +245,7 @@ export default function index(props: props) {
 			span: 8
 		}
 	]
+	
 	return (
 		<>
 			{loading ? (
@@ -250,13 +254,17 @@ export default function index(props: props) {
 				</div>
 			) : Object.values(oppData)?.findIndex(v => v) > -1 ? (
 				<>
-					{oppData?.id ? (
+					{oppData?.id && (
 						<>
 							<TitleBar label={'项目信息'}></TitleBar>
 							<FormDatas columns={oppColumns} datas={oppData} />
 						</>
-					) : (
-						<></>
+					)}
+					{oppData?.orderLinkContractDTO?.id && (
+						<>
+							<TitleBar label="合同信息"></TitleBar>
+							<FormDatas columns={contractColumns.slice(1)} datas={oppData} />
+						</>
 					)}
 					<TitleBar label={'其他信息'}></TitleBar>
 					<FormDatas columns={otherDataColumns} datas={oppData} />
