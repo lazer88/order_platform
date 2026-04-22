@@ -227,6 +227,7 @@ export default ({
                     uploadConfig={{
                         accept: '.xlsx',
                         postName: 'file',
+                        extraPostObject: { projectId: oppoId},
                         max: 1,
                         importFile: typeApis.uploadCreateMaterialImportFile
                     }}

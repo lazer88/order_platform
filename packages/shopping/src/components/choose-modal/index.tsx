@@ -117,31 +117,34 @@ const ChooseModal = (props: IChooseModalProps) => {
 		props.onClose()
 	}
 		const handleOk = (e?: React.MouseEvent) => {
-		// 阻止触发表单提交（footer 按钮默认 type="submit"）
+            // 阻止触发表单提交（footer 按钮默认 type="submit"）
+            e?.stopPropagation();
 		if (e && e.preventDefault) {
 			e.preventDefault()
 		}
 		if (selectedRows.length > 0) {
 			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
-			const result = props.onSubmit(arg)
-			if (result && typeof result.then === 'function') {
-				setLoading(true)
-				result
-					.then(() => {
-						props.onClose()
-					})
-					.catch(() => {
-						// Promise reject 不关闭弹窗
-					})
-					.finally(() => {
-						setLoading(false)
-					})
-			} else {
-				props.onClose()
-			}
+            const result = props.onSubmit(arg)
+            props.onClose()
+			// if (result && typeof result.then === 'function') {
+			// 	setLoading(true)
+			// 	result
+			// 		.then(() => {
+			// 			props.onClose()
+			// 		})
+			// 		.catch(() => {
+			// 			// Promise reject 不关闭弹窗
+			// 		})
+			// 		.finally(() => {
+			// 			setLoading(false)
+			// 		})
+			// } else {
+			// 	props.onClose()
+			// }
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-		}
+        }
+            return false;
 	}
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {

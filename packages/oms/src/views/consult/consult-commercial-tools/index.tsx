@@ -1,22 +1,25 @@
 import TableRender, { TableRefProps } from "@/components/table-render"
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
-import { useMemo, useRef } from "@shared/deps/react"
+import { useEffect, useMemo, useRef } from "@shared/deps/react"
 import { Columns, CONSULT_COMMERCIAL_TOOLS_PERMISSION, dict, EXPORT_TYPE, EXPORT_TYPE_MAP, properties, State, tabColumns } from "./config"
 import productRange from "../technical/components/product-range"
 import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { changeSendTime } from "../technical/config"
 import AuthWrapper from "@/components/auth-wrapper"
-import { useCountDown } from "@/hooks"
+import { useCountDown, useLocation } from "@/hooks"
 import dayjs from "@shared/deps/dayjs"
 import ResultModal, { ModuleProps } from "@/views/auth-management/common-components/result-modal"
 import ProductSelection from './see'
 import { consultCommercialTooldetailForInStock, consultCommercialToolPage, consultCommercialToolReceive, getconsultCommercialToolExport } from "@/api/consult/commercial-tool"
 import InputGoodsDrawers from "./compoents/input-goods-drawer"
 import useCategoryOptions from "../consult-order/futures/hooks"
+import ReactBus from '@/utils/react-bus'
 
 const Index: React.FC = () => {
     const form = useRef<TableRefProps>(null)
 	const [cateOptions] = useCategoryOptions()
+	const { state: HistoryState } = useLocation() as { state: any }
+
 	// 手工录入商品弹窗
 	const [inputDrawerOpen, setInputDrawerOpen] = useSetState<{ open: boolean; list: any[], consultId?: number | string, itemId?: number | string }>({
 		open: false,
@@ -338,6 +341,19 @@ const Index: React.FC = () => {
 		}
 		
 	})
+
+	useEffect(() => {
+	
+		if (HistoryState?.sysCRM) {
+			setProjectOpen({
+				open: true,
+				detailId: {id: HistoryState?.id ?? 0} as Columns,
+				type: 'check'
+			})
+			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
+		}
+		
+	}, [])
     
     return (
         <>

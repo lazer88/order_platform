@@ -375,49 +375,63 @@ export default (props: Partial<PContextProps>) => {
 		setStatusData({ submitLoading: true })
 		getApprovalParams?.()
 			.then(async value => {
+				const { editableFieldTags } = todoTask
 				const { actionType } = value ?? {}
-				const businessData: any = {}
+				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicParticipationMode = '', nature = '' } = queryData?.data ?? {}
+				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = statusData?.valInput ?? {}
+				const { industryCategoryName = '', industrySegmentation = '', isRenovationProject = '' } = queryData?.projectDetailState ?? {}
+				const isProject = [2, 5].includes(sceneType)
+				const businessData: Record<string, any> = {
+					// 业务科室
+					correspondingBusinessDeptId: editableFieldTags?.includes('correspondingBusinessDept') ? correspondingBusinessDept : null,
+					// 有效期
+					validityDuration: editableFieldTags?.includes('validityDuration') ? validityDuration : null,
+					// 合同类型
+					contractOption: isProject && editableFieldTags?.includes('contractOption') && contractOption !== 1 ? contractOption : null,
+					// 是否特批
+					isCompanySpecialApproval: editableFieldTags?.includes('isCompanySpecialApproval') ? isCompanySpecialApproval : null,
+					// 项目类型
+					projectType: isProject ? projectType : null,
+					// 项目行业分类
+					industryCategory: isProject && projectBusinessParameters?.includes('industryCategoryId') ? industryCategoryName : null,
+					// 项目行业细分
+					industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentation : null,
+					// 战略项目总部参与方式
+					strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicParticipationMode : null,
+					// 是否改造项目
+					isRenovationProject: isProject && projectBusinessParameters?.includes('isRenovationProject') ? isRenovationProject : null,
+					// 价格列表
+					priceLists: rowSelect?.map(i => {
+						checkList.push({ id: i.id, price: nature === 1 ? i.adjustPrice : i.estimatedPrice })
+						let priceList: Record<string, string | number> = {}
+						priceList.id = i.id
+						nature === 1 && editableFieldTags?.includes('adjustPrice')
+							? (priceList.adjustPrice = i.adjustPrice)
+							: null
+						nature === 2 && editableFieldTags?.includes('estimatedUnitPrice')
+							? (priceList.estimatedUnitPrice = i.estimatedPrice)
+							: null
+						editableFieldTags?.includes('declarationType')
+							? (priceList.declarationType = i.declarationType ?? '')
+							: null
+						editableFieldTags?.includes('resourceCategory')
+							? (priceList.resourceCategory = i.resourceCategory ?? '')
+							: null
+						editableFieldTags?.includes('similarModel')
+							? (priceList.similarModel = i.similarModel ?? '')
+							: null
+						editableFieldTags?.includes('similarCode')
+							? (priceList.similarCode = i.similarCode ?? '')
+							: null
+						editableFieldTags?.includes('fixedUnitPrice')
+							? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
+							: null;
+						[5].includes(sceneType) && editableFieldTags?.includes('purchasePrice') ? priceList.purchasePrice = i.purchasePrice ?? '' : null
+						return priceList
+					})
+				}
 				const checkList: Record<string, number | string>[] = []
 				let isAdjustPrice = 0
-				todoTask?.editableFieldTags?.includes('correspondingBusinessDept') ? (businessData.correspondingBusinessDeptId = statusData?.valInput?.correspondingBusinessDept) : null;
-				todoTask?.editableFieldTags?.includes('validityDuration') ? (businessData.validityDuration = statusData?.valInput?.validityDuration) : null;
-				[2, 5].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('contractOption') && queryData?.data?.contractOption !== 1 ? (businessData.contractOption = statusData?.valInput?.contractOption) : null;
-				todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') ? businessData.isCompanySpecialApproval = statusData?.valInput?.isCompanySpecialApproval : null;
-				if ([2, 5].includes(queryData?.data?.sceneType)) {
-					businessData.industryCategory = queryData?.projectDetailState?.industryCategoryName || ''
-					businessData.industrySegmentation = queryData?.data?.industrySegmentation || ''
-					businessData.projectType = queryData?.data?.projectType || ''
-					businessData.strategicParticipationMode = queryData?.data?.strategicParticipationMode || ''
-					businessData.isRenovationProject = isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : ''
-				}
-				businessData.priceLists = rowSelect?.map(i => {
-					checkList.push({ id: i.id, price: queryData?.data?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
-					let priceList: Record<string, string | number> = {}
-					priceList.id = i.id
-					queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')
-						? (priceList.adjustPrice = i.adjustPrice)
-						: null
-					queryData?.data?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice')
-						? (priceList.estimatedUnitPrice = i.estimatedPrice)
-						: null
-					todoTask?.editableFieldTags?.includes('declarationType')
-						? (priceList.declarationType = i.declarationType ?? '')
-						: null
-					todoTask?.editableFieldTags?.includes('resourceCategory')
-						? (priceList.resourceCategory = i.resourceCategory ?? '')
-						: null
-					todoTask?.editableFieldTags?.includes('similarModel')
-						? (priceList.similarModel = i.similarModel ?? '')
-						: null
-					todoTask?.editableFieldTags?.includes('similarCode')
-						? (priceList.similarCode = i.similarCode ?? '')
-						: null
-					todoTask?.editableFieldTags?.includes('fixedUnitPrice')
-						? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
-						: null;
-					[5].includes(queryData?.data?.sceneType) && todoTask?.editableFieldTags?.includes('purchasePrice') ? priceList.purchasePrice = i.purchasePrice ?? '' : null
-					return priceList
-				})
 				// 是否调价
 				await getIsAdjustPrice(checkList?.map((i) => { return { id: i.id, adjustPrice: i.price } })).then(({ data }) => {
 					isAdjustPrice = data
@@ -426,36 +440,36 @@ export default (props: Partial<PContextProps>) => {
 					...value,
 					businessDataJson: JSON.stringify(businessData),
 					variablesMap: {
-						...(queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
-						...([2, 5].includes(queryData?.data?.sceneType) ?
+						...(nature === 1 && editableFieldTags?.includes('adjustPrice') ? { isAdjustPrice: isAdjustPrice } : {}),
+						...(isProject ?
 							{
-								industryCategory: queryData?.projectDetailState?.industryCategoryName || '',
-								industrySegmentation: queryData?.data?.industrySegmentation || '',
-								projectType: queryData?.data?.projectType || '',
-								strategicParticipationMode: queryData?.data?.strategicParticipationMode || '',
-								isRenovationProject: isNumber(queryData?.projectDetailState?.isRenovationProject) ? queryData?.projectDetailState?.isRenovationProject : '',
+								projectType: businessData.projectType,
+								industryCategory: businessData.industryCategory,
+								industrySegmentation: businessData.industrySegmentation,
+								strategicParticipationMode: businessData.strategicParticipationMode,
+								isRenovationProject: businessData.isRenovationProject,
 							} :
 							{}
 						),
 					},
 				}
 				if (actionType === 1) {
-					if (!statusData?.valInput?.validityDuration && todoTask?.editableFieldTags?.includes('validityDuration')) {
+					if (!validityDuration && editableFieldTags?.includes('validityDuration')) {
 						message.error('请填写价格有效期')
 						setStatusData({ submitLoading: false })
 						return
 					}
 					if (
-						queryData?.data?.nature === 1 &&
-						![2, 5].includes(queryData?.data?.sceneType) &&
-						!statusData?.valInput?.correspondingBusinessDept &&
-						todoTask?.editableFieldTags?.includes('correspondingBusinessDept')
+						nature === 1 &&
+						!isProject &&
+						!correspondingBusinessDept &&
+						editableFieldTags?.includes('correspondingBusinessDept')
 					) {
 						message.error('请选择业务科室')
 						setStatusData({ submitLoading: false })
 						return
 					}
-					if (queryData?.data?.nature === 1 && !isNumber(statusData?.valInput?.isCompanySpecialApproval) && todoTask?.editableFieldTags?.includes('isCompanySpecialApproval')) {
+					if (nature === 1 && !isNumber(isCompanySpecialApproval) && editableFieldTags?.includes('isCompanySpecialApproval')) {
 						message.error('请选择是否公司特批')
 						setStatusData({ submitLoading: false })
 						return
@@ -466,13 +480,13 @@ export default (props: Partial<PContextProps>) => {
 							// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗-通过
 							approvalsCheck({
 								id: Number(hisPriceId || 0),
-								nature: queryData?.data?.nature || 0,
-								sceneType: queryData?.data?.sceneType || 0,
-								actionType: value?.actionType || 0,
+								nature: nature || 0,
+								sceneType: sceneType || 0,
+								actionType: actionType || 0,
 								// 无权限为空
 								priceList: (
-									(queryData?.data?.nature === 1 && todoTask?.editableFieldTags?.includes('adjustPrice')) ||
-									(queryData?.data?.nature === 2 && todoTask?.editableFieldTags?.includes('estimatedUnitPrice'))
+									(nature === 1 && editableFieldTags?.includes('adjustPrice')) ||
+									(nature === 2 && editableFieldTags?.includes('estimatedUnitPrice'))
 								) ? checkList : []
 							})
 								.then(res => {
@@ -490,7 +504,7 @@ export default (props: Partial<PContextProps>) => {
 					// 校验-【调整单价】|【业务科室】|【项目行业分类】提示弹窗-驳回
 					approvalsCheck({
 						id: Number(hisPriceId || 0),
-						actionType: value?.actionType || 0,
+						actionType: actionType || 0,
 					})
 						.then(res => {
 							onSubmitFn(params)

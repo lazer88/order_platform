@@ -12,7 +12,7 @@ import { associations, getContractInfo, getContractInfoDetails, getDetail, getMo
 import { formatTime, getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
 import ProjectInformation from "../components/project-information"
 import ContractInformation from "../components/contract-information"
-import ChangeApplyRecord from '../components/change-apply-record'
+import ChangeApplyRecord from '@shared/src/views/price-apply/change-apply-record'
 import ConstModules from '../components/const.module.scss'
 import { PAItem } from '../components/interface'
 import { detailsInfo, dict } from './const'

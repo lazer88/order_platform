@@ -171,7 +171,7 @@ const totalColumns = (props: constColumnsType) => {
                             } else { // 价格咨询id
                                 navigateToView?.('/admin/consult/consult-price/device/view', params)
                             }
-                        }}>{record.consultCode ?? 'consultCode'}
+                        }}>{record.consultCode ?? ''}
                         </Typography.Link> :
                         <span style={record.changeType === 1 ? { color: '#f59a24' } : {}}>
                             --

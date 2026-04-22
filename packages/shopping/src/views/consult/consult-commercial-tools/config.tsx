@@ -545,21 +545,25 @@ const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
         title: '商品品类',
         dataIndex: 'categoryPathName',
         width: 200,
+        render: value => value ? value : '--'  
     },
     {
         title: '物料名称',
         dataIndex: 'materialName',
         width: 120,
+        render: value => value ? value : '--'  
     },
     {
         title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
         dataIndex: 'commodityCode',
         width: 140,
+        render: value => value ? value : '--'  
     },
     {
         title: '商品型号',
         dataIndex: 'model',
         width: 120,
+        render: value => value ? value : '--'  
     },
 
     {
@@ -567,11 +571,13 @@ const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
         dataIndex: 'purchaseCode',
         width: 140,
         hidden: consultType === 10,
+        render: value => value ? value : '--'  
     },
     {
         title: '数量',
         dataIndex: 'qty',
         width: 120,
+        render: value => value ? value : '--'  
     },
     {
         title: '单位',
@@ -585,23 +591,27 @@ const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
         title: '指定品牌/厂家',
         dataIndex: 'specifiedBrand',
         width: 120,
+        render: value => value ? value : '--'  
     },
     {
         title: '采购品牌/厂家',
         dataIndex: 'purchaseBrand',
         width: 120,
+        render: value => value ? value : '--'  
     },
     {
         title: '主要参数',
         dataIndex: 'mainParams',
         hidden: consultType !== 10,
         width: 120,
+        render: value => value ? value : '--'  
     },
     {
         title: '产地',
         dataIndex: 'originPlace',
         hidden: consultType !== 10,
         width: 120,
+        render: value => value ? value : '--'  
     },
 ]
 

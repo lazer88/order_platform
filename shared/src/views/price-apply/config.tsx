@@ -1,8 +1,8 @@
 import { Item, todoTaskType } from '../../../../packages/oms/src/views/finance/price-apply/components/interface'
 import dayjs from "dayjs"
 import { FilterProps } from './interface'
-import { isNumber } from '@shared/deps/lodash'
 import { message } from 'antd'
+import { isNumber } from 'lodash'
 
 // 导出价格清单列表
 export const exportFlie = (selectedRows: any[], todoTask: todoTaskType, dict: Record<string, any>, detail: { priceCode: string }) => {

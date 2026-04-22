@@ -611,6 +611,7 @@ export const ProjectInfo = [
             title: '物料名称',
             dataIndex: 'model',
             width: 180,
+            render: (_: string) => _ || '--'
         }],
         {
             title: '商品编码',
@@ -675,12 +676,12 @@ export const ProjectInfo = [
                     : _
             )
         },
-        {
+        ...tabName !== 'device' ? [{
             title: '物料类型',
             dataIndex: 'materialType',
             width: 90,
-            render:(_:number) => dict['consult_price_material_type']?.find((o:any) => o.value == _).label
-        },
+            render:(_:number) => dict['consult_price_material_type']?.find((o:any) => o.value == _)?.label
+        }]: [],
         ...tabName == 'device' ? [{
             title: '是否定制',
             dataIndex: 'isCustomize',
