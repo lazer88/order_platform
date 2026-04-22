@@ -117,7 +117,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 		props.onClose()
 	}
 		const handleOk = (e?: React.MouseEvent) => {
-		// 阻止触发表单提交（footer 按钮默认 type="submit"）
+            // 阻止触发表单提交（footer 按钮默认 type="submit"）
+            e?.stopPropagation();
 		if (e && e.preventDefault) {
 			e.preventDefault()
 		}
@@ -142,7 +143,8 @@ const ChooseModal = (props: IChooseModalProps) => {
 			// }
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-		}
+        }
+            return false;
 	}
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
