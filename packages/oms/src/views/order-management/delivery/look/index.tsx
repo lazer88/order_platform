@@ -472,6 +472,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				setTimeEnd={setTimeEnd}
 				dict={dict}
 				listType={props?.listType}
+				orderType={state?.orderType}
+				billingStatus={state?.billingStatus}
 				orderDeliveryInfoId={state?.id}
 			></Head>
 			<div className={modules['details-content']}>

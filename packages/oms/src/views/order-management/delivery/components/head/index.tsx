@@ -17,7 +17,9 @@ export default function index({
 	approve,
 	setTimeEnd,
 	listType,
-	orderDeliveryInfoId
+	orderDeliveryInfoId,
+	orderType,
+	billingStatus
 }: {
 	detail: any
 	dict: any
@@ -25,6 +27,8 @@ export default function index({
 	setTimeEnd?: Function
 	listType?: 'secondDelivery'
 	orderDeliveryInfoId?: string | number
+	orderType?: number
+	billingStatus?: number
 }) {
 	// 简要信息
 	const detailsInfo = [
@@ -106,6 +110,19 @@ export default function index({
 			</>
 		)
 	}, [listType, detail])
+
+	const toolExportErpBtn = useMemo(() => {
+		// 工程辅材或者专用工具的发货单，且已开单，导出开单数据按钮
+		return (
+			<>
+				{(orderType === 5 || orderType === 6) && billingStatus === 188 ? (
+					<Btn orderDeliveryInfoId={orderDeliveryInfoId} detail={detail}></Btn>
+				) : (
+					<></>
+				)}
+			</>
+		)
+	}, [detail, orderDeliveryInfoId])
 
 	useEffect(() => {
 		if (detail && detail?.deliveryStatus == 77) {
@@ -235,6 +252,7 @@ export default function index({
 							{/* 当发货单关联的订单类型为：ODM订单时，根据以下的发货单状态，待发货|部分发货 展现对应的按钮 */}
 							<Space>
 								{secondDeliveryBtn}
+								{toolExportErpBtn}
 								{detail?.isShowDownloadDeliveryFileButton && getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/delivery-file-down`) && <Button type="primary" onClick={downDeliveryFile}>下载发货函文件</Button>}
 
 								<Template
