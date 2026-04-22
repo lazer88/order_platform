@@ -286,7 +286,7 @@ export default function Approval(props: any) {
                     validParams.industryCategory = queryData?.projectDetailState?.industryCategoryName
                 }
                 if (queryData?.projectDetailState?.projectBusinessParameters.includes('industrySegmentationId')) {
-                    validParams.industrySegmentationName = queryData?.projectDetailState?.industrySegmentationName
+                    validParams.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName
                 }
                 if (queryData?.projectDetailState?.projectBusinessParameters.includes('strategicContractCode')) {
                     validParams.strategicParticipationMode = queryData?.projectDetailState?.strategicParticipationMode
