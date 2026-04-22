@@ -1,4 +1,4 @@
-import React, { useRef } from '@shared/deps/react'
+import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View from '../view'
@@ -12,6 +12,7 @@ import {
 	notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask,
 	receiptApprovalHandler
 } from '@/api/order-management/receipt-approval'
+import { queryTaskFormFieldPermission } from '@/api/order-management/order/approve'
 
 const getIsLtlTask = (taskName: string = '', value: any) => {
 	return taskName === '销售公司选择发运方案' ? value : void 0
@@ -20,22 +21,27 @@ const getIsLtlTask = (taskName: string = '', value: any) => {
 const Index = (props: { listType?: 'order' }) => {
 	const { listType } = props
 	const atr = useRef<ACP>(null)
-	const form = useRef<FormInstance>(null)
+	const formRef = useRef<FormInstance>(null)
+	const [editableFieldTags, setEditableFieldTags] = useState<string[]>([])
 	const { state: History } = useLocation() as Locations
-	console.log('History', History)
 
 	const onSubmit = () => {
 		const { id, businessKey } = History ?? {}
 		const { taskName, onParamsHandler, onSetApprovalState } = atr.current ?? {}
-		onParamsHandler?.().then(result => {
-			// getFormDatas(result.actionType).then(formData => {
+		console.log(formRef)
+
+		onParamsHandler?.().then(async result => {
 			const orderDeliveryReceiptFileApprovalId = businessKey ?? id
-			// const { ltlInfoList } = formData
+			console.log(result)
+			if (result.actionType === 1) {
+				let res = await formRef?.current?.validateFields()
+				console.log(res)
+			}
 			const params = {
-				// ltlInfoList: getIsLtlTask(taskName, ltlInfoList),
 				orderDeliveryReceiptFileApprovalId,
 				taskHandleInfo: result
 			}
+
 			onSetApprovalState?.({ submit: true })
 			let api = listType ? notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask : receiptApprovalHandler
 			api(params)
@@ -67,8 +73,15 @@ const Index = (props: { listType?: 'order' }) => {
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
 				console.log(taskInfo)
-
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
+				queryTaskFormFieldPermission({
+					processInstanceId: taskInfo?.processInstanceId,
+					taskKey: taskInfo?.taskKey
+				}).then(({ data }) => {
+					console.log(data)
+					// data.editableFieldTags = ['shippingFile']
+					setEditableFieldTags(data?.editableFieldTags)
+				})
 			} else {
 				// message.error('任务信息获取失败，请重试')
 				// ReactBus.$emit('closeCurrentPage')
@@ -78,7 +91,7 @@ const Index = (props: { listType?: 'order' }) => {
 
 	return (
 		<Approval ref={atr}>
-			<View onAsyncInit={init} />
+			<View ref={formRef} onAsyncInit={init} editableFieldTags={editableFieldTags} />
 			{/* <FailInfo
 				open={state.open}
 				noRedevelopmentQtyList={state.noRedevelopmentQtyList}

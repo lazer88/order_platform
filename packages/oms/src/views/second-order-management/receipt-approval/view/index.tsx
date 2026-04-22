@@ -1,9 +1,18 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from '@shared/deps/react'
+import React, {
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useImperativeHandle,
+	useMemo,
+	useRef,
+	useState
+} from '@shared/deps/react'
 import { headerSchema } from './config'
 import { FCP, Locations, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Divider, Space, Spin, Typography } from '@shared/deps/antd'
-import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
+import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
 import { useLocation } from 'react-router-dom'
 import { AContext } from '@/components/approval'
@@ -11,16 +20,29 @@ import ReactBus from '@/utils/react-bus'
 import TitleBar from '@/components/title-bar'
 import { notSecondCategoryOrderApprovalDetail, receiptApprovalDetail } from '@/api/order-management/receipt-approval'
 import FileShow from '@/components/file-show'
+import { getBtnJurisdiction } from '@/utils/common'
 const ViewContext = createContext<Partial<State>>({})
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
-	const { listType } = props
+	const { listType, editableFieldTags } = props
+
+	const formRef = useRef<FormInstance>(null)
 
 	const { state: History } = useLocation() as Locations
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
+
 	useEffect(() => {
 		init()
 	}, [])
+	useEffect(() => {
+		if (state?.values && editableFieldTags?.includes('shippingFile')) {
+			console.log(editableFieldTags, state?.values)
+
+			formRef?.current?.setValues({
+				sendFile: [{ name: state?.values?.shippingFile.name, src: state?.values?.shippingFile.ossUrl }]
+			})
+		}
+	}, [editableFieldTags, state.values])
 	const init = useMemoizedFn(() => {
 		const { id, businessKey, formData = {} } = History ?? {}
 		let getId = businessKey ?? id
@@ -28,7 +50,12 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		let api = listType ? notSecondCategoryOrderApprovalDetail : receiptApprovalDetail
 		api(Number(getId))
 			.then(res => {
-				console.log(res)
+				res.data.receiptFile = res.data.receiptFile
+					? JSON.parse(res.data.receiptFile)?.map((v: { fileName: string; fileUrl: string }) => ({
+							name: v?.fileName,
+							src: v?.fileUrl
+					  }))
+					: []
 				setState({ values: res.data })
 			})
 			.finally(() => {
@@ -36,6 +63,10 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				setState({ loading: false })
 			})
 	})
+	useImperativeHandle(ref, () => ({ ...formRef?.current! }))
+	// useEffect(()=>{
+
+	// },[editableFieldTags])
 	return (
 		<Spin wrapperClassName={style.wrapper} spinning={state.loading}>
 			<ViewContext.Provider value={state}>
@@ -57,36 +88,62 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				</Space>
 				<Divider />
 				<TitleBar label={'文件信息'} />
-				<div className={style.fileData}>
-					<div>
-						<span>收货函文件：</span>{' '}
-						<FileShow
-							file={
-								state?.values?.receiptFile
-									? JSON.parse(state?.values?.receiptFile)?.map((v: any) => ({
-											...v,
-											name: v.fileName,
-											src: v.fileUrl
-									  }))
-									: []
-							}
-						></FileShow>
-					</div>
-					<div>
-						<span>厂家发货函文件：</span>{' '}
-						{state?.values?.shippingFile?.ossUrl ? (
-							<FileShow
-								file={
-									state?.values?.shippingFile
-										? [{ ...state?.values?.shippingFile, src: state?.values?.shippingFile?.ossUrl }]
+				<FormRender
+					style={{ width: '1000px' }}
+					ref={formRef}
+					widgets={{ FileShow }}
+					schema={{
+						type: 'object',
+						column: 2,
+						labelWidth: 130,
+						displayType: 'row',
+						properties: {
+							receiptFile: {
+								title: '收货函文件',
+								widget: 'FileShow',
+								type: 'html',
+								props: {
+									file: state?.values?.receiptFile
+								}
+							},
+							sendFile: {
+								title: '厂家发货函文件',
+								widget: 'inlineUpload',
+								extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
+								rules: [{ required: true, message: '请上传厂家发货函' }],
+								hidden: !editableFieldTags?.includes('shippingFile'),
+								props: {
+									maxNum: 1,
+									downLoad: true,
+									showDownload: true,
+									// isTiled:true,
+									singleMaxSize: 50,
+									allMaxSize: 50,
+									hiddenTips: true,
+									multiple: false,
+									accept: '.pdf,.doc,.docx,.jpg,.PDF,.DOC,.DOCX,.JPG'
+								}
+							},
+							shippingFileShow: {
+								title: '厂家发货函文件',
+								widget: 'FileShow',
+								type: 'html',
+								hidden:
+									!state?.values?.shippingFile?.ossUrl || editableFieldTags?.includes('shippingFile'),
+								props: {
+									file: state?.values?.shippingFile
+										? [
+												{
+													...state?.values?.shippingFile,
+													src: state?.values?.shippingFile?.ossUrl
+												}
+										  ]
 										: []
 								}
-							></FileShow>
-						) : (
-							<>待上传</>
-						)}
-					</div>
-				</div>
+							}
+						}
+					}}
+				></FormRender>
 			</ViewContext.Provider>
 		</Spin>
 	)

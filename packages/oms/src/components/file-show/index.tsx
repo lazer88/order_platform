@@ -24,7 +24,6 @@ interface IShowFile {
 }
 export default function Index(props: IShowFile) {
 	const { file, width, downLoadType, downLoadFromID, fileNameHead, showNum, onClick, uploadAgain } = props
-	console.log(props)
 	// 正常文件下载
 	const goDownFile = (file: IFile) => {
 		console.log('file', file)

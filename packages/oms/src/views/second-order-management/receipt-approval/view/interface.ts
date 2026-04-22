@@ -15,6 +15,7 @@ interface HistoryState {
 interface FCP {
 	onAsyncInit: () => void
 	listType?: string
+	editableFieldTags?: string[]
 }
 
 interface State {
