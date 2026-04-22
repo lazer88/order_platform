@@ -117,7 +117,7 @@ export default function index() {
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
 		// 二类订单 4 && 产品线为1  才有关联信息
-		let orderTypeArr = isSecondOrder ? [4] : [1, 2, 3]
+		let orderTypeArr = isSecondOrder ? [4] : [1, 2, 3, 5, 6]
 		if (!(headData?.productLine === 1 && orderTypeArr.includes(headData?.orderType))) {
 			list = list?.filter(v => v.key != '4')
 		}

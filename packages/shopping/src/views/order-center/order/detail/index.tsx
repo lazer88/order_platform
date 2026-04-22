@@ -98,7 +98,7 @@ export default function index() {
 			}
 		]
 		// 如果不是商用空调&&订单类型，没有关联信息
-		if (!(detail?.productLine === 1 && [1, 2, 3, 4].includes(detail?.orderType))) {
+		if (!(detail?.productLine === 1 && [1, 2, 3, 4, 5, 6].includes(detail?.orderType))) {
 			list = list?.filter(v => v.key != 5)
 		}
 		if (detail?.haveOrderInvoiceInfo) {

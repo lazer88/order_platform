@@ -46,7 +46,6 @@ export const schemaSearch = (orderType?: string) => {
 				placeholder: '请选择',
 				props: {
 					allowClear: true,
-
 					mode: 'multiple',
 					options: []
 				}
@@ -108,6 +107,25 @@ export const schemaSearch = (orderType?: string) => {
 							}
 						}
 				  }),
+			wpOrderCodeAllLike: {
+				type: 'string',
+				title: '网批订单号',
+				placeholder: '请输入网批订单号',
+				max: 20,
+				props: {
+					allowClear: true
+				}
+			},
+			orderSource: {
+				type: 'string',
+				title: '订单来源',
+				widget: 'select',
+				placeholder: '请选择订单来源',
+				props: {
+					allowClear: true,
+					options: []
+				}
+			},
 			createdName: {
 				type: 'string',
 				title: '创建人',
@@ -137,7 +155,7 @@ export const schemaSearch = (orderType?: string) => {
 				widget: 'dateRange'
 			},
 			search: {
-				span: orderType === '3' ? 12 : 18,
+				span: orderType === '3' ? 24 : 6,
 				cellSpan: '6',
 				type: 'html',
 				widget: 'searchBtnPage'
@@ -256,6 +274,22 @@ export const tabColumns = (
 				</div>
 			)
 		},
+		...(orderType === '5' || orderType === '6'
+			? [
+					{
+						title: '订单来源',
+						width: 120,
+						dataIndex: 'orderSource',
+						render: (value: string | number) => (value ? dict?.order_source?.[value] : '--')
+					},
+					{
+						title: '网批订单号',
+						width: 120,
+						dataIndex: 'wpOrderCode',
+						render: (value: any) => value ?? '--'
+					}
+			  ]
+			: []),
 		{
 			title: '订单金额(元)',
 			width: 130,

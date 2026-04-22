@@ -42,7 +42,7 @@ type LocationState = {
 }
 
 const dict = await getDictDetails(
-	'order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
+	'order_source,order_status,order_type,order_substate,order_product_line,finance_wallet_account_type,order_cancel_apply_status,order_info_cancel_refund_status',
 	false,
 	ObjectMapStructure
 )
@@ -68,6 +68,16 @@ const tabsConf = [
 		label: `二类订单`,
 		key: '4',
 		permission: getBtnJurisdiction('/order-center/order/second-order')
+	},
+	{
+		label: `专用工具订单`,
+		key: '5',
+		permission: getBtnJurisdiction('/order-center/order/special-tool-order')
+	},
+	{
+		label: `工程辅材订单`,
+		key: '6',
+		permission: getBtnJurisdiction('/order-center/order/engineer-auxiliary-order')
 	}
 ]
 export default function index() {
@@ -179,6 +189,11 @@ export default function index() {
 					options: dict.map.order_status.filter(
 						(v: { label: string }) => !['部分付款', '已付款', '已接单'].includes(v.label)
 					)
+				}
+			})
+			formRef?.current?.setSchemaByPath('orderSource', {
+				props: {
+					options: dict.map?.order_source
 				}
 			})
 			// formRef?.current?.setSchemaByPath('orderType', {

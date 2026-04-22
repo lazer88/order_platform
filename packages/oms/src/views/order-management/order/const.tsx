@@ -9,7 +9,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import OverLine from '@shared/src/components/overLine'
 import { initCreatedTime } from '@/views/second-order-management/second-order'
 
-const dict = await DictHandler('order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
+const dict = await DictHandler('order_source,order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
 	structure: STRUCTURE.OBJECT_MAP
 })
 export interface DataType {
@@ -102,7 +102,30 @@ export const formInputList = (listType?: number, orderType?: string) => {
 						props: {
 							allowClear: true
 						}
-					},
+					}
+			  }),
+		wpOrderCodeAllLike: {
+			type: 'string',
+			title: '网批订单号',
+			placeholder: '请输入网批订单号',
+			max: 20,
+			props: {
+				allowClear: true
+			}
+		},
+		orderSource: {
+			type: 'string',
+			title: '订单来源',
+			widget: 'select',
+			placeholder: '请选择订单来源',
+			props: {
+				allowClear: true,
+				options: dict.map?.order_source
+			}
+		},
+		...(orderType === '3'
+			? {}
+			: {
 					projectNameLike: {
 						type: 'string',
 						title: '项目名称',
@@ -218,6 +241,22 @@ export const getColumns = ({
 			dataIndex: 'code',
 			render: (text: string, record: DataType) => text
 		},
+		...(activePane === '5' || activePane === '6'
+			? [
+					{
+						title: '订单来源',
+						width: 120,
+						dataIndex: 'orderSource',
+						render: (value: string | number) => (value ? dict?.order_source?.[value] : '--')
+					},
+					{
+						title: '网批订单号',
+						width: 120,
+						dataIndex: 'wpOrderCode',
+						render: (value: any) => value ?? '--'
+					}
+			  ]
+			: []),
 		{
 			title: '订单金额(元)',
 			dataIndex: 'totalAmount',
@@ -258,21 +297,26 @@ export const getColumns = ({
 				</span>
 			)
 		},
+		...(activePane === '1'
+			? [
+					{
+						title: '取消状态',
+						width: 120,
+						dataIndex: 'cancelStatus',
+						render: (value: string | number) => (value ? dict?.order_cancel_apply_status?.[value] : '--')
+					},
+					{
+						title: '退款状态',
+						width: 120,
+						dataIndex: 'refundStatus',
+						render: (value: any) => value ?? '--'
+					}
+			  ]
+			: []),
+
 		...(activePane === '3'
 			? []
 			: ([
-					// {
-					// 	title: '取消状态',
-					// 	width: 120,
-					// 	dataIndex: 'cancelStatus',
-					// 	render: value => (value ? dict?.order_cancel_apply_status?.[value] : '--')
-					// },
-					// {
-					// 	title: '退款状态',
-					// 	width: 120,
-					// 	dataIndex: 'refundStatus',
-					// 	render: value => value ?? '--'
-					// },
 					{
 						title: '项目编号',
 						width: 120,
