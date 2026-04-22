@@ -9,14 +9,14 @@ import { useLocation } from 'react-router-dom'
 import { AContext } from '@/components/approval'
 import ReactBus from '@/utils/react-bus'
 import TitleBar from '@/components/title-bar'
-import { receiptApprovalDetail } from '@/api/order-management/receipt-approval'
+import { notSecondCategoryOrderApprovalDetail, receiptApprovalDetail } from '@/api/order-management/receipt-approval'
 import FileShow from '@/components/file-show'
 const ViewContext = createContext<Partial<State>>({})
 
 const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
-	const form = ref === null || typeof ref === 'function' ? useRef(null) : ref
+	const { listType } = props
+
 	const { state: History } = useLocation() as Locations
-	const { taskName } = useContext(AContext)
 	const [state, setState] = useSetState<Partial<State>>({ loading: true })
 	useEffect(() => {
 		init()
@@ -25,9 +25,10 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		const { id, businessKey, formData = {} } = History ?? {}
 		let getId = businessKey ?? id
 		if (!getId) return
-		receiptApprovalDetail(Number(getId))
+		let api = listType ? notSecondCategoryOrderApprovalDetail : receiptApprovalDetail
+		api(Number(getId))
 			.then(res => {
-				console.log(res);
+				console.log(res)
 				setState({ values: res.data })
 			})
 			.finally(() => {
@@ -57,8 +58,34 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				<Divider />
 				<TitleBar label={'文件信息'} />
 				<div className={style.fileData}>
-					<div><span>收货函文件：</span> <FileShow file={state?.values?.receiptFile ? JSON.parse(state?.values?.receiptFile)?.map((v: any) => ({ ...v, name: v.fileName, src: v.fileUrl })) : []}></FileShow></div>
-					<div><span>厂家发货函文件：</span> {state?.values?.shippingFile?.ossUrl ? <FileShow file={state?.values?.shippingFile ? [{ ...state?.values?.shippingFile, src: state?.values?.shippingFile?.ossUrl }] : []}></FileShow> : <>待上传</>}</div>
+					<div>
+						<span>收货函文件：</span>{' '}
+						<FileShow
+							file={
+								state?.values?.receiptFile
+									? JSON.parse(state?.values?.receiptFile)?.map((v: any) => ({
+											...v,
+											name: v.fileName,
+											src: v.fileUrl
+									  }))
+									: []
+							}
+						></FileShow>
+					</div>
+					<div>
+						<span>厂家发货函文件：</span>{' '}
+						{state?.values?.shippingFile?.ossUrl ? (
+							<FileShow
+								file={
+									state?.values?.shippingFile
+										? [{ ...state?.values?.shippingFile, src: state?.values?.shippingFile?.ossUrl }]
+										: []
+								}
+							></FileShow>
+						) : (
+							<>待上传</>
+						)}
+					</div>
 				</div>
 			</ViewContext.Provider>
 		</Spin>

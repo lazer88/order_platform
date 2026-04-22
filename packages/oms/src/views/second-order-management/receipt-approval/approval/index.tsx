@@ -8,30 +8,21 @@ import ReactBus from '@/utils/react-bus'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { message } from 'antd'
 import { setTaskHandler } from '@/api/order-management/redelivery-application'
-import { receiptApprovalHandler } from '@/api/order-management/receipt-approval'
+import {
+	notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask,
+	receiptApprovalHandler
+} from '@/api/order-management/receipt-approval'
 
 const getIsLtlTask = (taskName: string = '', value: any) => {
 	return taskName === '销售公司选择发运方案' ? value : void 0
 }
 
-const Index: React.FC = () => {
+const Index = (props: { listType?: 'order' }) => {
+	const { listType } = props
 	const atr = useRef<ACP>(null)
 	const form = useRef<FormInstance>(null)
 	const { state: History } = useLocation() as Locations
-	console.log('History', History);
-
-	// const getFormDatas = useMemoizedFn((actionType?: number) => {
-	// 	return new Promise<any>(resolve => {
-	// 		if (actionType === 1) {
-	// 			console.log(actionType);
-
-	// 			// form.current?.validateFields().then(resolve)
-	// 			resolve({})
-	// 		} else {
-	// 			resolve({})
-	// 		}
-	// 	})
-	// })
+	console.log('History', History)
 
 	const onSubmit = () => {
 		const { id, businessKey } = History ?? {}
@@ -46,7 +37,8 @@ const Index: React.FC = () => {
 				taskHandleInfo: result
 			}
 			onSetApprovalState?.({ submit: true })
-			receiptApprovalHandler(params)
+			let api = listType ? notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask : receiptApprovalHandler
+			api(params)
 				.then(({ data }) => {
 					const { isSuccess, errorMessage } = data ?? {}
 					if (isSuccess) {
@@ -54,7 +46,6 @@ const Index: React.FC = () => {
 						ReactBus.$emit('closeCurrentPage')
 					} else {
 						message.error(errorMessage)
-
 					}
 					// else {
 					// 	if (errorErpCodeList?.length) {
@@ -75,7 +66,7 @@ const Index: React.FC = () => {
 		const { onAsyncInit, onSetApprovalProps } = atr.current ?? {}
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
-				console.log(taskInfo);
+				console.log(taskInfo)
 
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
 			} else {
