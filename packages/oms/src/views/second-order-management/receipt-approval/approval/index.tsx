@@ -33,13 +33,19 @@ const Index = (props: { listType?: 'order' }) => {
 		onParamsHandler?.().then(async result => {
 			const orderDeliveryReceiptFileApprovalId = businessKey ?? id
 			console.log(result)
+			const params = {
+				orderDeliveryReceiptFileApprovalId,
+				shippingFile: void 0,
+				taskHandleInfo: result
+			}
 			if (result.actionType === 1) {
 				let res = await formRef?.current?.validateFields()
 				console.log(res)
-			}
-			const params = {
-				orderDeliveryReceiptFileApprovalId,
-				taskHandleInfo: result
+				params.shippingFile = res.sendFile?.map((v: { src: string }) => ({
+					...v,
+					ossUrl: v.src,
+					classification: 8
+				}))?.[0]
 			}
 
 			onSetApprovalState?.({ submit: true })
@@ -79,7 +85,6 @@ const Index = (props: { listType?: 'order' }) => {
 					taskKey: taskInfo?.taskKey
 				}).then(({ data }) => {
 					console.log(data)
-					// data.editableFieldTags = ['shippingFile']
 					setEditableFieldTags(data?.editableFieldTags)
 				})
 			} else {
