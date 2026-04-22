@@ -11,8 +11,9 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 import _ from '@shared/deps/lodash'
+import { inputLimitedReg } from '@/utils/common'
 
-const keys = `order_warehouse_info,order_type,order_status`
+const keys = `order_warehouse_info,order_type,order_status,order_source`
 const dict = await DictHandler(keys, { structure: ObjectMapStructure })
 
 const properties: Record<string, SchemaBase> = {
@@ -183,6 +184,52 @@ const properties: Record<string, SchemaBase> = {
 			allowClear: true,
 			maxLength: 255
 		}
+	},
+	wpOrderCodeLike: {
+		type: 'string',
+		title: '网批订单号',
+		placeholder: '请输入网批订单号',
+		rules: [
+			{
+				// 根据 key 的类型，判断 value 是否符合正则
+				validator: (rule, value: string) => {
+					return !(value && !/^\d+$/.test(value))
+				},
+				message: '请输入数字'
+			}
+		],
+		props: {
+			allowClear: true,
+			maxLength: 17
+		}
+	},
+	wpProjectCodeLike: {
+		type: 'string',
+		title: '工程单号',
+		placeholder: '请输入工程单号',
+		rules: [
+			{
+				// 根据 key 的类型，判断 value 是否符合正则
+				validator: (rule, value: string) => {
+					return !(value && inputLimitedReg(2).test(value))
+				},
+				message: '请输入英文数字'
+			}
+		],
+		props: {
+			allowClear: true,
+			maxLength: 17
+		}
+	},
+	orderSource: {
+		type: 'string',
+		title: '订单来源',
+		placeholder: '请选择订单来源',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict.map.order_source ?? []
+		}
 	}
 }
 
@@ -233,8 +280,16 @@ const columns: ColumnsType<Columns> = [
 		}
 	},
 	{
+		title: '订单来源',
+		fixed: 'left',
+		width: 120,
+		dataIndex: 'orderSource',
+		render: value => dict.order_source?.[value]
+	},
+	{
 		title: '订单状态',
 		fixed: 'left',
+		width: 120,
 		dataIndex: 'orderStatus',
 		render: value => {
 			return <span style={{ color: statusColor(value), fontWeight: 'bold' }}>{dict.order_status?.[value]}</span>
@@ -257,6 +312,18 @@ const columns: ColumnsType<Columns> = [
 				</Typography.Link>
 			)
 		}
+	},
+	{
+		width: 120,
+		title: '网批订单号',
+		dataIndex: 'wpOrderCode',
+		render: text => (text ? text : '--')
+	},
+	{
+		width: 120,
+		title: '工程单号',
+		dataIndex: 'wpProjectCode',
+		render: text => (text ? text : '--')
 	},
 	{
 		width: 160,

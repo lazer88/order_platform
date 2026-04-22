@@ -373,7 +373,7 @@ export default (props: Partial<PContextProps>) => {
 					visible: true,
 					operateType: err.data ? ModalTypeEnum.OPERATE_FAIL : ModalTypeEnum.OPERATE_FAIL_TABLE,
 					failData: {
-						title: err.data ?'操作失败': '提交审批',
+						title: err.data ? '操作失败' : '提交审批',
 						type: '提交审批',
 						msg: err.data ? '以下商品无法提交，' : err.response?.data?.msg || err?.msg,
 						warningMsg: '',

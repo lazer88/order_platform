@@ -309,32 +309,7 @@ export const xssReplace = (str: string) => {
 		.replace(/<[a-z].* on.*?>/gi, e => `${e.slice(0, e.indexOf(' '))}>`)
 		.replace(/<a\s+(?:[^>]*?\s+)?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '$2')
 }
-export const getFileExtension = (filename: string) => {
-	if (typeof filename !== 'string' || !filename.trim()) return ''
 
-	// 兼容不同系统路径分隔符（\ 或 /）
-	const baseName = filename.split(/[\\/]/).pop() ?? ''
-
-	// 去除可能的查询参数或锚点（例如 URL 场景）
-	const cleanName = baseName.split(/[?#]/)[0]
-
-	// 兼容中文全角句号（。）
-	const lastDotIndex = Math.max(cleanName.lastIndexOf('.'), cleanName.lastIndexOf('。'))
-
-	// 没有句号，说明没有后缀
-	if (lastDotIndex === -1) return ''
-
-	// 如果以点开头且只有一个点，如 `.env` 或 `.gitignore`
-	if (lastDotIndex === 0 && cleanName.indexOf('.', 1) === -1 && cleanName.indexOf('。', 1) === -1) {
-		return ''
-	}
-
-	// 获取扩展名部分
-	const ext = cleanName.slice(lastDotIndex + 1).trim()
-
-	// 处理末尾带点或没有扩展内容的情况，如 "file." 或 "file。"
-	return ext === '' ? '' : ext
-}
 // 异步执行函数
 export const asyncExecution = (fun: () => void) => {
 	new Promise<void>(e => e()).then(fun)

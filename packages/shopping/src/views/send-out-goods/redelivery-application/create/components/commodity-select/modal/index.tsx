@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
+import React, { useContext, useMemo, useRef } from '@shared/deps/react'
 import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { Columns, FCP, State } from './interface'
 import { Alert, Button, Divider, message, Space, Table, Typography } from '@shared/deps/antd'
@@ -10,10 +10,12 @@ import { Locations } from '../interface'
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'
 import ReactBus from '@/utils/react-bus'
+import { DependentContext } from '../../order-redelivery-apply-list/config'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { dependent = {} } = props
 	const form = useRef<FormInstance>(null)
+	const { deliveryType } = useContext(DependentContext)
 	const { state: History } = useLocation() as Locations
 	const [state, setState] = useSetState<Partial<State>>({})
 
@@ -78,6 +80,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 	const getTableData = (values?: object) => {
 		const params = {
 			warehouseCode: WAREHOUSE_CODE_DEFAULT,
+			deliveryType,
 			...values
 		}
 		setState({ loading: true })

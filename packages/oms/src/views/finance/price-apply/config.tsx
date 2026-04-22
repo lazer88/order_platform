@@ -29,8 +29,8 @@ const dict = await getDictInfo(dictKey.toString(), false, STRUCTURE.OBJECT_MAP)
 
 const applyTabs = [
 	{ key: 'prices', label: '价格申请' },
-	{ key: 'extension', label: '申请延期' },
-	{ key: 'advanceshipment', label: '申请提前发货' },
+	{ key: 'extension', label: '延期申请' },
+	{ key: 'advanceshipment', label: '提前发货申请' },
 	{ key: 'contract', label: '合同生成价' },
 
 ]
@@ -257,7 +257,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'array',
 				title: '地区',
 				widget: 'select',
-				placeholder: '请选择',
+				placeholder: '请选择地区',
 				props: {
 					mode: 'multiple',
 					maxTagCount: 'responsive',
@@ -347,7 +347,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'array',
 				title: '地区',
 				widget: 'select',
-				placeholder: '请选择',
+				placeholder: '请选择地区',
 				props: {
 					mode: 'multiple',
 					maxTagCount: 'responsive',
@@ -441,7 +441,7 @@ const properties: (tabs: string) => Schema = tabs => {
 				type: 'array',
 				title: '地区',
 				widget: 'select',
-				placeholder: '请选择',
+				placeholder: '请选择地区',
 				props: {
 					mode: 'multiple',
 					maxTagCount: 'responsive',

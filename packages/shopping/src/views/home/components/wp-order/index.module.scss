@@ -1,0 +1,25 @@
+.wp-order {
+	.tips {
+		height: 52px;
+		padding: 8px;
+		background-color: #fef1e8;
+		border-radius: 8px;
+		> div {
+			font-size: 12px;
+			line-height: 18px;
+			color: #f1761c;
+		}
+	}
+	.skuModel {
+		> span {
+			font-size: 12px;
+			height: 20px;
+			line-height: 20px;
+			padding: 0 6px;
+			color: #f03c3c;
+			background-color: #fdebeb;
+			border: 1px solid #f03c3c;
+			border-radius: 20px;
+		}
+	}
+}

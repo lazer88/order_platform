@@ -58,6 +58,7 @@ interface CodedApi {
     getMaterialFailData: (payload?: any) => Promise<IResponseData<any>>;
     applyApprovalPricing: (payload?: any) => Promise<IResponseData<any>>;
     approvePriceConsult: (payload?: any) => Promise<IResponseData<any>>;
+    getReferList: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
 }
 
@@ -90,6 +91,7 @@ interface UncodedApi {
     editConsultInfo: (payload?: any) => Promise<IResponseData<any>>;
     applyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
     listApplyAndSubmit: (payload?: any) => Promise<IResponseData<any>>;
+    getReferList: (payload?: any) => Promise<IResponseData<any>>;
     // 其他API方法...
   }
 // 操作函数类型

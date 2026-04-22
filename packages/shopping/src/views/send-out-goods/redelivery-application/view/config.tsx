@@ -423,7 +423,7 @@ const schemaFactory: SFC = config => {
 			},
 			vehicleAllocationPlan: {
 				type: 'array',
-				title: '车型与数量',
+				title: '配车方案',
 				readOnlyWidget: 'table',
 				span: 24,
 				hidden: `{{ formData.deliveryMethod !== '4' }}`,
@@ -438,7 +438,7 @@ const schemaFactory: SFC = config => {
 							}
 						},
 						{
-							title: '数量',
+							title: '车辆数',
 							dataIndex: 'qty'
 						}
 					]

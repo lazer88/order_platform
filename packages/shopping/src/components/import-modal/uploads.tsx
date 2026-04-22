@@ -110,7 +110,6 @@ export default ({
                 });
                 }
                 if (formData) {
-                    console.log(formData, importFile(formData))
 					importFile(formData)
 						.then((res: any) => {
 							message.success('上传成功')

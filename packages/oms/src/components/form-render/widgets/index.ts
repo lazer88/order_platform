@@ -9,7 +9,7 @@ import table from './table'
 import dateRangePlus from './date-range-plus'
 import verifyCode from './verify-code'
 import sensitive from './sensitive'
-import fileView from './file-view'
+import fileView from '@oms/components/file-view'
 import fileSelect from './file-select'
 import dayRange from '@/views/commodity/produce/components/range'
 

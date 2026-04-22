@@ -1,4 +1,4 @@
-import { Button, Dropdown, Form, FormInstance, Space, Table, message } from '@shared/deps/antd'
+import { Button, Divider, Dropdown, Form, FormInstance, Space, Table, message } from '@shared/deps/antd'
 import { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
 	ModalTypeEnum,
@@ -69,7 +69,7 @@ export default (props: props) => {
 		updateTableRow,
 		cachesData
 	} = props
-	const { state } = useLocation()
+	const { state , pathname} = useLocation()
 	const HistoryId = state?.businessKey ?? state?.id ?? 0
 	const headFormRef = useRef<any>(null)
 	const [loading, setLoading] = useState(false)
@@ -641,6 +641,7 @@ export default (props: props) => {
 					</div>
 				</div>
 			) : null}
+			{pathname?.includes('look') && <Divider style={{ marginTop: '0'}}></Divider>}
 			{/* <Button onClick={() => {
 				console.log(form?.getFieldsValue());
 				form?.validateFields()

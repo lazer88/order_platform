@@ -61,7 +61,7 @@ const getDetailConfig = (deta: Record<string, string>, list: detailConfigType[])
                         styles={{
                             label: {
                                 justifyContent: 'right',
-                                width: 140,
+                                width: 160,
                                 alignItems: 'center',
                                 color: e.getTitColor ? '#333333' : '#9D9D9D',
                                 fontWeight: e.getTitColor ? '' : '600',

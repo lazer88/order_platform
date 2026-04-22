@@ -4,6 +4,11 @@ import { TFile } from './components/new-inline-upload'
 import { TProject } from './components/select-oppty'
 import { Dayjs } from '@shared/deps/dayjs'
 export type TProduct = {
+	goodsListKey?: number
+	saleOrderLineCode: number | undefined
+	saleOrderCode: number | undefined
+	wpOrderLineCode: number | undefined
+	wpOrderCode: number | undefined
 	quotationPriceId?: number
 	quotationId?: number
 	quotationPriceListVersion?: string
@@ -111,6 +116,7 @@ export type TOrderState = {
 	contractName?: string //合同名称
 	customerArchivesId?: string // 客户档案id
 	customerName?: string //客户名称
+	orderSource?: number // 订单来源 1-商用订单 2-网批订单
 }
 export type productColumns = {
 	commodityList?: TProduct[]

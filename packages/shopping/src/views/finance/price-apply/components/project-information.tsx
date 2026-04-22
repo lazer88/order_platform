@@ -8,7 +8,7 @@ import { isBoolean, isNumber } from "lodash"
 
 export default ({ detailState, dict, fromType }: { detailState: any, dict: any, fromType?: string }) => {
     const { state } = useLocation()
-    const isRenovationProject = ['add', 'edit', 'import', 'look', 'approve', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) && fromType?.includes('price-apply')
+    const isRenovationProject = ['add', 'edit', 'import', 'look', 'approve', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type) 
 
     const detailConf = [
         {
@@ -16,14 +16,13 @@ export default ({ detailState, dict, fromType }: { detailState: any, dict: any, 
                 {
                     label: '总部参与方式',
                     key: 'participationMode',
-                    span: isRenovationProject ? 1 : 3,
+                    span: 1,
                     render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
                 },
                 {
                     label: '是否改造项目',
                     key: 'isRenovationProject',
                     span: 2,
-                    hidden: !isRenovationProject,
                     render: (val: any) => isNumber(val?.isRenovationProject) ? Number(val?.isRenovationProject) === 1 ? '是' : '否' : ''
                 },
                 {
@@ -184,8 +183,10 @@ export default ({ detailState, dict, fromType }: { detailState: any, dict: any, 
                                             color: '#9D9D9D',
                                             justifyContent: 'right',
                                             width: 160,
-                                            fontWeight: 'bold'
-                                        }
+                                            fontWeight: 'bold',
+                                            marginBottom: 8
+                                        },
+                                        
                                     }}
                                     span={e.span ? e.span : 1}
                                     label={e.label}

@@ -269,10 +269,22 @@ const applyDomV2Submit = async (params: IApplyDomV2Submit) => {
                     ...addConsultValue
                 },
                 // 商技部有编辑权限的时候，商经部数据不传
-                technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : replyPricing?.materialDetailList,
+                technologyReplyPricingDTOS: checkEditPermission?.technologyReplySjbVO?.technologyReplySjbVO?.edit ? undefined : replyPricing?.materialDetailList?.map((item: any) => ({
+                    ...item,
+                    createdTime: undefined,
+                    updatedTime: undefined
+                })),
                 // technologyReplyPricingDTOS: replyPricing?.materialDetailList ? replyPricing?.materialDetailList : technologyReplyPricingDTOS?.pricingReplies,
                 technologyReplySjbDTO: buildTechnologyReplySjbDTO(),
-                technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList : technologyReplyPricingSJBDTOS?.pricingReplies,
+                technologyReplyPricingSjbDTOS: SJBReplyPricing?.materialDetailList ? SJBReplyPricing?.materialDetailList?.map((item: any) => ({
+                    ...item,
+                    createdTime: undefined,
+                    updatedTime: undefined
+                })) : technologyReplyPricingSJBDTOS?.pricingReplies?.map((item: any) => ({
+                    ...item,
+                    createdTime: undefined,
+                    updatedTime: undefined
+                })),
             }
 
 			// 商经部核价物料信息，若只有一个type = '3'，没有生产用编码和数量，传空

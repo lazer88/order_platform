@@ -56,17 +56,20 @@ export default function Index() {
 	const navigate: any = useNavigate()
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const { state: routerState }: TState = useLocation() ?? {}
-	const [state, setState] = useState<TState['state']>()
-	useEffect(() => {
-		console.log(routerState, state)
+	const [state, setState] = useState<TState['state']>({
+		...routerState,
+		orderType: routerState?.orderType ? Number(routerState?.orderType) : 0
+	})
+	// useEffect(() => {
+	// 	console.log(routerState, state)
 
-		if (routerState && !state) {
-			if (routerState?.orderType) {
-				routerState.orderType = routerState?.orderType ? Number(routerState?.orderType) : 0
-			}
-			setState(routerState)
-		}
-	}, [routerState, state])
+	// 	if (routerState) {
+	// 		if (routerState?.orderType) {
+	// 			routerState.orderType = routerState?.orderType ? Number(routerState?.orderType) : 0
+	// 		}
+	// 		setState(routerState)
+	// 	}
+	// }, [routerState])
 
 	const [detail, setDetail] = useState<any>()
 	const baseData = {
@@ -105,7 +108,7 @@ export default function Index() {
 		} else {
 			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
 		}
-	}, [state])
+	}, [])
 	// 获取旗下经销商列表
 	const getChannelOutlets = useMemoizedFn(async () => {
 		if (state?.placeOrderType == 2 || detail?.contractInfoId) return
@@ -175,6 +178,7 @@ export default function Index() {
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
 
 		setDetail(data)
+		setState({ ...state, orderSource: data?.orderSource })
 		form.setFieldsValue({
 			shopping: {
 				pickupMerchantType: data?.pickupMerchantType?.toString(),
@@ -321,6 +325,7 @@ export default function Index() {
 						: pickupData?.shopping?.pickupMerchantName,
 				salesCompanyFollowUp: pickupData?.salesCompanyFollowUp,
 				orderSubmitScene: isSave ? 2 : 1,
+				orderSource: state?.orderSource || detail?.orderSource,
 				fulfillmentOrderList: arr?.map((val, index: number) => {
 					let address: any
 					if (val.address) {
@@ -398,6 +403,9 @@ export default function Index() {
 								: void 0
 							item.quotationVersion = item?.quotationPriceListVersion || item.quotationVersion
 							item.quotationId = item?.quotationPriceId || item.quotationId
+							item.wpOrderCode = item?.saleOrderCode
+							item.wpOrderLineCode = item?.saleOrderLineCode
+
 							if (item.priceApplicationPriceListId) isIgnorePrompt = false
 							return item
 						}),
@@ -574,6 +582,7 @@ export default function Index() {
 			isIgnorePrompt,
 			plannedDeliveryTime: orderObj?.plannedDeliveryTime,
 			contractInfoId: pa?.contractInfoId,
+			orderSource: state?.orderSource || detail?.orderSource,
 			commodityList: orderObj?.commodityList?.map((val: any) => ({
 				...val,
 				customizedFileList: val?.customizedFileList?.length

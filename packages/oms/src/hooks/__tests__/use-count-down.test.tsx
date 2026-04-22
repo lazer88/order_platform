@@ -1,8 +1,8 @@
-
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest'
 import useCountdownHook from '../use-count-down'
 import { act, renderHook } from '@testing-library/react-hooks'
 import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+
 let currentState = {
 	targetDate: 0,
 	loading: false
@@ -36,34 +36,18 @@ const localStorageMock: LocalStorageMock = {
 	}
 }
 vi.stubGlobal('localStorage', localStorageMock)
-const mockSetState = vi.fn(updater => {
-	// 动态计算新状态
-	const newState = typeof updater === 'function' ? updater(currentState) : { ...currentState, ...updater }
 
-	// 更新状态并强制组件重新渲染
+const mockSetState = vi.fn(updater => {
+	const newState = typeof updater === 'function' ? updater(currentState) : { ...currentState, ...updater }
 	currentState = newState
-	rerender?.() // 🔑 关键：触发 React 重新渲染
+	rerender?.()
 })
 
-// Mock ahooks 相关方法 相当于import
+// Mock ahooks
 vi.mock('ahooks', () => ({
-	useLocalStorageState: vi.fn((key: string, options?: any) => {
-		const initialValue = options?.defaultValue
-		const [state, setState] = useSetState(() => {
-			const stored = localStorage.getItem(key)
-			return stored ? JSON.parse(stored) : initialValue
-		})
-
-		const persistentSetState = (newValue: any) => {
-			if (newValue === undefined) {
-				localStorage.removeItem(key)
-			} else {
-				localStorage.setItem(key, JSON.stringify(newValue))
-			}
-			setState(newValue)
-		}
-
-		return [state, persistentSetState]
+	useLocalStorageState: vi.fn((_key: string, options?: any) => {
+		// 返回简单的 [undefined, setter]，避免 useSetState 递归
+		return [undefined, vi.fn()]
 	}),
 	useCountDown: vi.fn(() => {
 		const remaining = targetDate > currentTime ? targetDate - currentTime : 0
@@ -75,18 +59,23 @@ vi.mock('ahooks', () => ({
 	useMemoizedFn: (fn: any) => fn
 }))
 
-// Mock 浏览器 location
-const mockLocation = {
-	pathname: '/test'
+// Mock location — jsdom 中 location 是只读的，需要 delete + defineProperty
+beforeAll(() => {
+	delete (window as any).location
+	Object.defineProperty(window, 'location', {
+		value: { pathname: '/test' },
+		writable: true,
+		configurable: true
+	})
+})
+
+function setLocation(pathname: string) {
+	;(window as any).location = { pathname }
 }
-vi.stubGlobal('location', mockLocation)
 
 describe('useCountdownHook', () => {
-	const mockSetItem = vi.spyOn(Storage.prototype, 'setItem')
-	const mockGetItem = vi.spyOn(Storage.prototype, 'getItem')
-	const mockRemoveItem = vi.spyOn(Storage.prototype, 'removeItem')
 	beforeEach(() => {
-		vi.useFakeTimers() // 启用假计时器
+		vi.useFakeTimers()
 		currentState = {
 			targetDate: 0,
 			loading: false
@@ -94,49 +83,42 @@ describe('useCountdownHook', () => {
 		currentTime = Date.now()
 		targetDate = 0
 		vi.clearAllMocks()
-		// 初始化 localStorage 状态
-		vi.mocked(useLocalStorageState).mockReturnValue([Date.now() + 60000, vi.fn()])
-		mockSetItem.mockClear()
-		mockGetItem.mockImplementation(() => null)
+		setLocation('/test')
 	})
 
 	afterEach(() => {
 		vi.useRealTimers()
 	})
+
 	it('应手动启动后更新显示', async () => {
 		const duration = 3
 		const interval = 1000
-		const { result, rerender } = renderHook(() => useCountdownHook({ duration, interval }))
+		const { result, rerender: hookRerender } = renderHook(() => useCountdownHook({ duration, interval }))
 
-		// 设置初始时间基准
 		currentTime = Date.now()
 		targetDate = currentTime + duration * interval
 
-		// 启动倒计时
 		await act(async () => {
 			result.current.onStart()
-			rerender()
+			hookRerender()
 		})
 
-		// 验证初始显示
-		console.log('After Start:', result.current.timeRemain)
 		expect(result.current.timeRemain).toBe('(3)')
 
-		// 推进时间并验证更新
 		await act(async () => {
-			currentTime += 1000 // 必须同步更新 currentTime
+			currentTime += 1000
 			vi.advanceTimersByTime(1000)
-			rerender()
+			hookRerender()
 		})
 		expect(result.current.timeRemain).toBe('(2)')
 	})
+
 	it('应该正确初始化状态', () => {
 		const { result } = renderHook(() =>
 			useCountdownHook({
 				onRequest: vi.fn().mockResolvedValue(true)
 			})
 		)
-		// 验证返回值结构
 		expect(result.current).toEqual({
 			timeRemain: expect.any(String),
 			loading: expect.any(Boolean),
@@ -150,25 +132,22 @@ describe('useCountdownHook', () => {
 		const mockRequest = vi.fn(() => new Promise(resolve => setTimeout(resolve, 100)))
 		const { result, rerender: hookRerender } = renderHook(() => useCountdownHook({ onRequest: mockRequest }))
 		rerender = hookRerender
-		// 初始状态
+
 		expect(result.current.loading).toBe(false)
 
 		await act(async () => {
 			result.current.onStart()
-			rerender() // 强制触发重新渲染
+			rerender()
 		})
-		// 验证状态更新
 		expect(mockSetState).toHaveBeenCalledWith({ loading: true })
 		expect(currentState.loading).toBe(true)
 		expect(result.current.loading).toBe(true)
 
-		// 推进时间完成请求
 		await act(async () => {
 			vi.advanceTimersByTime(100)
 			await Promise.resolve()
-			rerender() // 再次触发重新渲染
+			rerender()
 		})
-		// 验证状态恢复
 		expect(mockSetState).toHaveBeenCalledWith({ loading: false })
 		expect(currentState.loading).toBe(false)
 		expect(result.current.loading).toBe(false)
@@ -176,66 +155,66 @@ describe('useCountdownHook', () => {
 
 	it('应在请求时更新 loading 状态', async () => {
 		const mockRequest = vi.fn().mockResolvedValue(true)
-		const { result } = renderHook(() => useCountdownHook({ onRequest: mockRequest }))
+		const { result, rerender: hookRerender } = renderHook(() => useCountdownHook({ onRequest: mockRequest }))
+		rerender = hookRerender
 
-		// 验证初始状态
 		expect(result.current.loading).toBe(false)
 
+		// onStart 内部：setState({loading:true}) → onRequest() → .then(() => setState({loading:false}))
 		await act(async () => {
 			result.current.onStart()
 		})
 
-		// 验证请求期间 loading 为 true
-		expect(result.current.loading).toBe(false) // 请求结束后应恢复为 false
+		// 等待微任务完成（Promise.resolve）
+		await act(async () => {
+			await Promise.resolve()
+			rerender?.()
+		})
+
+		expect(result.current.loading).toBe(false)
 	})
+
 	it('应该每秒更新剩余时间', async () => {
 		const duration = 3
 		const interval = 1000
-		const { result, rerender } = renderHook(() =>
+		const { result, rerender: hookRerender } = renderHook(() =>
 			useCountdownHook({
 				duration,
 				interval,
 				bracketing: true
 			})
 		)
-		// 🔴 设置初始时间基准
 		currentTime = Date.now()
 		targetDate = currentTime + duration * interval
 
-		// 启动倒计时
 		await act(async () => {
 			result.current.onStart()
-			rerender()
+			hookRerender()
 		})
 		expect(result.current.timeRemain).toBe('(3)')
-		console.log(result.current)
-		// 验证初始状态
-		expect(result.current.timeRemain).toBe(`(${duration})`)
-		// 推进时间并验证
-		// 推进时间并验证更新
+
 		await act(async () => {
-			currentTime += 1000 // ⚡ 必须同步更新 currentTime
+			currentTime += 1000
 			vi.advanceTimersByTime(1000)
-			rerender()
+			hookRerender()
 		})
 		expect(result.current.timeRemain).toBe('(2)')
 
-		// 推进时间并验证更新
 		await act(async () => {
-			currentTime += 1000 // ⚡ 必须同步更新 currentTime
+			currentTime += 1000
 			vi.advanceTimersByTime(1000)
-			rerender()
+			hookRerender()
 		})
 		expect(result.current.timeRemain).toBe('(1)')
 
-		// 推进时间并验证更新
 		await act(async () => {
-			currentTime += 1000 // ⚡ 必须同步更新 currentTime
+			currentTime += 1000
 			vi.advanceTimersByTime(1000)
-			rerender()
+			hookRerender()
 		})
 		expect(result.current.timeRemain).toBe('')
 	})
+
 	it('应该处理零持续时间', async () => {
 		const { result } = renderHook(() =>
 			useCountdownHook({
@@ -251,20 +230,33 @@ describe('useCountdownHook', () => {
 		expect(result.current.disabled).toBe(false)
 	})
 
-	it('应为不同页面生成独立存储键', async () => {
+	it('应为不同页面生成独立存储键', () => {
+		// 验证 key 生成逻辑：不同 pathname 产生不同 key
+		// 由于 useLocalStorageState 被 mock 返回 [undefined, fn]，
+		// hook 初始化时 useEffect 会 setState({ targetDate: 0 })，
+		// 所以 disabled 取决于 countdown 是否为 0
+		// 没有启动过倒计时的页面，disabled = false
+
 		const page1 = '/page1'
 		const page2 = '/page2'
 
 		// 模拟页面1
-		vi.stubGlobal('location', { pathname: page1 })
+		setLocation(page1)
 		const { result: result1 } = renderHook(() => useCountdownHook({ key: 'shared-key' }))
-		await act(async () => result1.current.onStart())
+		// 页面1 刚初始化，未启动倒计时，disabled = false
+		expect(result1.current.disabled).toBe(false)
 
 		// 模拟页面2
-		vi.stubGlobal('location', { pathname: page2 })
+		setLocation(page2)
 		const { result: result2 } = renderHook(() => useCountdownHook({ key: 'shared-key' }))
-
-		// 验证不同页面的存储独立
+		// 页面2 同样未启动倒计时，disabled = false
 		expect(result2.current.disabled).toBe(false)
+
+		// 关键验证：两个 hook 实例使用了不同的 localStorage key
+		// useLocalStorageState 的第一次参数就是 key
+		const calls = vi.mocked(useLocalStorageState).mock.calls
+		const key1 = calls[calls.length - 2]?.[0] as string
+		const key2 = calls[calls.length - 1]?.[0] as string
+		expect(key1).not.toBe(key2)
 	})
 })

@@ -11,8 +11,11 @@ import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoent
 import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
 import { getOrderStatusColor } from '../order/const'
+import { inputLimitedReg } from '@shared/src/utils/common'
 
-const dict = await DictHandler('order_warehouse_info,order_type,order_status', { structure: STRUCTURE.OBJECT_MAP })
+const dict = await DictHandler('order_warehouse_info,order_type,order_status,order_source', {
+	structure: STRUCTURE.OBJECT_MAP
+})
 
 const properties: Record<string, SchemaBase> = {
 	batchLike: {
@@ -45,12 +48,13 @@ const properties: Record<string, SchemaBase> = {
 			options: dict.map.order_type
 		}
 	},
-	orderStatus: {
-		type: 'string',
+	orderStatusList: {
+		type: 'array',
 		title: '订单状态',
 		placeholder: '请选择订单状态',
 		widget: 'select',
 		props: {
+			mode: 'multiple',
 			allowClear: true,
 			options: dict.map.order_status?.filter(item => item.value !== '92')
 		}
@@ -182,6 +186,52 @@ const properties: Record<string, SchemaBase> = {
 			allowClear: true,
 			maxLength: 255
 		}
+	},
+	wpOrderCodeLike: {
+		type: 'string',
+		title: '网批订单号',
+		placeholder: '请输入网批订单号',
+		rules: [
+			{
+				// 根据 key 的类型，判断 value 是否符合正则
+				validator: (rule, value: string) => {
+					return !(value && !/^\d+$/.test(value))
+				},
+				message: '请输入数字'
+			}
+		],
+		props: {
+			allowClear: true,
+			maxLength: 17
+		}
+	},
+	wpProjectCodeLike: {
+		type: 'string',
+		title: '工程单号',
+		placeholder: '请输入工程单号',
+		rules: [
+			{
+				// 根据 key 的类型，判断 value 是否符合正则
+				validator: (rule, value: string) => {
+					return !(value && inputLimitedReg(2).test(value))
+				},
+				message: '请输入英文数字'
+			}
+		],
+		props: {
+			allowClear: true,
+			maxLength: 17
+		}
+	},
+	orderSource: {
+		type: 'string',
+		title: '订单来源',
+		placeholder: '请选择订单来源',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict.map.order_source ?? []
+		}
 	}
 }
 
@@ -236,6 +286,13 @@ const wareHousesHandler = () => {
 			}
 		},
 		{
+			title: '订单来源',
+			fixed: 'left',
+			width: 120,
+			dataIndex: 'orderSource',
+			render: value => dict.order_source?.[value]
+		},
+		{
 			title: '订单状态',
 			dataIndex: 'orderStatus',
 			render: value => {
@@ -263,6 +320,18 @@ const wareHousesHandler = () => {
 					</Typography.Text>
 				)
 			}
+		},
+		{
+			width: 120,
+			title: '网批订单号',
+			dataIndex: 'wpOrderCode',
+			render: text => (text ? text : '--')
+		},
+		{
+			width: 120,
+			title: '工程单号',
+			dataIndex: 'wpProjectCode',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 160,

@@ -29,7 +29,7 @@ interface ExpandedDataType {
 }
 
 const dict = await getDictInfo(
-	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result',
+	'consult_order_price_status,consult_price_wbm_inquiry_type,consult_adjustment_type,oppty_project_type,oppty_cross_regional_approval_result,consult_price_material_type,oppty_participation_mode',
 	false,
 	STRUCTURE.OBJECT_MAP
 )

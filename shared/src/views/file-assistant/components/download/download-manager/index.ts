@@ -4,7 +4,7 @@ import { ChannelEvent, Chunk, Columns, FileOssProps, Subscriber } from './interf
 import { getStore } from './util'
 import { CHANNEL, MAX_CONCURRENT_SIZE, STATUS } from './config'
 import { getMaxChunkConcurrentSize } from '../../upload/progress/upload-manager/util'
-import { getFileExtension } from '@/utils/common'
+import { getFileExtension } from '../../../../../utils'
 import { getType } from '@shared/deps/mime-lite'
 import { FileStateManager, FileStorageManager, ACTION } from '@/views/file-assistant'
 import { getState } from '@/store'

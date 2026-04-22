@@ -1,14 +1,30 @@
+import { getCompanyOrgTreeList } from '@/api/consult/technical'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
+import { TableRefProps } from '@/components/table-render'
 import { toPrice } from '@/utils/common'
 // import { DictHandler } from "@/utils";
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
-import { Button, Popover, Space, Typography } from '@shared/deps/antd'
+import { Button, Checkbox, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
 import { Link } from 'react-router-dom'
+
+const rootOrgTreeHandler = () => {
+	return new Promise<ITreeItem[]>(resolve => {
+		getCompanyOrgTreeList()
+			.then(({ data }) => {
+				resolve(data)
+			})
+			.catch(() => {
+				resolve([])
+			})
+	})
+}
+
+const rootOrgTree: ITreeItem[] | null = await rootOrgTreeHandler()
 
 type LocationState = {
 	search: object
@@ -71,6 +87,7 @@ const changeSendTime = (time?: string) => {
 	return time ? new Date(time)?.getTime() : null
 }
 
+
 const statusColor: Record<number, string> = {
 	21: '#F3B617', //待提交
 	124: '#F3B617', //待接单
@@ -122,7 +139,7 @@ const participationModeOption = [
 	{ value: '4', label: '销售公司直接操作' }
 ]
 
-const CONSULT_PERMISSION_PREFIX = '/consult/technical'
+export const CONSULT_PERMISSION_PREFIX = '/consult/technical'
 
 export const CONSULT_TECHNICAL_PERMISSION = {
 	// 查看
@@ -144,7 +161,34 @@ export const defaultTime = [
 	`${dayjs().endOf('day').format('YYYY-MM-DD')} 23:59:59`
 ]
 
-export const properties: SchemaBase['properties'] = {
+interface ITreeItem {
+	id: number;
+	label: string;
+	value: number;
+	children?: ITreeItem[];
+}
+
+const getAllId = (items: ITreeItem | ITreeItem[]): Array<{ value: number, label: string }> => {
+	if (Array.isArray(items)) {
+		return items.flatMap(item => processItem(item));
+	}
+	return processItem(items);
+};
+
+const processItem = (item: ITreeItem): Array<{ value: number, label: string }> => {
+	const result = [{ value: item.id, label: item.label }];
+
+	if (item.children?.length) {
+		const childrenIds = item.children.flatMap(child => getAllId(child));
+		result.push(...childrenIds);
+	}
+
+	return result;
+};
+
+const allIdList = getAllId(rootOrgTree)
+
+export const properties = (ref: React.RefObject<TableRefProps>): SchemaBase['properties'] => ({
 	codeAllLike: {
 		title: '咨询单号',
 		placeholder: '请输入单号',
@@ -247,17 +291,63 @@ export const properties: SchemaBase['properties'] = {
 		}
 	},
 	evaluationStatus: {
-        type: 'number',
-        title: '评价状态',
-        placeholder: '请选择评价状态',
+		type: 'number',
+		title: '评价状态',
+		placeholder: '请选择评价状态',
 		hidden: !showEvaluationDom,
-        widget: 'select',
-        props: {
-            allowClear: true,
-            options: dict?.map?.consult_technology_evaluation_status ?? []
-        }
-    }
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict?.map?.consult_technology_evaluation_status ?? []
+		}
+	},
+	ownerCompanyIdList: {
+		type: 'string',
+		title: '所属公司',
+		placeholder: '请选择所属公司',
+		widget: 'treeSelect',
+		props: {
+			allowClear: true,
+			showSearch: true,
+			fieldNames: {
+				value: 'id',
+				label: 'name',
+				children: 'children'
+			},
+			treeCheckable: true,
+			treeNodeFilterProp: 'name',
+			popupMatchSelectWidth: false,
+			treeData: rootOrgTree ?? [],
+			treeCheckStrictly: true,
+			maxTagCount: 'responsive',
+			popupRender: (triggerNode: any) => {
+				const { ownerCompanyIdList, ownerDepartmentIdList } = ref.current?.getValues && ref.current?.getValues()
+				return <div >
+					<div style={{ minHeight: '24px', marginLeft: '4px' }}>
+						<Checkbox
+							indeterminate={ownerCompanyIdList?.length > 0 && ownerCompanyIdList?.length < allIdList?.length}
+							checked={ownerCompanyIdList?.length > 0 && ownerCompanyIdList?.length === allIdList?.length}
+							onChange={(val) => {
+								ref.current?.setValueByPath && ref.current?.setValueByPath('ownerCompanyIdList', val.target.checked ? allIdList : [])
+								if (allIdList?.length > 1) {
+									ref.current?.setValueByPath && ref.current?.setValueByPath('currentOrgIdList', undefined)
+								}
+								const formData = ref?.current?.getValues && ref?.current?.getValues()
+								// 配置化表格要设置formData缓存
+								if (ref?.current?.setHistory) {
+									ref?.current?.setHistory?.({ formData })
+								}
+							}}
+						>全选</Checkbox>
+					</div>
+					{triggerNode}
+				</div>
+			}
+		}
+	}
 }
+)
+
 
 // 搜索表单
 const searchSchema: Schema = {
@@ -336,9 +426,10 @@ const searchSchema: Schema = {
 }
 
 const tabColumns = ({
-	handleMap
+	handleMap,
+	itemKey
 }: // 产品选型用setProjectOpen, 其他技术做区分
-any) => {
+	any) => {
 	const tabColumnss: ColumnsType<Columns> = [
 		{
 			title: '序号',
@@ -437,7 +528,7 @@ any) => {
 									</span>
 								</Popover>
 							) : // </OverLine>
-							null
+								null
 						}
 					</div>
 				)
@@ -485,7 +576,7 @@ any) => {
 					</Typography.Link>
 				</AuthWrapper>
 			}
-			
+
 		},
 		{
 			title: '咨询单号',
@@ -495,7 +586,15 @@ any) => {
 				return text ? text : '/'
 			}
 		},
-
+		{
+			title: '所属科室',
+			dataIndex: 'orgName',
+			width: 160,
+			hidden: itemKey !== '2',
+			render: text => {
+				return text ? text : '/'
+			}
+		},
 		{
 			title: '咨询类型',
 			dataIndex: 'consultType',
@@ -624,7 +723,7 @@ any) => {
 		},
 		{
 			title: '所属公司',
-			dataIndex: 'rootOrgName',
+			dataIndex: 'ownerCompanyName',
 			width: 200,
 			render: text => {
 				return text

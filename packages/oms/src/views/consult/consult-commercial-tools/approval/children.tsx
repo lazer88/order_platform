@@ -4,6 +4,7 @@ import { SetState } from '@shared/deps/ahooks'
 import CommercialChildren from '@shared/src/views/consult-commercial-tools/compoents/apply-children'
 import { commodityPageForConsultOrderV2, commodityPageForConsultOrderV3 } from '@/api/consult/order'
 import { PContextProps } from '@shared/src/views/consult-technology/product-selection/interface'
+import { consultTechnologyReplyPricingPageByItemId } from '@/api/consult/commercial-tool'
 
 interface IProps {
     onUpdateConfig: SetState<Partial<PContextProps>>
@@ -26,6 +27,7 @@ export default function Index(props: IProps) {
             {...props}
             AContext={AContext}
             queryTaskFormFieldPermission={queryTaskFormFieldPermission}
+            consultTechnologyReplyPricingPageByItemId={consultTechnologyReplyPricingPageByItemId}
         />
     )
 }

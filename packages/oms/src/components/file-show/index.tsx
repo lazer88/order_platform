@@ -19,10 +19,12 @@ interface IShowFile {
 	downLoadType?: boolean
 	downLoadFromID?: 'finance' | '' // 财务文件下载
 	fileNameHead?: number
+	uploadAgain?: () => void //重新上传事件
 	onClick?: (value: any) => void
 }
 export default function Index(props: IShowFile) {
-	const { file, width, downLoadType, downLoadFromID, fileNameHead, showNum, onClick } = props
+	const { file, width, downLoadType, downLoadFromID, fileNameHead, showNum, onClick, uploadAgain } = props
+	console.log(props)
 	// 正常文件下载
 	const goDownFile = (file: IFile) => {
 		console.log('file', file)
@@ -36,7 +38,7 @@ export default function Index(props: IShowFile) {
 			downLoadFileFromID(file.id, file.name, financeFileDownLoad)
 			return
 		}
-		console.log(props, file.id)
+
 		if (onClick && file.id) return onClick(file)
 		axios.get(file.src!, { responseType: 'blob' }).then((res: any) => {
 			const blob = new Blob([res.data])
@@ -153,6 +155,11 @@ export default function Index(props: IShowFile) {
 				</Popover>
 			) : (
 				<></>
+			)}
+			{uploadAgain && (
+				<span style={{ cursor: 'pointer', color: '#503FA6' }} onClick={e => uploadAgain()}>
+					点击重新上传
+				</span>
 			)}
 		</div>
 	) : (

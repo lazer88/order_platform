@@ -106,8 +106,8 @@ export const getTabColumns = ({
 						</Popconfirm>
 						{((state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 							!isFromConsult &&
-							record?.isCustomize &&
-							(record?.customizedItemList?.length != 1 || record?.customized?.isUserCustomization)) ||
+							!isFromContract &&
+							record?.isCustomize) ||
 							(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								record.commodityAttribute == 2 &&
 								isFromContract)) && (
@@ -363,8 +363,11 @@ export const getTabColumns = ({
 										}
 									]}
 								>
-									{(detail?.actualPaymentAmount == 0 && state?.isEdit && !detail?.contractInfoId) ||
-									!state?.isEdit ? (
+									{(detail?.actualPaymentAmount == 0 &&
+										state?.isEdit &&
+										!detail?.contractInfoId &&
+										state?.orderSource !== 2) ||
+									(!state?.isEdit && state?.orderSource !== 2) ? (
 										<InputNumberCard controls={false} min={1} max={99999} />
 									) : (
 										<>{record.commodityTotalQty}</>
@@ -516,12 +519,12 @@ export const getTabColumns = ({
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+								// 	!isFromConsult && !isFromContract&&
+								// 	record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-									!isFromConsult &&
-									!record?.isCustomize) ? (
+									isFromContract &&
+									!isFromConsult) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -530,8 +533,8 @@ export const getTabColumns = ({
 										{
 											required:
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
-												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													record?.customizedItemList?.length != 1) ||
+												// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+												// 	record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 													(isFromContract || isFromConsult)),
 											message: '请选择咨询单'
@@ -564,7 +567,9 @@ export const getTabColumns = ({
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -572,12 +577,12 @@ export const getTabColumns = ({
 									rules={[
 										{
 											required:
+												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													isFromContract &&
-													record?.commodityAttribute == 2) ||
+													!record?.displayName &&
+													!record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													!record.commoditySpecifications &&
-													!record.isCustomize) ||
+													record?.isCustomize) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 													(isFromContract || isFromConsult)),
 											message: '请选择选型报告/参数表文件'
@@ -597,7 +602,7 @@ export const getTabColumns = ({
 										mode
 										// islook
 										max={3}
-										maxFileSize={50}
+										maxFileSize={100}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)
@@ -620,7 +625,9 @@ export const getTabColumns = ({
 							return (state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 								isFromContract &&
 								record?.commodityAttribute == 1) ||
-								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ? (
+								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
+								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -641,7 +648,7 @@ export const getTabColumns = ({
 										mode
 										// islook
 										max={1}
-										maxFileSize={50}
+										maxFileSize={100}
 										accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.ahus,.cdr"
 										onClick={e => {
 											downloadFileFromUrl(e.ossUrl || e.src, e.name)

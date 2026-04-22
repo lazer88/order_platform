@@ -1,9 +1,9 @@
 import Detail3 from '@/views/consult/technical/product-selection'
-// import Detail4 from '@/views/consult/consult-order/futures/approval'
 import Detail4 from '@shared/src/views/consult/consult-order/futures/approval'
+import Detail6 from '@/views/consult/consult-commercial-tools/see'
 import { useSetState } from 'ahooks';
 import { useEffect } from 'react';
-import { message } from 'antd';
+import { dict } from '@/views/consult/consult-commercial-tools/config';
 export default ({ type, id, open, onClose, process }: { type?: number; id?: number; open: boolean; onClose: any; process: string }) => {
     const [drawerConfig, setDrawerConfig] = useSetState<any>({
         type: 1, // 1是查看，接单 2是审批 34是盾安的查看和审批
@@ -14,18 +14,23 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
         width: 1200
     })
     useEffect(() => {
-                setDrawerConfig({
-                    open: open,
-                    width: 1200,
-                    type: 2,
-                    state: {
-                        id: id,
-                        showType: 'see',
-                        consultType: type,
-                        processInstanceId: process,
-                    },
-                    footer: void 0
-                })
+        setDrawerConfig({
+            open: open,
+            width: 1200,
+            type: type && type > 4 ? 'check' : 2,
+            detailId: { id },
+            fromApproveValue: {
+                id,
+                processInstanceId: process
+            },
+            state: {
+                id: id,
+                showType: 'see',
+                consultType: type,
+                processInstanceId: process,
+            },
+            footer: void 0
+        })
     }, [])
 
     return id && drawerConfig.open ? type == 3 ?
@@ -35,12 +40,15 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
             onReset={() => { }}
             source='price'
         /> :
-        <Detail4
+        type == 3?<Detail4
             drawerConfig={drawerConfig}
             setDrawerConfig={onClose}
             state={drawerConfig.state}
             getPageList={() => { }}
             source='price'
+        /> : <Detail6 projectOpen={drawerConfig}
+                dict={dict}
+                setProjectOpen={onClose}
         /> :
         <></>
 } 

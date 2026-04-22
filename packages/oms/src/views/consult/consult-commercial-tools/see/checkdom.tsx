@@ -23,7 +23,7 @@ import {
 } from '@shared/src/views/consult-commercial-tools/compoents/apply-children/interface'
 import ApplyDetailInfo from '@shared/src/views/consult-commercial-tools/compoents/apply-detail-info'
 import ConsultInfo from '@shared/src/views/consult-commercial-tools/compoents/consult-info'
-import { consultCommercialToolAssignCheck } from '@/api/consult/commercial-tool'
+import { consultCommercialToolAssignCheck, consultTechnologyReplyPricingPageByItemId } from '@/api/consult/commercial-tool'
 
 interface Item {
 	key: string
@@ -100,6 +100,12 @@ export default function Index(props: IProps) {
 				isFactory={technologyItem?.isSpecifiedManufacturer}
 				factoryName={technologyItem?.specifiedManufacturer}
 				file={technologyItem?.file}
+				consultType={commercialToolVO?.consultType}
+				referConsultTechnologyId={technologyItem?.referConsultTechnologyId}
+				equipmentModel={technologyItem?.equipmentModel}
+				equipmentModelMaterialCode={technologyItem?.equipmentModelMaterialCode}
+				consultMaterialList={technologyItem?.consultMaterialList}
+				consultTechnologyReplyPricingPageByItemId={consultTechnologyReplyPricingPageByItemId}
 			/>
 		</div>
 	)

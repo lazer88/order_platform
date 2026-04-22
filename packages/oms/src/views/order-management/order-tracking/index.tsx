@@ -1,6 +1,6 @@
-import React, { useMemo, useRef } from '@shared/deps/react'
+import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
-import { message } from '@shared/deps/antd'
+import { Checkbox, Descriptions, Form, message, Radio, Tooltip } from '@shared/deps/antd'
 import { properties, wareHousesHandler } from './config'
 import {
 	downloadOrderInfoTrackFilesByUniqueId,
@@ -11,19 +11,36 @@ import {
 import _ from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
-
+import { QuestionCircleOutlined } from '@ant-design/icons'
+import { deepCopy, ReactBus } from '@/utils/common'
+import { useLocation } from 'react-router-dom'
+import type { HistoryState } from './interface'
+const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163', '121', '122', '130'] //有效订单
+const INVALID_STATUS = ['77', '124', '125', '126', '84'] //无效订单
 const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
+	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [messageApi, contextHolder] = message.useMessage()
 	const [targetDate, setTargetDate] = useLocalStorageState<number>('oms-order-tracking-export')
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
+	const filterOptions = [
+		{ value: '1', label: '全部' },
+		{ value: '2', label: '仅有效订单' },
+		{ value: '3', label: '仅无效订单' }
+	]
 	const [countdown] = useCountDown({
 		targetDate,
 		onEnd: () => {
 			setTargetDate(0)
 		}
 	})
-
+	useEffect(() => {
+		console.log('HistoryState', HistoryState)
+		if (HistoryState === null) {
+			tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+		}
+		// tableRef.current?.onSearch?.()
+	}, [])
 	const COUNTDOWN = useMemo(() => {
 		const date = Math.round(countdown / 1000)
 		return date > 0 ? `(${date})` : ''
@@ -100,17 +117,81 @@ const Index: React.FC = () => {
 			}
 		]
 	}, [loading, COUNTDOWN])
+	const [filterKey, setFilterKey] = useState<null | string>('2')
+	const dependencies = useMemo(() => {
+		return (
+			<Descriptions style={{ width: '380px' }}>
+				<Descriptions.Item
+					label={
+						<div>
+							数据范围
+							<Tooltip
+								title={
+									<div>
+										<div>无效订单：订单状态为待付款、待接单、接单审批中、已拒单、已取消、草稿</div>
+										<div>
+											有效订单：订单状态为待提货、部分提货、已提货、待发货、部分发货、已发货、部分签收、已完成、取消处理中
+										</div>
+									</div>
+								}
+							>
+								<QuestionCircleOutlined />
+							</Tooltip>
+						</div>
+					}
+				>
+					<Radio.Group
+						options={filterOptions}
+						defaultValue={'2'}
+						value={filterKey}
+						onChange={e => {
+							console.log(e)
+							let { value } = e.target
+							if (value === '1') {
+								tableRef.current?.setValueByPath?.('orderStatusList', null)
+							} else if (value === '2') {
+								tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+							} else {
+								tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
+							}
+							tableRef.current?.onSearch?.()
+						}}
+					/>
+				</Descriptions.Item>
+			</Descriptions>
+		)
+	}, [loading, COUNTDOWN])
 
 	const columns = useMemo(() => wareHousesHandler(), [])
 
 	const onRequest = useMemoizedFn(formData => {
 		return new Promise<TableRest>((resolve, reject) => {
-			const { createTime, plannedDeliveryTime, ...rest } = formData
+			console.log(formData)
+
+			const { createTime, plannedDeliveryTime, orderStatusList, ...rest } = formData
 			const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 			const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+			if (
+				orderStatusList &&
+				[...INVALID_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('3')
+			} else if (
+				orderStatusList &&
+				[...EFFECTIVE_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
+					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
+			) {
+				setFilterKey('2')
+			} else if (orderStatusList === null) {
+				setFilterKey('1')
+			} else {
+				setFilterKey(null)
+			}
 			const params = {
 				...rest,
 				scenarioType: 1,
+				orderStatusList,
 				beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 				lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 				beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -133,6 +214,7 @@ const Index: React.FC = () => {
 				ref={tableRef}
 				query={{ properties }}
 				actions={actions}
+				dependencies={dependencies}
 				columns={columns}
 				onRequest={onRequest}
 				scroll={{ x: 7600 }}

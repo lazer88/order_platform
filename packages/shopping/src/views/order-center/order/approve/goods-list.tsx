@@ -6,7 +6,13 @@ import dayjs from '@shared/deps/dayjs'
 import CustomerAdd from '@/components/customer-add'
 import { useBoolean } from '@/hooks'
 import { ObjectMapStructure, getDictDetails } from '@/utils/dict.handler'
-import { erpSingleStock, listWarehouseWaitProcessQuantity ,omsSingleStock,orderApproveNumber, orderInfoLineExport} from '@/api/order'
+import {
+	erpSingleStock,
+	listWarehouseWaitProcessQuantity,
+	omsSingleStock,
+	orderApproveNumber,
+	orderInfoLineExport
+} from '@/api/order'
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
@@ -19,7 +25,6 @@ import { downloadFileFromStream } from '@/utils'
 // import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 // import Detail from '@/views/consult/consult-order/futures/detail'
 // import DetailDunAn from '@/views/consult/consult-order/futures/detail-dunan'
-
 
 const dict = await getDictDetails(
 	`commodity_attribute,commodity_price_type,finance_price_application_scene_type,order_warehouse_info,order_file_classification`,
@@ -47,26 +52,28 @@ type StateCust = {
 type SchedulTable = {
 	[key: string]: number
 }
-interface Warehouse {  
-    warehouseCode: string 
-    sellableStockQuantity: number
+interface Warehouse {
+	warehouseCode: string
+	sellableStockQuantity: number
 	stockDisplayContent: string
 	omsStockDisplayContent: string
 	erpStockDisplayContent: string
 	omsSellableStockQuantity: number
 	erpSellableStockQuantity: number
-}  
+}
 
-interface DataItem {  
-    id: string|number
-    wareHouses: Warehouse[] 
-    [key: string]: any
-} 
+interface DataItem {
+	id: string | number
+	wareHouses: Warehouse[]
+	[key: string]: any
+}
 
 const Index = forwardRef((props: props, ref) => {
 	const { data, processInstanceId, plannedDeliveryTime, permission, isSecondOrder } = props
-	const {  state } = useLocation()
-	const canWarehouse = permission?.editableFieldTags.includes('appointDeliverBaseList') && data?.linkNodeInfo?.isDeliveryOnOrder
+	const { state } = useLocation()
+	const canWarehouse =
+		permission?.editableFieldTags.includes('appointDeliverBaseList') && data?.linkNodeInfo?.isDeliveryOnOrder
+	const isWpOrder = data?.orderInfoLineDTOS?.[0]?.isNetApprovalNonstandardOrder
 	const [form] = Form.useForm()
 	const [form1] = Form.useForm()
 	const [form2] = Form.useForm()
@@ -82,16 +89,16 @@ const Index = forwardRef((props: props, ref) => {
 	const [tableData, setTableData] = useState<any[]>([])
 	const [stateCust, setStateCust] = useResetState<customizedObj>(undefined)
 	// const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
-		const [checkState, setCheckState] = useSetState<{
-			open: boolean
-			data: Pick<IConsultFobListItem, "consultType" | "id" | 'processInstanceId'> | undefined
-		}>({
-			open: false,
-			data: undefined
-		})
+	const [checkState, setCheckState] = useSetState<{
+		open: boolean
+		data: Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId'> | undefined
+	}>({
+		open: false,
+		data: undefined
+	})
 	const [loading, setLoading] = useBoolean(false)
 	const columnsWith = (dict?.map?.order_warehouse_info?.length * 210) | 0
-	const orderId =  state?.businessKey || state?.id
+	const orderId = state?.businessKey || state?.id
 	useEffect(() => {
 		data?.expectedFinishTime &&
 			form.setFieldsValue({
@@ -146,12 +153,11 @@ const Index = forwardRef((props: props, ref) => {
 				})
 				return { ...item, ...obj }
 			}) || []
-			setNowTime(+new Date())		
-			setTableData(tableData)
-			data?.linkNodeInfo?.isDeliveryOnOrder && setTimeout(() => getWarehouseNumber(tableData), 100)
-
+		setNowTime(+new Date())
+		setTableData(tableData)
+		data?.linkNodeInfo?.isDeliveryOnOrder && setTimeout(() => getWarehouseNumber(tableData), 100)
 	}, [data?.orderInfoLineDTOS])
-	const getWarehouseNumber = (oldTableData:any)=>{
+	const getWarehouseNumber = (oldTableData: any) => {
 		if (oldTableData.length > 0) {
 			const warehouseCodeList = dict.map.order_warehouse_info.map((i: { value: string }) => i.value)
 			orderApproveNumber(orderId)
@@ -250,7 +256,7 @@ const Index = forwardRef((props: props, ref) => {
 				}
 				return item
 			})
-			selectedRowKeys.forEach((key) => {  
+			selectedRowKeys.forEach(key => {
 				form1.setFieldValue([key, 'warehouseCode'], data.warehouseCode)
 			})
 			setTableData(newData)
@@ -282,7 +288,8 @@ const Index = forwardRef((props: props, ref) => {
 			openStock,
 			setCheckState,
 			permission?.visibleFieldTags,
-			isSecondOrder
+			isSecondOrder,
+			isWpOrder
 		)
 		return showColumn ? columns : columns.filter((i: any) => i.dataIndex !== 'operation')
 	}
@@ -328,15 +335,15 @@ const Index = forwardRef((props: props, ref) => {
 				</Button>
 			)}
 			{isSecondOrder && (
-					<Button
-						type="primary"
-						loading={loading}
-						style={{ marginBottom: '16px' }}
-						onClick={() => onExport(data.id)}
-					>
-						导出商品明细
-					</Button>
-				)}
+				<Button
+					type="primary"
+					loading={loading}
+					style={{ marginBottom: '16px' }}
+					onClick={() => onExport(data.id)}
+				>
+					导出商品明细
+				</Button>
+			)}
 			<Form form={form1}>
 				<div key={nowTime}>
 					<Table

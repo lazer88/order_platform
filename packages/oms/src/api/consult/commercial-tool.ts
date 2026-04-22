@@ -29,6 +29,9 @@ export const consultCommercialTooldetailForInStock = (data: number[]) => post(`$
 // 录入商品后调用更新入库状态
 export const updateCommodityInstockStatus = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/updateCommodityInstockStatus`, { data })
 
+// 根据技术咨询条目ID分页查询答复核价列表
+export const consultTechnologyReplyPricingPageByItemId = (data: object) => post(`${CONSULT_API}/client/consultTechnologyReplyPricing/listById`, { data })
+
 // 导出
 export const getconsultCommercialToolExport = (data: object) =>
 	post(`${CONSULT_API}/manager/consultCommercialTool/export`, {
@@ -36,3 +39,12 @@ export const getconsultCommercialToolExport = (data: object) =>
 		timeout: 1000 * 60 * 30,
 		responseType: 'arraybuffer'
 	})
+
+// 上传物料文件
+export const uploadMaterialImportFileTool = (data: object) => post(`${CONSULT_API}/manager/consultCommercialToolReplyMaterialItem/import/uploadFile`, { data })
+
+// 下载失败文件
+export const downloadFailRecordTool = (params: object) => get(`${CONSULT_API}/manager/consultCommercialToolReplyMaterialItem/import/downloadFailRecord`, { params, responseType: 'blob' })
+
+// 获取成功数据
+export const getMaterialImportSuccessDataTool = (params: object) => get(`${CONSULT_API}/manager/consultCommercialToolReplyMaterialItem/import/getSuccessData`, { params })

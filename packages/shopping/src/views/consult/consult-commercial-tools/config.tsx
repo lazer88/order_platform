@@ -2,7 +2,7 @@ import AuthWrapper from "@/components/auth-wrapper";
 import { Schema } from "@/components/form-render";
 import { DictHandler, getBtnJurisdiction, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
-import { ColumnsType, message, Popconfirm, Popover, Typography } from "@shared/deps/antd";
+import { Checkbox, ColumnsType, message, Popconfirm, Popover, Typography } from "@shared/deps/antd";
 import dayjs from "@shared/deps/dayjs";
 import OverLine from "@shared/src/components/overLine";
 import { useNavigate } from "react-router-dom";
@@ -20,7 +20,7 @@ type Columns = {
     statusActionList?: string[]
 }
 
-const keys = `consult_commodity_unit,consult_reply_module_type,consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_sku_code_application_status,consult_commercial_tool_root_org_whitelist_config,consult_action_type`
+const keys = `consult_commodity_unit,consult_reply_module_type,consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_sku_code_application_status,consult_commercial_tool_root_org_whitelist_config,consult_action_type,consult_adjustment_type`
 const dict = await DictHandler(keys, {
     structure: ObjectMapStructure
 })
@@ -366,15 +366,15 @@ const tabColumns = ({
             dataIndex: 'skuCodeApplyStatus',
             width: 200,
             render: text => {
-				const name = dict?.consult_sku_code_application_status?.[text]
-				return name ? (
+                const name = dict?.consult_sku_code_application_status?.[text]
+                return name ? (
                     <span style={{ color: CONSULT_SKUAPPLY_STATUS_COLOR[name], fontWeight: 'bold' }}>
                         {name}
                     </span>
                 ) : (
                     '--'
                 )
-			}
+            }
         },
         {
             title: '咨询子单号',
@@ -515,7 +515,7 @@ const tabColumns = ({
     return columns
 }
 
-const replyDTOColumns: ColumnsType<IReplyDTO> = [
+const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
     {
         width: 70,
         fixed: 'left',
@@ -526,14 +526,47 @@ const replyDTOColumns: ColumnsType<IReplyDTO> = [
         }
     },
     {
+        width: 80,
+        title: '无编码',
+        dataIndex: 'noCode',
+        render: (value) => {
+            // return value === 1 ? '是' : '否'
+            const endValue = value === 1 ? [1] : undefined
+            return <Checkbox.Group
+                disabled
+                value={endValue}
+                options={[
+                    { label: '', value: 1 },
+                ]}
+            />
+        }
+    },
+    {
         title: '商品品类',
         dataIndex: 'categoryPathName',
         width: 200,
     },
     {
+        title: '物料名称',
+        dataIndex: 'materialName',
+        width: 120,
+    },
+    {
+        title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
+        dataIndex: 'commodityCode',
+        width: 140,
+    },
+    {
         title: '商品型号',
         dataIndex: 'model',
         width: 120,
+    },
+
+    {
+        title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
+        dataIndex: 'purchaseCode',
+        width: 140,
+        hidden: consultType === 10,
     },
     {
         title: '数量',
@@ -549,32 +582,39 @@ const replyDTOColumns: ColumnsType<IReplyDTO> = [
         }
     },
     {
-        title: <div>商品编码 <span style={{ fontWeight: 'normal' }}>即400编码</span></div>,
-        dataIndex: 'commodityCode',
+        title: '指定品牌/厂家',
+        dataIndex: 'specifiedBrand',
         width: 120,
     },
     {
-        title: <div>采购编码 <span style={{ fontWeight: 'normal' }}>即998编码</span></div>,
-        dataIndex: 'purchaseCode',
+        title: '采购品牌/厂家',
+        dataIndex: 'purchaseBrand',
         width: 120,
     },
     {
-        title: '厂家',
-        dataIndex: 'brand',
+        title: '主要参数',
+        dataIndex: 'mainParams',
+        hidden: consultType !== 10,
+        width: 120,
+    },
+    {
+        title: '产地',
+        dataIndex: 'originPlace',
+        hidden: consultType !== 10,
         width: 120,
     },
 ]
 
 type ApprovalColumns = {
     processedByOrgPath: string
-	id: number
+    id: number
 }
 
 const approvalTabColumns: ColumnsType<ApprovalColumns> = [
     {
         title: '序号',
         dataIndex: 'index',
-        render: (_, __, i) => i +1,
+        render: (_, __, i) => i + 1,
         fixed: 'left'
     },
     {
@@ -606,7 +646,7 @@ const approvalTabColumns: ColumnsType<ApprovalColumns> = [
                 3: '完结',
                 4: '指派',
             }
-            return text && <span style={{ color: actionColor?.[actionList?.[text]] , fontWeight: 600}}>{actionList?.[text]}</span>
+            return text && <span style={{ color: actionColor?.[actionList?.[text]], fontWeight: 600 }}>{actionList?.[text]}</span>
         },
     },
     {

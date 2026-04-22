@@ -9,9 +9,12 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import OverLine from '@shared/src/components/overLine'
 import { initCreatedTime } from '@/views/second-order-management/second-order'
 
-const dict = await DictHandler('order_source,order_status,order_type,commodity_product_line_value,order_cancel_apply_status', {
-	structure: STRUCTURE.OBJECT_MAP
-})
+const dict = await DictHandler(
+	'order_status,order_type,commodity_product_line_value,order_cancel_apply_status,order_source',
+	{
+		structure: STRUCTURE.OBJECT_MAP
+	}
+)
 export interface DataType {
 	id: number
 	code: string | number
@@ -102,30 +105,7 @@ export const formInputList = (listType?: number, orderType?: string) => {
 						props: {
 							allowClear: true
 						}
-					}
-			  }),
-		wpOrderCodeAllLike: {
-			type: 'string',
-			title: '网批订单号',
-			placeholder: '请输入网批订单号',
-			max: 20,
-			props: {
-				allowClear: true
-			}
-		},
-		orderSource: {
-			type: 'string',
-			title: '订单来源',
-			widget: 'select',
-			placeholder: '请选择订单来源',
-			props: {
-				allowClear: true,
-				options: dict.map?.order_source
-			}
-		},
-		...(orderType === '3'
-			? {}
-			: {
+					},
 					projectNameLike: {
 						type: 'string',
 						title: '项目名称',
@@ -145,6 +125,29 @@ export const formInputList = (listType?: number, orderType?: string) => {
 						}
 					}
 			  }),
+		...(orderType && ['1', '2', '5', '6'].includes(orderType)
+			? {
+					wpOrderCodeAllLike: {
+						type: 'string',
+						title: '网批订单号',
+						placeholder: '请输入网批订单号',
+						max: 20,
+						props: {
+							allowClear: true
+						}
+					},
+					orderSource: {
+						type: 'string',
+						title: '订单来源',
+						widget: 'select',
+						placeholder: '请选择订单来源',
+						props: {
+							allowClear: true,
+							options: dict?.map?.order_source ?? []
+						}
+					}
+			  }
+			: {}),
 		createdName: {
 			type: 'string',
 			title: '创建人',
@@ -198,12 +201,15 @@ export const getColumns = ({
 		{
 			title: '序号',
 			dataIndex: 'id',
+			fixed: 'left',
 			width: 70,
 			render: (text: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
 			title: '操作',
+			width: 180,
 			dataIndex: 'operate',
+			fixed: 'left',
 			render: (text: string, record: DataType) => (
 				<Space size="middle">
 					<AuthWrapper permissionId={`/${permission}order-management/${permission}order/detail`}>
@@ -241,19 +247,19 @@ export const getColumns = ({
 			dataIndex: 'code',
 			render: (text: string, record: DataType) => text
 		},
-		...(activePane === '5' || activePane === '6'
+		...(['1', '2', '5', '6'].includes(activePane)
 			? [
 					{
 						title: '订单来源',
 						width: 120,
 						dataIndex: 'orderSource',
-						render: (value: string | number) => (value ? dict?.order_source?.[value] : '--')
+						render: (text: string | number) => (text ? dict?.order_source?.[text] : '--')
 					},
 					{
 						title: '网批订单号',
-						width: 120,
+						width: 130,
 						dataIndex: 'wpOrderCode',
-						render: (value: any) => value ?? '--'
+						render: (text: any) => (text ? text : '--')
 					}
 			  ]
 			: []),
@@ -279,17 +285,20 @@ export const getColumns = ({
 			: [
 					{
 						title: '产品线',
+						width: 130,
 						dataIndex: 'productLine',
 						render: (text: string, record: DataType) => <>{dict?.commodity_product_line_value?.[text]} </>
 					},
 					{
 						title: '订单类型',
+						width: 130,
 						dataIndex: 'orderType',
 						render: (text: string, record: DataType) => dict.order_type?.[text]
 					}
 			  ]),
 		{
 			title: '订单状态',
+			width: 130,
 			dataIndex: 'orderStatus',
 			render: (text: number, record: DataType) => (
 				<span style={{ color: getOrderStatusColor(+text), fontWeight: 'bold' }}>
@@ -338,21 +347,25 @@ export const getColumns = ({
 			  ] as ColumnsType<DataType>)),
 		{
 			title: '客户名称',
+			width: 130,
 			dataIndex: 'customerName',
 			render: (text: string, record: DataType) => text
 		},
 		{
 			title: '审批通过时间',
+			width: 150,
 			dataIndex: 'approvalPassTime',
 			render: (text: string, record: DataType) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			title: '创建人',
+			width: 130,
 			dataIndex: 'createdName',
 			render: (text: string, record: DataType) => text
 		},
 		{
 			title: '创建时间',
+			width: 150,
 			dataIndex: 'createdTime',
 			render: (_: any, record: DataType) => (
 				<>{record.createdTime ? dayjs(record.createdTime).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
