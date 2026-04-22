@@ -397,6 +397,7 @@ export default function Index(props: IProps) {
                             consultCommercialToolId: commericalValue?.commercialToolVO?.id,
                             consultCommercialToolItemId: commericalValue?.itemInfoVO?.id,
                             noCode: item.noCode?.includes(1) ? 1 : 0,
+                            unit: dict?.consult_commodity_unit?.[Number(item.unit)] || item.unit,
                         }
                     }),
                     replyContent: conSultRes?.replyContent,
