@@ -67,12 +67,15 @@ const Index: React.FC = () => {
 	})
 
 	const onExport = useMemoizedFn(async () => {
-		const { createTime, plannedDeliveryTime, ...rest } = tableRef.current?.getParams() ?? {}
+		const { createTime, plannedDeliveryTime, approvalPassTime, ...rest } = tableRef.current?.getParams() ?? {}
 		const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 		const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+		const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
 		const params = {
 			...rest,
 			scenarioType: 1,
+			approvalPassTimeStart,
+			approvalPassTimeEnd,
 			beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 			lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 			beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,
@@ -168,23 +171,27 @@ const Index: React.FC = () => {
 		return new Promise<TableRest>((resolve, reject) => {
 			console.log(formData)
 
-			const { createTime, plannedDeliveryTime, orderStatusList, ...rest } = formData
+			const { createTime, plannedDeliveryTime, orderStatusList, approvalPassTime, ...rest } = formData
 			const [beginCreatedTime, lastCreatedTime] = createTime ?? []
 			const [beginPlannedDeliveryTime, lastPlannedDeliveryTime] = plannedDeliveryTime ?? []
+			const [approvalPassTimeStart, approvalPassTimeEnd] = approvalPassTime ?? []
 			if (
 				orderStatusList &&
 				[...INVALID_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
 					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
 			) {
 				setFilterKey('3')
+				tableRef.current?.setValueByPath?.('orderStatusList', INVALID_STATUS)
 			} else if (
 				orderStatusList &&
 				[...EFFECTIVE_STATUS].sort((a, b) => Number(a) - Number(b)).join() ===
 					[...orderStatusList].sort((a, b) => Number(a) - Number(b)).join()
 			) {
 				setFilterKey('2')
-			} else if (orderStatusList === null) {
+				tableRef.current?.setValueByPath?.('orderStatusList', EFFECTIVE_STATUS)
+			} else if (orderStatusList === null || orderStatusList === void 0 || !orderStatusList?.length) {
 				setFilterKey('1')
+				tableRef.current?.setValueByPath?.('orderStatusList', null)
 			} else {
 				setFilterKey(null)
 			}
@@ -192,6 +199,8 @@ const Index: React.FC = () => {
 				...rest,
 				scenarioType: 1,
 				orderStatusList,
+				approvalPassTimeStart,
+				approvalPassTimeEnd,
 				beginCreatedTime: beginCreatedTime ? new Date(beginCreatedTime) : void 0,
 				lastCreatedTime: lastCreatedTime ? new Date(lastCreatedTime) : void 0,
 				beginPlannedDeliveryTime: beginPlannedDeliveryTime ? new Date(beginPlannedDeliveryTime) : void 0,

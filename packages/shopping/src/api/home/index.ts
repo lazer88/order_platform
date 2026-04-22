@@ -54,6 +54,7 @@ export const orderSettleContract = (data: {
 	placeOrderType: number // 下单类型（1-渠道下单，2-代客下单）
 	orderSource: number // 订单来源（1-商用订单，2-网批订单）
 	contractName: string // 合同名称(合同下单用)
+	contractNo: string // 合同编号(合同下单用)
 	commodityList: {
 		priceApplicationNature: number //性质 1-正式 2-预估
 		commodityId: number // 商品id

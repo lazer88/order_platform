@@ -8,7 +8,13 @@ import { ObjectStructure } from '@/utils/dict.handler'
 interface Props {
 	isModalOpen: boolean
 	cancel: () => void
-	confirm: (info: { id: number; contractName: string; orderQuotationForOrderDTOList: QuotationList[] }) => void
+	confirm: (info: {
+		id: number
+		contractName: string
+		companyNo: string
+		contractNo: string
+		orderQuotationForOrderDTOList: QuotationList[]
+	}) => void
 }
 interface Loading {
 	btnLoading: boolean

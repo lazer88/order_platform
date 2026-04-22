@@ -297,11 +297,6 @@ export default function index({ params }: { params: object }) {
 		let orderType = pageOption.search.orderType
 		if (orderType === '2') {
 			let standardList = selectedRows?.filter(val => val.attribute == 1 && !val.customize?.fileList?.length)
-			let noStandardList = selectedRows?.filter(
-				val => (val.attribute == 1 && val.customize?.fileList?.length) || val.attribute == 2
-			)
-			console.log(standardList)
-
 			if (standardList?.length && standardList?.length !== selectedRows?.length) {
 				setModal_obj({
 					title: '操作失败',
@@ -365,7 +360,8 @@ export default function index({ params }: { params: object }) {
 					saleOrderCode: o?.saleOrderCode,
 					saleOrderLineCode: o?.code,
 					merchantCode: o?.merchantCode,
-					projectCode: o?.projectCode
+					projectCode: o?.projectCode,
+					purchaseCode: o?.purchaseCode
 				}
 			})
 		}
