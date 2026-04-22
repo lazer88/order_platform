@@ -91,13 +91,24 @@ const Index = (props: Props) => {
 		timeout = setTimeout(fake, 1500)
 	}
 
+	// useEffect(() => {
+	// 	if (props?.typeee && props?.nowCode && props?.isImport === true) {
+	// 		fetch(props?.nowCode, setOptions)
+	// 	} else {
+	// 		setOptions([])
+	// 	}
+	// }, [props?.nowCode])
+
 	useEffect(() => {
-		if (props?.typeee && props?.nowCode && props?.isImport === false) {
-			fetch(props?.nowCode, setOptions)
+		if (props?.typeee && props?.value && props?.isImport === true) {
+			fetch(props?.value, setOptions)
 		} else {
 			setOptions([])
 		}
-	}, [props?.typeee])
+	}, [props?.value])
+
+
+
 
     const handleChange = (newValue: string, option: any) => {
 		const { children, ...rest } = option || {}
