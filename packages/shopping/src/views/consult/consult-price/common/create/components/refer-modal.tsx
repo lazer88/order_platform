@@ -243,7 +243,8 @@ const ReferModal = ({
 				dataSource={tableData.data}
 				rowKey={record => record['consultTechnologyId'] || record['consultOrderDeliveryId']}
 				loading={loading}
-				pagination={{
+				scroll={{y: 500}}
+                pagination={{
 					showQuickJumper: true,
 					showSizeChanger: true,
 					pageSize: params.size,
