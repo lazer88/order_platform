@@ -5,12 +5,14 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { ExclamationCircleFilled, CloseCircleFilled } from '@ant-design/icons'
 import {
 	deliveryInfoPage,
 	secondCategoryPageList,
 	downloadDeliveryLetterToZip,
 	downloadDeliveryLetter,
-	uploadManufacturerDeliveryLetter
+	uploadManufacturerDeliveryLetter,
+	pushSccData
 } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
 import { STRUCTURE } from '@/utils/dict.handler'
@@ -112,6 +114,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		导入发运信息: {
 			key: 'lead',
 			link: ''
+		},
+		推送到SCC: {
+			key: 'push-scc',
+			link: ''
 		}
 	}
 	const handleBatchDownload = async () => {
@@ -184,6 +190,44 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		})
 		btnRef?.current?.importSendData()
 	})
+
+	const handlePushScc = (record: any) => {
+		Modal.confirm({
+			title: '请确认是否推送到SCC采购系统',
+			icon: <ExclamationCircleFilled style={{ color: '#faad14' }} />,
+			content: <span style={{ color: '#ff4d4f' }}>发货单开单数据将推送到SCC，请确认操作</span>,
+			okText: '继续',
+			cancelText: '取消',
+			onOk: async () => {
+				try {
+					const res = await pushSccData(record.id)
+					if (res?.code === '00000') {
+						message.success('推送成功')
+						formHeader.current?.tableInit()
+					} else {
+						Modal.confirm({
+							title: '推送失败',
+							icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
+							content: <span style={{ color: '#8c8c8c' }}>{res?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
+							okText: '继续',
+							cancelText: '取消',
+							okButtonProps: { type: 'primary' }
+						})
+					}
+				} catch (error: any) {
+					Modal.confirm({
+						title: '推送失败',
+						icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
+						content: <span style={{ color: '#8c8c8c' }}>{error?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
+						okText: '继续',
+						cancelText: '取消',
+						okButtonProps: { type: 'primary' }
+					})
+				}
+			}
+		})
+	}
+
 	const uploadFile = () => {
 		console.log('调用接口')
 		formRef?.current?.validateFields().then(async res => {
@@ -245,7 +289,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 								isSecondDelivery,
 								ActionListRoute,
 								uploadFactorySendFile,
-								importSendData
+								importSendData,
+								handlePushScc
 						  }).filter(item => !(item.title && isNotShowList.includes(String(item.title))))
 						: getColumns({
 								endListType,
@@ -256,7 +301,8 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 								isSecondDelivery,
 								ActionListRoute,
 								uploadFactorySendFile,
-								importSendData
+								importSendData,
+								handlePushScc
 						  })
 				}
 				scroll={{ x: 2000 }}
