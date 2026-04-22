@@ -1,5 +1,6 @@
 import React, { useRef, useMemo, useState } from '@shared/deps/react'
-import { Space, Tooltip, Button, message } from '@shared/deps/antd'
+import { Space, Tooltip, Button, message, Modal } from '@shared/deps/antd'
+import { ExclamationCircleFilled, CloseCircleFilled } from '@ant-design/icons'
 import dayjs from '@shared/deps/dayjs'
 import { useSetState } from '@shared/deps/ahooks'
 import { downloadFileFromStream, downloadFileFromUrl, getBtnJurisdiction, getDictInfo, toPrice } from '@/utils/common'
@@ -9,7 +10,8 @@ import {
 	deliveryInfoPage,
 	secondCategoryPageList,
 	downloadDeliveryLetterToZip,
-	downloadDeliveryLetter
+	downloadDeliveryLetter,
+	pushSccData
 } from '@/api/order-mangement/delivery'
 import OverLine from '@/components/overLine'
 import { STRUCTURE } from '@/utils/dict.handler'
@@ -36,6 +38,7 @@ interface DataType {
 	isHaveErpOrder?: number // 是否已开单 1:是 0:否
 	// isBilled?: boolean
 	billingStatus?: number
+	sccPushStatus?: number // 推送SCC状态
 }
 let dict = await getDictInfo(
 	'order_delivery_status,order_delivery_info_type,order_delivery_method,order_type,order_delivery_type,order_delivery_refund_supplement_status,order_delivery_cancel_refund_status,order_delivery_cancel_apply_status,order_delivery_cancel_status,order_delivery_receipt_file_status,order_billing_status',
@@ -112,6 +115,10 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		下载发货函: {
 			key: 'download-receipt',
 			link: ''
+		},
+		推送到SCC: {
+			key: 'push-scc',
+			link: ''
 		}
 	}
 	const [processValue, setProcessValue] = useSetState({
@@ -169,6 +176,43 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 		}
 	}
 
+	const handlePushScc = (record: any) => {
+		Modal.confirm({
+			title: '请确认是否推送到SCC采购系统',
+			icon: <ExclamationCircleFilled style={{ color: '#faad14' }} />,
+			content: <span style={{ color: '#ff4d4f' }}>发货单开单数据将推送到SCC，请确认操作</span>,
+			okText: '继续',
+			cancelText: '取消',
+			onOk: async () => {
+				try {
+					const res = await pushSccData(record.id)
+					if (res?.code === '00000') {
+						message.success('推送成功')
+						formHeader.current?.tableInit()
+					} else {
+						Modal.confirm({
+							title: '推送失败',
+							icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
+							content: <span style={{ color: '#8c8c8c' }}>{res?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
+							okText: '继续',
+							cancelText: '取消',
+							okButtonProps: { type: 'primary' }
+						})
+					}
+				} catch (error: any) {
+					Modal.confirm({
+						title: '推送失败',
+						icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
+						content: <span style={{ color: '#8c8c8c' }}>{error?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
+						okText: '继续',
+						cancelText: '取消',
+						okButtonProps: { type: 'primary' }
+					})
+				}
+			}
+		})
+	}
+
 	const columnsList: ColumnsType<DataType> = [
 		{
 			title: '序号',
@@ -191,11 +235,17 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 					processInstanceId: string
 				}[]
 				billingStatus?: number
+				sccPushStatus?: number
+				orderInfoDTOList?: any[]
 			}) => {
 				const isHaveBilling = record?.billingStatus ? dict?.order_billing_status?.[record?.billingStatus] === '已开单' ? true : false : false // 是否开单来判断是否有下载发货函
+				const isSpecialTool = record?.orderInfoDTOList?.[0]?.orderType  === 5
 				const actionList = [...(record.statusActionList ?? [])]
 				if (isHaveBilling) {
 					actionList.push('下载发货函')
+				}
+				if (isSpecialTool && isHaveBilling && record?.sccPushStatus !== 1) {
+					actionList.push('推送到SCC')
 				}
 				return (
 					<Space>
@@ -229,6 +279,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 														case '下载发货函':
 															handleDownloadDeliveryLetter(record)
 															break
+														case '推送到SCC':
+															handlePushScc(record)
+															break
 														default:
 															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
 																state: {
@@ -243,7 +296,9 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 																			processKey:
 																				'order_delivery_info_commercial_receive'
 																		}
-																		: {})
+																		: {}),
+																		billingStatus: record?.billingStatus,
+																		orderType: record?.orderInfoDTOList?.[0]?.orderType
 																}
 															})
 													}
@@ -412,6 +467,16 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 			width: 120,
 			dataIndex: 'orderInfoDTOList',
 			render: value => (value?.[0]?.orderType ? dict?.order_type?.[value?.[0]?.orderType] : '--')
+		},
+		{
+			title: 'SCC推送状态',
+			width: 120,
+			dataIndex: 'sccPushStatus',
+			render: (value, record) => {
+				const isSpecialTool = record?.orderInfoDTOList?.[0]?.orderType === 5
+				if (!isSpecialTool) return '--'
+				return value === 1 ? '已推送' : '未推送'
+			}
 		},
 		{
 			title: '取消状态',
@@ -715,6 +780,19 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				mode: 'multiple',
 				maxTagCount: 1,
 				options: dict?.map?.order_delivery_refund_supplement_status
+			}
+		},
+		sccPushStatus: {
+			type: 'number',
+			title: 'SCC推送状态',
+			widget: 'select',
+			placeholder: '请选择推送状态',
+			props: {
+				allowClear: true,
+				options: [
+					{ label: '已推送', value: 1 },
+					{ label: '未推送', value: 0 }
+				]
 			}
 		}
 	}

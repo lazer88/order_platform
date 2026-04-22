@@ -133,3 +133,7 @@ export const uploadManufacturerDeliveryLetter = (id: number | string, data: obje
 export const downloadDeliveryLetterToZip = (data: number[]) => post(`${ORDER_API}/deliveryInfo/downloadShippedFileToZip`, {
 	responseType: 'blob', data
 })
+
+// 推送SCC
+export const pushSccData = (id: number) => post(`${ORDER_API}/deliveryInfo/${id}`)
+
