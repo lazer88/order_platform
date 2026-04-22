@@ -33,7 +33,7 @@ import ConstModules from '../components/const.module.scss'
 import { Item } from '../components/interface'
 import { priceListFormHead } from '@shared/src/views/price-apply/config'
 import AdjustPriceRecord from '@/views/approval/finance-price-application/view/adjust-price-record'
-import ChangeApplyRecord from '../components/change-apply-record/index'
+import ChangeApplyRecord from "@shared/src/views/price-apply/change-apply-record"
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 
 const dict = await getDictInfo(
@@ -330,7 +330,7 @@ export default () => {
 		const list_F = {
 			key: '8',
 			label: '变更记录',
-			children: <ChangeApplyRecord detail={summary} dict={dict} />
+			children: <ChangeApplyRecord isAdmin detail={summary} dict={dict} />
 		}
 		if (summary.nature === 2) {
 			list.splice(1, 1)
