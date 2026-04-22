@@ -251,7 +251,6 @@ export default function Index(props: IProps) {
                     return {
                         ...item,
                         categoryId: findPathByValue(captions, item.categoryId),
-                        unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
                         // 新节点，没有ReplyDTOId，里面的也不传id
                         id: replyValue?.id ? item?.id : undefined,
                         noCode: item.noCode === 1 ? [1] : undefined,
