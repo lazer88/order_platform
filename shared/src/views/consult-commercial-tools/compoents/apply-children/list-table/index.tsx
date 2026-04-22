@@ -201,36 +201,36 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                             <Form.Item shouldUpdate noStyle>
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
-                                    const isShow = list[index]?.noCode?.includes(1)
-                                    return (
-                                        isShow ? <Form.Item
+                                    const isShow = list[index]?.noCode?.includes(1);
+
+                                    return isShow ? (
+                                        <Form.Item
                                             name={[index, "materialName"]}
                                             rules={[
-                                                // { required: isShow ? true : false, message: "请输入" },
-                                                { required: true, message: "请输入" },
-                                                ({ getFieldValue, setFields }) => ({
+                                                { required: true, message: "请输入物料名称" },
+                                                ({ getFieldValue }) => ({
                                                     validator(_, value) {
-                                                        const values = getFieldValue(TYPE)
-                                                        const hasRepeatValue = values.some(
-                                                            (i: any, idx: number) => idx !== index && i.materialName === value
-                                                        )
-                                                        if (hasRepeatValue && value) {
-                                                            return Promise.reject('物料名称重复')
-                                                        }
+                                                        if (!value) return Promise.resolve();
 
+                                                        const values = getFieldValue(TYPE);
+                                                        const hasRepeat = values.some(
+                                                            (i: any, idx: number) => idx !== index && i.materialName === value
+                                                        );
+
+                                                        if (hasRepeat) {
+                                                            return Promise.reject("物料名称不能重复");
+                                                        }
                                                         return Promise.resolve();
                                                     },
                                                 }),
                                             ]}
-                                        > <Input
-                                                placeholder="请输入"
-                                                max={100}
-                                            />
-                                        </Form.Item> : <>{list[index]?.materialName || '--'}</>
-                                    )
-
+                                        >
+                                            <Input placeholder="请输入" maxLength={100} />
+                                        </Form.Item>
+                                    ) : (
+                                        <>{list[index]?.materialName || "--"}</>
+                                    );
                                 }}
-
                             </Form.Item>
                         )
                     }
