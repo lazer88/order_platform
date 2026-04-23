@@ -374,41 +374,53 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                             <Form.Item shouldUpdate noStyle>
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
-                                    const isShow = !list[index]?.noCode?.includes(1)
-                                    return isShow ? <Form.Item
-                                        name={[index, "purchaseCode"]}
-                                        rules={[
-                                            { required: true, message: "请输入" },
-                                            ({ getFieldValue, setFields }) => ({
-                                                validator(_, value) {
-                                                    if (consultType === 10) {
+                                    const isShow = !list[index]?.noCode?.includes(1);
+
+                                    return isShow ? (
+                                        <Form.Item
+                                            name={[index, "purchaseCode"]}
+                                            rules={[
+                                                { required: true, message: "请输入采购编码" },
+                                                ({ getFieldValue }) => ({
+                                                    validator(_, value) {
+                                                        // 👇 关键：隐藏时跳过校验
+                                                        if (!isShow) return Promise.resolve();
+
+                                                        // 咨询类型10 跳过
+                                                        if (consultType === 10) {
+                                                            return Promise.resolve();
+                                                        }
+
+                                                        // 👇 修复：从 list 取同级字段，绝对能拿到
+                                                        const currentRow = list[index] || {};
+                                                        const commodityCode = currentRow.commodityCode;
+
+                                                        // 商品编码有值 → 采购编码 必填
+                                                        if (commodityCode && !value) {
+                                                            return Promise.reject("请输入采购编码");
+                                                        }
+
+                                                        // 重复校验
+                                                        if (!value) return Promise.resolve();
+                                                        const values = getFieldValue(TYPE)
+                                                        const hasRepeat = values.some(
+                                                            (i: any, idx: number) => idx !== index && i.purchaseCode === value
+                                                        );
+                                                        if (hasRepeat) {
+                                                            return Promise.reject("采购编码重复");
+                                                        }
+
                                                         return Promise.resolve();
-                                                    }
-                                                    const fieldAValue = getFieldValue([TYPE, index, 'commodityCode']);
-                                                    // 如果 商品编码 有值，则 采购编码 必填
-                                                    if (fieldAValue && !value) {
-                                                        return Promise.reject(new Error('请输入'));
-                                                    }
-
-                                                    const values = getFieldValue(TYPE)
-                                                    const hasRepeatValue = values.some(
-                                                        (i: any, idx: number) => idx !== index && i.purchaseCode === value
-                                                    )
-                                                    if (hasRepeatValue && value) {
-                                                        return Promise.reject('采购编码重复')
-                                                    }
-
-                                                    return Promise.resolve();
-                                                },
-                                            }),
-                                        ]}
-                                    > <Input
-                                            placeholder="请输入"
-                                            max={100}
-                                        />
-                                    </Form.Item> : <>--</>
+                                                    },
+                                                }),
+                                            ]}
+                                        >
+                                            <Input placeholder="请输入" maxLength={100} />
+                                        </Form.Item>
+                                    ) : (
+                                        <>--</>
+                                    );
                                 }}
-
                             </Form.Item>
                         )
                     }
@@ -445,7 +457,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
                                     const isShow = list[index]?.noCode?.includes(1);
-                                    
+
                                     // 重点：return 直接返回 带name的表单项，不嵌套！
                                     return isShow ? (
                                         // 内层：真正的表单项，带 name，负责校验 + 收集数据
