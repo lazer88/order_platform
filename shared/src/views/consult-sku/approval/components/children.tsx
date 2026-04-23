@@ -165,8 +165,9 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 				...params,
 				variablesMap: {
 					salesCompany: detail?.salesCompany,
-					participationMode: oppoData?.participationMode,
-					consultType: detail?.consultType
+					participationMode: detail?.participationMode,
+					consultType: detail?.consultType,
+					industryCategory: detail?.industryCategory
 				}
 			})
 				.then(() => {
@@ -219,7 +220,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			}
 		}
 		return detail?.consultType === 7 ? 'erlei' : 'tool'
-	}, [detail, tableData])
+	}, [detail, tableData, oppoData])
 
 	// 非审批页面查看的初始化
 	const init = async () => {
