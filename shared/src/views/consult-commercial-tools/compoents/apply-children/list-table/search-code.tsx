@@ -3,6 +3,7 @@ import { ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
 import type { SelectProps } from '@shared/deps/antd'
 import { getBaanCommodity, getBannForUncustomed } from '@/api/consult/price'
+import { getBannForWl } from '@/api/consult/commercial-tool'
 interface Props {
 	value?: string
 	consultId?: number
@@ -70,7 +71,7 @@ const Index = (props: Props) => {
 				}
 			}
 			const obj = props.consultId ?{ skuCode: currentValue, page: 1, size: 10,priceItemId: props.consultId } :{ skuCode: currentValue, page: 1, size: 10 }
-            const url = props.consultId ? getBannForUncustomed : getBaanCommodity
+            const url = props.consultId ? getBannForWl : getBannForWl
 			url(obj).then((res: any) => {
 				const { data } = res
                 if (data) {
