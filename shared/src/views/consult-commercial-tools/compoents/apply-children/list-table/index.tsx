@@ -29,6 +29,7 @@ interface ExpandedDataType {
     type?: number
     key?: number
     noCode?: boolean
+    materialName?: string
 }
 
 type Option = {
@@ -56,12 +57,22 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                 skuName: item.skuName,
                 materialName: item.skuName,
                 model: item.model,
-                unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
+                unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value || item.unit,
                 tipMsg: item.tipMsg,
                 warningMsg: item.warningMsg,
                 signalCode: item.signalCode,
                 orginIndex: item?.orginIndex,
             });
+            if (item.unit) {
+                form.setFields([
+                    { name: [TYPE, idx, "unit"], errors: [] },
+                ]);
+            }
+            if (item.skuName) {
+                form.setFields([
+                    { name: [TYPE, idx, "materialName"], errors: [] },
+                ]);
+            }
             setTimeout(() => {
                 item.tipMsg &&
                     form.setFields([
@@ -228,7 +239,9 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                             <Input placeholder="请输入" maxLength={100} />
                                         </Form.Item>
                                     ) : (
-                                        <>{list[index]?.materialName || "--"}</>
+                                        <Form.Item name={[index, "materialName"]} rules={[{ required: true, message: "请使用有物料名称的物料编码" }]}>
+                                            <>{list[index]?.materialName || "--"}</>
+                                        </Form.Item>
                                     );
                                 }}
                             </Form.Item>
@@ -432,7 +445,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
                                     const isShow = list[index]?.noCode?.includes(1);
-
+                                    
                                     // 重点：return 直接返回 带name的表单项，不嵌套！
                                     return isShow ? (
                                         // 内层：真正的表单项，带 name，负责校验 + 收集数据
@@ -446,7 +459,9 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                             />
                                         </Form.Item>
                                     ) : (
-                                        <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>
+                                        <Form.Item name={[index, "unit"]} rules={[{ required: true, message: "请使用有单位的物料编码" }]}>
+                                            <>{dict?.consult_commodity_unit?.[list[index]?.unit] || list[index]?.unit || '--'}</>
+                                        </Form.Item>
                                     );
                                 }
                                 }
@@ -613,7 +628,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     dataIndex: 'unit',
                     width: 100,
                     render: (value, record) => {
-                        return dict?.consult_commodity_unit?.[value]
+                        return dict?.consult_commodity_unit?.[value] || value || '--'
                     }
                 },
                 {
@@ -671,7 +686,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                             <div>
                                 <Table
                                     rowKey={(record: ExpandedDataType) =>
-                                        `${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
+                                        `${record.key}+${record.commodityCode}+${record.materialName}+${record.qty}`
                                     }
                                     columns={columns({ remove: remove, fieldsData })}
                                     dataSource={fieldsData}
