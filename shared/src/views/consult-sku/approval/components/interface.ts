@@ -29,6 +29,8 @@ export type TSkuDetail = {
     consultItemId: number //咨询单条目id
     consultType: number //成品码咨询单类型
     status: number
+    participationMode?: number
+    industryCategory?: string
 }
 export type TPermissionKey = {
     editableFieldTags: string[]
