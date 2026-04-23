@@ -292,7 +292,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
                 return (
                     <>
                         <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                            {dict['consult_order_price_status']?._}
+                            {dict['consult_order_price_status']?.[_]}
                         </span>
                         {(_ == 165 || _ == 130) && (
                             <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
