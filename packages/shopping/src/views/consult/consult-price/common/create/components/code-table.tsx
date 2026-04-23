@@ -61,6 +61,9 @@ export default ({
             model: tabName == 'coded' ? item.skuName : item.model
         }))
         form.setFieldValue('inquiryCommodityDTOList', mapped)
+        if (!oppoId) {
+            setOppo(data[0].projectId)
+        }
         setShowImportModal(false)
         // 批量触发所有有 tipMsg 的行的校验错误显示
         mapped.forEach((item: any, index: number) => {

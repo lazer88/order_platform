@@ -348,7 +348,7 @@ export const codeChooseReferColumns = (type: string) => [{
     title: '状态',
     dataIndex: 'status',
     render: (_: number) => {
-        return dict['consult_order_price_status'][_]
+        return <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>{dict['consult_order_price_status']?.[_]}</span>
     }
 }, {
     title: '咨询类型',
