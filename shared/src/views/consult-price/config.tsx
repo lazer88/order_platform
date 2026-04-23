@@ -315,7 +315,7 @@ export const uncodedMaterialColumn = [
                         width: item.line == 2?290:item.line == 3? 480: 200,
                         render: (_: string, record: any) => {
                             const editable = record.id == editingKey
-                            const val = item.widget == 'select' ? dict['consult_price_material_type']?.find((o:any) => o.value == _).label : _
+                            const val = item.widget == 'select' ? dict['consult_price_material_type']?.find((o:any) => o.value == _)?.label : _
                             return (
                                 editable ?
                                     <Form.Item
