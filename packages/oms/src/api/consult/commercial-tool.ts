@@ -48,3 +48,5 @@ export const downloadFailRecordTool = (params: object) => get(`${CONSULT_API}/ma
 
 // 获取成功数据
 export const getMaterialImportSuccessDataTool = (params: object) => get(`${CONSULT_API}/manager/consultCommercialToolReplyMaterialItem/import/getSuccessData`, { params })
+
+export const getBannForWl = (data: object) => post(`${CONSULT_API}/external/bi/getBaanCommodityForWlPrice`, { data })

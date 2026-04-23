@@ -232,14 +232,14 @@ export default function index(props: props) {
 	return (
 		<div className={modules.record}>
 			<div style={{ marginBottom: '16px' }}>
-				{((detail?.orderType === 4 &&
+				{(([4, 6].includes(detail?.orderType) &&
 					(detail?.deliveryStatus === 82 || ![84, 23].includes(detail?.deliveryStatus))) ||
 					detail?.receiptConfirmationFile) && <TitleBar label="收货信息"></TitleBar>}
 
-				{detail?.orderType === 4 && (
+				{[4, 6].includes(detail?.orderType) && (
 					<FormRender schema={schema} ref={formRef} widgets={{ receiptFileShow, FileShow }}></FormRender>
 				)}
-				{((detail?.orderType === 4 && detail?.deliveryStatus === 82) || showConfirmationFile) && (
+				{(([4, 6].includes(detail?.orderType) && detail?.deliveryStatus === 82) || showConfirmationFile) && (
 					<Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
 						提交
 					</Button>

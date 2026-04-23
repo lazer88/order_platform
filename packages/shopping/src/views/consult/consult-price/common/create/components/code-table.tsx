@@ -61,6 +61,9 @@ export default ({
             model: tabName == 'coded' ? item.skuName : item.model
         }))
         form.setFieldValue('inquiryCommodityDTOList', mapped)
+        if (!oppoId) {
+            setOppo(data[0].projectId)
+        }
         setShowImportModal(false)
         // 批量触发所有有 tipMsg 的行的校验错误显示
         mapped.forEach((item: any, index: number) => {
@@ -123,12 +126,10 @@ export default ({
             ...item,
             consultCode: item.code,
             commodityProductionCode: item.commodityCode,
-            model: item.materialName,
             materialType: item.consultType,
             consultItemCode: item.itemCode,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
-            materialName: item.model,
             sourceType: tabName == 'coded' ? 6 : 8
         })), func)
         
@@ -163,7 +164,6 @@ export default ({
         if (!oppoId) {
             setOppo(items[0].opptyProjectId)
         }
-        console.log('====33====')
         form.validateFields(['inquiryCommodityDTOList'])
         modal.close()
     }
@@ -256,7 +256,7 @@ export default ({
                     uploadConfig={{
                         accept: '.xlsx',
                         postName: 'file',
-                        extraPostObject: { projectId: oppoId},
+                        ...oppoId ? { extraPostObject: { projectId: oppoId } }:{},
                         max: 1,
                         importFile: typeApis.uploadCreateMaterialImportFile
                     }}

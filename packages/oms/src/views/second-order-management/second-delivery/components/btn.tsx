@@ -349,7 +349,7 @@ const Index = forwardRef(
 			}, 1000)
 		}
 		// 导出开单数据
-		const deriveData = () => {
+		const deriveData = useMemoizedFn(() => {
 			if (orderDeliveryInfoId) {
 				setBtnState({
 					deriveLoading: true,
@@ -375,7 +375,7 @@ const Index = forwardRef(
 			} else {
 				message.error('缺少发货单明细id')
 			}
-		}
+		})
 
 		// 设置默认值
 		const setDefault = () => {

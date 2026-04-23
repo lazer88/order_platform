@@ -53,7 +53,8 @@ const getColumns = ({
 	isSecondDelivery,
 	ActionListRoute,
 	uploadFactorySendFile,
-	importSendData
+	importSendData,
+	handlePushScc
 }: {
 	endListType: 'secondDelivery' | 'normalDelivery'
 	navigate: any
@@ -61,6 +62,7 @@ const getColumns = ({
 	handleDownloadDeliveryLetter: (record: DataType) => void
 	uploadFactorySendFile: (record: DataType) => void
 	importSendData: (record: DataType) => void
+	handlePushScc: (record: DataType) => void
 	setProcessValue: SetState<{
 		open: boolean
 		status: number
@@ -92,9 +94,13 @@ const getColumns = ({
 						? true
 						: false
 					: false // 是否开单来判断是否有下载发货函
+				const isSpecialTool = record?.orderInfoDTOList?.[0]?.orderType === 5
 				const actionList = [...(record.statusActionList ?? [])]
 				if (isHaveBilling) {
 					actionList.push('下载发货函')
+				}
+				if (isSpecialTool && isHaveBilling && record?.sccPushStatus !== 1) {
+					actionList.push('推送到SCC')
 				}
 				return (
 					<Space>
@@ -134,6 +140,9 @@ const getColumns = ({
 														case '导入发运信息':
 															importSendData(record)
 															break
+														case '推送到SCC':
+															handlePushScc(record)
+															break
 														default:
 															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
 																state: {
@@ -148,7 +157,9 @@ const getColumns = ({
 																				processKey:
 																					'order_delivery_info_commercial_receive'
 																		  }
-																		: {})
+																		: {}),
+																		orderType: record?.orderInfoDTOList?.[0]?.orderType,
+																		billingStatus: record?.billingStatus
 																}
 															})
 													}
@@ -286,6 +297,16 @@ const getColumns = ({
 			dataIndex: 'orderInfoDTOList',
 			render: value => (value?.[0]?.orderType ? dict?.order_type?.[value?.[0]?.orderType] : '--')
 		},
+		{
+            title: 'SCC推送状态',
+            width: 120,
+            dataIndex: 'sccPushStatus',
+            render: (value, record) => {
+                const isSpecialTool = record?.orderInfoDTOList?.[0]?.orderType === 5
+                if (!isSpecialTool) return '--'
+                return value === 1 ? '已推送' : '未推送'
+            }
+        },
 		{
 			title: '取消状态',
 			dataIndex: 'cancelStatus',

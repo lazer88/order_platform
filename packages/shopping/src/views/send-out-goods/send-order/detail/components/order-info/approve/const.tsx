@@ -175,6 +175,14 @@ export const tabColumns = (
 			}
 		},
 		{
+			title: '采购编码',
+			width: 160,
+			dataIndex: 'purchaseCode',
+			render: value => {
+				return value ? value : '--'
+			}
+		},
+		{
 			title: '生产用编码',
 			width: 160,
 			dataIndex: 'productionCode',
@@ -192,18 +200,18 @@ export const tabColumns = (
 		},
 		...(hasCustomizeColumn
 			? [
-					{
-						title: '是否定制',
-						width: 160,
-						dataIndex: 'isCustomize',
-						render: (value: number) => {
-							if (!isNumber(value)) {
-								return '--'
-							}
-							return value ? '定制' : '非定制'
+				{
+					title: '是否定制',
+					width: 160,
+					dataIndex: 'isCustomize',
+					render: (value: number) => {
+						if (!isNumber(value)) {
+							return '--'
 						}
+						return value ? '定制' : '非定制'
 					}
-			  ]
+				}
+			]
 			: []),
 		{
 			title: '价格(元)',
@@ -244,13 +252,12 @@ export const tabColumns = (
 						)}
 						{record.refundedSupplemented === true && record.officialPrice && (
 							<Popover
-								content={`预估价：${
-									record.hasPriceVisible
+								content={`预估价：${record.hasPriceVisible
 										? isNumber(record.estimatedPrice)
 											? '￥' + toPrice(record.estimatedPrice)
 											: ''
 										: '￥--.--'
-								}`}
+									}`}
 							>
 								<span
 									style={{
@@ -293,9 +300,8 @@ export const tabColumns = (
 
 				const values: Record<string, ReactNode> = {
 					0: '--',
-					1: `${
-						dict?.finance_price_application_scene_type[sceneType ?? '']
-					}申请单（${priceApplicationPriceCode}）`,
+					1: `${dict?.finance_price_application_scene_type[sceneType ?? '']
+						}申请单（${priceApplicationPriceCode}）`,
 					2: (
 						<>
 							{dict?.commodity_price_type[specifiedPriceType ?? '']}(
@@ -340,7 +346,7 @@ export const tabColumns = (
 		// 		<div>{text ? (dict.order_warehouse_info ? dict.order_warehouse_info[text] : '/') : '/'}</div>
 		// 	)
 		// },
-        {
+		{
 			title: '已取消数量',
 			width: 120,
 			align: 'right',

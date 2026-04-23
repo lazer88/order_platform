@@ -73,8 +73,8 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	const [checkState, setCheckState] = useSetState<{
 		open: boolean
 		data:
-			| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
-			| undefined
+		| Pick<IConsultFobListItem, 'consultType' | 'id' | 'processInstanceId' | 'innerProcessInstanceId'>
+		| undefined
 		subType?: CREATE_CONSULT_SUB_TYPE
 	}>({
 		open: false,
@@ -540,6 +540,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			message.error('请选择需要下订单的咨询单')
 			return
 		}
+
 		// 检查商品是否可以下单
 		const res = await checkOrderSubmit({
 			selectedRows,
@@ -548,6 +549,11 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			submitOrder
 		})
 		if (!res) {
+			return
+		}
+		const isSaleCompanyOrder = selectedRows.every((i) => i.participationMode === 4)
+		if (!isSaleCompanyOrder) {
+			message.error('非销售公司直接操作项目下订单需要从合同下单')
 			return
 		}
 		const { flatGoods, isSecondOrder } = res

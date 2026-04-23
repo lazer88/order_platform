@@ -584,7 +584,7 @@ const replyDTOColumns = (consultType?: number): ColumnsType<IReplyDTO> => [
         dataIndex: 'unit',
         width: 120,
         render: (value, record) => {
-            return dict?.consult_commodity_unit?.[value]
+            return dict?.consult_commodity_unit?.[value] || value
         }
     },
     {
