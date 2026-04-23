@@ -29,6 +29,7 @@ interface ExpandedDataType {
     type?: number
     key?: number
     noCode?: boolean
+    materialName?: string
 }
 
 type Option = {
@@ -56,12 +57,22 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                 skuName: item.skuName,
                 materialName: item.skuName,
                 model: item.model,
-                unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value,
+                unit: dict?.map?.consult_commodity_unit?.find((u: any) => u.label === item.unit)?.value || item.unit,
                 tipMsg: item.tipMsg,
                 warningMsg: item.warningMsg,
                 signalCode: item.signalCode,
                 orginIndex: item?.orginIndex,
             });
+            if (item.unit) {
+                form.setFields([
+                    { name: [TYPE, idx, "unit"], errors: [] },
+                ]);
+            }
+            if (item.skuName) {
+                form.setFields([
+                    { name: [TYPE, idx, "materialName"], errors: [] },
+                ]);
+            }
             setTimeout(() => {
                 item.tipMsg &&
                     form.setFields([
@@ -228,7 +239,9 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                             <Input placeholder="请输入" maxLength={100} />
                                         </Form.Item>
                                     ) : (
-                                        <>{list[index]?.materialName || "--"}</>
+                                        <Form.Item name={[index, "materialName"]} rules={[{ required: true, message: "请使用有物料名称的物料编码" }]}>
+                                            <>{list[index]?.materialName || "--"}</>
+                                        </Form.Item>
                                     );
                                 }}
                             </Form.Item>
@@ -241,57 +254,63 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     width: 140,
                     render: (value, record, index) => {
                         return (
-                            <Form.Item shouldUpdate >
+                            <Form.Item shouldUpdate noStyle>
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
-                                    const isShow = !list[index]?.noCode?.includes(1)
-                                    return isShow ?
+                                    const isShow = !list[index]?.noCode?.includes(1);
+
+                                    return isShow ? (
                                         <div>
                                             <Form.Item
                                                 name={[index, "commodityCode"]}
                                                 rules={[
                                                     { required: true, message: "请输入" },
+                                                    // 规则1：英文数字校验
                                                     {
-                                                        validator: async (_: any, value: string) => {
+                                                        validator: async (_, value) => {
+                                                            if (!value) return Promise.resolve();
                                                             const reg = /[^a-zA-Z0-9]/g;
-                                                            if (value && reg.test(value)) {
+                                                            if (reg.test(value)) {
                                                                 throw new Error("请输入英文或数字");
                                                             }
-                                                            return true;
                                                         },
                                                     },
+                                                    // 规则2：商品编码重复校验
                                                     {
-                                                        validator: async (_: any, value: string) => {
-                                                            const itemList = form
-                                                                .getFieldValue(TYPE)
-                                                                .filter((i: any, idx: number) => {
-                                                                    return i.commodityCode == value && idx != index;
-                                                                });
-                                                            const isRemplicate = itemList.length > 0;
-                                                            if (value && isRemplicate) {
+                                                        validator: async (_, value) => {
+                                                            if (!value) return Promise.resolve();
+                                                            const itemList = getFieldValue(TYPE).filter(
+                                                                (i: any, idx: number) => i.commodityCode == value && idx != index
+                                                            );
+                                                            if (itemList.length > 0) {
                                                                 throw new Error("商品编码存在重复");
                                                             }
                                                         },
                                                     },
-                                                    ({ getFieldValue, setFields }) => ({
-
+                                                    // 规则3：关联采购编码 + 重复校验
+                                                    ({ getFieldValue }) => ({
                                                         validator(_, value) {
+                                                            // 👇 关键：隐藏/空值 直接跳过，不报错
+                                                            if (!value || !isShow) return Promise.resolve();
+
+                                                            // 咨询类型=10 跳过
                                                             if (consultType === 10) {
                                                                 return Promise.resolve();
                                                             }
-                                                            const fieldAValue = getFieldValue([TYPE, index, 'purchaseCode']);
 
-                                                            // 如果 采购编码 有值，则 商品编码 必填
-                                                            if (fieldAValue && !value) {
-                                                                return Promise.reject(new Error('请输入'));
+                                                            // 关联采购编码判断
+                                                            const purchaseCode = getFieldValue([TYPE, index, 'purchaseCode']);
+                                                            if (purchaseCode && !value) {
+                                                                return Promise.reject('请输入商品编码');
                                                             }
 
-                                                            const values = getFieldValue(TYPE)
-                                                            const hasRepeatValue = values.some(
+                                                            // 重复判断
+                                                            const values = getFieldValue(TYPE);
+                                                            const hasRepeat = values.some(
                                                                 (i: any, idx: number) => idx !== index && i.commodityCode === value
-                                                            )
-                                                            if (hasRepeatValue && value) {
-                                                                return Promise.reject('商品编码重复')
+                                                            );
+                                                            if (hasRepeat) {
+                                                                return Promise.reject('商品编码重复');
                                                             }
 
                                                             return Promise.resolve();
@@ -303,23 +322,21 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                                     isImport={isImport}
                                                     index={index}
                                                     typeee={1}
-                                                    // nowCode={list[index]?.nowCode}
                                                     onSetModel={(res: object) => onSetModel(index, res)}
                                                 />
                                             </Form.Item>
-                                            {list[index]?.warningMsg && (
-                                                <>
-                                                    <InfoCircleOutlined
-                                                        style={{ color: "#F1761C", margin: "0 8px" }}
-                                                    />
-                                                    <span style={{ color: "#F1761C" }}>
-                                                        {list[index]?.warningMsg}
-                                                    </span>
-                                                </>
-                                            )}
-                                        </div> : <>--</>
-                                }}
 
+                                            {list[index]?.warningMsg && (
+                                                <div style={{ marginTop: 4 }}>
+                                                    <InfoCircleOutlined style={{ color: "#F1761C", margin: "0 8px" }} />
+                                                    <span style={{ color: "#F1761C" }}>{list[index]?.warningMsg}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <>--</>
+                                    );
+                                }}
                             </Form.Item>
                         )
                     }
@@ -428,7 +445,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                 {({ getFieldValue }) => {
                                     const list = getFieldValue(TYPE);
                                     const isShow = list[index]?.noCode?.includes(1);
-
+                                    
                                     // 重点：return 直接返回 带name的表单项，不嵌套！
                                     return isShow ? (
                                         // 内层：真正的表单项，带 name，负责校验 + 收集数据
@@ -442,7 +459,9 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                             />
                                         </Form.Item>
                                     ) : (
-                                        <>{dict?.consult_commodity_unit?.[list[index]?.unit] || '--'}</>
+                                        <Form.Item name={[index, "unit"]} rules={[{ required: true, message: "请使用有单位的物料编码" }]}>
+                                            <>{dict?.consult_commodity_unit?.[list[index]?.unit] || list[index]?.unit || '--'}</>
+                                        </Form.Item>
                                     );
                                 }
                                 }
@@ -609,7 +628,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                     dataIndex: 'unit',
                     width: 100,
                     render: (value, record) => {
-                        return dict?.consult_commodity_unit?.[value]
+                        return dict?.consult_commodity_unit?.[value] || value || '--'
                     }
                 },
                 {
@@ -667,7 +686,7 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                             <div>
                                 <Table
                                     rowKey={(record: ExpandedDataType) =>
-                                        `${record.key}+${record.modelOrName}+${record.type}+${record.qty}`
+                                        `${record.key}+${record.commodityCode}+${record.materialName}+${record.qty}`
                                     }
                                     columns={columns({ remove: remove, fieldsData })}
                                     dataSource={fieldsData}
