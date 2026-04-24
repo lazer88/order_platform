@@ -56,7 +56,7 @@ const Index: React.FC = () => {
 			return {
 				...item,
 				consultationCode: item?.code,
-				unit: item.unit && dict?.consult_commodity_unit?.[item.unit],
+				unit: item.unit && (dict?.consult_commodity_unit?.[item.unit] || item.unit),
 				consultId: item?.consultCommercialToolId,
 				commodityModel: item.model,
 				categoryType: 1,
