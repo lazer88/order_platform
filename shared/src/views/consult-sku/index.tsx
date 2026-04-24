@@ -2,15 +2,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { getConsultPermission, getPageColumns, getProperties } from './config'
 import { Columns, MyDrawerProps } from './interface'
 import TableRender, { TableRefProps } from '@/components/table-render'
-import dayjs from '@shared/deps/dayjs'
-import { skuCodeApplicationList } from '@/api/consult/sku-consult'
+import { skuCodeApplicationList, exportCommodityList } from '@/api/consult/sku-consult'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Progress from '@/views/approval/components/progress'
 import { useSetState } from '@shared/deps/ahooks'
 import DetailDunAn from '@shared/src/views/consult/consult-order/futures/detail-dunan'
-import { DictHandler } from '@/utils/common'
+import { DictHandler, downloadFileFromStream } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 import Approval from './approval'
+import dayjs from '@shared/deps/dayjs'
 type Props = {
 	system: 'ordering' | 'oms'
 }
@@ -125,6 +125,20 @@ export default function index(props: Props) {
 						processInstanceId: e.processInstanceId,
 						showProgressName: true
 					})
+				}
+			},
+			导出商品列表: {
+				key: 'export-goods',
+				permissionId: getConsultPermission(system).EXPORT_GOODS,
+				fn: async (e: Columns) => {
+					console.log('导出商品列表', e)
+					let res = await exportCommodityList({ id: e.id })
+					downloadFileFromStream(
+						res?.data,
+						res?.headers?.['content-disposition']
+							? decodeURIComponent(res.headers['content-disposition'].split('=')[1])
+							: `${dayjs().format('YYYYMMDDHHmm')}_商品列表.xlsx`
+					)
 				}
 			}
 		}

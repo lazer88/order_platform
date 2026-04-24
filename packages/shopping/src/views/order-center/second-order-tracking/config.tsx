@@ -147,6 +147,16 @@ export const getSearchSchema = () => {
 				popupMatchSelectWidth: false,
 				treeData: rootOrgTree
 			}
+		},
+		approvalPassTime: {
+			type: 'array',
+			title: '审批通过时间',
+			placeholder: '请输入审批通过时间',
+			widget: 'dateRangePlus',
+			props: {
+				cycle: 12,
+				cycleUnit: 'month'
+			}
 		}
 	}
 	return schema
@@ -302,6 +312,12 @@ export const getTableColumns = () => {
 			render: value => {
 				return value || '--'
 			}
+		},
+		{
+			title: '审批通过时间',
+			width: 150,
+			dataIndex: 'approvalPassTime',
+			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			width: 180,

@@ -23,7 +23,7 @@ import {
 } from '@shared/src/views/consult-commercial-tools/compoents/apply-children/interface'
 import ApplyDetailInfo from '@shared/src/views/consult-commercial-tools/compoents/apply-detail-info'
 import ConsultInfo from '@shared/src/views/consult-commercial-tools/compoents/consult-info'
-import { consultCommercialToolAssignCheck, consultTechnologyReplyPricingPageByItemId } from '@/api/consult/commercial-tool'
+import { consultCommercialToolAssignCheck, consultCommercialToolAssignCheckFromPrice, consultTechnologyReplyPricingPageByItemId } from '@/api/consult/commercial-tool'
 
 interface Item {
 	key: string
@@ -42,6 +42,7 @@ interface EditableCellProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 interface IProps {
+    source?: string
 	id: number
 }
 
@@ -52,8 +53,9 @@ export default function Index(props: IProps) {
 	const [technologyItem, setTechnologyItem] = useState<ItemInfoVO>()
 
 	useEffect(() => {
-		if (props?.id) {
-			consultCommercialToolAssignCheck(props?.id).then(async ({ data }) => {
+        if (props?.id) {
+            const api = props.source == 'price'? consultCommercialToolAssignCheckFromPrice:consultCommercialToolAssignCheck
+			api(props?.id).then(async ({ data }) => {
 				// console.log(data);
 				let commercialToolVO = data?.commercialToolVO
 				setcommercialToolVO({

@@ -117,13 +117,9 @@ const ChooseModal = (props: IChooseModalProps) => {
 		props.onClose()
 	}
 		const handleOk = (e?: React.MouseEvent) => {
-		// 阻止触发表单提交（footer 按钮默认 type="submit"）
-		if (e && e.preventDefault) {
-			e.preventDefault()
-		}
 		if (selectedRows.length > 0) {
 			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
-			const result = props.onSubmit(arg)
+            const result = props.onSubmit(arg)
 			if (result && typeof result.then === 'function') {
 				setLoading(true)
 				result
@@ -139,9 +135,10 @@ const ChooseModal = (props: IChooseModalProps) => {
 			} else {
 				props.onClose()
 			}
+
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-		}
+        }
 	}
 	const rowSelection = {
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {

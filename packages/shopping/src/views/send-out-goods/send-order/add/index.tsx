@@ -342,6 +342,7 @@ const Index = () => {
 					commodityPriceType: i.commodityPriceType, //  价格类型
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					sceneType: i?.sceneType,
+					purchaseCode: i?.purchaseCode,
 					...(state?.deliveryId
 						? {
 							...(i.externalWarehouseDeliveryDetailCode
@@ -384,6 +385,7 @@ const Index = () => {
 					purchasePrice: i.purchasePrice,
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					sceneType: i?.sceneType,
+					purchaseCode: i?.purchaseCode,
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {

@@ -1,5 +1,4 @@
 import React, { createRef, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-
 import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import ScrollBar from 'react-custom-scrollbars'
@@ -7,12 +6,9 @@ import modules from './index.module.scss'
 import { getBaseColumns, getOrderType, getSchema } from './newConfig'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { productColumns, TDeliveryType, TPageHandle, TProduct, TState, TSubmitData } from './interface'
-import { useBoolean } from '@/hooks'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import TitleBar from '@/components/title-bar'
 import { getDictDetails } from '@/utils/common'
 import { ObjectMapStructure } from '@/utils/dict.handler'
-import { get } from '@shared/deps/lodash'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import { getEditOrderDetail, getOrderSettleData, getSalesChannelOutlets, orderEditPost } from '@/api/order'
 import {
@@ -35,7 +31,6 @@ import { CounterState, StoreState } from '@/store'
 import { orderSubmit } from '@/api/order'
 import reactBus from '@/utils/react-bus'
 import MyModal, { ModalState } from '../components/my-modal'
-import { TFile } from './components/new-inline-upload'
 import { getMonthPlanOrderSplitResult } from '@/api/monthly'
 import dayjs from '@shared/deps/dayjs'
 import address from './components/address/address'
@@ -60,17 +55,6 @@ export default function Index() {
 		...routerState,
 		orderType: routerState?.orderType ? Number(routerState?.orderType) : 0
 	})
-	// useEffect(() => {
-	// 	console.log(routerState, state)
-
-	// 	if (routerState) {
-	// 		if (routerState?.orderType) {
-	// 			routerState.orderType = routerState?.orderType ? Number(routerState?.orderType) : 0
-	// 		}
-	// 		setState(routerState)
-	// 	}
-	// }, [routerState])
-
 	const [detail, setDetail] = useState<any>()
 	const baseData = {
 		create_user: user?.nickname,
@@ -101,12 +85,17 @@ export default function Index() {
 		return state?.orderType == 3
 	}, [state])
 	useEffect(() => {
+		if (!state?.orderType) {
+			closePage()
+		}
+	}, [state])
+	useEffect(() => {
 		if (!state) return
 		getChannelOutlets()
 		if (state?.isEdit) {
 			getEditDetial()
 		} else {
-			isMontyly ? getMonthlyOrderDetail() : state?.orderType != 5 ? getCreateDetail() : getDepositDetail()
+			isMontyly ? getMonthlyOrderDetail() : getCreateDetail()
 		}
 	}, [])
 	// 获取旗下经销商列表
@@ -116,36 +105,13 @@ export default function Index() {
 
 		setSaleOutletsOptions(res.data?.map((v: { id: number; name: string }) => ({ value: v.id, label: v.name })))
 	})
-	// 新增寄存订单获取基础数据
-	const getDepositDetail = useMemoizedFn(() => {
-		setPageHandle({
-			canSubmit: true,
-			isFromConsult: false,
-			pageLoading: false,
-			tableData: [
-				{
-					productLine: 1,
-					linkInfo: {
-						isDeliveryOnOrder: false,
-						isNeedPayForOrder: true,
-						linkVersionId: 1559,
-						deliveryConfig: [],
-						nextNodeCode: 'takeOrderApproval',
-						payRatio: undefined,
-						processKey: 'order_info_commercial_receive',
-						productLine: 1
-					},
-					commodityList: undefined
-				}
-			]
-		})
-	})
 	// 新增订单获取商品数据
 	const getCreateDetail = useMemoizedFn(async () => {
 		// setPageHandle({ pageLoading: true })
 		if (!state) return
 		let { data }: { data: productColumns[] } = await getOrderSettleData(state?.key)
 		let handFixData = await handleOrderData(data, { state }, dict, childRefs)
+		console.log('handFixData', handFixData)
 
 		setPageHandle({
 			canSubmit: handFixData.canSubmit,
@@ -159,6 +125,7 @@ export default function Index() {
 			let addod = childRefs?.current?.[index]?.current
 			addod?.setValues({
 				goodsList: v.commodityList,
+				contractNo: v.contractNo,
 				linkInfo: v.linkInfo,
 				address: handFixData.addressConfig?.length === 1 ? handFixData.addressConfig[0]?.value : null,
 				arriveAddress:
@@ -176,6 +143,7 @@ export default function Index() {
 		setPageHandle({ pageLoading: true })
 		let { data }: any = await getEditOrderDetail(state?.id!)
 		let handFixData = await handleEditOrderData(data, state, dict, administrativeCode)
+		console.log(handFixData)
 
 		setDetail(data)
 		setState({ ...state, orderSource: data?.orderSource })
@@ -301,6 +269,7 @@ export default function Index() {
 				})
 			)
 			setPageHandle({ btnLoading: true })
+			console.log(arr)
 
 			// return
 			let isIgnorePrompt = true
@@ -336,6 +305,12 @@ export default function Index() {
 					return {
 						productLine: pageHandle.tableData[index]?.productLine,
 						plannedDeliveryTime: val.plannedDeliveryTime,
+						fileList: val?.contractOrTechnologyFile?.map(v => ({
+							...v,
+							classification: '11',
+							source: '8',
+							ossUrl: v.src
+						})),
 						opptyInfo: val?.opptyInfo?.projectId
 							? {
 									// ...val,
@@ -617,6 +592,7 @@ export default function Index() {
 					  }
 					: null
 			})),
+			fileList: orderObj.fileList,
 			consigneeInfo: orderObj?.consigneeInfo,
 			// invoiceInfo: orderObj?.invoiceInfo,
 			opptyInfo: orderObj?.opptyInfo,

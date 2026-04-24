@@ -251,12 +251,18 @@ export const getDeliveryType = (
 				) => {
 					const isExist = configType.includes(i.value)
 					const isSecondOrder = !HistoryState?.deliveryId && orderType === 4 //  如发货单选择的订单类型是二类订单，需要将配送类型进行更新：
+					const isToolOrMaterialOrder = !HistoryState?.deliveryId && (orderType === 5 || orderType === 6) //  如发货单选择的订单类型是专用工具(5)或工程辅材(6)，需要过滤外仓、外仓提货
 					const isMonthlyPlan = HistoryState?.source === 'monthlyPlan' // 月计划跳转提交发货单，过滤掉外仓提货选项
+
 					if (!isExist) {
 						return false
 					}
 					if (isSecondOrder) {
 						return !['4', '3', '6'].includes(i.value)
+					}
+					// 配送类型，专用工具和工程辅材，仅允许 小库，工地，和自提。需要将外仓，外仓提货2个类型过滤掉。
+					if (isToolOrMaterialOrder) {
+						return !['4', '6'].includes(i.value)
 					}
 					if (isMonthlyPlan) {
 						return i.value !== '6'
@@ -283,14 +289,21 @@ export const getDeliveryType = (
 			}
 
 			/*
-                如发货单选择的订单类型是二类订单，需要将配送类型进行更新：
-                如配送类型中有：外仓、外仓提货、自提，则需要隐藏，并提示用户配送类型变化。此处无需处理用户是否已经选择了配送类型
-                如配送类型没有 外仓和外仓提货，自提，则不做提示
-                */
+				如发货单选择的订单类型是二类订单，需要将配送类型进行更新：
+				如配送类型中有：外仓、外仓提货、自提，则需要隐藏，并提示用户配送类型变化。此处无需处理用户是否已经选择了配送类型
+				如配送类型没有 外仓和外仓提货，自提，则不做提示
+				*/
 			if (
 				!HistoryState?.deliveryId &&
 				configType.some((i: string) => ['4', '3', '6'].includes(i)) &&
 				orderType === 4
+			)
+				message.info('配送类型有调整，请重新选择')
+
+			if (
+				!HistoryState?.deliveryId &&
+				configType.some((i: string) => ['4', '6'].includes(i)) &&
+				(orderType === 5 || orderType === 6)
 			)
 				message.info('配送类型有调整，请重新选择')
 
@@ -299,7 +312,7 @@ export const getDeliveryType = (
 					deliveryType &&
 					deliveryTypeOptions.findIndex((i: { value: string; disabled?: boolean }) => i.value === deliveryType && !i.disabled) === -1
 				const deliveryMethodChange = deliveryMethod && !configMethod?.[deliveryType]?.includes(deliveryMethod)
-				
+
 				// 如果当前选择了被禁用的类型（比如网批商品禁用了4或6），直接自动切换到“2”（工地）并且清空配送方式，不弹提示
 				if (hasNetBatch && deliveryType && ['4', '6'].includes(deliveryType)) {
 					formRef.current?.setValues({ deliveryType: '2', deliveryMethod: '' })
@@ -403,8 +416,8 @@ export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails:
 	const deliveryGrade = FIRST_POSTAGE_GROUP.includes(deliveryProvinceCode)
 		? POSTAGE_GRADE.FIRST
 		: SECOND_POSTAGE_GROUP.includes(deliveryProvinceCode)
-		? POSTAGE_GRADE.SECOND
-		: POSTAGE_GRADE.THIRD
+			? POSTAGE_GRADE.SECOND
+			: POSTAGE_GRADE.THIRD
 	const orderGrade = arr.some(
 		i =>
 			![...SECOND_POSTAGE_GROUP, ...FIRST_POSTAGE_GROUP].includes(
@@ -413,8 +426,8 @@ export const verifyPostageRegion = (arr: ICommodityTableItem[], deliveryDetails:
 	)
 		? POSTAGE_GRADE.THIRD
 		: arr.some(i => ![...FIRST_POSTAGE_GROUP].includes(i?.orderEquipmentDeliveryAddressDTO?.provinceCode ?? ''))
-		? POSTAGE_GRADE.SECOND
-		: POSTAGE_GRADE.FIRST
+			? POSTAGE_GRADE.SECOND
+			: POSTAGE_GRADE.FIRST
 	if (deliveryGrade === POSTAGE_GRADE.FIRST) {
 		//  发货单配送地址在西藏，新疆
 		if (orderGrade === POSTAGE_GRADE.FIRST) {
@@ -549,15 +562,15 @@ export const calculateAmount = (
 				//  外仓提货才需要传
 				...(baseForm.current?.getValues().deliveryType === '6'
 					? {
-							externalWarehouseDeliveryId:
-								deliveryId && i?.externalWarehouseDeliveryId
-									? i?.externalWarehouseDeliveryId
-									: i?.orderDeliveryInfoId, //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryId取externalWarehouseDeliveryId表示是外仓提货商品
-							externalWarehouseDeliveryDetailCode:
-								deliveryId && i?.externalWarehouseDeliveryDetailCode
-									? i?.externalWarehouseDeliveryDetailCode
-									: i?.deliveryInfoDetailCode //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryDetailCode取externalWarehouseDeliveryDetailCode代表是外仓提货商品
-					  }
+						externalWarehouseDeliveryId:
+							deliveryId && i?.externalWarehouseDeliveryId
+								? i?.externalWarehouseDeliveryId
+								: i?.orderDeliveryInfoId, //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryId取externalWarehouseDeliveryId表示是外仓提货商品
+						externalWarehouseDeliveryDetailCode:
+							deliveryId && i?.externalWarehouseDeliveryDetailCode
+								? i?.externalWarehouseDeliveryDetailCode
+								: i?.deliveryInfoDetailCode //  创建时取orderDeliveryInfoId  编辑时有externalWarehouseDeliveryDetailCode取externalWarehouseDeliveryDetailCode代表是外仓提货商品
+					}
 					: {}),
 				...(deliveryId && i?.deliveryInfoDetailCode ? { code: i.deliveryInfoDetailCode } : {}), //  编辑时才要传发货单明细行号
 				priceApplicationPriceListId: i?.priceApplicationPriceListId,

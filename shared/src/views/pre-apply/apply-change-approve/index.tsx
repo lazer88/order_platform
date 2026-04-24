@@ -205,10 +205,10 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     validParams.industryCategory = projectInfo?.industryCategoryName
                 }
                 if (projectInfo?.projectBusinessParameters.includes('industrySegmentationId')) {
-                    validParams.industrySegmentationName = projectInfo?.industrySegmentationName
+                    validParams.industrySegmentation = projectInfo?.industrySegmentationName
                 }
                 if (projectInfo?.projectBusinessParameters.includes('strategicContractCode')) {
-                    validParams.strategicParticipationMode = projectInfo?.strategicParticipationMode
+                    validParams.strategicParticipationMode = projectInfo?.strategicProjectParticipationMode
                 }
                 const variablesMap = {
                     isSpecialApproval: summary?.isSpecialApproval,

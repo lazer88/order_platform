@@ -30,7 +30,9 @@ const getConsultPermission = (system: string) => {
 		// 审批
 		APPROVAL: `${prefix_path}/approval`,
 		// 审批进度
-		PROGRESS: `${prefix_path}/progress`
+		PROGRESS: `${prefix_path}/progress`,
+		//导出商品列表
+		EXPORT_GOODS: `${prefix_path}/export-goods`
 	}
 	return CONSULT_ORDER_PERMISSION
 }
@@ -203,7 +205,7 @@ const getPageColumns = ({
 		{
 			title: '操作',
 			fixed: 'left',
-			width: 210,
+			width: 230,
 			render: (text: string, record) => (
 				<Space size="small">
 					{record.statusActionList?.map((i: string) => {

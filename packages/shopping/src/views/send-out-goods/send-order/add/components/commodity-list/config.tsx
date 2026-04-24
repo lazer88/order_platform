@@ -75,6 +75,7 @@ export const getCommodityColumns = (
 				)
 			}
 		},
+
 		{
 			title: '网批订单行号',
 			dataIndex: 'wpOrderLineCode',
@@ -90,6 +91,34 @@ export const getCommodityColumns = (
 				) : (
 					'--'
 				)
+			}
+		},
+		{
+			title: '采购编码',
+			dataIndex: 'purchaseCode',
+			ellipsis: {
+				showTitle: false
+			},
+			width: 150,
+			render: (text: string) => {
+				return text ? (
+					<Popover content={text} placement="topLeft">
+						<span>{text}</span>
+					</Popover>
+				) : (
+					'--'
+				)
+			}
+		},
+		{
+			title: '单位',
+			dataIndex: 'unit',
+			ellipsis: {
+				showTitle: false
+			},
+			width: 100,
+			render: (text: string) => {
+				return text ?? '--'
 			}
 		},
 		{
@@ -144,8 +173,8 @@ export const getCommodityColumns = (
 						*/
 				const value =
 					baseForm.current?.getValues().deliveryType === '6' &&
-					deliveryId &&
-					record.externalWarehouseDeliveryCode
+						deliveryId &&
+						record.externalWarehouseDeliveryCode
 						? record.externalWarehouseDeliveryCode
 						: text
 				return (
@@ -166,8 +195,8 @@ export const getCommodityColumns = (
 			render: (text: string, record: ICommodityTableItem) => {
 				const value =
 					baseForm.current?.getValues().deliveryType === '6' &&
-					deliveryId &&
-					record.externalWarehouseDeliveryDetailCode
+						deliveryId &&
+						record.externalWarehouseDeliveryDetailCode
 						? record.externalWarehouseDeliveryDetailCode
 						: text
 				return (
@@ -209,10 +238,10 @@ export const getCommodityColumns = (
 			render: (text: string, record: ICommodityTableItem) => {
 				const tipValue = record?.commoditySpecifications
 					? JSON.parse(record?.commoditySpecifications)
-							.map((i: { name: string; value: string }) => {
-								return `${i.name}：${i.value}`
-							})
-							.join('；')
+						.map((i: { name: string; value: string }) => {
+							return `${i.name}：${i.value}`
+						})
+						.join('；')
 					: ''
 				return (
 					<>
@@ -280,7 +309,7 @@ export const getCommodityColumns = (
 			ellipsis: {
 				showTitle: false
 			},
-            required: true
+			required: true
 		},
 		{
 			title: (
@@ -325,7 +354,7 @@ export const getCommodityColumns = (
 			title: '本次申请数量',
 			dataIndex: 'commodityQty',
 			width: 120,
-            required: true
+			required: true
 		},
 		{
 			title: '库存',

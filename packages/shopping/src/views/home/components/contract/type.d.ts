@@ -2,6 +2,8 @@ export interface GoodsNum {
 	standard: number
 	nonstandard: number
 	secondOrder: number
+	specializedTool: number
+	auxiliaryMaterials: number
 }
 export interface CommodityList {
 	priceApplicationNature: number //性质 1-正式 2-预估

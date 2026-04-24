@@ -162,8 +162,8 @@ export default function index({
 					detail?.isNotNeedToPay === true && detail?.deliveryInfoType === 2
 						? '--'
 						: detail?.hasPriceVisible
-						? toPrice(detail?.totalAmount)
-						: '--.--',
+							? toPrice(detail?.totalAmount)
+							: '--.--',
 				type: 'mon'
 			},
 			{
@@ -335,8 +335,7 @@ export default function index({
 		let yu3 = yu2 % (60 * 1000)
 		let seconds = parseInt((yu3 / 1000).toString())
 		setLastTime(
-			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${
-				minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
+			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
 			}${seconds >= 0 ? (seconds > 9 ? seconds : '0' + seconds) + '秒' : ''} `
 		)
 	}
@@ -438,7 +437,7 @@ export default function index({
 				<Template
 					type="btn"
 					src="/send-out-goods/send-order/change-shipping-info"
-					open={detail?.orderType !== 4 && detail?.statusActionList?.includes('申请改发')}
+					open={![4, 5, 6].includes(detail?.orderType) && detail?.statusActionList?.includes('申请改发')}
 				>
 					<Dropdown menu={{ items: DELIVERY_CHANGE_OPTIONS, onClick: onDropdownClick }}>
 						<Button className={modules.myButton}>

@@ -7,7 +7,7 @@ import { getDictDetails, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@shared/deps/form-render'
 import { STRUCTURE } from '@/utils/dict.handler'
-const dict = await getDictDetails('consult_order_price_status,consult_price_material_type', true, STRUCTURE.OBJECT_MAP)
+const dict = await getDictDetails('consult_order_price_status,consult_price_material_type,consult_commercial_tool_type', true, STRUCTURE.OBJECT_MAP)
 const showFirstComm = (
         _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
         record: IConsultTableItem,
@@ -284,7 +284,7 @@ export const codeChooseReferSchema: (type: string) => Schema = (type) => ({
 		widget: 'select',
 		placeholder: '请选择咨询类型',
         props: {
-            options: dict.map['consult_price_material_type'].options,
+            options: dict.map['consult_commercial_tool_type']?.options,
             mode: 'multiple',
 			allowClear: true
 		}
@@ -348,18 +348,21 @@ export const codeChooseReferColumns = (type: string) => [{
     title: '状态',
     dataIndex: 'status',
     render: (_: number) => {
-        return dict['consult_order_price_status'][_]
+        return <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>{dict['consult_order_price_status']?.[_]}</span>
     }
 }, {
     title: '咨询类型',
     dataIndex: 'consultType',
-    render: (_: number) => dict['consult_price_material_type'][_]
+    render: (_: number) => {
+        console.log(dict)
+        return dict['consult_commercial_tool_type']?.[_]
+    }
 }, {
     title: '类目',
     dataIndex: 'categoryPathName'
 }, {
     title: '物料名称',
-    dataIndex: type == 'coded' ? 'materialName' : 'model',
+    dataIndex: 'materialName',
     render: (_: string) => _ || '--'
 },
 ...type == 'coded' ? [{

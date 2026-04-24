@@ -185,6 +185,12 @@ export const tabColumns = (
 			render: (text: string, record: productColumns) => text ? text : '--'
 		},
 		{
+			title: '采购编码',
+			width: 160,
+			dataIndex: 'purchaseCode',
+			render: (text: string, record: productColumns) => text ? text : '--'
+		},
+		{
 			title: '生产用编码',
 			dataIndex: 'productionCode',
 			width: 140,

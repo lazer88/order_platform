@@ -212,9 +212,10 @@ export default function Index({ projectOpen, setProjectOpen, onReset = () => {},
         const shouldRenderCheckdom = detailId?.status === 124;
 
         return shouldRenderCheckdom ? (
-        <Checkdom id={detailId.id} />
+            <Checkdom id={detailId.id} source={source} />
         ) : (
         <ApprovalDetail
+            source={source}
             modalData={approvalData}
             setModalData={setProjectOpen}
             onReset={onReset}

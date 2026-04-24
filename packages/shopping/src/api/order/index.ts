@@ -133,3 +133,6 @@ export const orderDelete = (id: number) => del(`${ORDER_CLIENT_API}/orderInfo/or
 
 // 订单取消前调用财务校验
 export const businessCancelFinanceCheck = (id: number) => get(`${ORDER_CLIENT_API}/orderInfoCancelApply/businessCancelFinanceCheck/${id}`)
+
+// 商用工具咨询单-商品型号分页查询
+export const getToolConsultOfProduct = (data: object) => post(`${CONSULT_API}/manager/consultCommercialTool/model/page`, { data })

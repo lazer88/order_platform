@@ -19,7 +19,8 @@ export const consultCommercialToolAssignView = (id: number | string) => get(`${C
 
 // 根据咨询单id查询商用工具咨询-管理端-详情
 export const consultCommercialToolAssignCheck = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detail/${id}`)
-
+//根据咨询单id查询商用工具咨询-管理端-详情(用于价格咨询点击查看)
+export const consultCommercialToolAssignCheckFromPrice = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detailForPriceConsult/${id}`)
 // 商用工具咨询单审批，通过时完成本次审批节点
 export const consultCommercialToolApproval = (data: object) => put(`${CONSULT_API}/manager/consultCommercialTool/commercialToolApprovalCompleteTask`, { data })
 
@@ -48,3 +49,5 @@ export const downloadFailRecordTool = (params: object) => get(`${CONSULT_API}/ma
 
 // 获取成功数据
 export const getMaterialImportSuccessDataTool = (params: object) => get(`${CONSULT_API}/manager/consultCommercialToolReplyMaterialItem/import/getSuccessData`, { params })
+
+export const getBannForWl = (data: object) => post(`${CONSULT_API}/external/bi/getBaanCommodityForWlPrice`, { data })

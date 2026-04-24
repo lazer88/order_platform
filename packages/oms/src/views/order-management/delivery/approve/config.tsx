@@ -808,6 +808,11 @@ export const getDTOColumns = (
 			width: 150
 		},
 		{
+			title: '采购编码',
+			dataIndex: 'purchaseCode',
+			width: 150
+		},
+		{
 			title: '价格(元)',
 			dataIndex: 'commodityPrice',
 			width: 150,

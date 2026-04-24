@@ -223,6 +223,16 @@ const properties: Record<string, SchemaBase> = {
 			maxLength: 17
 		}
 	},
+	approvalPassTime: {
+		type: 'array',
+		title: '审批通过时间',
+		placeholder: '请输入审批通过时间',
+		widget: 'dateRangePlus',
+		props: {
+			cycle: 12,
+			cycleUnit: 'month'
+		}
+	},
 	orderSource: {
 		type: 'string',
 		title: '订单来源',
@@ -384,6 +394,12 @@ const wareHousesHandler = () => {
 			title: '已取消数量',
 			dataIndex: 'canceledQty',
 			align: 'right'
+		},
+		{
+			title: '审批通过时间',
+			width: 150,
+			dataIndex: 'approvalPassTime',
+			render: (text: string) => (text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--')
 		},
 		{
 			width: 180,
