@@ -46,7 +46,9 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
             state={drawerConfig.state}
             getPageList={() => { }}
             source='price'
-        /> : <Detail6 projectOpen={drawerConfig}
+        /> : <Detail6
+                source='price'
+                projectOpen={drawerConfig}
                 dict={dict}
                 setProjectOpen={onClose}
         /> :

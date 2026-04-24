@@ -13,7 +13,7 @@ import TitleBar from "@/components/title-bar"
 import ApplyDom from './apply-dom'
 import ConsultInfo from "../consult-info"
 import FormRender, { FormInstance } from '@/components/form-render'
-import { consultCommercialToolApproval, consultCommercialToolAssignCheck, consultCommercialToolAssignView } from "@/api/consult/commercial-tool"
+import { consultCommercialToolApproval, consultCommercialToolAssignCheck, consultCommercialToolAssignCheckFromPrice, consultCommercialToolAssignView } from "@/api/consult/commercial-tool"
 import DictHandler, { STRUCTURE } from "@/utils/dict.handler"
 import { setEndFile } from "@shared/src/views/consult-technology/product-selection/submit-config"
 import { findPathByName, findPathByValue } from './config'
@@ -436,7 +436,7 @@ export default function Index(props: IProps) {
                     const taskName = res?.taskName
                     setNowTaskName(taskName)
                     const checkMethod = async (id: number | string) => {
-                        const endData = openType === 'approve' ? await consultCommercialToolAssignView(id) : await consultCommercialToolAssignCheck(id)
+                        const endData = openType === 'approve' ? await consultCommercialToolAssignView(id) : props.source == 'price'? await consultCommercialToolAssignCheckFromPrice(id): await consultCommercialToolAssignCheck(id)
                         return endData
                     }
                     checkMethod(state?.id).then(async ({ data }) => {
