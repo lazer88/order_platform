@@ -699,16 +699,21 @@ const Index: React.FC<Props> = props => {
 					closeButtonProps={{ show: false }}
 				></CustomizedModal>
 			)}
-			<CheckDrawer
-				onClose={() =>
-					setCheckState({
-						open: false,
-						data: undefined
-					})
-				}
-				data={checkState.data}
-				open={checkState.open}
-			/>
+			{checkState.data?.consultType && [8, 9, 10].includes(checkState.data?.consultType) ? (
+				<></>
+			) : (
+				<CheckDrawer
+					onClose={() =>
+						setCheckState({
+							open: false,
+							data: undefined
+						})
+					}
+					data={checkState.data}
+					open={checkState.open}
+				/>
+			)}
+
 			<MyModal
 				onCancel={() => {
 					setModal_obj({ open: false })
