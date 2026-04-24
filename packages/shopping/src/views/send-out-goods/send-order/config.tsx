@@ -355,7 +355,7 @@ export const tabColumns = (
 				)
 			},
 			下载厂家发运信息: {
-				permiss: 'progress',
+				permiss: 'downLoadSendFile',
 				content: (
 					<Typography.Link
 						onClick={() => {
@@ -391,7 +391,10 @@ export const tabColumns = (
 							if (operate)
 								return (
 									<Template
-										open={getBtnJurisdiction(`/send-out-goods/send-order/${operate.permiss}`)}
+										open={
+											getBtnJurisdiction(`/send-out-goods/send-order/${operate.permiss}`) ||
+											operate.permiss === 'downLoadSendFile'
+										}
 										key={index}
 									>
 										{operate.content}

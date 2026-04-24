@@ -40,43 +40,66 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 		{
 			title: '咨询类型',
 			dataIndex: 'consultType',
-			render: (text: string) => (text ? dict?.consult_order_delivery_type?.[text] : '/')
+			render: (text: string) => {
+				const dictMap = [4, 2].includes(consultOpen.orderType)
+					? dict?.consult_order_delivery_type
+					: dict?.consult_commercial_tool_type
+				return text ? dictMap?.[text] : '/'
+			}
 		},
-		consultOpen.orderType == 4
-			? {
-					title: '产品系列',
-					dataIndex: 'itemPageOrderVOS',
-					render: (itemPageOrderVOS: { categoryName: string }[]) => itemPageOrderVOS?.[0]?.categoryName ?? '/'
-			  }
-			: {
-					title: '产品系列',
-					dataIndex: 'replyPageOrderVO',
-					render: (replyPageOrderVO: { series: string }) => replyPageOrderVO?.series ?? '/'
-			  },
-		consultOpen.orderType == 4
-			? {
-					title: '机组型号',
-					dataIndex: 'replyDeviceDetailsPageOrderVO',
-					render: (replyDeviceDetailsPageOrderVO: { greeCommodityModel: string }) =>
-						replyDeviceDetailsPageOrderVO.greeCommodityModel ?? '/'
-			  }
-			: {
-					title: '机组型号',
-					dataIndex: 'replyPageOrderVO',
-					render: (replyPageOrderVO: { applicationModel: string }) => replyPageOrderVO.applicationModel ?? '/'
-			  },
-		consultOpen.orderType == 4
-			? {
-					title: '供货期（天）',
-					dataIndex: 'replyDeviceDetailsPageOrderVO',
-					render: (replyDeviceDetailsPageOrderVO: { deliveryTime: string }) =>
-						replyDeviceDetailsPageOrderVO?.deliveryTime ?? '/'
-			  }
-			: {
-					title: '供货期（天）',
-					dataIndex: 'replyPageOrderVO',
-					render: (replyPageOrderVO: { deliveryCycle: string }) => replyPageOrderVO?.deliveryCycle ?? '/'
-			  },
+		...([4, 2].includes(consultOpen.orderType)
+			? [
+					consultOpen.orderType == 4
+						? {
+								title: '产品系列',
+								dataIndex: 'itemPageOrderVOS',
+								render: (itemPageOrderVOS: { categoryName: string }[]) =>
+									itemPageOrderVOS?.[0]?.categoryName ?? '/'
+						  }
+						: {
+								title: '产品系列',
+								dataIndex: 'replyPageOrderVO',
+								render: (replyPageOrderVO: { series: string }) => replyPageOrderVO?.series ?? '/'
+						  },
+					consultOpen.orderType == 4
+						? {
+								title: '机组型号',
+								dataIndex: 'replyDeviceDetailsPageOrderVO',
+								render: (replyDeviceDetailsPageOrderVO: { greeCommodityModel: string }) =>
+									replyDeviceDetailsPageOrderVO.greeCommodityModel ?? '/'
+						  }
+						: {
+								title: '机组型号',
+								dataIndex: 'replyPageOrderVO',
+								render: (replyPageOrderVO: { applicationModel: string }) =>
+									replyPageOrderVO.applicationModel ?? '/'
+						  },
+					consultOpen.orderType == 4
+						? {
+								title: '供货期（天）',
+								dataIndex: 'replyDeviceDetailsPageOrderVO',
+								render: (replyDeviceDetailsPageOrderVO: { deliveryTime: string }) =>
+									replyDeviceDetailsPageOrderVO?.deliveryTime ?? '/'
+						  }
+						: {
+								title: '供货期（天）',
+								dataIndex: 'replyPageOrderVO',
+								render: (replyPageOrderVO: { deliveryCycle: string }) =>
+									replyPageOrderVO?.deliveryCycle ?? '/'
+						  }
+			  ]
+			: [
+					{
+						title: '产品系列',
+						dataIndex: 'categoryName',
+						render: (text: string) => (text ? text : '--')
+					},
+					{
+						title: '商品型号',
+						dataIndex: 'model',
+						render: (text: string) => (text ? text : '--')
+					}
+			  ]),
 		{
 			title: '创建时间',
 			dataIndex: 'createdTime',
@@ -135,7 +158,7 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 			searchObj={
 				[ORDER_TYPE.SPECIALIZEDTOOL_ORDER, ORDER_TYPE.AUXILIARYMATERIALS_ORDER].includes(consultOpen?.orderType)
 					? {
-							consultType: consultOpen?.orderType,
+							consultType: consultOpen?.orderType == ORDER_TYPE.SPECIALIZEDTOOL_ORDER ? 9 : 8,
 							modelAllLike: consultOpen?.model,
 							projectId: consultOpen?.opptyProjectId,
 							status: 90
