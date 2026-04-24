@@ -163,11 +163,11 @@ export default () => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		const handleSpecializedToolList =
-			res?.data?.secondClassList?.map(item => {
+			res?.data?.specializedToolList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		const handleAuxiliaryMaterialsList =
-			res?.data?.secondClassList?.map(item => {
+			res?.data?.auxiliaryMaterialsList?.map(item => {
 				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
 			}) ?? []
 		setIsOrder({
