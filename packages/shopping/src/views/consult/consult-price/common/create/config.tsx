@@ -423,13 +423,13 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 					{
 						title: '物料名称',
 						width: 450,
-						dataIndex: 'model',
+						dataIndex: 'materialName',
 						render: (_, record, index) => {
 							return (
 								<Form.Item shouldUpdate>
 									{({ getFieldValue }) => {
 										const isCustomize = getFieldValue('inquiryCommodityDTOList')
-										return isCustomize[index].model || '--'
+										return isCustomize[index].materialName || '--'
 									}}
 								</Form.Item>
 							)
