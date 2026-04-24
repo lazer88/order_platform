@@ -557,7 +557,7 @@ export default function Index() {
 			isIgnorePrompt,
 			plannedDeliveryTime: orderObj?.plannedDeliveryTime,
 			contractInfoId: pa?.contractInfoId,
-			orderSource: state?.orderSource || detail?.orderSource,
+			orderSource: detail?.orderSource || state?.orderSource,
 			commodityList: orderObj?.commodityList?.map((val: any) => ({
 				...val,
 				customizedFileList: val?.customizedFileList?.length
