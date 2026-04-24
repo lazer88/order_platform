@@ -49,6 +49,7 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
         /> : <Detail6
                 source='price'
                 projectOpen={drawerConfig}
+                fromApproveValue={drawerConfig.fromApproveValue}
                 dict={dict}
                 setProjectOpen={onClose}
         /> :
