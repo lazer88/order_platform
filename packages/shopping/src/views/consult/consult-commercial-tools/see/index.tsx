@@ -67,7 +67,7 @@ export default function Index({ projectOpen, setProjectOpen }: IProps) {
     }, [detailValue])
 
     useEffect(() => {
-        consultCommercialToolReplyList({ consultCommercialToolId: detailValue?.commercialToolVO?.id }).then(({ data }) => {
+        detailValue?.commercialToolVO?.id && consultCommercialToolReplyList({ consultCommercialToolId: detailValue?.commercialToolVO?.id }).then(({ data }) => {
             // console.log(data);
             let list = data.map((item: { action: string | undefined; actionType: string | number; }) => {
                 item.action = dict?.consult_action_type?.[item.actionType]

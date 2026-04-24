@@ -204,13 +204,15 @@ export const tabColumns = (
 		cancelSend,
 		cancelApprove,
 		goPay,
-		openApprovalProgress
+		openApprovalProgress,
+		downLoadSendFile
 	}: {
 		seeDetail: (e: orderColumns) => void
 		cancelSend: (e: orderColumns) => void
 		cancelApprove: (e: orderColumns) => void
 		goPay: (key: string, deliveryId: number) => void
 		openApprovalProgress: (processInstanceId: string) => void
+		downLoadSendFile: (e: orderColumns) => void
 	},
 	dict: Record<string, any>
 ) => {
@@ -351,6 +353,18 @@ export const tabColumns = (
 						审批进度
 					</Typography.Link>
 				)
+			},
+			下载厂家发运信息: {
+				permiss: 'downLoadSendFile',
+				content: (
+					<Typography.Link
+						onClick={() => {
+							downLoadSendFile(record)
+						}}
+					>
+						下载厂家发运信息
+					</Typography.Link>
+				)
 			}
 		}
 	}
@@ -377,7 +391,10 @@ export const tabColumns = (
 							if (operate)
 								return (
 									<Template
-										open={getBtnJurisdiction(`/send-out-goods/send-order/${operate.permiss}`)}
+										open={
+											getBtnJurisdiction(`/send-out-goods/send-order/${operate.permiss}`) ||
+											operate.permiss === 'downLoadSendFile'
+										}
 										key={index}
 									>
 										{operate.content}
@@ -449,6 +466,7 @@ export const tabColumns = (
 		{
 			title: '取消状态',
 			dataIndex: 'cancelStatus',
+			width: 120,
 			render: (value, record) => {
 				return value ? (
 					<div
@@ -491,6 +509,7 @@ export const tabColumns = (
 		// },
 		{
 			title: '收货函状态',
+			width: 120,
 			dataIndex: 'receiptFileStatus',
 			render: (value, record) =>
 				value ? (

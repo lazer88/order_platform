@@ -19,7 +19,8 @@ export const consultCommercialToolAssignView = (id: number | string) => get(`${C
 
 // 根据咨询单id查询商用工具咨询-管理端-详情
 export const consultCommercialToolAssignCheck = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detail/${id}`)
-
+//根据咨询单id查询商用工具咨询-管理端-详情(用于价格咨询点击查看)
+export const consultCommercialToolAssignCheckFromPrice = (id: number | string) => get(`${CONSULT_API}/manager/consultCommercialTool/detailForPriceConsult/${id}`)
 // 商用工具咨询单审批，通过时完成本次审批节点
 export const consultCommercialToolApproval = (data: object) => put(`${CONSULT_API}/manager/consultCommercialTool/commercialToolApprovalCompleteTask`, { data })
 

@@ -14,9 +14,10 @@ import {
 	checkDeliveryNode,
 	executeFullOrderCancel,
 	getDeliveryList,
+	getImportShippedFileUrl,
 	sendOrderPaymentCreate
 } from '@/api/send-out-goods/send-order'
-import { getBtnJurisdiction, getDictDetails } from '@/utils/common'
+import { downloadFileFromUrl, getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import Template from '@/components/template'
@@ -95,7 +96,7 @@ export default function index() {
 	//  取消发货单
 	const cancelSend = (record: orderColumns) => {
 		// 待付款和已驳回则进行整单取消，其他情况均进行取消申请
-        const cancelWholeStatus = [23, 77]
+		const cancelWholeStatus = [23, 77]
 		if (!cancelWholeStatus.includes(record?.deliveryStatus as number)) {
 			navigate('/send-out-goods/cancel-delivery/add', { state: { id: record?.id } })
 		} else {
@@ -277,7 +278,13 @@ export default function index() {
 				.catch(reject)
 		})
 	})
-
+	const downLoadSendFile = useMemoizedFn(async record => {
+		console.log('下载厂家发运信息', record)
+		let res = await getImportShippedFileUrl(record?.id)
+		console.log(res.data)
+		// console.log(res)
+		res.data && downloadFileFromUrl(res.data, res.data.split('/').pop().split('.').slice(-2).join('.'))
+	})
 	return (
 		<div className={modules['product-auth']}>
 			<TableRender
@@ -291,7 +298,10 @@ export default function index() {
 						</Button>
 					</Template>
 				}
-				columns={tabColumns({ seeDetail, cancelSend, cancelApprove, goPay, openApprovalProgress }, dict)}
+				columns={tabColumns(
+					{ seeDetail, cancelSend, cancelApprove, goPay, openApprovalProgress, downLoadSendFile },
+					dict
+				)}
 				scroll={{ x: 1830, y: 500 }}
 				onRequest={onRequest}
 				rowKey={'id'}
