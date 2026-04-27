@@ -166,7 +166,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 											render: (text: string, record: object, index: number) =>  <>{index + 1}</>
 										},
 										{
-											title: '商品型号',
+											title: '物料名称',
 											dataIndex: 'model'
 										}
 									  ]),
