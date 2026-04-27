@@ -194,7 +194,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					setStateModal({
 						visible: true,
 						title: '操作失败',
-						description: `${data.status == 23?'提交':'编辑'}价格咨询单`,
+						description: `${data.status == 23?'编辑':'提交'}价格咨询单`,
 						content: <div style={{ marginBottom: 8, fontSize: 12, color: '#333' }}>{err.msg}</div>,
 						warningMsg: '操作失败，请检查!',
 						footer: [
