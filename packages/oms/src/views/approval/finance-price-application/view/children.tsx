@@ -407,6 +407,8 @@ export default (props: Partial<PContextProps>) => {
 		onSetApprovalState?.({ submit: true })
 		onParamsHandler?.()
 			.then(async value => {
+				const checkList: Record<string, number | string>[] = []
+				let isAdjustPrice = 0
 				const { actionType } = value ?? {}
 				const { editableFieldTags } = todoTask
 
@@ -461,8 +463,7 @@ export default (props: Partial<PContextProps>) => {
 						return priceList
 					})
 				}
-				const checkList: Record<string, number | string>[] = []
-				let isAdjustPrice = 0
+
 
 				// 是否调价
 				await getIsAdjustPrice(

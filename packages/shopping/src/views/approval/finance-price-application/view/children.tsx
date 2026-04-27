@@ -375,6 +375,8 @@ export default (props: Partial<PContextProps>) => {
 		setStatusData({ submitLoading: true })
 		getApprovalParams?.()
 			.then(async value => {
+				const checkList: Record<string, number | string>[] = []
+				let isAdjustPrice = 0
 				const { editableFieldTags } = todoTask
 				const { actionType } = value ?? {}
 				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicParticipationMode = '', nature = '' } = queryData?.data ?? {}
@@ -430,8 +432,7 @@ export default (props: Partial<PContextProps>) => {
 						return priceList
 					})
 				}
-				const checkList: Record<string, number | string>[] = []
-				let isAdjustPrice = 0
+
 				// 是否调价
 				await getIsAdjustPrice(checkList?.map((i) => { return { id: i.id, adjustPrice: i.price } })).then(({ data }) => {
 					isAdjustPrice = data
