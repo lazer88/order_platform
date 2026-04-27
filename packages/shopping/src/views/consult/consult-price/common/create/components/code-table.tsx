@@ -122,7 +122,7 @@ export default ({
 
     // 情况3：正常添加，返回Promise
     const handleReferItems_success = (data: any, func: any): Promise<any> => {
-        addReferItems(data.map(({ code, ...item }: Record<string, string>) => ({
+        addReferItems(data.map(({ code,model, ...item }: Record<string, string>) => ({
             ...item,
             consultCode: item.code,
             commodityProductionCode: item.commodityTopCode,
@@ -130,7 +130,6 @@ export default ({
             consultItemCode: item.itemCode,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
-
             sourceType: tabName == 'coded' ? 6 : 8
         })), func)
         
