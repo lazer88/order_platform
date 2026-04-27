@@ -918,9 +918,9 @@ export const querySchema: {[key: string]: object} = {
     'coded': {
         model: {
             type: 'string',
-            title: '商品型号',
+            title: '物料名称',
             max: 100,
-            placeholder: '请输入商品型号'
+            placeholder: '请输入物料名称'
         },
         commodityCode: {
             type: 'string',
