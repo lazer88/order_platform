@@ -45,7 +45,7 @@ export default function Index(props: IProps) {
 		}
 	})
 	const [open, modal] = useBoolean(false)
-	const [seriesName, setSeriesName] = useState<{ label: string; value: string | number }>()
+	const [seriesName, setSeriesName] = useState<{ label: string; value: number }>()
 	const [currentName, setCurrentName] = useState<string | number>();
 	const [pricingInfoMap, setPricingInfoMap] = useState<Record<string | number, any>>({});
 
@@ -138,7 +138,7 @@ export default function Index(props: IProps) {
 			specifiedManufacturer: item?.specifiedManufacturer,
 			category: props?.type !== '10'
 				? { value: item?.categoryId, label: item?.categoryName }
-				: buildCascaderPath(item?.categoryId, cateOptions),
+				: buildCascaderPath(item?.categoryId || seriesName?.value || 0, cateOptions),
 			equipmentModel: item?.equipmentModel,
 			equipmentModelMaterialCode: item?.equipmentModelMaterialCode,
 			referConsultTechnologyId: item?.referConsultTechnologyId,
@@ -179,8 +179,20 @@ export default function Index(props: IProps) {
 	}, [cateOptions])
 
 	useEffect(() => {
-		technologyItemDTOS && cateOptions && getTechnologyList()
-	}, [technologyItemDTOS, cateOptions])
+		if (technologyItemDTOS) {
+			technologyItemDTOS && cateOptions && getTechnologyList()
+		} else {
+			if (seriesName) {
+				const consultInfo = [
+					{
+						category: buildCascaderPath(seriesName?.value || 0, cateOptions)
+					}
+				]
+				cardForm.setFieldsValue({ consultInfo })
+			}
+
+		}
+	}, [technologyItemDTOS, cateOptions, seriesName])
 
 	return (
 		<div>
