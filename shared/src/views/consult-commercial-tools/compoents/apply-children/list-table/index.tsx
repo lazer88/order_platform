@@ -159,6 +159,14 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                     options={[
                                         { label: '', value: 1 },
                                     ]}
+                                    onChange={() => {
+                                        form.setFieldValue([TYPE, index, "materialName"], undefined);
+                                        form.setFieldValue([TYPE, index, "commodityCode"], undefined);
+                                        form.setFieldValue([TYPE, index, "model"], undefined);
+                                        form.setFieldValue([TYPE, index, "purchaseCode"], undefined);
+                                        form.setFieldValue([TYPE, index, "qty"], undefined);
+                                        form.setFieldValue([TYPE, index, "unit"], undefined);
+                                    }}
                                 />
                             </Form.Item>
                         )
