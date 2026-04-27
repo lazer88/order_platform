@@ -102,10 +102,11 @@ export default ({
                             onCover(data.map((item: any) => ({
                                 ...item,
                                 consultCode: item.code,
-                                commodityProductionCode: item.productionCode,
-                                model: item.materialName,
+                                commodityProductionCode: item.commodityCode,
                                 materialType: item.consultType,
                                 consultItemCode: item.itemCode,
+                                commodityCode: item.commodityTopCode,
+                                model:tabName == 'coded' ? item.materialName : undefined,
                                 "consultItemId": item.itemId,
                                 "consultMaterialItemId": item.materialItemId,
                                 sourceType: tabName == 'coded' ? 6 : 8
@@ -129,7 +130,7 @@ export default ({
             materialType: item.consultType,
             consultItemCode: item.itemCode,
             commodityCode: item.commodityTopCode,
-            model: item.materialName,
+            model:tabName == 'coded' ? item.materialName : undefined,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
             sourceType: tabName == 'coded' ? 6 : 8
