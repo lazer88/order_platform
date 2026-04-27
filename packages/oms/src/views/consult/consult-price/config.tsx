@@ -437,7 +437,7 @@ const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
         {
             width: 80,
             title: '数量',
-            dataIndex: 'priceWbmItemPageResultDTOList',
+            dataIndex:  tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
             render: (_, record) => showFirstComm(_,record, 'qty')
         },
             {
