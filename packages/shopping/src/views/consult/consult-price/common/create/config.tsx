@@ -401,7 +401,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 				return (
 					<Space>
 						{hasDel && (
-							<Typography.Link type="danger" onClick={() => delFn?.(index)}>
+                            <Typography.Link type="danger" onClick={() => { delFn?.(index);form.validateFields() }}>
 								删除
 							</Typography.Link>
                         )}

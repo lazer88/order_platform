@@ -50,7 +50,6 @@ export default ({
         )
         // 有 tipMsg 时，手动触发该字段的校验错误显示
         if (item.tipMsg) {
-            console.log('========')
             form.validateFields([['inquiryCommodityDTOList', index, 'commodityProductionCode']])
         }
     }
