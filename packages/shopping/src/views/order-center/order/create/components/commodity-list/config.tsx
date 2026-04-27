@@ -30,6 +30,7 @@ import { TableType } from '../../../components/my-modal'
 import { ORDER_TYPE } from '../../newConfig'
 import { Schema } from '@/components/form-render'
 import { IResponseData } from '@/interface/api'
+import { IProjectOpen } from '@/views/consult/consult-commercial-tools/interface'
 // 商品明细表格配置，传入类型控制特殊单号查询的显示隐藏
 type TabProps = {
 	productLine: number
@@ -37,7 +38,6 @@ type TabProps = {
 	showCustomized: (index: number) => void
 	state: TOrderState
 	detail: any
-	setFinancePriceOpen: SetState<TFinancePriceOpen>
 	cancelContact: (index: number) => void
 	dict: any
 	isFromConsult: boolean
@@ -48,18 +48,13 @@ type TabProps = {
 	}>
 	addons: WidgetAddonsType
 	updateForm: (value: any) => void
+	setProjectOpen: SetState<IProjectOpen>
 }
 export type TChooseProduct = {
 	cateOptions: ICategoryListItem[]
 	visible: boolean
 	api: (data: object) => Promise<IResponseData<any>>
 	searchObj?: any
-}
-const ValueShow = ({ value }: any) => {
-	return value ?? '--'
-}
-type ExtendeColumnsType = ColumnsType<TProduct> & {
-	isFromConsult?: boolean
 }
 
 // 商品明细表格配置，传入类型控制特殊单号查询的显示隐藏
@@ -69,14 +64,14 @@ export const getTabColumns = ({
 	showCustomized,
 	state,
 	detail,
-	setFinancePriceOpen,
 	cancelContact,
 	dict,
 	isFromConsult,
 	setConsultOpen,
 	setCheckState,
 	addons,
-	updateForm
+	updateForm,
+	setProjectOpen
 }: TabProps) => {
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
 	let tabColumns: ColumnsType<TProduct> = [
@@ -498,6 +493,8 @@ export const getTabColumns = ({
 						width: 160,
 						dataIndex: 'specialInquiryNumber',
 						render: (text: any, record: TProduct, index: number) => {
+							console.log(state)
+
 							const SpecialInquiryNumberShow = ({ value }: any) => {
 								return (
 									<span>
@@ -505,6 +502,14 @@ export const getTabColumns = ({
 											<span
 												style={{ color: themeConfigToken.colorPrimary, cursor: 'pointer' }}
 												onClick={() => {
+													if ([5, 6].includes(state?.orderType)) {
+														setProjectOpen({
+															open: true,
+															id: record?.consultOrderDeliveryId!,
+															type: 'see'
+														})
+														return
+													}
 													setCheckState({
 														open: true,
 														data: {

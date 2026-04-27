@@ -15,8 +15,9 @@ import { beautySpecification } from '../../const'
 import TableConfig from '@/components/table-config'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
-import { getBtnJurisdiction } from '@/utils/common'
 import FileShow from '@/components/file-show'
+import ProdectSelectDraw from '@/views/consult/consult-commercial-tools/see'
+import { IProjectOpen } from '@/views/consult/consult-commercial-tools/interface'
 
 type Data = {
 	loading: boolean
@@ -43,7 +44,7 @@ export default function index(props: props) {
 	const { id, detail } = props
 	const [form] = Form.useForm()
 	const [edit, setEdit] = useState(false)
-	const [delIds, setDelIds] = useState<number[]>([])
+	const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ id: '', open: false, type: 'see' })
 	const [open, onOpen] = useBoolean(false)
 	const [showColumn, onShowColumn] = useBoolean(false)
 	const [state, setState] = useResetState<customizedObj>(undefined)
@@ -341,7 +342,7 @@ export default function index(props: props) {
 			width: 140,
 			render: (text: number) => <>{text ? text : 0}</>
 		},
-		...((detail?.orderType == 2 && detail?.productLine == 1) || detail?.orderType == 4
+		...((detail?.orderType == 2 && detail?.productLine == 1) || [4, 5, 6].includes(detail?.orderType)
 			? [
 					{
 						title: '特殊咨询单号',
@@ -351,6 +352,14 @@ export default function index(props: props) {
 							<Typography.Link
 								onClick={async () => {
 									try {
+										if ([5, 6].includes(detail?.orderType)) {
+											setProjectOpen({
+												open: true,
+												id: record?.consultOrderDeliveryId!,
+												type: 'see'
+											})
+											return
+										}
 										// 调用接口获取 processInstanceId 管理端，客户端通用
 										const res = await listConsultApproval({
 											consultId: record?.consultOrderDeliveryId,
@@ -451,6 +460,7 @@ export default function index(props: props) {
 				commodityCode={state.commodityCode}
 				onClose={() => onOpen.off()}
 			></CustomerAdd> */}
+			<ProdectSelectDraw projectOpen={projectOpen} setProjectOpen={setProjectOpen}></ProdectSelectDraw>
 			<CustomizedModal
 				customizedDetail={state}
 				open={open}
