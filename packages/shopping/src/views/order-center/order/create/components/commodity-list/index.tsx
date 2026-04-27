@@ -11,15 +11,7 @@ import NewInlineUpload, { TFile } from '../new-inline-upload'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ICategoryListItem, IConsultFobListItem } from '@/interface/consult-order'
 import { CounterState } from '@/store'
-import {
-	batchItem,
-	chooseGoodsColumns,
-	chooseGoodsList,
-	getTabColumns,
-	noBasePriceColumns,
-	TChooseProduct,
-	TcommodityKeyList
-} from './config'
+import { batchItem, getTabColumns, noBasePriceColumns, TcommodityKeyList } from './config'
 import { getCommodityNodesList, getCustomByQuotationPriceId } from '@/api/order'
 import { useBoolean } from '@/hooks'
 import CustomizedModal from '../../../components/customized-modal'
@@ -38,13 +30,11 @@ import {
 import { getInEffectStandardPriceList } from '@/api/send-out-goods/send-order/add'
 import MyModal, { ModalState } from '../../../components/my-modal'
 import SelectAppointPrice from '../select-appoint-price'
-import ChooseModal from '@/components/choose-modal'
-import { getAuthorizationCategoryTree } from '@/api/finance/price-list'
-import { getCommodityCategoryTree } from '@/api/consult/order-fob'
-import { getCommodityList } from '@/api/home'
 import { ORDER_TYPE } from '../../newConfig'
 import TableConfig from '@/components/table-config'
 import EditableCell from './editable-cell'
+import ProdectSelectDraw from '@/views/consult/consult-commercial-tools/see'
+import { IProjectOpen } from '@/views/consult/consult-commercial-tools/interface'
 interface Props extends WidgetProps {
 	tableList: TProduct[]
 }
@@ -62,7 +52,6 @@ const Index: React.FC<Props> = props => {
 		FormIndex
 	} = props
 
-	const { setErrorFields, getValueByPath } = addons ?? {}
 	const { user } = useSelector((store: { counter: CounterState }) => store.counter)
 	const [customizedDetail, setCustomizedDetail] = useState<customizedObj>() // 当前选择的定制详情内容
 	const [cusDetailOpen, onCusDetailOpen] = useBoolean(false) // 定制详情弹窗，只看
@@ -91,6 +80,7 @@ const Index: React.FC<Props> = props => {
 		contTxt: undefined,
 		children: <></>
 	}) // 提交错误后的提示弹窗
+	const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ id: '', open: false, type: 'see' })
 	const [consultOpen, setConsultOpen] = useSetState<TConsultOpen>({
 		open: false,
 		productLine: 0,
@@ -122,12 +112,6 @@ const Index: React.FC<Props> = props => {
 		parentChannelOutletsId: state?.parentChannelOutletsId,
 		commodityKeyList: []
 	}) // 指定价价格单弹窗
-	const [chooseProduct, setChooseProduct] = useSetState<TChooseProduct>({
-		searchObj: { type: 1, attribute: 1 },
-		visible: false,
-		api: getCommodityList,
-		cateOptions: []
-	})
 	const [goodsList] = useMemo(() => {
 		let { goodsList } = addons.getValues()
 		let arr: TProduct[] = goodsList
@@ -182,13 +166,6 @@ const Index: React.FC<Props> = props => {
 	const onSelectChange = (e: React.SetStateAction<React.Key[]>) => {
 		setSelectedRowKeys(e)
 	}
-	const getCateData = useMemoizedFn(async () => {
-		const res = await getCommodityCategoryTree()
-		setChooseProduct({
-			cateOptions: res.data,
-			visible: true
-		})
-	})
 	const getFinancePriceKeyOrParams = (type: number): number[] | any[] => {
 		let key: number[] = []
 		let commodityKeyList: TcommodityKeyList = []
@@ -414,19 +391,6 @@ const Index: React.FC<Props> = props => {
 		})
 	})
 	let isFromContract = state?.placeOrderType == 2 || detail?.contractInfoId // 是否合同下单
-	// 选中商品，进行回填表格
-	const getGoodsSubmit = useMemoizedFn(row => {
-		row?.map((v: any) => {
-			return {
-				...v,
-				commodityAttribute: v.attribute
-			}
-		})
-		updateForm(row)
-	})
-	const openChooseFn = useMemoizedFn(() => {
-		getCateData()
-	})
 	const getColumns = useMemo(() => {
 		return getTabColumns({
 			productLine,
@@ -434,14 +398,14 @@ const Index: React.FC<Props> = props => {
 			showCustomized,
 			state,
 			detail,
-			setFinancePriceOpen,
 			cancelContact,
 			dict,
 			isFromConsult,
 			setConsultOpen,
 			setCheckState,
 			addons,
-			updateForm
+			updateForm,
+			setProjectOpen
 		}).map((item: any) => {
 			const { dataIndex, render } = item
 			return {
@@ -458,6 +422,9 @@ const Index: React.FC<Props> = props => {
 			}
 		})
 	}, [addons])
+	useEffect(() => {
+		console.log(checkState)
+	}, [checkState])
 	return (
 		<div style={{ width: '100%' }}>
 			<div className={modules['flex']}>
@@ -524,7 +491,6 @@ const Index: React.FC<Props> = props => {
 							onChange={updateForm}
 						></SelectGoods>
 					)}
-				{/* <Button type="primary" onClick={() => openChooseFn()} >选择商品</Button> */}
 			</div>
 			<Form.List name={['goodsList']}>
 				{fields => (
@@ -699,8 +665,10 @@ const Index: React.FC<Props> = props => {
 					closeButtonProps={{ show: false }}
 				></CustomizedModal>
 			)}
-			{checkState.data?.consultType && [8, 9, 10].includes(checkState.data?.consultType) ? (
-				<></>
+			{state?.orderType && [5, 6].includes(state?.orderType) ? (
+				<>
+					<ProdectSelectDraw projectOpen={projectOpen} setProjectOpen={setProjectOpen}></ProdectSelectDraw>
+				</>
 			) : (
 				<CheckDrawer
 					onClose={() =>
@@ -722,22 +690,6 @@ const Index: React.FC<Props> = props => {
 				width={360}
 				{...modal_obj}
 			></MyModal>
-			{/* 选择商品弹窗 */}
-			{chooseProduct.visible && (
-				<ChooseModal
-					searchObj={chooseProduct.searchObj}
-					visible={chooseProduct.visible}
-					title="选择合同"
-					type="checkbox"
-					schemaList={chooseGoodsList(chooseProduct.cateOptions)}
-					columns={chooseGoodsColumns}
-					getList={chooseProduct.api}
-					onClose={() => {
-						setChooseProduct({ visible: false })
-					}}
-					onSubmit={getGoodsSubmit}
-				></ChooseModal>
-			)}
 		</div>
 	)
 }
