@@ -241,6 +241,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				...i,
                 key: i.id,
                 opptyProjectId: res.data.opptyProjectId,
+                materialName: i.model,
+                materialItemId: i.consultMaterialItemId,
                 selectionReportFile: i.selectionReportFileName ? { fileName: i.selectionReportFileName, id: i.id } : null
             }}),
 		

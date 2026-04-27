@@ -122,14 +122,15 @@ export default ({
 
     // 情况3：正常添加，返回Promise
     const handleReferItems_success = (data: any, func: any): Promise<any> => {
-        addReferItems(data.map((item: any) => ({
+        addReferItems(data.map(({ code, ...item }: Record<string, string>) => ({
             ...item,
             consultCode: item.code,
-            commodityProductionCode: item.commodityCode,
+            commodityProductionCode: item.commodityTopCode,
             materialType: item.consultType,
             consultItemCode: item.itemCode,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
+
             sourceType: tabName == 'coded' ? 6 : 8
         })), func)
         
@@ -260,6 +261,7 @@ export default ({
                         max: 1,
                         importFile: typeApis.uploadCreateMaterialImportFile
                     }}
+                    warnMsg='注意：导入后，将对【询价商品】列表进行覆盖'
                     handleFile={typeApis.getCreateMaterialImportSuccessData}
                     getSuccessData={data => handleImportItems(data)}
                     downloadFailedFile={typeApis.getCreateMaterialFailData}
