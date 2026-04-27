@@ -41,6 +41,7 @@ export default ({
             {
                 ...item,
                 key: currentItem.key,
+                materialName: tabName == 'coded' ? item.skuName: undefined,
                 model: tabName == 'coded' ? item.skuName : item.model,
                 qty: currentItem.qty,
                 ...currentItem.id ? { id: currentItem.id } : {},
@@ -171,12 +172,13 @@ export default ({
         modal.close()
         // 对有 tipMsg 的新增行触发 commodityProductionCode 字段校验，显示报错信息
         setTimeout(() => {
-            items.forEach((item: any, i: number) => {
-                if (item.tipMsg) {
-                    form.validateFields([['inquiryCommodityDTOList', prevLength + i, 'commodityProductionCode']])
-                        .catch(() => {}) // 校验失败是预期的，仅用于触发错误显示
-                }
-            })
+            form.validateFields()
+            // items.forEach((item: any, i: number) => {
+            //     if (item.tipMsg) {
+            //         form.validateFields([['inquiryCommodityDTOList', prevLength + i, 'commodityProductionCode']])
+            //             .catch(() => {}) // 校验失败是预期的，仅用于触发错误显示
+            //     }
+            // })
         }, 0)
     }
     const onCover = (items: any[], func: Function) => {
