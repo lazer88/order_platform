@@ -125,9 +125,10 @@ export default ({
         addReferItems(data.map(({ code,model, ...item }: Record<string, string>) => ({
             ...item,
             consultCode: item.code,
-            commodityProductionCode: item.commodityTopCode,
+            commodityProductionCode: item.commodityCode,
             materialType: item.consultType,
             consultItemCode: item.itemCode,
+            commodityCode: item.commodityTopCode,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
             sourceType: tabName == 'coded' ? 6 : 8
