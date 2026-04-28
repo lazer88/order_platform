@@ -58,6 +58,7 @@ export default ({
         const mapped = data.map((item: any) => ({
             ...item,
             commodityProductionCode: item.productionCode,
+            materialItemId: item.consultMaterialItemId,
             materialName:  tabName == 'coded' ? item.skuName : item.materialName
         }))
         form.setFieldValue('inquiryCommodityDTOList', mapped)
@@ -153,7 +154,7 @@ export default ({
         // 情况2：需要覆盖确认，显示确认弹窗
         if (
             fieldsData?.filter((o: any) => o.sourceType > 5).length > 0 &&
-            fieldsData?.filter((o: any) => o.sourceType > 5)?.[0].opptyProjectId !== data[0].opptyProjectId
+            fieldsData?.filter((o: any) => o.sourceType > 5)?.[0].projectId !== data[0].opptyProjectId
         ) {
             return handleReferItems_confirm(data, func)
         }
