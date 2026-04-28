@@ -355,7 +355,7 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 			item.commodityCode = obj?.commodityCode
 			if (key > -1) {
 				item.commodityCode = data[key]?.commodityCode ? data[key]?.commodityCode : void 0
-				item.commodityModel = data[key]?.commodityCode
+				item.commodityModel = data[key]?.commodityModel
 
 				if (consultType == 'tool') {
 					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
