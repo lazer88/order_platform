@@ -49,7 +49,8 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
         if (obj?.orginIndex === item?.orginIndex || (obj && !obj?.orginIndex)) {
             form.setFieldValue([TYPE, idx], {
                 ...obj,
-                commodityCode: item.commodityCode,
+                // 回显要用生产用编码，这边的商品用编码对应下游的生产用编码
+                commodityCode: item.productionCode,
                 code: item.productionCode,
                 // 增减设备、参考机型，取modal，增减物料，取skuName
                 // 增加删减物料： 1 2 ；参考机型： 3 ；增加删减设备： 4 5
