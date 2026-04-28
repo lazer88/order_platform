@@ -46,7 +46,7 @@ const chooseSchema: Record<string, Schema> = {
             widget: 'select',
             props: {
                 mode: 'multiple',
-                options: dict['consult_order_price_status']
+                options: dict?.map['consult_order_price_status'].options
             }
         },
         codeLike: {
@@ -354,7 +354,6 @@ export const codeChooseReferColumns = (type: string) => [{
     title: '咨询类型',
     dataIndex: 'consultType',
     render: (_: number) => {
-        console.log(dict)
         return dict['consult_commercial_tool_type']?.[_]
     }
 }, {

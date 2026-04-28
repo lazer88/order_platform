@@ -166,7 +166,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 											render: (text: string, record: object, index: number) =>  <>{index + 1}</>
 										},
 										{
-											title: '商品型号',
+											title: '物料名称',
 											dataIndex: 'model'
 										}
 									  ]),
@@ -194,7 +194,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 					setStateModal({
 						visible: true,
 						title: '操作失败',
-						description: `${data.status == 23?'提交':'编辑'}价格咨询单`,
+						description: `${data.status == 23?'编辑':'提交'}价格咨询单`,
 						content: <div style={{ marginBottom: 8, fontSize: 12, color: '#333' }}>{err.msg}</div>,
 						warningMsg: '操作失败，请检查!',
 						footer: [
@@ -241,6 +241,8 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 				...i,
                 key: i.id,
                 opptyProjectId: res.data.opptyProjectId,
+                materialName: i.model,
+                materialItemId: i.consultMaterialItemId,
                 selectionReportFile: i.selectionReportFileName ? { fileName: i.selectionReportFileName, id: i.id } : null
             }}),
 		

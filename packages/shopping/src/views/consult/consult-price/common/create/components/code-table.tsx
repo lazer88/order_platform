@@ -41,6 +41,7 @@ export default ({
             {
                 ...item,
                 key: currentItem.key,
+                materialName: tabName == 'coded' ? item.skuName: undefined,
                 model: tabName == 'coded' ? item.skuName : item.model,
                 qty: currentItem.qty,
                 ...currentItem.id ? { id: currentItem.id } : {},
@@ -50,7 +51,6 @@ export default ({
         )
         // 有 tipMsg 时，手动触发该字段的校验错误显示
         if (item.tipMsg) {
-            console.log('========')
             form.validateFields([['inquiryCommodityDTOList', index, 'commodityProductionCode']])
         }
     }
@@ -102,10 +102,11 @@ export default ({
                             onCover(data.map((item: any) => ({
                                 ...item,
                                 consultCode: item.code,
-                                commodityProductionCode: item.productionCode,
-                                model: item.materialName,
+                                commodityProductionCode: item.commodityCode,
                                 materialType: item.consultType,
                                 consultItemCode: item.itemCode,
+                                commodityCode: item.commodityTopCode,
+                                model:tabName == 'coded' ? item.materialName : undefined,
                                 "consultItemId": item.itemId,
                                 "consultMaterialItemId": item.materialItemId,
                                 sourceType: tabName == 'coded' ? 6 : 8
@@ -122,12 +123,14 @@ export default ({
 
     // 情况3：正常添加，返回Promise
     const handleReferItems_success = (data: any, func: any): Promise<any> => {
-        addReferItems(data.map((item: any) => ({
+        addReferItems(data.map(({ code, ...item }: Record<string, string>) => ({
             ...item,
             consultCode: item.code,
             commodityProductionCode: item.commodityCode,
             materialType: item.consultType,
             consultItemCode: item.itemCode,
+            commodityCode: item.commodityTopCode,
+            model:tabName == 'coded' ? item.materialName : undefined,
             "consultItemId": item.itemId,
             "consultMaterialItemId": item.materialItemId,
             sourceType: tabName == 'coded' ? 6 : 8
@@ -160,12 +163,23 @@ export default ({
     }
 
     const addReferItems = (items: any[], func: Function) => {
+        // 记录添加前的列表长度，用于计算新项的索引
+        const prevLength = (form.getFieldValue('inquiryCommodityDTOList') || []).length
         items.map(i => func({ ...omit(i, ['id']) }))
         if (!oppoId) {
             setOppo(items[0].opptyProjectId)
         }
-        form.validateFields(['inquiryCommodityDTOList'])
         modal.close()
+        // 对有 tipMsg 的新增行触发 commodityProductionCode 字段校验，显示报错信息
+        setTimeout(() => {
+            form.validateFields()
+            // items.forEach((item: any, i: number) => {
+            //     if (item.tipMsg) {
+            //         form.validateFields([['inquiryCommodityDTOList', prevLength + i, 'commodityProductionCode']])
+            //             .catch(() => {}) // 校验失败是预期的，仅用于触发错误显示
+            //     }
+            // })
+        }, 0)
     }
     const onCover = (items: any[], func: Function) => {
         form.setFieldValue('inquiryCommodityDTOList', form.getFieldValue('inquiryCommodityDTOList').filter((o: Item) => o.sourceType < 3))
@@ -260,6 +274,7 @@ export default ({
                         max: 1,
                         importFile: typeApis.uploadCreateMaterialImportFile
                     }}
+                    warnMsg='注意：导入后，将对【询价商品】列表进行覆盖'
                     handleFile={typeApis.getCreateMaterialImportSuccessData}
                     getSuccessData={data => handleImportItems(data)}
                     downloadFailedFile={typeApis.getCreateMaterialFailData}

@@ -140,7 +140,7 @@ const Index = ({ consultOpen, setConsultOpen, dict, commodityList, onChange }: p
 			...commodityList[consultOpen.index],
 			...e,
 			id: commodityList[consultOpen.index]?.id,
-			consultOrderDeliveryId: e?.id,
+			consultOrderDeliveryId: e?.id || e?.consultId,
 			deliveryPeriod: deliveryPeriod,
 			specialInquiryNumber: e?.code,
 			selectionReport: file,

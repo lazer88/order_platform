@@ -255,7 +255,9 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 			}
 		},
 		{
-			title: '商品型号',
+			title: <div>
+                            <span style={{ color: '#F03C3C' }}>*</span>商品型号
+                        </div>,
 			width: 300,
 			dataIndex: 'commodityId',
 			render: (_, record, index) => {
@@ -301,7 +303,9 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 			}
 		},
 		{
-			title: '是否定制',
+			title: (<div>
+                <span style={{ color: '#F03C3C' }}>*</span>是否定制
+            </div>),
 			dataIndex: 'isCustomize',
 			render: (_, record, index) => {
 				return (
@@ -367,7 +371,9 @@ export const createConsultColumn = (params: any): ColumnsType<any> => {
 			}
 		},
 		{
-			title: '数量',
+			title: (<div>
+                <span style={{ color: '#F03C3C' }}>*</span>数量
+            </div>),
 			dataIndex: 'qty',
 			width: 100,
 			render: (_, record, index) => {
@@ -395,7 +401,7 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 				return (
 					<Space>
 						{hasDel && (
-							<Typography.Link type="danger" onClick={() => delFn?.(index)}>
+                            <Typography.Link type="danger" onClick={() => { delFn?.(index);form.validateFields() }}>
 								删除
 							</Typography.Link>
                         )}
@@ -463,7 +469,11 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
 						</Form.Item>
                     },
 					{
-						title: '生产用编码',
+						title: (
+                        <div>
+                            <span style={{ color: '#F03C3C' }}>*</span>生产用编码
+                        </div>
+                    ),
 						width: 250,
 						dataIndex: 'commodityProductionCode',
 						render: (_, record, index) => {
@@ -514,7 +524,9 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
                                     )}
                 },
                 {
-                    title: '物料类型',
+                    title: (<div>
+                            <span style={{ color: '#F03C3C' }}>*</span>物料类型
+                        </div>),
                     dataIndex: 'materialType',
                     render: (_, record, index) => {
                         return (
@@ -540,7 +552,9 @@ export const createCodeConsultColumn = (params: any): ColumnsType<any> => {
                         }
                     },
 					{
-						title: '数量',
+						title:(<div>
+                            <span style={{ color: '#F03C3C' }}>*</span>数量
+                        </div>),
 						dataIndex: 'qty',
 						width: 100,
 						render: (_, record, index) => {

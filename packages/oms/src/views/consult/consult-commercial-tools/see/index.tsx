@@ -200,6 +200,7 @@ export default function Index({ projectOpen, setProjectOpen, onReset = () => {},
         if (fromApproveValue) {
         return (
             <ApprovalDetail
+                source={source} 
                 modalData={approvalData}
                 setModalData={setProjectOpen}
                 onReset={onReset}

@@ -49,7 +49,8 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
         if (obj?.orginIndex === item?.orginIndex || (obj && !obj?.orginIndex)) {
             form.setFieldValue([TYPE, idx], {
                 ...obj,
-                commodityCode: item.commodityCode,
+                // 回显要用生产用编码，这边的商品用编码对应下游的生产用编码
+                commodityCode: item.productionCode,
                 code: item.productionCode,
                 // 增减设备、参考机型，取modal，增减物料，取skuName
                 // 增加删减物料： 1 2 ；参考机型： 3 ；增加删减设备： 4 5
@@ -159,6 +160,14 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                     options={[
                                         { label: '', value: 1 },
                                     ]}
+                                    onChange={() => {
+                                        form.setFieldValue([TYPE, index, "materialName"], undefined);
+                                        form.setFieldValue([TYPE, index, "commodityCode"], undefined);
+                                        form.setFieldValue([TYPE, index, "model"], undefined);
+                                        form.setFieldValue([TYPE, index, "purchaseCode"], undefined);
+                                        form.setFieldValue([TYPE, index, "qty"], undefined);
+                                        form.setFieldValue([TYPE, index, "unit"], undefined);
+                                    }}
                                 />
                             </Form.Item>
                         )

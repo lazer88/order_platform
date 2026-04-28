@@ -294,9 +294,9 @@ export const uncodedMaterialColumn = [
             {
                 title: '引用咨询单',
                 width: 180,
-                dataIndex: 'consultCode',
+                dataIndex: 'consultItemCode',
                 render: (_: string, record: any) => {
-                    return record.consultCode ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link>: _ : '--'
+                    return _ ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {_}</Typography.Link>: _ : '--'
                 }
             },
             ...uncodedMaterialColumn.map(
@@ -579,7 +579,8 @@ export const ProjectInfo = [
             width: 180,
             dataIndex: 'consultCode',
             render: (_: string, record: any) => {
-                return record.consultCode ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {record.consultCode}</Typography.Link>: _ : '--'
+                const code = tabName == 'device'? record.consultCode : record.consultItemCode
+                return code ? ifOms? <Typography.Link onClick={() => showReferModal(record.sourceType, record.consultId, record.otherConsultProcessInstanceId)}> {code}</Typography.Link>: code : '--'
             }
         },
         ...tabName == 'device' ? [
@@ -918,9 +919,9 @@ export const querySchema: {[key: string]: object} = {
     'coded': {
         model: {
             type: 'string',
-            title: '商品型号',
+            title: '物料名称',
             max: 100,
-            placeholder: '请输入商品型号'
+            placeholder: '请输入物料名称'
         },
         commodityCode: {
             type: 'string',

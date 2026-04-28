@@ -162,8 +162,8 @@ export default function index({
 					detail?.isNotNeedToPay === true && detail?.deliveryInfoType === 2
 						? '--'
 						: detail?.hasPriceVisible
-							? toPrice(detail?.totalAmount)
-							: '--.--',
+						? toPrice(detail?.totalAmount)
+						: '--.--',
 				type: 'mon'
 			},
 			{
@@ -335,7 +335,8 @@ export default function index({
 		let yu3 = yu2 % (60 * 1000)
 		let seconds = parseInt((yu3 / 1000).toString())
 		setLastTime(
-			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
+			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${
+				minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
 			}${seconds >= 0 ? (seconds > 9 ? seconds : '0' + seconds) + '秒' : ''} `
 		)
 	}
@@ -526,7 +527,11 @@ export default function index({
 						})}
 						<Template
 							type="btn"
-							open={detail.orderType == 4 && [81, 82, 83, 17].includes(detail.deliveryStatus)}
+							open={
+								detail.orderType == 4 &&
+								[81, 82, 83, 17].includes(detail.deliveryStatus) &&
+								getBtnJurisdiction('/send-out-goods/send-order/factory-send-file')
+							}
 						>
 							<Button onClick={downImportShippedFileUrl} type="primary">
 								下载厂家发运信息
