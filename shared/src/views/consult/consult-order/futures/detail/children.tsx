@@ -518,7 +518,7 @@ export default function index(props: Partial<PContextProps>) {
 			if (showType == 'see') {
 				res =
 					source == 'price'
-						? await getReferDetailFuture({ consultId: state?.id })
+						? await getReferDetailFuture({ consultId: state?.id, consultType: state?.consultType })
 						: await viewConsultDetail({ consultId: state?.id })
 			} else {
 				let fn = apiFn ? apiFn : getConsultDetailById
