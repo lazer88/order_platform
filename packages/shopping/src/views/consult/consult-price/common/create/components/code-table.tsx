@@ -62,7 +62,7 @@ export default ({
         }))
         form.setFieldValue('inquiryCommodityDTOList', mapped)
         if (!oppoId) {
-            setOppo(data[0].projectId)
+           data[0]?.projectId && setOppo(data[0].projectId)
         }
         setShowImportModal(false)
         // 批量触发所有有 tipMsg 的行的校验错误显示
