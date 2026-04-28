@@ -1,6 +1,6 @@
 import AsyncButton from "@shared/src/components/async-button"
 import OverLine from "../../components/overLine"
-import { DatePicker, Form, Input, InputNumber, Space, Table, Tooltip, Typography } from "antd"
+import { DatePicker, Form, Input, InputNumber, Select, Space, Table, Tooltip, Typography } from "antd"
 import dayjs from "dayjs"
 import Decimal from "decimal.js"
 import Template from "@/components/template"
@@ -331,7 +331,9 @@ export const uncodedMaterialColumn = [
                                         {
                                             item.widget == 'inputNumber' ?
                                                 <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
-                                                :
+                                                : item.widget == 'select' ?
+                                                    <Select placeholder="请选择" options={dict['consult_price_material_type']||[]} />
+                                                    :
                                             <Input placeholder="请输入" maxLength={item.maxLength} />
                                         }   
                                     </Form.Item>:_ ? item.line?
