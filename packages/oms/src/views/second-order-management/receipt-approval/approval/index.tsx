@@ -38,6 +38,8 @@ const Index = (props: { listType?: 'order' }) => {
 			}
 			if (result.actionType === 1) {
 				let res = await formRef?.current?.validateFields()
+				console.log(res)
+
 				params.shippingFile = res.sendFile?.map((v: { src: string }) => ({
 					...v,
 					ossUrl: v.src,
