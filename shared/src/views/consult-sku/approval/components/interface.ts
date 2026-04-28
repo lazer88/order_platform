@@ -16,6 +16,7 @@ export type TProductColumns = {
     applyQty: number
     brand: string
     purchaseCode: string // 采购编码（998编码）
+    materialName: string // 物料名称
 }
 export type TSkuDetail = {
     createdByName?: string

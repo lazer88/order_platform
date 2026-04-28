@@ -346,14 +346,17 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		})
 		let list: TProductColumns[] = deepCopy(tableData)
 		let result = form.getFieldsValue()
+		console.log(data, list, result)
 		// list?.map
 		list?.map(item => {
-			let key = data?.findIndex((v: { commodityModel: string }) => v.commodityModel == item.commodityModel)
+			let key = data?.findIndex((v: { materialName: string }) => v.materialName == item.materialName)
 			let obj = result?.[consultType]?.find((v: { id: any }) => v.id == item.id)
 			console.log(obj)
 			item.commodityCode = obj?.commodityCode
 			if (key > -1) {
 				item.commodityCode = data[key]?.commodityCode ? data[key]?.commodityCode : void 0
+				item.commodityModel = data[key]?.commodityCode
+
 				if (consultType == 'tool') {
 					item.purchaseCode = data[key]?.purchaseCode ? data[key]?.purchaseCode : void 0
 				} else {
