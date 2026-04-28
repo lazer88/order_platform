@@ -201,7 +201,7 @@ const templateDom = (template: TemplateInfo) => {
 			title: stepsTitle[0],
 			content: (
 				<div>
-					<div style={{ display: 'flex', justifyContent: 'space-between', width: '80%' }}>
+					<div style={{ display: 'flex', justifyContent: 'space-between', width: '86%' }}>
 						<Space size={'small'}>
 							<div>
 								<span style={{ color: 'red' }}>*</span>
