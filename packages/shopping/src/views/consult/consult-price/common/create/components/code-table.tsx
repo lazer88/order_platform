@@ -58,7 +58,7 @@ export default ({
         const mapped = data.map((item: any) => ({
             ...item,
             commodityProductionCode: item.productionCode,
-            model: tabName == 'coded' ? item.skuName : item.model
+            materialName: tabName == 'coded' ? item.skuName : item.model
         }))
         form.setFieldValue('inquiryCommodityDTOList', mapped)
         if (!oppoId) {
