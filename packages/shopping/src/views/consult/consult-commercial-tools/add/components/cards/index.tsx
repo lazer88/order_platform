@@ -1,4 +1,4 @@
-import { Button, Cascader, Col, Descriptions, Form, FormInstance, Input, message, Radio, Row, Table, Tag, } from '@shared/deps/antd'
+import { Button, Cascader, Col, Descriptions, Form, FormInstance, Input, message, Popover, Radio, Row, Table, Tag, } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { cx } from '@shared/deps'
 import { numberToZhDict } from '@/views/consult/consult-order/delivery/create/util'
@@ -247,13 +247,15 @@ export default function Index(props: IProps) {
 														>
 															{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel']) ? (
 																<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-																	<Tag
-																		bordered={false}
-																		style={{ marginInlineEnd: 4, backgroundColor: '#edecf6' }}
-																		closable
-																		onClose={() => cardForm.setFieldValue(['consultInfo', name, 'equipmentModel'], undefined)}>
-																		{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel'])}
-																	</Tag>
+																	<Popover content={cardForm.getFieldValue(['consultInfo', name, 'equipmentModel'])}>
+																		<Tag
+																			bordered={false}
+																			style={{ marginInlineEnd: 4, backgroundColor: '#edecf6', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+																			closable
+																			onClose={() => cardForm.setFieldValue(['consultInfo', name, 'equipmentModel'], undefined)}>
+																			{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel'])}
+																		</Tag>
+																	</Popover>
 																	<Button type="link" onClick={() => handleOpenModal(name)}>关联设备型号</Button>
 																</div>
 															) : (
