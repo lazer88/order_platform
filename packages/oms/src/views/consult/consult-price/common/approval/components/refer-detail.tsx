@@ -40,7 +40,7 @@ export default ({ type, id, open, onClose, process }: { type?: number; id?: numb
             onReset={() => { }}
             source='price'
         /> :
-        type == 3?<Detail4
+        type == 4 ? <Detail4
             drawerConfig={drawerConfig}
             setDrawerConfig={onClose}
             state={drawerConfig.state}
