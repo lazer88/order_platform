@@ -28,11 +28,9 @@ const Index = (props: { listType?: 'order' }) => {
 	const onSubmit = () => {
 		const { id, businessKey } = History ?? {}
 		const { taskName, onParamsHandler, onSetApprovalState } = atr.current ?? {}
-		console.log(formRef)
 
 		onParamsHandler?.().then(async result => {
 			const orderDeliveryReceiptFileApprovalId = businessKey ?? id
-			console.log(result)
 			const params = {
 				orderDeliveryReceiptFileApprovalId,
 				shippingFile: void 0,
@@ -40,7 +38,6 @@ const Index = (props: { listType?: 'order' }) => {
 			}
 			if (result.actionType === 1) {
 				let res = await formRef?.current?.validateFields()
-				console.log(res)
 				params.shippingFile = res.sendFile?.map((v: { src: string }) => ({
 					...v,
 					ossUrl: v.src,
@@ -59,13 +56,6 @@ const Index = (props: { listType?: 'order' }) => {
 					} else {
 						message.error(errorMessage)
 					}
-					// else {
-					// 	if (errorErpCodeList?.length) {
-					// 		// setState({ open: true, errorErpCodeList })
-					// 	} else {
-					// 		// setState({ open: true, noRedevelopmentQtyList, redevelopmentFailList })
-					// 	}
-					// }
 				})
 				.finally(() => {
 					onSetApprovalState?.({ submit: false })
@@ -78,18 +68,16 @@ const Index = (props: { listType?: 'order' }) => {
 		const { onAsyncInit, onSetApprovalProps } = atr.current ?? {}
 		onAsyncInit?.().then(taskInfo => {
 			if (taskInfo) {
-				console.log(taskInfo)
 				onSetApprovalProps?.('okButtonProps', { onClick: onSubmit })
 				queryTaskFormFieldPermission({
 					processInstanceId: taskInfo?.processInstanceId,
 					taskKey: taskInfo?.taskKey
 				}).then(({ data }) => {
-					console.log(data)
 					setEditableFieldTags(data?.editableFieldTags)
 				})
 			} else {
-				// message.error('任务信息获取失败，请重试')
-				// ReactBus.$emit('closeCurrentPage')
+				message.error('任务信息获取失败，请重试')
+				ReactBus.$emit('closeCurrentPage')
 			}
 		})
 	}

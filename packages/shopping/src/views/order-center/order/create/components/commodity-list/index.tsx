@@ -16,7 +16,6 @@ import { getCommodityNodesList, getCustomByQuotationPriceId } from '@/api/order'
 import { useBoolean } from '@/hooks'
 import CustomizedModal from '../../../components/customized-modal'
 import CustomerAdd from '@/components/customer-add'
-import { postCustomList } from '../../handle'
 import { getCustomList } from '@/api/shopping-cart'
 import { deepCopy } from '@/utils/common'
 import {
@@ -124,9 +123,6 @@ const Index: React.FC<Props> = props => {
 		}
 	}, [commodityList?.length])
 	const updateForm = useMemoizedFn(data => {
-		// onChange(data)
-		console.log(data)
-
 		setTabData(data)
 		addons.setValueByPath('goodsList', data)
 	})
@@ -422,9 +418,6 @@ const Index: React.FC<Props> = props => {
 			}
 		})
 	}, [addons])
-	useEffect(() => {
-		console.log(checkState)
-	}, [checkState])
 	return (
 		<div style={{ width: '100%' }}>
 			<div className={modules['flex']}>
