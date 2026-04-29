@@ -286,7 +286,7 @@ export default ({ type = 'create', consultId, tabName = 'device' }: { type: stri
 			setData((data) => ({ ...data, ...state }))
 			form.setFieldsValue({
 				...state,
-				inquiryCommodityDTOList:state.importItem.map((item: any) => ({ ...item, commodityProductionCode:item.productionCode, model: tabName == 'coded'? item.skuName: item.model }))
+				inquiryCommodityDTOList:state.importItem.map((item: any) => ({ ...item, materialItemId: item.consultMaterialItemId, commodityProductionCode:item.productionCode, materialName: tabName == 'coded'? item.skuName: item.materialName }))
             })
             state.opptyProjectId&& onSetOppty(state.opptyProjectId)
 		}
