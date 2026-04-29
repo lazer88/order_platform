@@ -142,7 +142,7 @@ export default function index(props: props) {
 							<Tooltip title={detail?.rejectReason}>
 								<ExclamationCircleOutlined style={{ color: '#F03C3C' }} />
 							</Tooltip>
-						)}{' '}
+						)}
 						收货确认函
 					</div>
 					{detail?.rejectReason && (
@@ -173,7 +173,13 @@ export default function index(props: props) {
 				title: '收货确认函',
 				type: 'array',
 				widget: 'inlineUpload',
-				hidden: detail?.deliveryStatus !== 82 && !showConfirmationFile,
+				hidden: !(
+					([4].includes(detail?.orderType) && detail?.deliveryStatus === 82) ||
+					([6].includes(detail?.orderType) &&
+						detail?.billingStatus === 188 &&
+						detail?.deliveryStatus === 82) ||
+					showConfirmationFile
+				),
 				span: 6,
 				extra: '可上传收货确认函文件，文件格式为doc .docx .pdf .jpg',
 				props: {
@@ -235,37 +241,22 @@ export default function index(props: props) {
 			<div style={{ marginBottom: '16px' }}>
 				{/* 工具辅材是6 为已开单的时候才展现 */}
 				{(([4].includes(detail?.orderType) &&
-					(detail?.deliveryStatus === 82 || ![84, 23].includes(detail?.deliveryStatus))) || ([6].includes(detail?.orderType) && detail?.billingStatus === 188) ||
+					(detail?.deliveryStatus === 82 || ![84, 23].includes(detail?.deliveryStatus))) ||
+					([6].includes(detail?.orderType) && detail?.billingStatus === 188) ||
 					detail?.receiptConfirmationFile) && <TitleBar label="收货信息"></TitleBar>}
 
 				{[4, 6].includes(detail?.orderType) && (
 					<FormRender schema={schema} ref={formRef} widgets={{ receiptFileShow, FileShow }}></FormRender>
 				)}
-				{(([4].includes(detail?.orderType) && detail?.deliveryStatus === 82) || ([6].includes(detail?.orderType) && detail?.billingStatus === 188) || showConfirmationFile) && (
+				{(([4].includes(detail?.orderType) && detail?.deliveryStatus === 82) ||
+					([6].includes(detail?.orderType) &&
+						detail?.billingStatus === 188 &&
+						detail?.deliveryStatus === 82) ||
+					showConfirmationFile) && (
 					<Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
 						提交
 					</Button>
 				)}
-				{/* {detail?.receiptConfirmationFile && (
-					<div style={{ marginLeft: '16px' }}>
-						{JSON.parse(detail?.receiptConfirmationFile).map((i: { fileName: string; fileUrl: string }) => {
-							return (
-								<div
-									key={i.fileUrl}
-									style={{ marginBottom: '6px' }}
-									onClick={() => {
-										downloadFileFromUrl(i?.fileUrl, i.fileName || '')
-									}}
-								>
-									<Typography.Link style={{ marginRight: '10px' }}>{i.fileName}</Typography.Link>
-									<a>
-										<DownloadOutlined />
-									</a>
-								</div>
-							)
-						})}
-					</div>
-				)} */}
 			</div>
 
 			<div style={{ position: 'relative' }}>
