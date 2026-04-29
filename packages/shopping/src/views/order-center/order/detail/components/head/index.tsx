@@ -68,6 +68,8 @@ export const orederStatusColor = (status: number | string) => {
 	const obj: { [key: number | string]: string } = {
 		17: '#45af2e', //已完成
 		77: '#503fa6', // 待付款
+		78: '#503fa6', // 待审核
+		79: '#f1761c', // 已审核
 		80: '#503fa6', // 待发货
 		81: '#f3b617', // 部分发货
 		82: '#f1761c', // 已发货

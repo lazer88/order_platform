@@ -218,11 +218,11 @@ export default function Index(props: IProps) {
         
         let materialItemVOList:  MaterialItemVOList[] | undefined = []
         if(consultType === 10){
-            // 备品备件 当前 商经部招投标支持科审核 节点没有物料内容，则取采购部的覆盖显示
-            materialItemVOList  = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : CGBReply?.materialItemVOList
+            // 备品备件 当前 商经部招投标支持科审核 节点没有物料内容，则取采购部的覆盖显示   (审批情况下才赋值，查看不要，不然会导致查看显示有歧义)
+            materialItemVOList  = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : (openType === 'approve' ? CGBReply?.materialItemVOList : replyValue?.materialItemVOList)
         }else{
-            // 商用工具 工程辅材 当前节点没有物料内容，则取商技部部的覆盖显示
-            materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : SJBReplyValue?.materialItemVOList
+            // 商用工具 工程辅材 当前节点没有物料内容，则取商技部部的覆盖显示   (审批情况下才赋值，查看不要，不然会导致查看显示有歧义)
+            materialItemVOList = (replyValue?.materialItemVOList && replyValue?.materialItemVOList?.length > 0) ? replyValue?.materialItemVOList : (openType === 'approve' ? SJBReplyValue?.materialItemVOList : replyValue?.materialItemVOList)
         }
 
         // 到当前节点，如果没有采购数据，且为nowTaskName，则需要新增一条数据
@@ -235,7 +235,6 @@ export default function Index(props: IProps) {
                 9: '专用工具',
                 10: '备品备件'
             }
-            console.log('都来到这了')
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
@@ -289,7 +288,9 @@ export default function Index(props: IProps) {
             CGBReply, 
             taskName === '采购部答复' ? SJFReply : undefined, 
             taskName === '采购部答复' ? taskName : undefined, 
-            consultType)
+            consultType,
+            taskName === '采购部答复' ? SJJSReply : undefined,   // 备品备件 当前节点是采购部答复，上一个节点商经部招投标支持科答复可能有值，直接赋值
+        )
         // 赋值商经部业务科室答复
         SJBBusinessReply && publicSetState(
             captions, 
@@ -326,7 +327,7 @@ export default function Index(props: IProps) {
             taskName === '商经部招投标支持科审核' ? SJFReply : undefined, 
             taskName === '商经部招投标支持科审核' ? taskName : undefined,
             consultType,
-            CGBReply
+            taskName === '商经部招投标支持科审核' ? CGBReply : undefined, // 备品备件 当前节点是商经部招投标支持科审批，上一个节点采购部答复可能有值，直接赋值
         )
 
     }
@@ -583,17 +584,60 @@ export default function Index(props: IProps) {
             />
             {
                 (() => {
+                    // 获取咨询类型
                     const consultType = commericalValue?.commercialToolVO?.consultType;
+                    // 初始化答复模块列表（从字典获取所有模块类型）
                     let filteredItems = dict?.map?.consult_reply_module_type || [];
 
+                    /**
+                     * 根据业务状态获取实际需要显示的答复模块列表
+                     * @param defaultList - 默认模块列表
+                     * @returns 过滤后的模块列表
+                     * @description 当处于查看模式(openType='check')且状态为已完成('90')时，
+                     *              只显示已经有答复的模块；否则显示所有默认模块
+                     */
+                    const getReplyModuleList = (defaultList: number[]) => {
+                        // 查看模式且状态为已完成时，过滤出已有答复的模块
+                        if (openType === 'check' && commericalValue?.commercialToolVO?.status === '90') {
+                            const realReplyModuleList = commericalValue?.replyVOList?.map(item => item.replyModule || 0) || [];
+                            return defaultList.filter(item => realReplyModuleList.includes(item));
+                        }
+                        // 默认返回完整列表
+                        return defaultList;
+                    };
 
+                    /**
+                     * 根据模块列表过滤并排序答复模块选项
+                     * @param replyModuleList - 模块ID列表
+                     */
+                    const filterAndSortItems = (replyModuleList: number[]) => {
+                        // 过滤：只保留在模块列表中的项
+                        filteredItems = filteredItems.filter(item => replyModuleList.includes(Number(item.value)));
+                        // 排序：按照配置的顺序排列
+                        filteredItems.sort((a, b) => replyModuleList.indexOf(Number(a.value)) - replyModuleList.indexOf(Number(b.value)));
+                    };
 
-                    if (consultType === 8 || consultType === 9) {
-                        filteredItems = filteredItems.filter(item => [1, 2, 3, 4].includes(Number(item.value)));
-                        filteredItems.sort((a, b) => [1, 2, 3, 4].indexOf(Number(a.value)) - [1, 2, 3, 4].indexOf(Number(b.value)));
-                    } else if (consultType === 10) {
-                        filteredItems = filteredItems.filter(item => [5, 2, 6].includes(Number(item.value)));
-                        filteredItems.sort((a, b) => [5, 2, 6].indexOf(Number(a.value)) - [5, 2, 6].indexOf(Number(b.value)));
+                    /**
+                     * 咨询类型与答复模块列表的映射配置
+                     * key: consultType（咨询类型）
+                     * value: 对应的答复模块ID数组
+                     * @description 不同咨询类型需要显示不同的答复模块
+                     *              8/9: 工程报价类型，显示[方案设计, 设备选型, 商经部业务科室, 技术支持]
+                     *              10: 备件报价类型，显示[备件价格库, 设备选型, 供应商]
+                     */
+                    const replyModuleConfig: Record<number | string, number[]> = {
+                        8: [1, 2, 3, 4],  // 工程报价-新建
+                        9: [1, 2, 3, 4],  // 工程报价-改造
+                        10: [5, 2, 6],    // 备件报价
+                    };
+
+                    // 根据咨询类型获取对应的模块列表（默认使用类型8的配置）
+                    const defaultList = replyModuleConfig[consultType || 8];
+                    if (defaultList) {
+                        // 获取实际需要显示的模块列表
+                        const replyModuleList = getReplyModuleList(defaultList);
+                        // 执行过滤和排序
+                        filterAndSortItems(replyModuleList);
                     }
 
                     return filteredItems.map(item => {

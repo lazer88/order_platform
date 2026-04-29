@@ -103,27 +103,31 @@
 		}
 
 		// 错误监听
-		window.addEventListener('error', e => {
-			// alert(e.target.outerHTML)
-			// 类似manifest.js和app.js等静态资源报错
-			if (e.target.outerHTML?.includes('/static/js/')) {
-				let errorTime = sessionStorage.getItem('mainAppErrorTime')
-				if (errorTime && errorTime > 0) {
-					errorTime++
-				} else {
-					errorTime = 1
+		window.addEventListener(
+			'error',
+			e => {
+				// alert(e.target.outerHTML)
+				// 类似manifest.js和app.js等静态资源报错
+				if (e.target.outerHTML?.includes('/static/js/')) {
+					let errorTime = sessionStorage.getItem('adminMainAppErrorTime')
+					if (errorTime && errorTime > 0) {
+						errorTime++
+					} else {
+						errorTime = 1
+					}
+					let timer = setTimeout(() => {
+						// 错误次数存在缓存，刷新超过3次不会继续刷新。退出页面重进后，次数重置
+						sessionStorage.setItem('adminMainAppErrorTime', errorTime)
+						window.location.reload()
+					}, 1000)
+					if (errorTime && errorTime > 3) {
+						sessionStorage.removeItem('adminMainAppErrorTime')
+						clearTimeout(timer) // 清空定时器
+					}
 				}
-				let timer = setTimeout(() => {
-					// 错误次数存在缓存，刷新超过3次不会继续刷新。退出页面重进后，次数重置
-					sessionStorage.setItem('mainAppErrorTime', errorTime)
-					window.location.reload()
-				}, 1000)
-				if (errorTime && errorTime > 3) {
-					sessionStorage.removeItem('mainAppErrorTime')
-					clearTimeout(timer) // 清空定时器
-				}
-			}
-		})
+			},
+			true
+		)
 		window._AMapSecurityConfig = {
 			securityJsCode: '727956ad60887efab3e417c6c598c7c7'
 		}

@@ -35,11 +35,17 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		init()
 	}, [])
 	useEffect(() => {
-		if (state?.values && editableFieldTags?.includes('shippingFile')) {
+		if (state?.values && state?.values?.shippingFile.name && editableFieldTags?.includes('shippingFile')) {
 			console.log(editableFieldTags, state?.values)
 
 			formRef?.current?.setValues({
-				sendFile: [{ name: state?.values?.shippingFile.name, src: state?.values?.shippingFile.ossUrl }]
+				sendFile: [
+					{
+						...state.values?.shippingFile,
+						name: state?.values?.shippingFile.name,
+						src: state?.values?.shippingFile.ossUrl
+					}
+				]
 			})
 		}
 	}, [editableFieldTags, state.values])
