@@ -235,7 +235,6 @@ export default function Index(props: IProps) {
                 9: '专用工具',
                 10: '备品备件'
             }
-            console.log('都来到这了')
             // 物料信息
             pricingingform?.setFieldsValue({
                 materialDetailList: [
@@ -290,7 +289,7 @@ export default function Index(props: IProps) {
             taskName === '采购部答复' ? SJFReply : undefined, 
             taskName === '采购部答复' ? taskName : undefined, 
             consultType,
-            SJJSReply   // 备品备件采购部答复，上一个节点商经部招投标支持科答复可能有值，直接赋值
+            taskName === '采购部答复' ? SJJSReply : undefined,   // 备品备件 当前节点是采购部答复，上一个节点商经部招投标支持科答复可能有值，直接赋值
         )
         // 赋值商经部业务科室答复
         SJBBusinessReply && publicSetState(
@@ -328,7 +327,7 @@ export default function Index(props: IProps) {
             taskName === '商经部招投标支持科审核' ? SJFReply : undefined, 
             taskName === '商经部招投标支持科审核' ? taskName : undefined,
             consultType,
-            CGBReply
+            taskName === '商经部招投标支持科审核' ? CGBReply : undefined, // 备品备件 当前节点是商经部招投标支持科审批，上一个节点采购部答复可能有值，直接赋值
         )
 
     }
