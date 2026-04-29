@@ -289,7 +289,9 @@ export default function Index(props: IProps) {
             CGBReply, 
             taskName === '采购部答复' ? SJFReply : undefined, 
             taskName === '采购部答复' ? taskName : undefined, 
-            consultType)
+            consultType,
+            SJJSReply   // 备品备件采购部答复，上一个节点商经部招投标支持科答复可能有值，直接赋值
+        )
         // 赋值商经部业务科室答复
         SJBBusinessReply && publicSetState(
             captions, 
