@@ -381,7 +381,7 @@ export default (props: Partial<PContextProps>) => {
 				const { actionType } = value ?? {}
 				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicParticipationMode = '', nature = '' } = queryData?.data ?? {}
 				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = statusData?.valInput ?? {}
-				const { industryCategoryName = '', industrySegmentation = '', isRenovationProject = '' } = queryData?.projectDetailState ?? {}
+				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '' } = queryData?.projectDetailState ?? {}
 				const isProject = [2, 5].includes(sceneType)
 				const businessData: Record<string, any> = {
 					// 业务科室
@@ -397,7 +397,7 @@ export default (props: Partial<PContextProps>) => {
 					// 项目行业分类
 					industryCategory: isProject && projectBusinessParameters?.includes('industryCategoryId') ? industryCategoryName : null,
 					// 项目行业细分
-					industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentation : null,
+					industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentationName : null,
 					// 战略项目总部参与方式
 					strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicParticipationMode : null,
 					// 是否改造项目
