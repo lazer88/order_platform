@@ -114,11 +114,16 @@ const getColumns = ({
 			width: 120,
 			dataIndex: 'commodityCode'
 		},
-		{
-			title: '采购编码',
-			width: 120,
-			dataIndex: 'purchaseCode'
-		},
+		// ...(['5', '6'].includes(type)
+		// 	? ([
+		// 			{
+		// 				title: '采购编码',
+		// 				width: 120,
+		// 				dataIndex: 'purchaseCode',
+		// 				render: text => (text ? text : '--')
+		// 			}
+		// 	  ] as ColumnsType<GoodsList>)
+		// 	: []),
 		{
 			title: '规格',
 			width: 140,
