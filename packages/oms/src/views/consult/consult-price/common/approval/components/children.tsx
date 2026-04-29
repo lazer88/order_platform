@@ -278,7 +278,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                     onCancel?.()
                 }
             }).catch((err) => {
-				message.error(err?.msg)
+				message.error(err?.response?.data?.msg)
                 onSetApprovalState?.({ submit: false })
             })
         }
