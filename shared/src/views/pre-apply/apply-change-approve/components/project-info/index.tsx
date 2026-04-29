@@ -4,6 +4,7 @@ import { Descriptions, Table } from '@shared/deps/antd'
 import { useEffect } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import { ApplyChangeType } from "../../const"
+import { isNumber } from '@shared/deps/lodash'
 
 const ProjectInfoComponent = ({ detailState, dict, type, projectInfo }: { detailState: any, dict: any, type: ApplyChangeType, projectInfo?: any }) => {
     const dataSource = { ...detailState, ...(projectInfo || {}) }
@@ -14,8 +15,13 @@ const ProjectInfoComponent = ({ detailState, dict, type, projectInfo }: { detail
                 {
                     label: '总部参与方式',
                     key: 'participationMode',
-                    span: 3,
                     render: (val: any) => val.participationMode ? dict.oppty_participation_mode?.[val.participationMode] : ''
+                },
+                 {
+                    label: '是否改造项目',
+                    key: 'isRenovationProject',
+                    span: 2,
+                    render: (val: any) => isNumber(val?.isRenovationProject) ? Number(val?.isRenovationProject) === 1 ? '是' : '否' : ''
                 },
                 {
                     label: '客户名称',
