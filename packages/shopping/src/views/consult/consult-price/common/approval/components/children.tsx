@@ -130,7 +130,8 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					message.success('提交成功')
 					onCancel?.()
 				}
-			}).catch(() => {
+			}).catch((err) => {
+                message.error(err?.msg)
                 setApprovalState?.({ submit: false })
             })
         }
