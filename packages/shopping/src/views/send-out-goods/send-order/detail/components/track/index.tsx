@@ -138,14 +138,14 @@ export default function index(props: props) {
 			<div className={modules.receiptBox}>
 				<div className={modules.title}>
 					<div>
-						{detail?.rejectReason && (
+						{detail?.rejectReason && detail?.receiptFileStatus == 3 && (
 							<Tooltip title={detail?.rejectReason}>
 								<ExclamationCircleOutlined style={{ color: '#F03C3C' }} />
 							</Tooltip>
 						)}
 						收货确认函
 					</div>
-					{detail?.rejectReason && (
+					{detail?.receiptFileStatus == 3 && (
 						<div className={modules.againUpload} onClick={uploadAgain}>
 							点击重新上传
 						</div>
