@@ -13,7 +13,7 @@ export const receiptApprovalHandler = (data: object) => post(`${ORDER_API}/order
 export const notSecondCategoryOrderPage = (data: object) => post(`${ORDER_API}/orderDeliveryReceiptFileApprovalInfo/notSecondCategoryOrderPage`, { data })
 
 // 非二类收货函审批详情
-export const notSecondCategoryOrderApprovalDetail = (id: number) => post(`${ORDER_API}//orderDeliveryReceiptFileApprovalInfo/notSecondCategoryOrderApprovalDetail/${id}`)
+export const notSecondCategoryOrderApprovalDetail = (id: number) => get(`${ORDER_API}/orderDeliveryReceiptFileApprovalInfo/notSecondCategoryOrderApprovalDetail/${id}`)
 
 // 非二类收货函审批办结
 export const notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask = (data: object) => post(`${ORDER_API}/orderDeliveryReceiptFileApprovalInfo/notSecondCategoryOrderDeliveryReceiptFileApprovalCompleteTask`, { data })
