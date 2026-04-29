@@ -412,9 +412,9 @@ export default (props: Partial<PContextProps>) => {
 				const { actionType } = value ?? {}
 				const { editableFieldTags } = todoTask
 
-				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicProjectParticipationMode = '', nature = '' } = detailState ?? {}
+				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], nature = '' } = detailState ?? {}
 				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = valInput ?? {}
-				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '' } = projectDetailState ?? {}
+				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '', strategicProjectParticipationMode = '', } = projectDetailState ?? {}
 				const isProject = [2, 5].includes(sceneType)
 				const businessData: Record<string, any> = {
 					// 业务科室
