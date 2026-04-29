@@ -390,6 +390,16 @@ export default ({ form, fieldName, type, dict, captions, consultType, onSetImpor
                                             name={[index, "purchaseCode"]}
                                             rules={[
                                                 { required: true, message: "请输入采购编码" },
+                                                // 规则1：英文数字校验
+                                                {
+                                                    validator: async (_, value) => {
+                                                        if (!value) return Promise.resolve();
+                                                        const reg = /[^a-zA-Z0-9]/g;
+                                                        if (reg.test(value)) {
+                                                            throw new Error("请输入英文或数字");
+                                                        }
+                                                    },
+                                                },
                                                 ({ getFieldValue }) => ({
                                                     validator(_, value) {
                                                         // 👇 关键：隐藏时跳过校验
