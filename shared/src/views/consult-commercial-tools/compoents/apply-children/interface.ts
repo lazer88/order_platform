@@ -72,7 +72,7 @@ export interface IConsultTechnology {
 	id: number
 	consultType: number
 	code: string
-	status: number
+	status: number | string
 	applicationTime: number
 	opptyId: number
 	opptyProjectId: number
