@@ -152,9 +152,10 @@ export default ({
         }
         
         // 情况2：需要覆盖确认，显示确认弹窗
+        const referencedItems = fieldsData?.filter((o: any) => o.sourceType > 5) ?? []
         if (
-            fieldsData?.filter((o: any) => o.sourceType > 5).length > 0 &&
-            fieldsData?.filter((o: any) => o.sourceType > 5)?.[0].projectId !== data[0].opptyProjectId
+            referencedItems.length > 0 &&
+            (referencedItems[0].opptyProjectId ?? referencedItems[0].projectId) !== data[0].opptyProjectId
         ) {
             return handleReferItems_confirm(data, func)
         }
