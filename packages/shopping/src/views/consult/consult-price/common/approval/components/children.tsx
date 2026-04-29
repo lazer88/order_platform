@@ -131,7 +131,24 @@ export default ({ onUpdateConfig, tabType }: any) => {
 					onCancel?.()
 				}
 			}).catch((err) => {
-                message.error(err?.response?.data?.msg)
+                modal.open({
+                    title: '操作失败',
+                    onCancel: () => {
+                        modal.close()
+                    },
+                    description: '审批价格咨询',
+                    content: <div>{err?.response?.data?.msg}</div>,
+                    warningMsg: '操作失败，请检查！',
+                    footer: [
+                        {
+                            btnText: '确定',
+                            type: 'primary',
+                            onClick: () => {
+                                modal.close()
+                            }
+                        }
+                    ]
+                })
                 setApprovalState?.({ submit: false })
             })
         }
