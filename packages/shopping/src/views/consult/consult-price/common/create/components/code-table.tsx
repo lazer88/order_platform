@@ -9,6 +9,7 @@ import { omit } from '@shared/deps/lodash'
 import { getReferList } from '@/api/consult/price/coded'
 import { codeChooseReferColumns, codeChooseReferSchema } from '../../../config'
 import { createCodeConsultColumn } from '../config'
+import store from '@/store'
 interface Item extends InquiryCommodityItem {
     key: number
 }
@@ -34,6 +35,7 @@ export default ({
     const MAX_LENGTH = tabName == 'coded'? 300: 50
     const [showImportModal, setShowImportModal] = useState<boolean>(false)
     const [showReferModal, setShowReferModal] = useState<boolean>(false)
+    const { APP_ENV } = store.getState().counter
     const onset = (index: number, item: any) => {
         const currentItem = form.getFieldValue(['inquiryCommodityDTOList', index])
         form.setFieldValue(
@@ -200,19 +202,22 @@ export default ({
                                     <></>
                                 ) : (
                                     <Space style={{marginBottom: 16}}>
-                                        <Button
-                                            type="primary"
-                                            disabled={form.getFieldValue('inquiryCommodityDTOList')?.length >= MAX_LENGTH}
-                                            onClick={() => {
-                                                add({
-                                                    key: Math.random(),
-                                                    isCustomize: undefined,
-                                                    qty: 1
-                                                })
-                                            }}
-                                        >
-                                            添加商品
-                                        </Button>
+                                        {/* 260429 产品说生产环境 有编码物料询价和无编码物料询价的新增&编辑都需要屏蔽【添加】按钮 */}
+                                        {
+                                            APP_ENV !== 'prod' && <Button
+                                                type="primary"
+                                                disabled={form.getFieldValue('inquiryCommodityDTOList')?.length >= MAX_LENGTH}
+                                                onClick={() => {
+                                                    add({
+                                                        key: Math.random(),
+                                                        isCustomize: undefined,
+                                                        qty: 1
+                                                    })
+                                                }}
+                                            >
+                                                添加商品
+                                            </Button>
+                                        }
                                         <Button type="primary" onClick={() => setShowReferModal(true)}>引用咨询单</Button>
                                         <Button type="primary" onClick={() => setShowImportModal(true)}>
                                             导入
