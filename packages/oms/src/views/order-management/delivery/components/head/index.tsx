@@ -52,6 +52,8 @@ export default function index({
 	const statusColor = (status: number) => {
 		const obj: { [key: number]: string } = {
 			23: '#f03c3c', //已驳回
+			22: '#f3b617', // 审批中
+			24: '#f1761c', //已通过
 			84: '#bcbcbc', // 已取消
 			80: '#503fa6', // 待发货
 			82: '#f1761c', // 已发货
@@ -61,9 +63,12 @@ export default function index({
 			81: '#f3b617', // 部分发货
 			83: '#f3b617', // 部分签收
 			78: '#503fa6', // 待审核
+			121: '#f3b617', // 部分付款
+			122: '#f1761d', // 已付款
+			123: '#503fa6', // 待审批
 			163: '#bcbcbc' // 取消处理中
 		}
-		return obj[status]
+		return obj[status] || '#bcbcbc'
 	}
 	const [batchNumState, setBatchNumState] = useState(false)
 	let time: any = null

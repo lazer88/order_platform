@@ -208,21 +208,24 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 						Modal.confirm({
 							title: '推送失败',
 							icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
-							content: <span style={{ color: '#8c8c8c' }}>{res?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
+							content: <span style={{ color: '#8c8c8c' }}>{res?.msg}</span>,
 							okText: '继续',
 							cancelText: '取消',
 							okButtonProps: { type: 'primary' }
 						})
 					}
-				} catch (error: any) {
-					Modal.confirm({
-						title: '推送失败',
-						icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
-						content: <span style={{ color: '#8c8c8c' }}>{error?.msg || '这里展现的是来自SCC接口返回的错误信息'}</span>,
-						okText: '继续',
-						cancelText: '取消',
-						okButtonProps: { type: 'primary' }
-					})
+				} catch (err: any) {
+					if (err?.response?.data?.popupType == 2 || err?.popupType == 2) {
+						Modal.confirm({
+							title: '推送失败',
+							icon: <CloseCircleFilled style={{ color: '#ff4d4f' }} />,
+							content: <span style={{ color: '#8c8c8c' }}>{err?.response?.data?.msg || err?.msg}</span>,
+							okText: '继续',
+							cancelText: '取消',
+							okButtonProps: { type: 'primary' }
+						})
+					}
+
 				}
 			}
 		})
@@ -281,46 +284,46 @@ export default function index(props: { listType?: 'secondDelivery' }) {
 				columns={
 					isSecondDelivery
 						? getColumns({
-								endListType,
-								setProcessValue,
-								navigate,
-								handleDownloadDeliveryLetter,
-								listType,
-								isSecondDelivery,
-								ActionListRoute,
-								uploadFactorySendFile,
-								importSendData,
-								handlePushScc
-						  }).filter(item => !(item.title && isNotShowList.includes(String(item.title))))
+							endListType,
+							setProcessValue,
+							navigate,
+							handleDownloadDeliveryLetter,
+							listType,
+							isSecondDelivery,
+							ActionListRoute,
+							uploadFactorySendFile,
+							importSendData,
+							handlePushScc
+						}).filter(item => !(item.title && isNotShowList.includes(String(item.title))))
 						: getColumns({
-								endListType,
-								setProcessValue,
-								navigate,
-								handleDownloadDeliveryLetter,
-								listType,
-								isSecondDelivery,
-								ActionListRoute,
-								uploadFactorySendFile,
-								importSendData,
-								handlePushScc
-						  })
+							endListType,
+							setProcessValue,
+							navigate,
+							handleDownloadDeliveryLetter,
+							listType,
+							isSecondDelivery,
+							ActionListRoute,
+							uploadFactorySendFile,
+							importSendData,
+							handlePushScc
+						})
 				}
 				scroll={{ x: 2000 }}
 				onRequest={onRequest}
 				rowSelection={
 					isSecondDelivery
 						? {
-								selectedRowKeys,
-								onChange: (keys: React.Key[], rows: DataType[]) => {
-									setSelectedRowKeys(keys)
-									setSelectedRows(rows)
-								},
-								getCheckboxProps: (record: DataType) => ({
-									disabled: record?.billingStatus
-										? dict?.order_billing_status?.[record?.billingStatus] !== '已开单'
-										: true
-								})
-						  }
+							selectedRowKeys,
+							onChange: (keys: React.Key[], rows: DataType[]) => {
+								setSelectedRowKeys(keys)
+								setSelectedRows(rows)
+							},
+							getCheckboxProps: (record: DataType) => ({
+								disabled: record?.billingStatus
+									? dict?.order_billing_status?.[record?.billingStatus] !== '已开单'
+									: true
+							})
+						}
 						: undefined
 				}
 				actions={
