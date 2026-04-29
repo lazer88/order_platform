@@ -332,9 +332,9 @@ export const uncodedMaterialColumn = [
                                             item.widget == 'inputNumber' ?
                                                 <InputNumber min={1} max={99999} controls={false} precision={0} placeholder="请输入" />
                                                 : item.widget == 'select' ?
-                                                    <Select placeholder="请选择" options={dict['consult_price_material_type']||[]} />
+                                                    <Select placeholder="请选择" options={dict['consult_price_material_type']||[]} disabled={['物料类型'].includes(item.title) && !!record?.consultItemCode} />
                                                     :
-                                            <Input placeholder="请输入" maxLength={item.maxLength} />
+                                            <Input placeholder="请输入" maxLength={item.maxLength} disabled={['单位', '物料名称'].includes(item.title) && !!record?.consultItemCode}/>
                                         }   
                                     </Form.Item>:_ ? item.line?
                                         <OverLine overLine={item.line}>{_}</OverLine>: val
