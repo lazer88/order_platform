@@ -412,7 +412,7 @@ export default (props: Partial<PContextProps>) => {
 				const { actionType } = value ?? {}
 				const { editableFieldTags } = todoTask
 
-				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicParticipationMode = '', nature = '' } = detailState ?? {}
+				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicProjectParticipationMode = '', nature = '' } = detailState ?? {}
 				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = valInput ?? {}
 				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '' } = projectDetailState ?? {}
 				const isProject = [2, 5].includes(sceneType)
@@ -432,7 +432,7 @@ export default (props: Partial<PContextProps>) => {
 					// 项目行业细分
 					industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentationName : null,
 					// 战略项目总部参与方式
-					strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicParticipationMode : null,
+					strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicProjectParticipationMode : null,
 					// 是否改造项目
 					isRenovationProject: isProject && projectBusinessParameters?.includes('isRenovationProject') ? isRenovationProject : null,
 					// 价格列表
