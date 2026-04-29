@@ -379,9 +379,9 @@ export default (props: Partial<PContextProps>) => {
 				let isAdjustPrice = 0
 				const { editableFieldTags } = todoTask
 				const { actionType } = value ?? {}
-				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], strategicProjectParticipationMode = '', nature = '' } = queryData?.data ?? {}
+				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], nature = '' } = queryData?.data ?? {}
 				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = statusData?.valInput ?? {}
-				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '' } = queryData?.projectDetailState ?? {}
+				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '', strategicProjectParticipationMode = '', } = queryData?.projectDetailState ?? {}
 				const isProject = [2, 5].includes(sceneType)
 				const businessData: Record<string, any> = {
 					// 业务科室
