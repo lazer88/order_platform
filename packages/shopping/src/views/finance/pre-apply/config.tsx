@@ -375,7 +375,7 @@ export const schema = (customImportButton: any) => ({
         correspondingBusinessDeptId: {
             title: '业务科室',
             type: 'number',
-            required: `{{formData.sceneType != 1}}`,
+            required: `{{formData.sceneType == 2 }}`,
             widget: 'treeSelect',
             disabled: `{{formData.sceneType == 1}}`,
             placeholder: '请选择',
