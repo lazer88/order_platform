@@ -293,7 +293,7 @@ export default function Approval(props: any) {
                 }
                 if (queryData?.data?.projectId) {
                     businessData.projectType = queryData?.projectDetailState?.projectType || null
-                    businessData.isRenovationProject = queryData?.projectDetailState?.isRenovationProject || null
+                    businessData.isRenovationProject = queryData?.projectDetailState?.isRenovationProject ?? null
                 }
                 businessData.priceLists = rowSelect?.map(i => {
                     let priceList: Record<string, string | number> = {}
@@ -324,7 +324,7 @@ export default function Approval(props: any) {
                         sceneType: queryData?.data?.sceneType,
                         isAdjustPrice: editableFieldTags?.includes('adjustPrice') ? isAdjustPrice : 0,
                         projectType: queryData?.projectDetailState?.projectType || null,
-                        isRenovationProject: queryData?.projectDetailState?.isRenovationProject || null,
+                        isRenovationProject: queryData?.projectDetailState?.isRenovationProject ?? null,
                         ...validParams
                     }
                 }
