@@ -177,7 +177,7 @@ export default function index(props: props) {
 					([4].includes(detail?.orderType) && detail?.deliveryStatus === 82) ||
 					([6].includes(detail?.orderType) &&
 						detail?.billingStatus === 188 &&
-						[0, 1, 3].includes(detail?.receiptFileStatus)) ||
+						[0, 1].includes(detail?.receiptFileStatus)) ||
 					showConfirmationFile
 				),
 				span: 6,
@@ -251,7 +251,7 @@ export default function index(props: props) {
 				{(([4].includes(detail?.orderType) && detail?.deliveryStatus === 82) ||
 					([6].includes(detail?.orderType) &&
 						detail?.billingStatus === 188 &&
-						[0, 1, 3].includes(detail?.receiptFileStatus)) ||
+						[0, 1].includes(detail?.receiptFileStatus)) ||
 					showConfirmationFile) && (
 					<Button type="primary" style={{ marginLeft: '119px', marginBottom: '16px' }} onClick={submit}>
 						提交
