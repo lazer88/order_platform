@@ -18,6 +18,7 @@ type Columns = {
     id: number
     todoTasks?: any
     statusActionList?: string[]
+    createdTime?: number
 }
 
 const keys = `consult_commodity_unit,consult_reply_module_type,consult_commercial_tool_type,consult_commercial_tool_status,oppty_project_type,oppty_project_status,oppty_participation_mode,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_sku_code_application_status,consult_commercial_tool_root_org_whitelist_config,consult_action_type,consult_adjustment_type`
@@ -84,13 +85,13 @@ interface OperationsProps {
 export const properties: Record<string, Schema> = {
     codeAllLike: {
         title: '咨询单号',
-        placeholder: '请输入单号',
+        placeholder: '请输入咨询单号',
         type: 'string',
         max: 255
     },
     itemCodeAllLike: {
         title: '咨询子单号',
-        placeholder: '请输入单号',
+        placeholder: '请输入咨询子单号',
         type: 'string',
         max: 255
     },
@@ -164,7 +165,7 @@ export const properties: Record<string, Schema> = {
     skuCodeApplyStatus: {
         title: '成品码申请状态',
         type: 'number',
-        placeholder: '请选择',
+        placeholder: '请选择成品码申请状态',
         widget: 'select',
         props: {
             allowClear: true,

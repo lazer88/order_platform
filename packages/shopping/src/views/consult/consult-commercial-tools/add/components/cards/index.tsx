@@ -213,11 +213,12 @@ export default function Index(props: IProps) {
 												<Form.Item
 													{...restField}
 													name={[name, 'category']}
-													label={<div style={{ color: '#9d9d9d' }}>产品系列:</div>}
+													label={<div style={{ color: props?.type === '10' ? '#333333' : '#9d9d9d', fontWeight: props?.type === '10' ? 'normal' : 'bold' }}>产品系列{props?.type === '10' ? '' : ':'}</div>}
 													labelCol={{ className: 'custom-label-width' }}
 												>
 													{props?.type === '10' ? (
 														<Cascader
+															style={{ width: '280px' }}
 															showSearch
 															fieldNames={{ label: 'name', value: 'id' }}
 															options={(cateOptions as ICategoryListItem[] ?? [])
@@ -242,7 +243,7 @@ export default function Index(props: IProps) {
 															shouldUpdate
 															{...restField}
 															name={[name, 'equipmentModel']}
-															label={<div style={{ fontWeight: 'normal' }}>设备型号:</div>}
+															label={<div style={{ fontWeight: 'normal' }}>设备型号</div>}
 															labelCol={{ className: 'custom-label-width' }}
 														>
 															{cardForm.getFieldValue(['consultInfo', name, 'equipmentModel']) ? (
@@ -267,7 +268,7 @@ export default function Index(props: IProps) {
 														<Form.Item
 															{...restField}
 															name={[name, 'equipmentModelMaterialCode']}
-															label={<div style={{ fontWeight: 'normal' }}>设备型号物料编码:</div>}
+															label={<div style={{ fontWeight: 'normal' }}>设备型号物料编码</div>}
 															labelCol={{ className: 'custom-label-width' }}
 														>
 															<Input maxLength={100} />
@@ -283,7 +284,7 @@ export default function Index(props: IProps) {
 														shouldUpdate
 														{...restField}
 														name={[name, 'pricingInfo']}
-														label={<div style={{ color: '#9d9d9d' }}>核价物料清单</div>}
+														label={<div style={{ color: '#333333', fontWeight: 'normal' }}>核价物料清单</div>}
 														labelCol={{ className: 'custom-label-width' }}
 													>
 														{pricingInfoMap[name]?.length > 0 ? (
@@ -302,8 +303,8 @@ export default function Index(props: IProps) {
 										<TitleBar label={'咨询内容'} style={{ marginTop: '32px' }} />
 										<Descriptions column={1} colon={false}>
 											{props?.type === '10' && (
-												<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>咨询物料清单</span>}>
-													<Form.Item style={{ width: '220px' }} name={[name, 'consultMaterialList']} rules={[{ required: true, message: '请上传咨询物料清单' }]}>
+												<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333',paddingTop:'4px' }}><span style={{ color: '#ff4d4f', marginRight: '4px' }}>*</span>咨询物料清单</span>}>
+													<Form.Item style={{ width: '390px' }} name={[name, 'consultMaterialList']} rules={[{ required: true, message: '请上传咨询物料清单' }]}>
 														<FormInlineUploadAdapter
 															showDownload
 															accept={fileAccept}
@@ -334,8 +335,8 @@ export default function Index(props: IProps) {
 													<Input.TextArea rows={4} maxLength={1000} />
 												</Form.Item>
 											</Descriptions.Item>
-											<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333' }}>附件</span>}>
-												<Form.Item style={{ width: '220px' }} name={[name, 'selfPickupFile']}>
+											<Descriptions.Item styles={labelStyle} label={<span style={{ color: '#333333',paddingTop:'4px' }}>附件</span>}>
+												<Form.Item style={{ width: '280px' }} name={[name, 'selfPickupFile']}>
 													<FormInlineUploadAdapter
 														accept={fileAccept}
 														singleMaxSize={50}

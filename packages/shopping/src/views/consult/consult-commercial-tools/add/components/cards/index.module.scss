@@ -29,6 +29,17 @@
 		}
 	}
     :global{
+		.ant-form-item {
+			// .ant-form-item-control {
+			// 	max-width: 100%;
+			// 	.ant-form-item-control-input-content {
+			// 		flex: auto;
+			// 	}
+			// }
+			.ant-form-item-label >label::after{
+				margin-inline-end: 2px;
+			}
+		}
         .custom-label-width {
             width: 130px;
 			font-weight: bold;
