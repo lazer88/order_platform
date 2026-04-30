@@ -2,7 +2,16 @@ import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useReactToPrint } from 'react-to-print'
 import { Button, Modal, Space, Spin } from '@shared/deps/antd'
 import ScrollBar from '@/components/scroll-bar'
-import { A4WidthPixels, A4hieght, A4ymm, ICommodityList, IprintData, handelPersion, headerData, processCommodityList } from './interface'
+import {
+	A4WidthPixels,
+	A4hieght,
+	A4ymm,
+	ICommodityList,
+	IprintData,
+	handelPersion,
+	headerData,
+	processCommodityList
+} from './interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import modules from './print-modal.module.scss'
 import { getOrderProxyContractFileInfo } from '@/api/order-management/order/approve'
@@ -47,6 +56,7 @@ const Index: React.FC<IProps> = props => {
 		setLoading.on()
 		getOrderProxyContractFileInfo(orderId)
 			.then(({ data }) => {
+				console.log(data)
 				setPrintData(processCommodityList(data))
 			})
 			.finally(() => {
@@ -391,7 +401,7 @@ const Index: React.FC<IProps> = props => {
 																					key={header.title}
 																					rowSpan={
 																						chunkIndex ==
-																							dataChunks.length - 1
+																						dataChunks.length - 1
 																							? chunk?.length - 1
 																							: chunk?.length
 																					}
@@ -564,14 +574,10 @@ const Index: React.FC<IProps> = props => {
 												: '待审批'}
 										</h4>
 									</th>
-									<th colSpan={6}>
-										{/* <h4 className={modules['print-txt']}>时间：</h4> */}
-									</th>
+									<th colSpan={6}>{/* <h4 className={modules['print-txt']}>时间：</h4> */}</th>
 								</tr>
 								<tr>
-									<th colSpan={6}>
-										{/* <h4 className={modules['print-txt']}>时间：</h4> */}
-									</th>
+									<th colSpan={6}>{/* <h4 className={modules['print-txt']}>时间：</h4> */}</th>
 									<th colSpan={6}>
 										<h4 className={modules['print-txt']}>（加盖公章）</h4>
 									</th>
