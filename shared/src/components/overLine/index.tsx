@@ -10,13 +10,24 @@ interface ITxt {
 	placement?: TooltipPlacement // 方向
 	wrapSign?: string //  自定义换行标识
 	textAlign?: any //  文字位置居中状态
-    autoWidth?: boolean
-    popupText?: string
+	autoWidth?: boolean
+	popupText?: string
+	style?: React.CSSProperties
 }
 // 后续优化根据页面大小变化更新是否显示tips
 
 export default function overTxt(props: ITxt) {
-	const { children, overLine, tipClass, TxtWidth, placement, wrapSign, autoWidth, popupText, textAlign = 'left' } = props
+	const {
+		children,
+		overLine,
+		tipClass,
+		TxtWidth,
+		placement,
+		wrapSign,
+		autoWidth,
+		popupText,
+		textAlign = 'left'
+	} = props
 	const decRef: any = useRef()
 	const [showTip, setShowTip] = useState(false)
 	const ref = useRef(null)
@@ -88,6 +99,7 @@ export default function overTxt(props: ITxt) {
 						className={overLine && overLine === 1 ? modules.myDesc2 : modules.myDesc}
 						ref={decRef}
 						style={{
+							...props.style,
 							WebkitLineClamp: overLine ? overLine : 2,
 							lineClamp: overLine ? overLine : 2,
 							width: !autoWidth ? '0' : 'auto'
@@ -101,6 +113,7 @@ export default function overTxt(props: ITxt) {
 					className={overLine && overLine === 1 ? modules.myDesc2 : modules.myDesc}
 					ref={decRef}
 					style={{
+						...props.style,
 						WebkitLineClamp: overLine ? overLine : 2,
 						lineClamp: overLine ? overLine : 2,
 						width: !autoWidth ? '0' : 'auto'

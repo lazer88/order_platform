@@ -202,7 +202,7 @@ const getColumns = ({
 			dataIndex: 'price',
 			align: 'right',
 			render: (text: string | null, record) => (
-				<div className={modules.flex1}>
+				<div className={modules.flex1} style={{ color: '#f1771c', fontWeight: 'bold' }}>
 					{Number(record?.nature) === 2 ? <span className={modules.nature}>预估</span> : ''}
 					{text === '' ? (
 						'￥--.--'
@@ -304,7 +304,7 @@ const getColumns = ({
 			dataIndex: 'actualPaymentPrice',
 			align: 'right',
 			render: (text: number, record, index) => (
-				<>
+				<div style={{ color: '#f1771c', fontWeight: 'bold' }}>
 					{record.price === null || record.price === '' ? (
 						'￥--.--'
 					) : selectedRowKeys.includes(record.quotationPriceListId) ? (
@@ -314,7 +314,7 @@ const getColumns = ({
 					) : (
 						'--'
 					)}
-				</>
+				</div>
 			)
 		}
 	]
