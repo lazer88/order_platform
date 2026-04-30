@@ -46,7 +46,7 @@ export interface ICommodityList {
 	commodityCode?: string
 	deviceCode?: string
 	unit: string
-	commodityTotalQty?: number
+	effectiveCommodityQty?: number
 	purchasePrice?: string | null
 	purchasePriceExcludeTax?: string | null
 	selectionNum?: string
@@ -83,7 +83,7 @@ export const processCommodityList = (data: IprintData) => {
 		priceApplicationPriceCode: '',
 		deviceModel: '合计',
 		unit: '',
-		commodityTotalQty: data.totalQty,
+		effectiveCommodityQty: data.totalQty,
 		purchasePrice: data.totalPurchasePrice,
 		purchasePriceExcludeTax: data.totalPurchasePriceExcludeTax
 	}
@@ -91,6 +91,7 @@ export const processCommodityList = (data: IprintData) => {
 		...data,
 		commodityList: [...newCommodityList, lastObj] // 最后一行展示合计
 	}
+	console.log(result)
 	return result
 }
 
