@@ -1,4 +1,15 @@
-import { Form, Input, Select, Typography, Table, Cascader, InputNumber, Space, Tooltip, DatePicker } from '@shared/deps/antd'
+import {
+	Form,
+	Input,
+	Select,
+	Typography,
+	Table,
+	Cascader,
+	InputNumber,
+	Space,
+	Tooltip,
+	DatePicker
+} from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { FormInstance, Schema } from '@/components/form-render'
 import dayjs from '@shared/deps/dayjs'
@@ -6,8 +17,10 @@ import { DictHandler, showStringByLength } from '@/utils/common'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultTableItem, PriceItemPageResultDTO, PriceWbmItemPageResultDTO } from '@/interface/price-consult'
 import { STRUCTURE } from '@/utils/dict.handler'
-const dict = await DictHandler('consult_order_price_status,consult_price_apply_pricing_status,consult_price_material_type',{ structure: STRUCTURE.OBJECT })
-const dictList = await DictHandler('consult_order_price_status,')
+const dict = await DictHandler(
+	'consult_order_price_status,consult_price_apply_pricing_status,consult_price_material_type',
+	{ structure: STRUCTURE.OBJECT_MAP }
+)
 export const listStatusColor = (status: number) => {
 	console.log(status)
 	const obj: { [key: number]: string } = {
@@ -136,35 +149,35 @@ export const StatusColorConfig: { [key: number]: string } = {
 }
 
 const showFirstComm = (
-        _: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
-        record: IConsultTableItem,
-        name: keyof (PriceItemPageResultDTO & PriceWbmItemPageResultDTO),
-        dict?: Record<string, string | undefined>
-    ) => {
-        const itemList = _
-        if (!itemList || itemList?.length === 0) return '--'
-        const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
-        const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
-            return item[name as keyof typeof item]?.toString();
-        };    
-        if ((record.status === 21 && itemList.length > 1) || ((getValue(itemList[0])as string)?.length > 20)) {
-            return (
-                <Tooltip
-                    placement="topLeft"
-                    title={itemList.map(i => dictStr(getValue(i))).join(',')}
-                    color="#fff"
-                    styles={{
-                                body: { color: '#333' }
-                            }}
-                >
-                    {(dictStr(getValue(itemList[0])) as string)?.slice(0, 20)}...
-                </Tooltip>
-            )
-        } else {
-            return dictStr(getValue(itemList[0]))
-        }
+	_: PriceItemPageResultDTO[] | PriceWbmItemPageResultDTO[],
+	record: IConsultTableItem,
+	name: keyof (PriceItemPageResultDTO & PriceWbmItemPageResultDTO),
+	dict?: Record<string, string | undefined>
+) => {
+	const itemList = _
+	if (!itemList || itemList?.length === 0) return '--'
+	const dictStr = (str: string | number) => (!!dict ? dict[str] : str || '--')
+	const getValue = (item: PriceItemPageResultDTO | PriceWbmItemPageResultDTO) => {
+		return item[name as keyof typeof item]?.toString()
+	}
+	if ((record.status === 21 && itemList.length > 1) || (getValue(itemList[0]) as string)?.length > 20) {
+		return (
+			<Tooltip
+				placement="topLeft"
+				title={itemList.map(i => dictStr(getValue(i))).join(',')}
+				color="#fff"
+				styles={{
+					body: { color: '#333' }
+				}}
+			>
+				{(dictStr(getValue(itemList[0])) as string)?.slice(0, 20)}...
+			</Tooltip>
+		)
+	} else {
+		return dictStr(getValue(itemList[0]))
+	}
 }
-    
+
 const consultPriceTabs = [
 	{
 		label: '设备/加减询价',
@@ -179,303 +192,338 @@ const consultPriceTabs = [
 		key: 'uncoded'
 	}
 ]
-const getExportName = (key: string)=> {
-    const tab = consultPriceTabs?.find(tab => tab.key === key)
-    return tab ? tab.label : ''
+const getExportName = (key: string) => {
+	const tab = consultPriceTabs?.find(tab => tab.key === key)
+	return tab ? tab.label : ''
 }
 
-const chooseSchema: (key: string)=> Record<string, Schema> = (key)=> ({
-        statusList: {
-            type: 'array',
-            title: '状态',
-            placeholder: '请选择状态',
-            widget: 'select',
-            props: {
-                mode: 'multiple',
-                options: dictList['consult_order_price_status']
-            }
-        },
-        codeLike: {
-            title: '申请单号',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入申请单号'
-        },
-        codeItemLike: {
-            title: '询价单号',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入询价单号'
-        },
-        opptyProjectCodeLike: {
-            title: '项目编号',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入项目编号'
-        },
-        opptyProjectNameLike: {
-            title: '项目名称',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入项目名称'
-        },
-        rootOrgNameLike: {
-            title: '咨询单位',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入咨询单位'
-        },
-        applicationTime: {
-            title: '申请时间',
-            type: 'array',
-            widget: 'dateRange'
-        },
-        createdNameLike: {
-            title: '所属人',
-            type: 'string',
-            max: 100,
-            placeholder: '请输入所属人'
-        },
-        applyPricingStatus: {
-            title: '核价申请',
-            hidden: key == 'uncoded',
-            type: 'number',
-            placeholder: '请选择核价申请',
-            widget: 'select',
-            props: {
-                allowClear: true,
-                options: dict['consult_price_apply_pricing_status']
-            }
-        },
-        updateTime: {
-            title: '更新时间',
-            type: 'array',
-            widget: 'dateRange'
-        }
-    })
+const chooseSchema: (key: string) => Record<string, Schema> = key => ({
+	statusList: {
+		type: 'array',
+		title: '状态',
+		placeholder: '请选择状态',
+		widget: 'select',
+		props: {
+			mode: 'multiple',
+			options: dict.map['consult_order_price_status']
+		}
+	},
+	codeLike: {
+		title: '申请单号',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入申请单号'
+	},
+	codeItemLike: {
+		title: '询价单号',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入询价单号'
+	},
+	opptyProjectCodeLike: {
+		title: '项目编号',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入项目编号'
+	},
+	opptyProjectNameLike: {
+		title: '项目名称',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入项目名称'
+	},
+	rootOrgNameLike: {
+		title: '咨询单位',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入咨询单位'
+	},
+	applicationTime: {
+		title: '申请时间',
+		type: 'array',
+		widget: 'dateRange'
+	},
+	createdNameLike: {
+		title: '所属人',
+		type: 'string',
+		max: 100,
+		placeholder: '请输入所属人'
+	},
+	applyPricingStatus: {
+		title: '核价申请',
+		hidden: key == 'uncoded',
+		type: 'number',
+		placeholder: '请选择核价申请',
+		widget: 'select',
+		props: {
+			allowClear: true,
+			options: dict.map['consult_price_apply_pricing_status']
+		}
+	},
+	updateTime: {
+		title: '更新时间',
+		type: 'array',
+		widget: 'dateRange'
+	}
+})
 
-    const columnsList: (actionListConf: any, navigateToView: any, tabType: string) => ColumnsType<IConsultTableItem> = (actionListConf, navigateToView, tabType) => ([
-        {
-            title: '序号',
-            width: 80,
-            dataIndex: 'id',
-            fixed: true,
-            render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
-        },
-        {
-            title: '操作',
-            width: 200,
-            fixed: true,
-            render: (_, record) => (
-                <Space>
-                    {record.statusActionList?.map(o => {
-                        const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
-                        return (
-                            <AuthWrapper permissionId={`/consult/consult-price/${tabType}/${item?.permission}`}>
-                                <Typography.Link
-                                    {...(item?.title === '删除' ? { type: 'danger' } : {})}
-                                    onClick={() => item?.func(record.id, record)}
-                                >
-                                    {item?.title}
-                                </Typography.Link>
-                            </AuthWrapper>
-                        )
-                    })}
-                </Space>
-            )
-        },
-        {
-            width: 160,
-            title: '状态',
-            dataIndex: 'status',
-            render: (_: number, record) => {
-                return (
-                    <>
-                        <span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
-                            {dict['consult_order_price_status']?.[_]}
-                        </span>
-                        {(_ == 165 || _ == 130) && (
-                            <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
-                                ({record?.processInstanceName || '-'})
-                            </div>
-                        )}
-                    </>
-                )
-            }
-        },
-        {
-            title: '更新时间',
-            width: 200,
-            dataIndex: 'updateTime',
-            render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
-        },
-        {
-            width: 180,
-            title: '申请单号',
-            dataIndex: 'code',
-            render: (_, record) => {
-                return _ ? (
-                    <Typography.Link onClick={() => navigateToView(tabType, record, 'consult')}>{_}</Typography.Link>
-                ) : (
-                    '--'
-                )
-            }
-        },
-        {
-            width: 220,
-            title: '询价单号',
-            dataIndex: 'itemCode',
-            render: (_, record) => {
-                return _ && _[0] ? (
-                    <Typography.Link onClick={() => navigateToView(tabType, record, 'inquiry')}>{_?.[0]}</Typography.Link>
-                ) : (
-                    '--'
-                )
-            }
-        },
-        ...tabType !== 'uncoded' ?[{
-            title: '核价申请',
-            width: 140,
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_: any) => dict['consult_price_apply_pricing_status']?.[_[0].applyPricingStatus]
-        }]:[],
-        {
-            width: 320,
-            title: '关联项目',
-            dataIndex: 'projectName',
-            render: (_, record) => {
-                const str = showStringByLength(_, 12, '--')
-                return record.projectCode ? (
-                    <>
-                        ({record.projectCode}){str}
-                    </>
-                ) : (
-                    '--'
-                )
-            }
-        },
-        ...tabType !== 'device' ?[{
-        title: '引用咨询单',
-        width: 280,
-        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
-        render: (_, record) => showFirstComm(_,record, 'consultItemCode')
-    }]as ColumnsType<IConsultTableItem>: [],
-        ...tabType !== 'uncoded' ?[...tabType == 'device' ? [{
-            width: 280,
-            title: '商品型号',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'model')
-        },
-        {
-            width: 200,
-            title: '商品编码',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'commodityCode')
-        },
-        {
-            width: 200,
-            title: '生产用编码',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'commodityProductionCode')
-        }]as ColumnsType<IConsultTableItem> :[{
-            width: 280,
-            title: '物料名称',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'model')
-            },
-        
-        {
-            width: 200,
-            title: '商品编码',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'commodityCode')
-        },
-        {
-            width: 200,
-            title: '生产用编码',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'commodityProductionCode')
-                }, {
-            width: 280,
-            title: '物料类型',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'materialType', dict['consult_price_material_type'])
-        },{
-            width: 280,
-            title: '单位',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'unit')
-        },]as ColumnsType<IConsultTableItem>]:[],
-        ...tabType == 'device' ? [{
-            width: 120,
-            title: '是否定制',
-            dataIndex: 'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'isCustomize', { 1: '定制', 0: '非定制' })
-        }] as ColumnsType<IConsultTableItem> : [],
-        ...tabType == 'uncoded' ?[{
-            width: 200,
-            title: '物料名称',
-            dataIndex: 'priceWbmItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'materialName')
-        },{
-            width: 400,
-            title: '产品参数、质保、配件要求',
-            dataIndex: 'priceWbmItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'productParamsWarrantyAccessoryRequirements')
-        },{
-        title: '物料类型',
-        width: 180,
-        dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
-        render: (_, record) => showFirstComm(_,record, 'materialType', dict['consult_price_material_type'])
-        },
-        {
-            title: '单位',
-            width: 120,
-            dataIndex: tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'unit')
-        }] as ColumnsType<IConsultTableItem>: [],
-        {
-            width: 80,
-            title: '数量',
-            dataIndex:  tabType == 'uncoded' ?'priceWbmItemPageResultDTOList':'priceItemPageResultDTOList',
-            render: (_, record) => showFirstComm(_,record, 'qty')
-        },
-            {
-                width: 130,
-                title: '咨询单位',
-                dataIndex: 'rootOrgName',
-                render: (_: string) => showStringByLength(_, 12)
-            },
-            {
-                width: 180,
-                title: '申请时间',
-                dataIndex: 'applicationTime',
-                render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
-            },
-            {
-                width: 120,
-                title: '所属人',
-                dataIndex: 'createdByName',
-                render: (_: string) => showStringByLength(_, 12)
-            },
-            {
-                width: 160,
-                title: '所属组织',
-                dataIndex: 'orgTreePathName',
-                render: (_: string) => showStringByLength(_, 12)
-            },
-            {
-                width: 180,
-                title: '创建时间',
-                dataIndex: 'createdTime',
-                render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
-            },
-            {
-                width: 180,
-                title: '受理方',
-                dataIndex: 'acquirerName',
-                render: (_: string) => showStringByLength(_, 12)
-            }
-        ])
+const columnsList: (actionListConf: any, navigateToView: any, tabType: string) => ColumnsType<IConsultTableItem> = (
+	actionListConf,
+	navigateToView,
+	tabType
+) => [
+	{
+		title: '序号',
+		width: 80,
+		dataIndex: 'id',
+		fixed: true,
+		render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
+	},
+	{
+		title: '操作',
+		width: 200,
+		fixed: true,
+		render: (_, record) => (
+			<Space>
+				{record.statusActionList?.map(o => {
+					const item: any = Object.values(actionListConf).find((i: any) => i.title == o)
+					return (
+						<AuthWrapper permissionId={`/consult/consult-price/${tabType}/${item?.permission}`}>
+							<Typography.Link
+								{...(item?.title === '删除' ? { type: 'danger' } : {})}
+								onClick={() => item?.func(record.id, record)}
+							>
+								{item?.title}
+							</Typography.Link>
+						</AuthWrapper>
+					)
+				})}
+			</Space>
+		)
+	},
+	{
+		width: 160,
+		title: '状态',
+		dataIndex: 'status',
+		render: (_: number, record) => {
+			return (
+				<>
+					<span style={{ color: StatusColorConfig[_], fontWeight: 600 }}>
+						{dict['consult_order_price_status']?.[_]}
+					</span>
+					{(_ == 165 || _ == 130) && (
+						<div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
+							({record?.processInstanceName || '-'})
+						</div>
+					)}
+				</>
+			)
+		}
+	},
+	{
+		title: '更新时间',
+		width: 200,
+		dataIndex: 'updateTime',
+		render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
+	},
+	{
+		width: 180,
+		title: '申请单号',
+		dataIndex: 'code',
+		render: (_, record) => {
+			return _ ? (
+				<Typography.Link onClick={() => navigateToView(tabType, record, 'consult')}>{_}</Typography.Link>
+			) : (
+				'--'
+			)
+		}
+	},
+	{
+		width: 220,
+		title: '询价单号',
+		dataIndex: 'itemCode',
+		render: (_, record) => {
+			return _ && _[0] ? (
+				<Typography.Link onClick={() => navigateToView(tabType, record, 'inquiry')}>{_?.[0]}</Typography.Link>
+			) : (
+				'--'
+			)
+		}
+	},
+	...(tabType !== 'uncoded'
+		? [
+				{
+					title: '核价申请',
+					width: 140,
+					dataIndex: 'priceItemPageResultDTOList',
+					render: (_: any) => dict['consult_price_apply_pricing_status']?.[_[0].applyPricingStatus]
+				}
+		  ]
+		: []),
+	{
+		width: 320,
+		title: '关联项目',
+		dataIndex: 'projectName',
+		render: (_, record) => {
+			const str = showStringByLength(_, 12, '--')
+			return record.projectCode ? (
+				<>
+					({record.projectCode}){str}
+				</>
+			) : (
+				'--'
+			)
+		}
+	},
+	...(tabType !== 'device'
+		? ([
+				{
+					title: '引用咨询单',
+					width: 280,
+					dataIndex: tabType == 'uncoded' ? 'priceWbmItemPageResultDTOList' : 'priceItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'consultItemCode')
+				}
+		  ] as ColumnsType<IConsultTableItem>)
+		: []),
+	...(tabType !== 'uncoded'
+		? [
+				...(tabType == 'device'
+					? ([
+							{
+								width: 280,
+								title: '商品型号',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'model')
+							},
+							{
+								width: 200,
+								title: '商品编码',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'commodityCode')
+							},
+							{
+								width: 200,
+								title: '生产用编码',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'commodityProductionCode')
+							}
+					  ] as ColumnsType<IConsultTableItem>)
+					: ([
+							{
+								width: 280,
+								title: '物料名称',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'model')
+							},
 
-export {dict, columnsList, consultPriceTabs, getExportName, chooseSchema}
+							{
+								width: 200,
+								title: '商品编码',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'commodityCode')
+							},
+							{
+								width: 200,
+								title: '生产用编码',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'commodityProductionCode')
+							},
+							{
+								width: 280,
+								title: '物料类型',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) =>
+									showFirstComm(_, record, 'materialType', dict['consult_price_material_type'])
+							},
+							{
+								width: 280,
+								title: '单位',
+								dataIndex: 'priceItemPageResultDTOList',
+								render: (_, record) => showFirstComm(_, record, 'unit')
+							}
+					  ] as ColumnsType<IConsultTableItem>))
+		  ]
+		: []),
+	...(tabType == 'device'
+		? ([
+				{
+					width: 120,
+					title: '是否定制',
+					dataIndex: 'priceItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'isCustomize', { 1: '定制', 0: '非定制' })
+				}
+		  ] as ColumnsType<IConsultTableItem>)
+		: []),
+	...(tabType == 'uncoded'
+		? ([
+				{
+					width: 200,
+					title: '物料名称',
+					dataIndex: 'priceWbmItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'materialName')
+				},
+				{
+					width: 400,
+					title: '产品参数、质保、配件要求',
+					dataIndex: 'priceWbmItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'productParamsWarrantyAccessoryRequirements')
+				},
+				{
+					title: '物料类型',
+					width: 180,
+					dataIndex: tabType == 'uncoded' ? 'priceWbmItemPageResultDTOList' : 'priceItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'materialType', dict['consult_price_material_type'])
+				},
+				{
+					title: '单位',
+					width: 120,
+					dataIndex: tabType == 'uncoded' ? 'priceWbmItemPageResultDTOList' : 'priceItemPageResultDTOList',
+					render: (_, record) => showFirstComm(_, record, 'unit')
+				}
+		  ] as ColumnsType<IConsultTableItem>)
+		: []),
+	{
+		width: 80,
+		title: '数量',
+		dataIndex: tabType == 'uncoded' ? 'priceWbmItemPageResultDTOList' : 'priceItemPageResultDTOList',
+		render: (_, record) => showFirstComm(_, record, 'qty')
+	},
+	{
+		width: 130,
+		title: '咨询单位',
+		dataIndex: 'rootOrgName',
+		render: (_: string) => showStringByLength(_, 12)
+	},
+	{
+		width: 180,
+		title: '申请时间',
+		dataIndex: 'applicationTime',
+		render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
+	},
+	{
+		width: 120,
+		title: '所属人',
+		dataIndex: 'createdByName',
+		render: (_: string) => showStringByLength(_, 12)
+	},
+	{
+		width: 160,
+		title: '所属组织',
+		dataIndex: 'orgTreePathName',
+		render: (_: string) => showStringByLength(_, 12)
+	},
+	{
+		width: 180,
+		title: '创建时间',
+		dataIndex: 'createdTime',
+		render: _ => (_ ? dayjs(_).format('YYYY-MM-DD HH:mm:ss') : '--')
+	},
+	{
+		width: 180,
+		title: '受理方',
+		dataIndex: 'acquirerName',
+		render: (_: string) => showStringByLength(_, 12)
+	}
+]
+
+export { dict, columnsList, consultPriceTabs, getExportName, chooseSchema }
