@@ -3,7 +3,6 @@
 	align-items: center;
 	justify-content: space-between;
 	color: rgba(0, 0, 0, 0.85);
-	width: 100%;
 	padding-left: 15px;
 	font-size: 14px;
 	line-height: 1.5715;
@@ -11,6 +10,11 @@
 	border: 1px solid #d9d9d9;
 	border-radius: 2px;
 	transition: all 0.3s;
+	> span {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
 }
 
 .unable-order {
@@ -41,4 +45,5 @@
 
 .contract-goods-wrapper {
 	@include container;
+	height: auto;
 }

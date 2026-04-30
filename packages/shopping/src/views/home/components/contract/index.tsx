@@ -17,6 +17,7 @@ import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { keyObj } from './components/config'
+import OverLine from '@shared/src/components/overLine'
 const IconSettle = () => (
 	<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 		<g clipPath="url(#clip0_1534_73288)">
@@ -193,14 +194,17 @@ export default () => {
 		const { value = '' } = props
 		return (
 			<div className="select-contract">
-				<span style={{ color: value.length ? '#333333' : '#9d9d9d' }}>
+				<OverLine overLine={1} style={{ color: value.length ? '#333333' : '#9d9d9d' }}>
 					{value.length ? value : '请选择合同'}
-				</span>
+				</OverLine>
 				<Button onClick={() => setIsModalOpen(true)} type="link">
 					选择
 				</Button>
 			</div>
 		)
+	}
+	const placeholder: React.FC<WidgetProps> = props => {
+		return <div></div>
 	}
 	// formRender配置
 	const schema: Schema = {
@@ -215,8 +219,14 @@ export default () => {
 				title: '选择合同',
 				widget: 'renderChoose',
 				required: true,
-				span: 24,
+				span: 8,
 				fieldCol: 8
+			},
+			placeholder: {
+				type: 'html',
+				disabled: true,
+				widget: 'placeholder',
+				span: 10
 			},
 			customerName: {
 				type: 'string',
@@ -444,29 +454,37 @@ export default () => {
 
 	return (
 		<Template type="link" src="/home/contract" fillers={<NoPermission />}>
-			<ScrollBar style={{ height: 'calc(var(--home-height) - 186px)' }}>
-				<TitleBar label="合同信息" />
-				<div className="contractDta">
-					<FormRender ref={formRef} schema={schema} widgets={{ renderChoose }} />
-				</div>
-				{changFlag ? (
-					<Spin spinning={tableLoading}>
-						<TitleBar
-							label="商品信息"
-							style={{ marginTop: '40px', marginBottom: isOrder.canOrder ? 4 : 16 }}
-						/>
-						{isOrder.canOrder ? (
-							<div className="contract-goods-wrapper">
-								<Tabs destroyOnHidden activeKey={tabsType} items={tabItem} onChange={handleTabChange} />
-							</div>
-						) : (
-							UnableOrder
-						)}
-					</Spin>
-				) : (
-					<></>
-				)}
-			</ScrollBar>
+			<Spin spinning={tableLoading}>
+				<ScrollBar style={{ height: 'calc(var(--home-height) - 186px)' }}>
+					<TitleBar label="合同信息" />
+					<div className="contractDta">
+						<FormRender ref={formRef} schema={schema} widgets={{ renderChoose, placeholder }} />
+					</div>
+					{changFlag ? (
+						<>
+							<TitleBar
+								label="商品信息"
+								style={{ marginTop: '40px', marginBottom: isOrder.canOrder ? 4 : 16 }}
+							/>
+							{isOrder.canOrder ? (
+								<div className="contract-goods-wrapper">
+									<Tabs
+										destroyOnHidden
+										activeKey={tabsType}
+										items={tabItem}
+										onChange={handleTabChange}
+									/>
+								</div>
+							) : (
+								UnableOrder
+							)}
+						</>
+					) : (
+						<></>
+					)}
+				</ScrollBar>
+			</Spin>
+
 			{changFlag ? (
 				<div
 					style={{
