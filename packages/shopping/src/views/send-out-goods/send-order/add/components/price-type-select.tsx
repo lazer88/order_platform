@@ -6,7 +6,7 @@ import {
 	getInEffectStandardPriceList,
 	listSpecifiedPrice4OrderWithBatch,
 	getInEffectRebatePriceList,
-	getInEffectStandardPriceListV2
+	getInEffectStandardPriceListV3
 } from '@/api/send-out-goods/send-order/add'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
@@ -47,7 +47,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			const { customerSource, channelOutletsId, customerArchivesId } = commodityInfo
 			//  定制商品没有价格表
 			const basicPrice =
-				await getInEffectStandardPriceListV2({
+				await getInEffectStandardPriceListV3({
 						outletsId: record?.supplierOutletsId,
 						commodityKeyForOrderList: [
 							{ commodityId: record.commodityId, productionCodeId: record.productionCodeId, orderLineId: record.id }
