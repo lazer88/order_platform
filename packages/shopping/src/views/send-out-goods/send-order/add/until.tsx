@@ -1,7 +1,7 @@
 import {
 	calculateTheTotalAmountPayable,
 	getInEffectStandardPriceList,
-	getInEffectStandardPriceListV2,
+	getInEffectStandardPriceListV3,
 	getOrderCommodityStock,
 	getOrderDeliveryTypeConfig,
 	checkOrderInfoLineForWp
@@ -132,7 +132,7 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 			commodityKeyForOrderList: commodityIdAndProductionCodeIdQueries,
 			orderType: tableData[0]?.orderType
 		}
-		getInEffectStandardPriceListV2(params)
+		getInEffectStandardPriceListV3(params)
 			.then(({ data }) => {
 				const newData = tableData.map(i => {
 					const commodityIdFind = data.findIndex(

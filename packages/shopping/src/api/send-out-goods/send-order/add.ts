@@ -183,6 +183,9 @@ export const getInEffectStandardPriceList = (data: any) =>
 export const getInEffectStandardPriceListV2 = (data: any) =>
 	post(`${COMMODITY_API}/common/getInEffectStandardPriceListForOrder`, { data })
 
+export const getInEffectStandardPriceListV3 = (data: any) =>
+	post(`${COMMODITY_API}/common/getInEffectStandardPriceListForOrderDelivery`, { data })
+
 // 批量获取包含所有传入商品且为生效中的指定价价格表信息
 export const listSpecifiedPrice4OrderWithBatch = (data: any) =>
 	post(`${COMMODITY_API}/commodityPrice/listSpecifiedPrice4OrderWithBatch`, { data })

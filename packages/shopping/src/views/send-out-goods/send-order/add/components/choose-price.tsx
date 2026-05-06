@@ -13,7 +13,7 @@ import {
 	IPriceListModalState
 } from '../interface'
 import { getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
-import { getInEffectStandardPriceList, getInEffectStandardPriceListV2 } from '@/api/send-out-goods/send-order/add'
+import { getInEffectStandardPriceList, getInEffectStandardPriceListV3 } from '@/api/send-out-goods/send-order/add'
 import BatchUseResult from './batch-use-result'
 import PriceListModal from './price-list-modal'
 import PriceApplyModal, { IPriceApplyItem } from './price-apply-modal'
@@ -114,7 +114,7 @@ const ChoosePrice: FC<IProps> = ({
 			orderType: filterData[0]?.orderType
 		}
 
-		getInEffectStandardPriceListV2(params).then(({ data }) => {
+		getInEffectStandardPriceListV3(params).then(({ data }) => {
 			const noStandPriceData: ICommodityTableItem[] = []
 			const newData = value.map((i: ICommodityTableItem) => {
 				const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
