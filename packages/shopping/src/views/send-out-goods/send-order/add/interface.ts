@@ -70,6 +70,7 @@ interface ICommodityTableItem {
 	pickUpMerchantName?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
 	contractId?: number
+	productionScheduleCode?: string //排产编码
 	opptyProjectInfoDTO?: {
 		projectCode: string
 		name: string

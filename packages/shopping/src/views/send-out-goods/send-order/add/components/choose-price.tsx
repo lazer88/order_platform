@@ -120,15 +120,27 @@ const ChoosePrice: FC<IProps> = ({
 				const key = getTableKey(i, baseForm.current?.getValues().deliveryType, deliveryId)
 				if (selectedRowKeys.includes(i?.[key] as React.Key)) {
 					const commodityIdFind = data.findIndex(
-						(j: { commodityId: number; productionCodeId: number; orderLineId: number }) =>
+						(j: { commodityId: number; productionCodeId: number; orderLineId: number; pricingCode?: string }) => {
+							// 定制商品 【排产-生产用编码】，则以【排产-生产用编码】与【基准价-定价编码】进行匹配
+							if (i.isCustomize === 1) {
+								if (i.productionScheduleCode) {
+									return j.pricingCode === i.productionScheduleCode
+								}
+								// 没有则无需匹配
+								return false
+							}
 							//  匹配商品
-							j.commodityId === i.commodityId &&
-							// j.productionCodeId === i.productionCodeId &&
-							isEqualSpecial(j.productionCodeId, i.productionCodeId)  && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
-							j.orderLineId === i.id // 匹配订单行id
+							return j.commodityId === i.commodityId &&
+								// j.productionCodeId === i.productionCodeId &&
+								isEqualSpecial(j.productionCodeId, i.productionCodeId) && //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
+								j.orderLineId === i.id // 匹配订单行id
 							//  定制商品没有基
 							// i.isCustomize !== 1 //  定制商品没有基准价
+						}
 					)
+					console.log('i', i.commodityId, i.productionCodeId, i.id)
+					console.log('data', data[0].commodityId, data[0].productionCodeId, data[0].orderLineId)
+					console.log('commodityIdFind', commodityIdFind)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price
 						const type = data[commodityIdFind]?.type
@@ -143,8 +155,8 @@ const ChoosePrice: FC<IProps> = ({
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
-                            priceRebateId: void 0,
-                            sceneType: 0,
+							priceRebateId: void 0,
+							sceneType: 0,
 							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 						}
 					} else {
@@ -255,7 +267,7 @@ const ChoosePrice: FC<IProps> = ({
 				const matchCommodity = priceCommodityVOList?.find(
 					j => j.commodityId === i.commodityId && isEqualSpecial(j.productionCodeId, i.productionCodeId) //  生产用编码后端返回可能为null或0，两边不一致，当作相等处理
 				)
-                const price = matchCommodity?.price
+				const price = matchCommodity?.price
 				return {
 					...i,
 					commodityPriceType: 3,
@@ -270,7 +282,7 @@ const ChoosePrice: FC<IProps> = ({
 					noPriceAvailable: void 0,
 					priceRelationId: matchCommodity?.relationId,
 					priceRebateId: void 0,
-                    sceneType: 0,
+					sceneType: 0,
 					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`
 				}
 			} else {
@@ -313,7 +325,7 @@ const ChoosePrice: FC<IProps> = ({
 								priceApplicationId: void 0,
 								isEstimatedPrice: void 0,
 								noPriceAvailable: void 0,
-                                sceneType: 0,
+								sceneType: 0,
 								priceRelationId: matchRebate?.relationId,
 								isShowPrice: data[0]?.priceCommodityVOList?.[0]?.price === '' ? true : false, // 空字符串时表示无价格权限
 								customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`
@@ -356,9 +368,8 @@ const ChoosePrice: FC<IProps> = ({
 							commodityPrice: price,
 							noPriceAvailable: false,
 							availableQty: matchData[0]?.availableQuantity,
-							priceType: `${dict.finance_price_application_scene_type?.[matchData[0]?.sceneType]}申请单(${
-								matchData[0]?.priceCode
-							})`,
+							priceType: `${dict.finance_price_application_scene_type?.[matchData[0]?.sceneType]}申请单(${matchData[0]?.priceCode
+								})`,
 							commodityPriceType: 0,
 							//  若【价格申请单可用数量 < 本次申请数量】，需自动更新【本次申请数量】的值为【可用数量】的值
 							commodityQty:
