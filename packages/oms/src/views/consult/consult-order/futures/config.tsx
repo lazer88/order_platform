@@ -72,7 +72,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 		codeAllLike: {
 			type: 'string',
 			title: '咨询单号',
-			placeholder: '请输入单号',
+			placeholder: '请输入咨询单号',
 			max: 255,
 			props: {
 				allowClear: true
@@ -118,7 +118,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 		consultType: {
 			type: 'string',
 			title: '咨询类型',
-			placeholder: '请选择',
+			placeholder: '请选择咨询类型',
 			hidden: isErlei,
 			widget: 'select',
 			props: {
@@ -141,7 +141,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			title: '产品系列',
 			widget: 'cascader',
 			type: 'array',
-			placeholder: '请选择',
+			placeholder: '请选择产品系列',
 			props: {
 				multiple: true,
 				options: treeData,
@@ -160,7 +160,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 		model: {
 			type: 'string',
 			title: '产品型号',
-			placeholder: '请输入型号',
+			placeholder: '请输入产品型号',
 			// rules: CN_BOOLEAN,
 			props: {
 				allowClear: true,
@@ -170,7 +170,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 		status: {
 			type: 'string',
 			title: '单据状态',
-			placeholder: '请选择',
+			placeholder: '请选择单据状态',
 			widget: 'select',
 			props: {
 				allowClear: true,
@@ -189,7 +189,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			title: '区域',
 			widget: 'multiSelect',
 			hidden: isErlei,
-			placeholder: '请选择',
+			placeholder: '请选择区域',
 			props: {
 				options: [
 					{ label: '总部', value: '总部' },
@@ -223,7 +223,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			title: '总部参与方式',
 			type: 'string',
 			widget: 'select',
-			placeholder: '请选择',
+			placeholder: '请选择总部参与方式',
 			props: {
 				options: Object.values(PARTICIPATIONMODEMAP),
 				mode: 'multiple'
@@ -234,7 +234,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			hidden: isErlei,
 			widget: 'treeSelect',
 			type: 'array',
-			placeholder: '请选择',
+			placeholder: '请选择指派科室',
 			props: {
 				allowClear: true,
 				showSearch: true,
@@ -256,7 +256,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			title: '接单人',
 			type: 'string',
 			hidden: !isErlei,
-			placeholder: '请输入',
+			placeholder: '请输入接单人',
 			max: 255
 		},
 		approvalProgressList: {
@@ -264,7 +264,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			type: 'array',
 			widget: 'select',
 			hidden: !isErlei,
-			placeholder: '请选择',
+			placeholder: '请选择审批进度',
 			props: {
 				options: approvalOptions,
 				mode: 'multiple'
@@ -275,7 +275,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			type: 'string',
 			widget: 'select',
 			hidden: !isErlei,
-			placeholder: '请选择',
+			placeholder: '请选择成品码申请状态',
 			props: {
 				options: dict?.map?.consult_sku_code_application_status ?? []
 			}
@@ -284,7 +284,7 @@ const getProperties = (treeData: any, approvalOptions: { value: number; label: s
 			title: '商品入库状态',
 			type: 'string',
 			widget: 'select',
-			placeholder: '请选择',
+			placeholder: '请选择商品入库状态',
 			props: {
 				options: dict?.map?.consult_commodity_instock_status ?? []
 			}
@@ -637,7 +637,7 @@ const getPageColumns = ({
 			width: 130,
 			dataIndex: 'estimatedAmount',
 			render: (value: number) => {
-				return value ? toPrice(value / 10000) : undefined
+				return <div style={{ textAlign: 'right' }}>{value ? toPrice(value / 10000) : undefined}</div>
 			}
 		},
 		{
