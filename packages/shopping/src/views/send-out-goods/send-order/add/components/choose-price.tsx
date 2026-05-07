@@ -138,9 +138,6 @@ const ChoosePrice: FC<IProps> = ({
 							// i.isCustomize !== 1 //  定制商品没有基准价
 						}
 					)
-					console.log('i', i.commodityId, i.productionCodeId, i.id)
-					console.log('data', data[0].commodityId, data[0].productionCodeId, data[0].orderLineId)
-					console.log('commodityIdFind', commodityIdFind)
 					if (commodityIdFind > -1) {
 						const price = data[commodityIdFind]?.price
 						const type = data[commodityIdFind]?.type
