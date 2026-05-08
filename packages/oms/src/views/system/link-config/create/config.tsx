@@ -174,44 +174,44 @@ const schema: (ref: RefObject<FormInstance>, type?: string) => Schema = (ref, ty
 					label: 'name',
 					value: 'id',
 					children: 'children'
-				},
-				onSelect: (value: number) => {
-					interface CompanyProps {
-						children: CompanyProps[]
-						disableCheckbox: boolean
-						id: number
-						name: string
-					}
-					interface SelectChannel {
-						disabled?: boolean
-						halfChecked?: boolean
-						label: string
-						value: number
-					}
-					const selectChannel: SelectChannel[] | undefined = ref.current?.getValueByPath('selectChannel')
-					const list: SelectChannel[] = []
-					const listHandle: (arr?: CompanyProps[]) => void = arr => {
-						arr?.forEach(e => {
-							if (e.id === value) {
-								const listmap: (l?: CompanyProps[]) => void = l => {
-									l?.forEach(item => {
-										if (!selectChannel?.some(e => e.value === item.id) && !item.disableCheckbox) {
-											list.push({ label: item.name, value: item.id })
-										}
-										listmap(item.children)
-									})
-								}
-								listmap(e.children)
-							}
-							listHandle(e.children)
-						})
-					}
-					const {
-						props: { treeData }
-					} = ref.current?.getSchemaByPath('selectChannel') || {}
-					listHandle(treeData)
-					ref.current?.setValueByPath('selectChannel', [...(selectChannel || []), ...list])
 				}
+				// onSelect: (value: number) => {
+				// 	interface CompanyProps {
+				// 		children: CompanyProps[]
+				// 		disableCheckbox: boolean
+				// 		id: number
+				// 		name: string
+				// 	}
+				// 	interface SelectChannel {
+				// 		disabled?: boolean
+				// 		halfChecked?: boolean
+				// 		label: string
+				// 		value: number
+				// 	}
+				// 	const selectChannel: SelectChannel[] | undefined = ref.current?.getValueByPath('selectChannel')
+				// 	const list: SelectChannel[] = []
+				// 	const listHandle: (arr?: CompanyProps[]) => void = arr => {
+				// 		arr?.forEach(e => {
+				// 			if (e.id === value) {
+				// 				const listmap: (l?: CompanyProps[]) => void = l => {
+				// 					l?.forEach(item => {
+				// 						if (!selectChannel?.some(e => e.value === item.id) && !item.disableCheckbox) {
+				// 							list.push({ label: item.name, value: item.id })
+				// 						}
+				// 						listmap(item.children)
+				// 					})
+				// 				}
+				// 				listmap(e.children)
+				// 			}
+				// 			listHandle(e.children)
+				// 		})
+				// 	}
+				// 	const {
+				// 		props: { treeData }
+				// 	} = ref.current?.getSchemaByPath('selectChannel') || {}
+				// 	listHandle(treeData)
+				// 	ref.current?.setValueByPath('selectChannel', [...(selectChannel || []), ...list])
+				// }
 			}
 		},
 		customerScale: {
