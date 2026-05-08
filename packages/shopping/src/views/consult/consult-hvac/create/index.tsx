@@ -166,9 +166,9 @@ export default ({ id, status }: { id: number; status: number }) => {
             </div>
             <ChooseModal
                 searchObj={{
-                    // 自己负责的项目数据，且项目状态 !=【草稿|审批中|已驳回|已关闭|已丢标】
+                    // 自己负责的项目数据，且项目状态 !=【已丢单|已流标|草稿|审批中|已驳回|已关闭|已丢标】
                     listTypeList: [1, 2],
-                    excludeProjectStatusList: [92, 131, 22, 23, 1],
+                    excludeProjectStatusList: [88, 92, 132, 131, 22, 23, 1],
                     userId: user?.id
                 }}
                 keyName="id"
