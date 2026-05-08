@@ -349,7 +349,10 @@ export default forwardRef(function children(props: Partial<PContextProps>, ref: 
 		console.log(data, list, result)
 		// list?.map
 		list?.map(item => {
-			let key = data?.findIndex((v: { materialName: string }) => v.materialName == item.materialName)
+			let key =
+				consultType == 'tool'
+					? data?.findIndex((v: { materialName: string }) => v.materialName == item.materialName)
+					: data?.findIndex((v: { commodityModel: string }) => v.commodityModel == item.commodityModel)
 			let obj = result?.[consultType]?.find((v: { id: any }) => v.id == item.id)
 			console.log(obj)
 			item.commodityCode = obj?.commodityCode
