@@ -68,7 +68,8 @@ export default function Index({ projectOpen, setProjectOpen, onReset, fromApprov
                 projectOpen.open && <DrawerView
                     width={1232}
                     open={projectOpen.open}
-                    footer={foot}
+                    // 这里没有接单，只有查看和审批，里面的审批组件有按钮，去除footer
+                    footer={undefined}
                     title={title?.[projectOpen?.type]}
                     onClose={() => setProjectOpen({ open: false })}
                 >
