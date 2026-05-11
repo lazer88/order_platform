@@ -18,11 +18,20 @@ const getInvoiceOfCustomerInfo = <T = any>(id: number) =>
 const getInvoicingApprovalInfo = (id: string | number) =>
 	get(`${FINANCE_API}/financeInvoiceApplicationManager/approval/summary/${id}`)
 
+const getInvoicingApprovalCenterInfo = (id: string | number) =>
+	get(`${FINANCE_API}/financeInvoiceApplicationManager/approvalCenter/summary/${id}`)
+
 const getInvoiceApprovalInfo = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/approval/information`, { params })
 
+const getInvoiceApprovalCenterInfo = <T = any>(params: object) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/approvalCenter/information`, { params })
+
 const getInvoiceOfCommodityApprovalInfo = <T = any>(id: string | number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/approval/items/${id}`)
+
+const getInvoiceOfCommodityApprovalCenterInfo = <T = any>(id: string | number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/approvalCenter/items/${id}`)
 
 const getInvoiceFiles = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/getInvoiceUrlSuffixType`, { params })
@@ -80,8 +89,16 @@ const setUpdateOrderInvoice = <T = any>(data: object) =>
 const getApplicationInfoById = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/summary/${id}`)
 
+const getApplicationInfoUpdateById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/summary/update/${id}`)
+
 const getApplicationInvoiceInfoById = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/information`, {
+		params: { id, isDataMask: false }
+	})
+
+const getApplicationInvoiceInfoUpdateById = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplicationManager/application/information/update`, {
 		params: { id, isDataMask: false }
 	})
 
@@ -120,8 +137,11 @@ export {
 	getInvoiceOfCommodityInfo,
 	getInvoiceOfCustomerInfo,
 	getInvoicingApprovalInfo,
+	getInvoicingApprovalCenterInfo,
 	getInvoiceApprovalInfo,
+	getInvoiceApprovalCenterInfo,
 	getInvoiceOfCommodityApprovalInfo,
+	getInvoiceOfCommodityApprovalCenterInfo,
 	getInvoiceFiles,
 	getInvoiceDownload,
 	getRefundAdjustmentByDeliveryId,
@@ -138,7 +158,9 @@ export {
 	setCreateOrderInvoice,
 	setUpdateOrderInvoice,
 	getApplicationInfoById,
+	getApplicationInfoUpdateById,
 	getApplicationInvoiceInfoById,
+	getApplicationInvoiceInfoUpdateById,
 	getApplicationInvoiceOfCommodityInfoById,
 	getApplicationInvoiceUpdateOfCommodityInfoById,
 	getSubmitInfoById,

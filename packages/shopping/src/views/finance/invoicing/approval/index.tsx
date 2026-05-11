@@ -2,8 +2,11 @@ import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
 	getInvoicingApprovalInfo,
+	getInvoicingApprovalCenterInfo,
 	getInvoiceApprovalInfo,
-	getInvoiceOfCommodityApprovalInfo
+	getInvoiceApprovalCenterInfo,
+	getInvoiceOfCommodityApprovalInfo,
+	getInvoiceOfCommodityApprovalCenterInfo
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { Locations, Columns, State } from '../view/interface'
@@ -42,11 +45,24 @@ const Index: React.FC = () => {
 	}
 
 	const init = () => {
-		const { businessKey, id } = HistoryState ?? {}
+		const { businessKey, id, path = '/approval' } = HistoryState ?? {}
+		const approvalFetchersByPath = {
+			'/approval': [
+				getInvoicingApprovalCenterInfo,
+				getInvoiceApprovalCenterInfo,
+				getInvoiceOfCommodityApprovalCenterInfo
+			],
+			'/finance/invoicing': [getInvoicingApprovalInfo, getInvoiceApprovalInfo, getInvoiceOfCommodityApprovalInfo]
+		} as const
+		const [
+			getCurrentInvoicingApprovalInfo,
+			getCurrentInvoiceApprovalInfo,
+			getCurrentInvoiceOfCommodityApprovalInfo
+		] = approvalFetchersByPath[path as keyof typeof approvalFetchersByPath]
 		const list = [
-			getInvoicingApprovalInfo(businessKey ?? id?.toString() ?? ''),
-			getInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: businessKey ?? id, isDataMask: false }),
-			getInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(businessKey ?? id?.toString() ?? '')
+			getCurrentInvoicingApprovalInfo(businessKey ?? id?.toString() ?? ''),
+			getCurrentInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: businessKey ?? id, isDataMask: false }),
+			getCurrentInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(businessKey ?? id?.toString() ?? '')
 		]
 		aref.current?.toggle?.()
 		Promise.all(list)

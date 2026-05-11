@@ -27,8 +27,14 @@ const setUpdateOrderInvoice = <T = any>(data: object) =>
 const getInvoiceOfCustomerInfo = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/summary/${id}`)
 
+const getInvoiceOfCustomerInfoForUpdate = <T = any>(id: number) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/summary/update/${id}`)
+
 const getInvoiceInfo = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/information`, { params })
+
+const getInvoiceInfoForUpdate = <T = any>(params: object) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/update/information`, { params })
 
 const getInvoiceOfCommodityInfo = <T = any>(id: number) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/items/${id}`)
@@ -44,11 +50,20 @@ const setDeleteInvoice = (id: number) => del(`${FINANCE_API}/financeInvoiceAppli
 
 const getInvoicingApprovalInfo = (id: string) => get(`${FINANCE_API}/financeInvoiceApplication/approval/summary/${id}`)
 
+const getInvoicingApprovalCenterInfo = <T = any>(id: string) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/approvalCenter/summary/${id}`)
+
 const getInvoiceApprovalInfo = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/approval/information`, { params })
 
+const getInvoiceApprovalCenterInfo = <T = any>(params: object) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/approvalCenter/information`, { params })
+
 const getInvoiceOfCommodityApprovalInfo = <T = any>(id: string) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/approval/items/${id}`)
+
+const getInvoiceOfCommodityApprovalCenterInfo = <T = any>(id: string) =>
+	get<T>(`${FINANCE_API}/financeInvoiceApplication/approvalCenter/items/${id}`)
 
 const getInvoiceTypes = <T = any>(params: object) =>
 	get<T>(`${FINANCE_API}/financeInvoiceApplication/getInvoiceUrlSuffixType`, { params })
@@ -86,15 +101,20 @@ export {
 	setCreateOrderInvoice,
 	setUpdateOrderInvoice,
 	getInvoiceOfCustomerInfo,
+	getInvoiceOfCustomerInfoForUpdate,
 	getInvoiceInfo,
+	getInvoiceInfoForUpdate,
 	getInvoiceOfCommodityInfo,
 	getInvoiceUpdateOfCommodityInfo,
 	onSubmitInvoice,
 	getSubmitInvoiceInfo,
 	setDeleteInvoice,
 	getInvoicingApprovalInfo,
+	getInvoicingApprovalCenterInfo,
 	getInvoiceApprovalInfo,
+	getInvoiceApprovalCenterInfo,
 	getInvoiceOfCommodityApprovalInfo,
+	getInvoiceOfCommodityApprovalCenterInfo,
 	getInvoiceTypes,
 	getInvoiceDownload,
 	getInvoiceExport,

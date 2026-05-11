@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
-	getInvoicingApprovalInfo,
-	getInvoiceApprovalInfo,
-	getInvoiceOfCommodityApprovalInfo
+	getInvoicingApprovalCenterInfo,
+	getInvoiceApprovalCenterInfo,
+	getInvoiceOfCommodityApprovalCenterInfo
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { Locations, Columns, InvoiceColumns, State } from '../view/interface'
@@ -55,19 +55,18 @@ const Index: React.FC = () => {
 	const init = () => {
 		const { businessKey, id } = HistoryState ?? {}
 		const invoicingId = businessKey ?? id ?? ''
-		getInvoicingApprovalInfo(invoicingId).then(({ data: invoiceOfCustomerInfo }) => {
+		getInvoicingApprovalCenterInfo(invoicingId).then(({ data: invoiceOfCustomerInfo }) => {
 			const list = [
-				getInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: invoicingId, isDataMask: false }),
-				getInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(invoicingId)
+				getInvoiceApprovalCenterInfo<Partial<InvoiceColumns>>({ id: invoicingId, isDataMask: false }),
+				getInvoiceOfCommodityApprovalCenterInfo<Partial<Columns>[]>(invoicingId)
 			]
 			aref.current?.toggle?.()
 			Promise.all(list)
 				.then(result => {
-					const [ { data: invoice }, { data: commodityList }] =
-						result as unknown as [
-							{ data?: Partial<InvoiceColumns> },
-							{ data?: Partial<Columns>[] }
-						]
+					const [{ data: invoice }, { data: commodityList }] = result as unknown as [
+						{ data?: Partial<InvoiceColumns> },
+						{ data?: Partial<Columns>[] }
+					]
 					const { applicationTime } = invoiceOfCustomerInfo ?? {}
 					form.current?.setValues({
 						...fromDataHandler(invoice ?? {}),

@@ -323,7 +323,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-management/approval',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/invoice-management/approval', {
-					state: { ...value, linkStatus: 'approval' }
+					state: { ...value, path: pathname, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -378,7 +378,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-application/approval',
 			onClick: (record: Partial<Columns>) => {
 				navigate(pathname + '/invoice-application/approval', {
-					state: { ...record, linkStatus: 'approval' }
+					state: { ...record, path: pathname, linkStatus: 'approval' }
 				})
 			}
 		},

@@ -9,6 +9,7 @@ interface HistoryState extends Partial<InvoicingColumns> {
 	businessKey: string
 	updateInit: boolean
 	linkStatus: string
+	path: string
 }
 interface State {
 	loading: boolean
