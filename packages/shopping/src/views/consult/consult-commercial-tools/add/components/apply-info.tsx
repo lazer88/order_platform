@@ -22,7 +22,8 @@ export default function Index(props: IProps) {
         color: '#9D9D9D',
         justifyContent: 'right',
         width: 130,
-        fontWeight: 'bold'
+        fontWeight: 'bold',
+        marginBottom: 8
     }
 
     const itemDetail = [

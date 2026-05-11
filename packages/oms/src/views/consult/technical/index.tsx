@@ -367,7 +367,10 @@ const Index: React.FC = () => {
 		return (
 			<Dropdown
 				disabled={disabled}
+				placement="bottom"
+				arrow={{ pointAtCenter: true }}
 				menu={{
+					style: { borderRadius: 4 },
 					items: [
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
@@ -393,7 +396,10 @@ const Index: React.FC = () => {
 		return (
 			<Dropdown
 				disabled={approvalDisabled}
+				placement="bottom"
+				arrow={{ pointAtCenter: true }}
 				menu={{
+					style: { borderRadius: 4 },
 					items: [
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
