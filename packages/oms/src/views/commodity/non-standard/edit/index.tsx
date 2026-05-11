@@ -4,7 +4,7 @@ import {
 	createNonStandard,
 	editNonStandard,
 	getNonStandardCategoryTree,
-	getNonStandardDetail
+	getNonStandardDetailForEdit
 } from '@/api/commodity/non-standard'
 import { NonStandardDetail, NonStandardJustifyItem } from '../types'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -38,7 +38,7 @@ const Index = () => {
 	})
 	const [confirmModalVisible, confirmModal] = useBoolean()
 	const getOptions = () => {
-		getNonStandardCategoryTree({ nonstandardPointId : state.id}).then(res => {
+		getNonStandardCategoryTree({ nonstandardPointId : state?.id}).then(res => {
 			setOptions(treeList(res.data))
 		})
 	}
@@ -58,7 +58,7 @@ const Index = () => {
 	const [isUserCustomization, setIsUserCustomization] = useState<boolean>()
 	useEffect(() => {
 		state?.id &&
-			getNonStandardDetail(state.id).then(res => {
+			getNonStandardDetailForEdit(state.id).then(res => {
 				ref.current.setList(res.data.itemList)
 				form.setFieldValue(
 					'categoryIdList',

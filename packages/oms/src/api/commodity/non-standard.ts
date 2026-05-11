@@ -12,6 +12,10 @@ export const editNonStandard = (data: object) => put(`${COMMODITY_API}/commodity
 
 // 查看非标点详情
 export const getNonStandardDetail = (id: number) => get(`${COMMODITY_API}/commodityNonstandardPoint/detail/${id}`)
+// 编辑非标点 详情
+export const getNonStandardDetailForEdit = (id: number) => get(`${COMMODITY_API}/commodityNonstandardPoint/detail/edit/${id}`)
+// 调整非标点 详情
+export const getNonStandardDetailForAdjust = (id: number) => get(`${COMMODITY_API}/commodityNonstandardPoint/detail/adjust/${id}`)
 
 // 启用非标点
 export const handleEnable = (id: number) => put(`${COMMODITY_API}/commodityNonstandardPoint/enable/${id}`)

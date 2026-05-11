@@ -52,6 +52,10 @@ export {
 export const getCommodityManualApprovalDetail = (manualEntryId: string | number) =>
 	get(`${COMMODITY_API}/commodityManualEntry/getCommodityApprovalDetail/${manualEntryId}`)
 
+// 获取录入商品审批页详情
+export const getCommodityManualApprovalCenterDetail = (manualEntryId: string | number) =>
+    get(`${COMMODITY_API}/commodityManualEntry/getCommodityApprovalDetail/approvalCenter/${manualEntryId}`)
+
 // 根据流程key和innerId获取审批记录
 export const getTaskListHistoryPageByInstance = (data: any[]) =>
 	post(`${ACTIVITI_API}/activitiFlow/listHistoryTasksByInstances`, { data })

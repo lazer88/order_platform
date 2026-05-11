@@ -103,6 +103,12 @@ export const getCommodityManualApprovalDetail = (manualEntryId: string | number)
 		`${COMMODITY_API}/commodityManualEntry/getCommodityApprovalDetail/${manualEntryId}`
 	)
 
+// 获取录入商品审批页详情
+export const getCommodityManualApprovalCenterDetail = (manualEntryId: string | number) =>
+    get<ICommodityManualEntryApprovalDetail>(
+        `${COMMODITY_API}/commodityManualEntry/getCommodityApprovalDetail/approvalCenter/${manualEntryId}`
+    )
+
 // 获取商品维度信息
 export const getCommodityApplicationDimension = (id: number) =>
 	get<ICommodityDimension>(`${COMMODITY_API}/commodityApplicationDimension/view/${id}`)
