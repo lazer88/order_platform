@@ -1,6 +1,16 @@
+import { Location as LocationType } from 'react-router-dom'
 import { TableProps, TableReference } from '@/components/table'
 import { AnyObject } from '@shared/deps/antd'
 import { RefObject } from 'react'
+
+interface Location extends LocationType {
+	state: Partial<History> | null
+}
+
+interface History {
+	tabKey: string
+	[tabKey: string]: any
+}
 
 interface FCP<RecordType = AnyObject> {
 	items: Partial<Tab<RecordType>>[]
@@ -13,4 +23,4 @@ interface Tab<RecordType = AnyObject> extends TableProps<RecordType> {
 	key: string
 }
 
-export type { FCP, Tab }
+export type { Location, History, FCP, Tab }

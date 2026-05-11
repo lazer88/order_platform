@@ -1,13 +1,12 @@
-import React, { useCallback, useImperativeHandle, useRef } from 'react'
+import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Divider, Alert, AlertProps } from '@shared/deps/antd'
-import { FCP, State, TableReference } from './interface'
-import { useSetState } from 'ahooks'
+import { Location, FCP, State, TableReference } from './interface'
+import { useSetState, useMemoizedFn } from 'ahooks'
 import { pagination as defaultPagination } from '@/const'
 import { eventBus } from '@/utils/common'
 import type { Reference } from 'rc-table'
 import Config from './components/configurable'
-import Template from '@/components/template'
 import Search, { SearchRef } from './components/search'
 import Actions, { ActionsRef } from './components/actions'
 import style from './style.module.scss'
@@ -17,19 +16,45 @@ const Index = React.forwardRef<TableReference, Partial<FCP>>((props, ref) => {
 	const searchRef = useRef<SearchRef>(null)
 	const actionsRef = useRef<ActionsRef>(null)
 	const tableRef = useRef<Reference>(null)
+	const requestIdRef = useRef(0)
 	const { className, tabKey = 'base', properties, actions, alert, table = {}, onRequest } = props
-	const { state: History } = useLocation()
-	const history = History?.[tabKey] ?? {}
+	const { state: History } = useLocation() as Location
+	const history = useMemo(() => History?.[tabKey] ?? {}, [History, tabKey])
 
-	const [state, setState] = useSetState<Partial<State>>({})
+	const [state, setState] = useSetState<Partial<State>>({
+		loading: false,
+		records: [],
+		total: 0,
+		pagination: defaultPagination
+	})
 
-	const onHistory = useCallback(
-		(history: object) => eventBus.$emit('update-sub-menu', { ...History, [tabKey]: history }),
-		[History]
-	)
+	// tabKey 切换或组件卸载时，让未完成的请求失效，避免回填到错误的 tab 上
+	useEffect(() => {
+		return () => {
+			requestIdRef.current++
+		}
+	}, [tabKey])
 
-	const onReset = useCallback(() => {
-		const pagination = defaultPagination
+	const onHistory = useMemoizedFn((nextHistory: object) => {
+		eventBus.$emit('update-sub-menu', { ...History, [tabKey]: nextHistory })
+	})
+
+	const onQuery = useMemoizedFn((params: object, next: Partial<State> = {}, nextHistory: object = {}) => {
+		const id = ++requestIdRef.current
+		setState({ ...next, loading: true })
+		onHistory(nextHistory)
+		onRequest?.(params)
+			.then(({ records, total }) => {
+				if (id !== requestIdRef.current) return
+				setState({ records, total, loading: false })
+			})
+			.catch(() => {
+				if (id !== requestIdRef.current) return
+				setState({ loading: false })
+			})
+	})
+
+	const onReset = useMemoizedFn(() => {
 		searchRef.current?.resetFields()
 		actionsRef.current?.resetFields()
 		const list = [searchRef.current?.validateFields(), actionsRef.current?.validateFields()]
@@ -39,42 +64,28 @@ const Index = React.forwardRef<TableReference, Partial<FCP>>((props, ref) => {
 				...search,
 				...actions
 			}
-			onQuery(params, { pagination }, {})
+			onQuery(params, { pagination: defaultPagination }, {})
 		})
-	}, [history])
+	})
 
-	const onSearch = useCallback(() => {
+	const onSearch = useMemoizedFn(() => {
 		searchRef.current?.validateFields().then(formData => {
 			const pagination = defaultPagination
 			const params = { ...defaultPagination, ...formData }
 			onQuery(params, { pagination }, { ...history, pagination, params })
 		})
-	}, [history])
+	})
 
-	const onPaginationChange = useCallback(
-		(page: number, size: number) => {
-			const pagination = { page: state.pagination?.size === size ? page : 1, size }
-			const params = {
-				...history.params,
-				...pagination
-			}
-			onQuery(params, { pagination }, { ...history, pagination, params })
-		},
-		[history, state.pagination]
-	)
+	const onPaginationChange = useMemoizedFn((page: number, size: number) => {
+		const pagination = { page: state.pagination?.size === size ? page : 1, size }
+		const params = {
+			...history.params,
+			...pagination
+		}
+		onQuery(params, { pagination }, { ...history, pagination, params })
+	})
 
-	const onQuery = useCallback(
-		(params: object, state: Partial<State> = {}, history: object = {}) => {
-			setState({ ...state, loading: true })
-			onHistory(history)
-			onRequest?.(params)
-				.then(({ records, total }) => setState({ records, total }))
-				.finally(() => setState({ loading: false }))
-		},
-		[onHistory]
-	)
-
-	const init = useCallback(() => {
+	const init = useMemoizedFn(() => {
 		const list = [searchRef.current?.validateFields(), actionsRef.current?.validateFields()]
 		Promise.all(list).then(([search, actions]) => {
 			const defaultParams = {
@@ -85,9 +96,29 @@ const Index = React.forwardRef<TableReference, Partial<FCP>>((props, ref) => {
 			const { pagination = defaultPagination, params = defaultParams } = history
 			onQuery(params, { pagination }, history)
 		})
-	}, [])
+	})
 
-	useImperativeHandle(ref, () => ({ searchRef, actionsRef, tableRef, init }))
+	useImperativeHandle(ref, () => ({ searchRef, actionsRef, tableRef, init }), [])
+
+	const alertNode = useMemo<React.ReactNode>(() => {
+		if (React.isValidElement(alert)) return alert
+		const alertProps = (alert as AlertProps) ?? {}
+		if (Object.keys(alertProps).length > 0) return <Alert {...alertProps} />
+		return null
+	}, [alert])
+
+	const pagination = useMemo(
+		() => ({
+			current: state.pagination?.page,
+			pageSize: state.pagination?.size,
+			showSizeChanger: true,
+			showQuickJumper: true,
+			total: state.total,
+			showTotal: (total: number) => `共${total}条`,
+			onChange: onPaginationChange
+		}),
+		[state.pagination?.page, state.pagination?.size, state.total, onPaginationChange]
+	)
 
 	return (
 		<div className={cx(style.table, className)}>
@@ -110,30 +141,14 @@ const Index = React.forwardRef<TableReference, Partial<FCP>>((props, ref) => {
 					onHistory={onHistory}
 					{...actions}
 				/>
-				<Template
-					open={React.isValidElement(alert)}
-					fillers={
-						<Template open={Object.keys((alert as AlertProps) ?? {}).length > 0}>
-							<Alert {...(alert as AlertProps)} />
-						</Template>
-					}
-				>
-					{alert}
-				</Template>
+				{alertNode}
 				<Config
 					ref={tableRef}
 					{...table}
+					tabKey={tabKey}
 					loading={state.loading}
 					dataSource={state.records}
-					pagination={{
-						current: state.pagination?.page,
-						pageSize: state.pagination?.size,
-						showSizeChanger: true,
-						showQuickJumper: true,
-						total: state.total,
-						showTotal: total => `共${total}条`,
-						onChange: onPaginationChange
-					}}
+					pagination={pagination}
 				/>
 			</div>
 		</div>

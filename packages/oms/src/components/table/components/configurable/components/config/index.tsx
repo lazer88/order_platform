@@ -10,10 +10,17 @@ import columns from './columns'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const form = useRef<FormInstance>(null)
-	const { open, version, records = [], onCancel, onOk } = props
+	const { open, version, records = [], onCancel, onOk, ...restProps } = props
+
+	const init = useMemoizedFn(() => {
+		const left = records.filter(item => item.fixed === 'left').length
+		const right = records.filter(item => item.fixed === 'right').length
+		const value = { left, right, columns: records }
+		form.current?.setValues(value)
+	})
 
 	const onReset = useMemoizedFn(() => {
-		// form.current?.resetFields()
+		init()
 	})
 
 	const footer = useCallback((originNode, extra: { OkBtn: React.FC; CancelBtn: React.FC }) => {
@@ -40,17 +47,11 @@ const Index: React.FC<Partial<FCP>> = props => {
 		})
 	})
 
-	const init = useMemoizedFn(() => {
-		const left = records.filter(item => item.fixed === 'left').length
-		const right = records.filter(item => item.fixed === 'right').length
-		const value = { left, right, columns: records }
-		form.current?.setValues(value)
-	})
-
 	useUpdateLayoutEffect(init, [version])
 
 	return (
 		<Modal
+			{...restProps}
 			open={open}
 			title={'自定义配置'}
 			width={1000}

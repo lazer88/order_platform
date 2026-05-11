@@ -1,3 +1,4 @@
+import { Location as LocationType } from 'react-router-dom'
 import { SchemaBase } from '@shared/deps/form-render'
 import { BP } from './components/actions/interface'
 import { AlertProps, AnyObject } from '@shared/deps/antd'
@@ -6,6 +7,20 @@ import { ActionsRef } from './components/actions'
 import { TableProps } from './components/configurable'
 import type { Reference } from 'rc-table'
 import { RefObject } from '@shared/deps/react'
+
+interface Location extends LocationType {
+	state: Partial<History> | null
+}
+
+interface History {
+	[tabKey: string]: Partial<{
+		fold: boolean
+		formData: object
+		actions: object
+		pagination: Partial<{ page: number; size: number }>
+		params: object
+	}>
+}
 
 interface FCP<RecordType = AnyObject> {
 	className: string
@@ -31,4 +46,4 @@ interface TableReference {
 	init: () => void
 }
 
-export type { FCP, State, TableReference }
+export type { Location, History, FCP, State, TableReference }
