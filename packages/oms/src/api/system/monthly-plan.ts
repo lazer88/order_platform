@@ -10,7 +10,10 @@ export const getSubordinateOutletsList = (data: object) => get(`${CHANNEL_API}/c
 export const MonthlyCreate = (data: object) => post(`${COMMODITY_API}/commodityMonthPlanConfig/create`, { data })
 
 // 详情
-export const MonthlyDetail = (id: number) => get(`${COMMODITY_API}/commodityMonthPlanConfig/detail/${id}` )
+export const monthlyDetail = (id: number) => get(`${COMMODITY_API}/commodityMonthPlanConfig/detail/${id}` )
+
+// 编辑获取详情
+export const monthlyDetailEdit = (id: number) => get(`${COMMODITY_API}/commodityMonthPlanConfig/detail/edit/${id}` )
 
 // 编辑
 export const updateMonthly = (data: object) => put(`${COMMODITY_API}/commodityMonthPlanConfig/edit`, { data })

@@ -60,7 +60,7 @@ export const getColumns = (
 		goHistory
 	}: {
 		goDetail: (id: number,type:string) => void
-		goEdit: (id: number) => void
+		goEdit: (id: number,type:string) => void
 		goHistory: (id: number) => void
 	},
 	dict: Record<string, any>,
@@ -82,7 +82,7 @@ export const getColumns = (
 				</AuthWrapper>
 				{productLineOptions?.some(item => item.value == record.productLineValue) ? (
 					<AuthWrapper permissionId="/system/monthly-plan/edit">
-						<a onClick={() => goEdit(record.id)}>编辑</a>
+						<a onClick={() => goEdit(record.id,'edit')}>编辑</a>
 					</AuthWrapper>
 				) : (
 					''
