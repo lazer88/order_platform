@@ -27,7 +27,8 @@ import {
 	getSnapshotDetail,
 	getSubordinateOutletsList,
 	MonthlyCreate,
-	MonthlyDetail,
+	monthlyDetail,
+	monthlyDetailEdit,
 	updateMonthly
 } from '@/api/system/monthly-plan'
 import store from '@/store'
@@ -174,7 +175,7 @@ export default function Index() {
 		}))
 		getDrawerData(id, type)
 	}
-	const goEdit = (id: number) => {
+	const goEdit = (id: number, type: string) => {
 		setDrawerObj(res => ({
 			...res,
 			type: 2,
@@ -182,52 +183,58 @@ export default function Index() {
 			editId: id,
 			title: '编辑月计划配置'
 		}))
-		getDrawerData(id)
+		getDrawerData(id, type)
 	}
 
-	const getDrawerData = (id: number, type?: string) => {
-		const getDetail = type == 'history' ? getSnapshotDetail(id) : MonthlyDetail(id)
-		getDetail
-			.then((res: any) => {
-				const { code, data } = res
-				if (code === '00000') {
-					let formData = {
-						// 1
-						productLineValue: data.productLineValue + '',
-						channelOutletsIdList: data.scopeVOList?.map((item: any) => item.channelOutletsId),
-						startTime: data.startTime ? dayjs(data.startTime).format('YYYY-MM-DD') : null,
-						endTime: data.endTime ? dayjs(data.endTime).format('YYYY-MM-DD') : null,
-						submittableMonth: data.submittableMonth + '',
-						// 2
-						maxSubmittableEdition: data.maxSubmittableEdition,
-						isAllowOverEditionSubmit: data.isAllowOverEditionSubmit,
-						overEditionSubmitNum: data.overEditionSubmitNum,
-						// 3
-						isAllowTimeoutSubmit: data.isAllowTimeoutSubmit,
-						timeoutSubmitStartTime: data.timeoutSubmitStartTime
-							? dayjs(data.timeoutSubmitStartTime).format('YYYY-MM-DD')
-							: null,
-						timeoutSubmitEndTime: data.timeoutSubmitEndTime
-							? dayjs(data.timeoutSubmitEndTime).format('YYYY-MM-DD')
-							: null,
-						isSupportAdjustment: data.isSupportAdjustment,
-						adjustmentTypeList: data.adjustmentTypeList.map(String),
-						adjustmentStartTime: data.adjustmentStartTime
-							? dayjs(data.adjustmentStartTime).format('YYYY-MM-DD')
-							: null,
-						adjustmentEndTime: data.adjustmentEndTime
-							? dayjs(data.adjustmentEndTime).format('YYYY-MM-DD')
-							: null,
-						// 4
-						isAllowAdvancePickup: data.isAllowAdvancePickup,
-						accountingDate: data.accountingDate ? dayjs(data.accountingDate).format('YYYY-MM-DD') : null,
-						pickupRatioOperator: data.pickupRatioOperator ? data.pickupRatioOperator + '' : null,
-						pickupRatio: data.pickupRatio
-					}
-					formRef.current?.setValues(formData)
+	const getDrawerData = async (id: number, type: string) => {
+		const requestMap = {
+			history: getSnapshotDetail,
+			look: monthlyDetail,
+			edit: monthlyDetailEdit,
+		}
+		const requestFn = requestMap[type as keyof typeof requestMap] ?? monthlyDetail
+
+		try {
+			const res = await requestFn(id)
+			const { code, data } = res
+			if (code === '00000') {
+				const formData = {
+					// 1
+					productLineValue: data.productLineValue + '',
+					channelOutletsIdList: data.scopeVOList?.map((item: any) => item.channelOutletsId),
+					startTime: data.startTime ? dayjs(data.startTime).format('YYYY-MM-DD') : null,
+					endTime: data.endTime ? dayjs(data.endTime).format('YYYY-MM-DD') : null,
+					submittableMonth: data.submittableMonth + '',
+					// 2
+					maxSubmittableEdition: data.maxSubmittableEdition,
+					isAllowOverEditionSubmit: data.isAllowOverEditionSubmit,
+					overEditionSubmitNum: data.overEditionSubmitNum,
+					// 3
+					isAllowTimeoutSubmit: data.isAllowTimeoutSubmit,
+					timeoutSubmitStartTime: data.timeoutSubmitStartTime
+						? dayjs(data.timeoutSubmitStartTime).format('YYYY-MM-DD')
+						: null,
+					timeoutSubmitEndTime: data.timeoutSubmitEndTime
+						? dayjs(data.timeoutSubmitEndTime).format('YYYY-MM-DD')
+						: null,
+					isSupportAdjustment: data.isSupportAdjustment,
+					adjustmentTypeList: data.adjustmentTypeList.map(String),
+					adjustmentStartTime: data.adjustmentStartTime
+						? dayjs(data.adjustmentStartTime).format('YYYY-MM-DD')
+						: null,
+					adjustmentEndTime: data.adjustmentEndTime
+						? dayjs(data.adjustmentEndTime).format('YYYY-MM-DD')
+						: null,
+					// 4
+					isAllowAdvancePickup: data.isAllowAdvancePickup,
+					accountingDate: data.accountingDate ? dayjs(data.accountingDate).format('YYYY-MM-DD') : null,
+					pickupRatioOperator: data.pickupRatioOperator ? data.pickupRatioOperator + '' : null,
+					pickupRatio: data.pickupRatio,
 				}
-			})
-			.finally(() => {})
+				formRef.current?.setValues(formData)
+			}
+		} catch (error) {
+		}
 	}
 	const goHistory = (id: number) => {
 		setDrawerObj(res => ({
