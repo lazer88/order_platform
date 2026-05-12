@@ -8,7 +8,7 @@ import { useLocation, useNavigate } from "react-router-dom"
 import DetailConf from '../components/detailConf'
 import ShooseCommodity from '../components/shoose-commodity'
 import ModifyRecord from '../components/modify-record'
-import { associations, getContractInfo, getContractInfoDetails, getDetail, getModificationHistory, getPriceList, getProjectInfoByParam, getSummary, getPriceApplicationUsage } from '@/api/finance/price-apply'
+import { associations, getContractInfo, getContractInfoDetails, getDetail, getModificationHistory, getPriceList, getProjectInfoByParam, getSummary, getPriceApplicationUsage, getSummaryEstimate, getPriceListEstimate, getModificationHistoryEstimate, getDetailEstimate, getAssociationsEstimate } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
 import ProjectInformation from "../components/project-information"
 import ContractInformation from "../components/contract-information"
@@ -103,7 +103,7 @@ export default () => {
                                 && (record.productionScheduleCode && text && record.productionScheduleCode !== record.productionCode) ?
                                 <span style={{ display: 'inline-block', width: '60px', color: '#F1761C' }}>
                                     <Tooltip
-                                    open
+                                        open
                                         title={`原编码: ${record.productionScheduleCode}`}
                                         color="#ECECEC"
                                         classNames={{ root: modules.productionCodeTooltip, }}
@@ -243,7 +243,7 @@ export default () => {
             key: '5',
             label: '项目信息',
             children: <ProjectInformation
-                detailState={projectDetailState} 
+                detailState={projectDetailState}
                 dict={dict}
                 fromType='price-apply-look' />
         }
@@ -314,11 +314,44 @@ export default () => {
         })
         return fn
     })
+
+    const isLookEstimatedPrice = state?.type === 'lookEstimatedPrice'
+    // 使用配置表统一管理 API 选择逻辑
+    const apiConfig = {
+        estimate: {
+            summary: getSummaryEstimate,
+            priceList: getPriceListEstimate,
+            history: getModificationHistoryEstimate,
+            detail: getDetailEstimate,
+            associations: getAssociationsEstimate,
+        },
+        default: {
+            summary: getSummary,
+            priceList: getPriceList,
+            history: getModificationHistory,
+            detail: getDetail,
+            associations: associations,
+            usage: getPriceApplicationUsage
+        }
+    }
+
+    // 选择当前场景的配置
+    const currentApi = isLookEstimatedPrice
+        ? apiConfig.estimate
+        : apiConfig.default
+
+    const summaryFn = currentApi.summary
+    const priceListFn = currentApi.priceList
+    const historyFn = currentApi.history
+    const detailFn = currentApi.detail
+    const associationsFn = currentApi.associations
+    const UsageFn =  apiConfig.default.usage
+
     useEffect(() => {
         // 简要信息
-        getSummary(state?.id).then(async (res) => {
+        summaryFn(state?.id).then(async (res) => {
             // 详细信息
-            await getDetail(state?.id).then(({ data }) => {
+            await detailFn(state?.id).then(({ data }) => {
                 setDetailState(data)
                 setSummary({
                     ...data,
@@ -331,13 +364,13 @@ export default () => {
             })
             setStatus(res.data.status)
             if ([70, 33, 68, 39].includes(res.data.status)) {// 使用情况
-                await getPriceApplicationUsage(state?.id).then(({ data }) => {
+                await UsageFn(state?.id).then(({ data }) => {
                     setTabDatas(data)
                 })
             }
             if (res.data.projectId) {  // 项目信息
                 await getProjectInfoByParam({ id: res.data.projectId }).then((ress) => {
-                    associations(state?.id).then((res_a) => {
+                    associationsFn(state?.id).then((res_a) => {
                         setProjectDetailState({
                             ...ress.data,
                             ...res_a.data,
@@ -355,7 +388,7 @@ export default () => {
             }
         })
         // 价格清单
-        getPriceList(state?.id).then(({ data }) => {
+        priceListFn(state?.id).then(({ data }) => {
             setRowSelect(data?.map((i: any) => {
                 return {
                     ...i,
@@ -374,7 +407,7 @@ export default () => {
             }))
         })
         // 修改记录
-        getModificationHistory(state?.id).then(({ data }) => {
+        historyFn(state?.id).then(({ data }) => {
             setRecordData(data)
         })
     }, [])
