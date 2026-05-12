@@ -940,8 +940,9 @@ const CreateConsult = () => {
 				<ChooseModal
 					searchObj={{
 						// 自己负责，所协作，的项目数据，且项目状态 !=【草稿|审批中|已驳回|已关闭|已丢标】
+						// 260509，增加【已流标|已丢单】
 						listTypeList: [1, 2],
-						excludeProjectStatusList: [92, 131, 22, 23, 1],
+						excludeProjectStatusList: [92, 131, 22, 23, 1, 132, 88],
 						userId: user.id
 					}}
 					keyName="id"
