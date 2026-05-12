@@ -1,4 +1,4 @@
-import { getCompanyLimitApprovalInfo, getProjectLimitApprovalInfo } from '@/api/finance/limit-application'
+import { getCompanyLimitApprovalInfoV2, getProjectLimitApprovalInfoV2 } from '@/api/finance/limit-application'
 import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { fileDownload } from '../../see-info/config'
 import { dict } from '../../config'
@@ -103,8 +103,8 @@ const schema: (config: { type: string; id: number; download: boolean }) => TEXT_
 }
 
 const limitApproval: Record<string, (id: number) => Promise<IResponseData<any>>> = {
-	project: getProjectLimitApprovalInfo,
-	company: getCompanyLimitApprovalInfo
+	project: getProjectLimitApprovalInfoV2,
+	company: getCompanyLimitApprovalInfoV2
 }
 
 export { schema, limitApproval }

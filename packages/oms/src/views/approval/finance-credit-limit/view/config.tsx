@@ -1,4 +1,4 @@
-import { getCompanyLimitApprovalInfo, getProjectLimitApprovalInfo } from '@/api/finance/limit-application'
+import { getCompanyLimitApprovalCenterInfo, getProjectLimitApprovalCenterInfo } from '@/api/finance/limit-application'
 import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { fileDownload } from '@/views/finance/limit-application/see-info/config'
 import { IResponseData } from '@/interface/api'
@@ -108,8 +108,8 @@ const schema: (config: { type: string; id: number }) => TEXT_INFO_FCP['schema'] 
 }
 
 const limitApproval: Record<string, (id: string | number) => Promise<IResponseData<any>>> = {
-	[LIMIT_TYPE.PROJECT]: getProjectLimitApprovalInfo,
-	[LIMIT_TYPE.COMPANY]: getCompanyLimitApprovalInfo
+	[LIMIT_TYPE.PROJECT]: getProjectLimitApprovalCenterInfo,
+	[LIMIT_TYPE.COMPANY]: getCompanyLimitApprovalCenterInfo
 }
 
 export { LIMIT_TITLE, schema, limitApproval }

@@ -1,7 +1,7 @@
 import {
-	getCompanyLimitApprovalInfo,
+	getCompanyLimitApprovalCenterInfo,
 	getCompanyLimitFileDownload,
-	getProjectLimitApprovalInfo,
+	getProjectLimitApprovalCenterInfo,
 	getProjectLimitFileDownload
 } from '@/api/approval/finance-credit-limit'
 import { TEXT_INFO_FCP } from '@/components/descriptions'
@@ -126,8 +126,8 @@ const schema: (config: { id: number; processKey: string }) => TEXT_INFO_FCP['sch
 }
 
 const limitApproval: Record<string, (id: string) => Promise<IResponseData<any>>> = {
-	[KEY.PROJECT]: getProjectLimitApprovalInfo,
-	[KEY.COMPANY]: getCompanyLimitApprovalInfo
+	[KEY.PROJECT]: getProjectLimitApprovalCenterInfo,
+	[KEY.COMPANY]: getCompanyLimitApprovalCenterInfo
 }
 
 const TITLE_ENUM: Record<string, string> = {

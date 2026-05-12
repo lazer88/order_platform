@@ -1,4 +1,4 @@
-import { getCompanyLimitInfo, getProjectLimitInfo } from '@/api/finance/limit-application'
+import { getCompanyLimitInfoV2, getProjectLimitInfo, getProjectLimitInfoV2 } from '@/api/finance/limit-application'
 import { AxiosResponse } from 'axios'
 import { TEXT_INFO_FCP } from '@/components/descriptions'
 import { dict, fileDownload } from '../config'
@@ -137,8 +137,8 @@ const schema: (config: { tabs: string; id: number }) => Schema = config => {
 }
 
 const limitInfo: Record<string, (id: number) => Promise<IResponseData<any>>> = {
-	project: getProjectLimitInfo,
-	company: getCompanyLimitInfo
+	project: getProjectLimitInfoV2,
+	company: getCompanyLimitInfoV2
 }
 
 export { schema, fileDownload, limitInfo }
