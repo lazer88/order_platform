@@ -2,27 +2,35 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ModalTypeEnum, lodashToFixed, visibleFieldTags } from '@/views/finance/price-apply/components/const'
 import modules from './index.module.scss'
 import ShooseCommodity from '@/views/finance/price-apply/components/shoose-commodity'
-import { useState, useEffect, useContext } from '@shared/deps/react'
+import { useState, useEffect, useContext, useMemo } from '@shared/deps/react'
 import { Form, Tabs, message } from '@shared/deps/antd'
 import ModifyRecord from '@/views/finance/price-apply/components/modify-record'
 import { showStringByLength } from '@/utils/common'
 import { useLocation } from 'react-router-dom'
 import {
 	approvalsCheck,
-	associations,
 	completeTask,
 	getApprovalDetail,
 	getApprovalPriceList,
 	getContractInfo,
 	getContractInfoDetails,
-	getModificationHistory,
 	getProjectInfoByParam,
 	getApprovalSummary,
 	queryTaskFormFieldPermission,
 	getIsAdjustPrice,
 	getApprovalSummaryContract,
 	getApprovalPriceListContract,
-	getApprovalDetailContract
+	getApprovalDetailContract,
+	getApprovalCenterSummaryContract,
+	getApprovalCenterPriceListContract,
+	getApprovalCenterDetailContract,
+	getApprovalModificationHistory,
+	getApprovalProjectsAssociations,
+	getApprovalCenterProjectsAssociations,
+	getApprovalCenterModificationHistory,
+	getApprovalCenterSummary,
+	getApprovalCenterPriceList,
+	getApprovalCenterDetail
 } from '@/api/finance/price-apply'
 import DetailConf from '@/views/finance/price-apply/components/detailConf'
 import ProjectInformation from '@/views/finance/price-apply/components/project-information'
@@ -61,12 +69,55 @@ export default (props: Partial<PContextProps>) => {
 		onParamsHandler
 	} = useContext(AContext)
 	const { onUpdateConfig } = props
-	const { state: HistoryState } = useLocation()
-	const summaryFn = HistoryState?.tabKey === 'contract' ? getApprovalSummaryContract : getApprovalSummary
-	const priceListFn = HistoryState?.tabKey === 'contract' ? getApprovalPriceListContract : getApprovalPriceList
-	const detailFn = HistoryState?.tabKey === 'contract' ? getApprovalDetailContract : getApprovalDetail
+	const { state: HistoryState, pathname } = useLocation()
 
 	const HisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
+	const isContract = HistoryState?.tabKey === 'contract'
+	const isApprovalCenterAndContract = HistoryState?.processInstanceName && HistoryState?.processInstanceName?.includes('合同生成价')
+	// 合同生成价使用不同接口	区分审批中心和价格申请-合同生成价
+	const { summaryFn, priceListFn, detailFn, historyFn, associationsFn } = useMemo(() => {
+		if (HistoryState?.businessKey) {
+			// 审批中心-合同生成价
+			if (isApprovalCenterAndContract) {
+				return {
+					summaryFn: getApprovalCenterSummaryContract,
+					priceListFn: getApprovalCenterPriceListContract,
+					detailFn: getApprovalCenterDetailContract,
+					historyFn: getApprovalModificationHistory,
+					associationsFn: getApprovalProjectsAssociations,
+				}
+			}
+			// 审批中心-普通价格申请
+			return {
+				summaryFn: getApprovalCenterSummary,
+				priceListFn: getApprovalCenterPriceList,
+				detailFn: getApprovalCenterDetail,
+				historyFn: getApprovalCenterModificationHistory,
+				associationsFn: getApprovalCenterProjectsAssociations,
+			}
+		} else {
+			// 非审批中心-普通价格申请-合同tab
+			if (isContract) {
+				return {
+					summaryFn: getApprovalSummaryContract,
+					priceListFn: getApprovalPriceListContract,
+					detailFn: getApprovalDetailContract,
+					historyFn: getApprovalModificationHistory,
+					associationsFn: getApprovalProjectsAssociations,
+				}
+			}
+			// 非审批中心-普通价格申请-默认
+			return {
+				summaryFn: getApprovalSummary,
+				priceListFn: getApprovalPriceList,
+				detailFn: getApprovalDetail,
+				historyFn: getApprovalModificationHistory,
+				associationsFn: getApprovalProjectsAssociations,
+			}
+		}
+
+	}, [isApprovalCenterAndContract, isContract])
+
 	const [status, setStatus] = useState(0)
 	const [form] = Form.useForm()
 
@@ -222,7 +273,7 @@ export default (props: Partial<PContextProps>) => {
 					if (res.data.projectId) {
 						// 项目信息
 						await getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-							associations(Number(HisPriceId)).then(res_a => {
+							associationsFn(Number(HisPriceId)).then(res_a => {
 								setProjectDetailState({
 									...ress.data,
 									...res_a.data
@@ -291,7 +342,7 @@ export default (props: Partial<PContextProps>) => {
 			}))
 		// 修改记录
 		HisPriceId > 0 &&
-			(await getModificationHistory(Number(HisPriceId)).then(({ data }) => {
+			(await historyFn(Number(HisPriceId)).then(({ data }) => {
 				setRecordData(data)
 			}))
 		// 审批相关权限及数据

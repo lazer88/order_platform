@@ -4,7 +4,7 @@ import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
-import { financeFileDownLoad, getContractRecords } from '@/api/finance/price-apply'
+import { financeFileDownLoad, getContractRecords, getContractRecordsEstimate } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import modules from './const.module.scss'
 import { getFileCustomName } from './const'
@@ -200,9 +200,15 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	})
 
 	const getContractInfo = useMemoizedFn(() => {
-		getContractRecords(state?.id).then(res => {
-			setContractInfoTable(res.data)
-		})
+		if (state?.type === 'lookEstimatedPrice') {
+			getContractRecordsEstimate(state?.id).then(res => {
+				setContractInfoTable(res.data)
+			})
+		} else {
+			getContractRecords(state?.id).then(res => {
+				setContractInfoTable(res.data)
+			})
+		}
 	})
 	useEffect(() => {
 		if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {

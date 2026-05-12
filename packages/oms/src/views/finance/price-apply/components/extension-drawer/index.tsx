@@ -5,8 +5,9 @@ import { useSetState } from '@shared/deps/ahooks'
 import Approval from "@/components/approval"
 import { PContextProps } from "@/views/approval/finance-price-application/view/interface"
 import Children from "./children"
-import { getExtensionView, getExtensionViewForApproval } from "@/api/finance/price-apply"
+import { getExtensionView, getExtensionViewForApproval, getViewForApprovalCenterExtension } from "@/api/finance/price-apply"
 import modules from '../const.module.scss';
+import { useLocation } from "react-router-dom"
 
 const applyDrawer = (props: {
     drawerState: drawerStateType,
@@ -14,24 +15,29 @@ const applyDrawer = (props: {
     onClose: Function,
     onSubmit?: Function,
 }) => {
-
+    const { state, pathname } = useLocation()
     const { drawerState, setDrawerState, onClose, onSubmit } = props
 
     const [config, setConfig] = useSetState<Partial<PContextProps>>({})
     const [footerList, setFooterList] = useState<any>()
     const [extensionState, setExtensionState] = useState<any>()
 
+    const getApiByScene = (pathname: string, type: string) => {
+        // 区分延期申请单和审批中心延期申请单
+        const sceneKey = `${pathname?.includes('finance/price-apply')}_${type}`
+        return {
+            'true_approve': getExtensionViewForApproval, // 延期申请单-审批
+            'true_look': getExtensionView, // 延期申请单-查看
+            'false_approve': getViewForApprovalCenterExtension, // 审批中心延期申请单-审批
+        }[sceneKey] || getExtensionView // 延期申请单-查看
+    }
+
     useEffect(() => {
         if (drawerState.open) {
-            if (drawerState.type === 'approve') {
-                getExtensionViewForApproval(drawerState.id).then(async ({ data }) => {
-                    setExtensionState(data)
-                })
-            } else {
-                getExtensionView(drawerState.id).then(({ data }) => {
-                    setExtensionState(data)
-                })
-            }
+            // 获取的详情
+            getApiByScene(pathname ?? '', drawerState.type)(drawerState.id).then(async ({ data }) => {
+                setExtensionState(data)
+            })
         } else {
             setExtensionState({})
         }

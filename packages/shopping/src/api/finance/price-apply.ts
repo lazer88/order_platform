@@ -302,3 +302,21 @@ export const pageForecastQuotationForPriceApplicationUsed = (data: object) => po
 
 // 价格申请-补充合同
 export const supplementContract = (data: object) => put(`${FINANCE_API_FIN}/supplementContract`, { data })
+
+// 财务中心-价格申请-查看预估价-简要信息
+export const getSummaryEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/summary/estimate/${id}`)
+
+// 财务中心-价格申请-查看预估价-价格清单
+export const getPriceListEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/price-list/estimate/${id}`)
+
+// 财务中心-价格申请-查看预估价-修改记录
+export const getModificationHistoryEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/modification-history/estimate/${id}`)
+
+// 财务中心-价格申请-查看预估价-详细信息
+export const getDetailEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/detail/estimate/${id}`)
+
+// 财务中心-价格申请-查看预估价-关联项目信息
+export const getAssociationsEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/projects/${id}/associations/estimate`)
+
+// 财务中心-价格申请-查看预估价-合同信息记录
+export const getContractRecordsEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/contract-records/estimate/${id}`)
