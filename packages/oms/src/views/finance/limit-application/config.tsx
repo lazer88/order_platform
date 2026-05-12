@@ -4,13 +4,12 @@ import { Schema } from '@/components/form-render'
 import { formatTime, toPrice, DictHandler } from '@/utils/common'
 import { Columns, ColumnsConfig } from './interface'
 import { CN_BOOLEAN } from '@/const'
-import { getCompanyLimitPage, getProjectLimitPage } from '@/api/finance/limit-application'
+import { getCompanyLimitPage, getProjectLimitPage, setCompanyLimitUpdateV2 } from '@/api/finance/limit-application'
 import { Popover, Typography } from '@shared/deps/antd'
 import {
 	getCompanyLimitFileDownload,
-	setCompanyLimitUpdate,
 	getProjectLimitFileDownload,
-	setProjectLimitUpdate
+	setProjectLimitUpdateV2
 } from '@/api/finance/limit-application'
 import { downloadFileFromStream } from '@/utils/common'
 import themeConfigToken from '@/const/theme-config-token'
@@ -29,8 +28,8 @@ const limitDownload: Record<string, (data: object) => Promise<IResponseData<any>
 }
 
 const setLimitUpdate: Record<string, (id: number) => Promise<IResponseData<any>>> = {
-	project: setProjectLimitUpdate,
-	company: setCompanyLimitUpdate
+	project: setProjectLimitUpdateV2,
+	company: setCompanyLimitUpdateV2
 }
 
 const fileDownload = (config: DownloadConfig) => {

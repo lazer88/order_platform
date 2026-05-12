@@ -52,6 +52,12 @@ export const getLineValue = (id: number) => get(`${ADMIN_API}/sysOrgProduct/getO
 // 价格表调整记录
 export const getAdjustDetail = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/list`, { params })
 
+// 政策价-调整记录
+export const getAdjustDetailForPolicyPrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForPolicyPrice`, { params })
+
+// 指定价-调整记录
+export const getAdjustDetailForSpecifiedPrice = (params: object) => get(`${COMMODITY_API}/commodityPriceAdjustDetail/listForSpecifiedPrice`, { params })
+
 // 获取价格单应用范围
 export const getPriceScope = (id: number) => get(`${COMMODITY_API}/commodityPriceApplicationScope/listApplicationScopes/${id}`)
 

@@ -95,6 +95,7 @@ const ConfirmPaymentApply: FC = () => {
 				/>
 				<ApplyDrawer isCheck={true} id={modalData.id} open={modalVisible} onClose={handleCloseDrawer} />
 				<ConfirmPaymentApprovalDrawer
+					isApprovalCenter={false}
 					id={modalData.id}
 					open={approvalVisible}
 					onClose={() => handleCloseDrawer(false)}

@@ -4,7 +4,7 @@ import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { getAdjustDetail } from '@/api/finance/price-list'
+import { getAdjustDetail, getAdjustDetailForSpecifiedPrice } from '@/api/finance/price-list'
 import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import AdjustPrice from '../../components/adjust-price'
 import { ADJUST_STATUS_COLOR } from '../../../config'
@@ -79,7 +79,7 @@ const adjustRecord = (props: Props) => {
 	}, [])
 
 	const getData = () => {
-		getAdjustDetail({ priceId: id }).then((res: any) => {
+		getAdjustDetailForSpecifiedPrice({ priceId: id }).then((res: any) => {
 			console.log(res)
 			setRecordData(res.data)
 		})

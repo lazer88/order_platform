@@ -6,20 +6,22 @@ import TitleBar from '@/components/title-bar'
 import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 import { DFCP } from '@/views/approval/components/drawer-map/interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
+import { getConfirmPaymentApprovalCenterDetail, getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
 import dayjs from '@shared/deps/dayjs'
 import Style from '../apply-drawer/index.module.scss'
 
-const ConfirmPaymentApprovalDrawer: FC<Partial<DFCP>> = props => {
+const ConfirmPaymentApprovalDrawer: FC<Partial<DFCP> & { isApprovalCenter?: boolean }> = props => {
 	const formRef = useRef<FormInstance>(null)
-	const { open, businessKey } = props
+	const { open, businessKey, isApprovalCenter = true } = props
 
 	// 获取详情
 	const getConfirmPayment = useMemoizedFn(async () => {
 		if (!businessKey) {
 			return
 		}
-		getConfirmPaymentApprovalDetail(Number(businessKey)).then(({ data }) => {
+		const api = isApprovalCenter ? getConfirmPaymentApprovalCenterDetail : getConfirmPaymentApprovalDetail
+
+		api(Number(businessKey)).then(({ data }) => {
 			formRef.current?.setValues({
 				...data,
 				file: data.financeFileDisplayVO

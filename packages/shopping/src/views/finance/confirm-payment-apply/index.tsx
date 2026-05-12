@@ -130,6 +130,7 @@ const ConfirmPaymentApply: FC = () => {
 					onClose={handleCloseDrawer}
 				/>
 				<ConfirmPaymentApprovalDrawer
+					isApprovalCenter={false}
 					open={approvalVisible}
 					onUpdated={() => tableForm.current?.tableInit()}
 					onClose={() => handleCloseDrawer(false)}
