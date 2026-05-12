@@ -54,6 +54,7 @@ import DeliveryBth from './delivery-bth'
 import { DownOutlined, ExclamationCircleOutlined } from '@ant-design/icons'
 import Template from '@/components/template'
 import { DELIVERY_CHANGE_OPTIONS, LESS_THAN_NAME } from './config'
+import PushToErpBtn from './components/push-to-erp-btn'
 const { APP_ENV } = store.getState().counter
 
 type Iprops = {
@@ -162,8 +163,8 @@ export default function index({
 					detail?.isNotNeedToPay === true && detail?.deliveryInfoType === 2
 						? '--'
 						: detail?.hasPriceVisible
-						? toPrice(detail?.totalAmount)
-						: '--.--',
+							? toPrice(detail?.totalAmount)
+							: '--.--',
 				type: 'mon'
 			},
 			{
@@ -335,8 +336,7 @@ export default function index({
 		let yu3 = yu2 % (60 * 1000)
 		let seconds = parseInt((yu3 / 1000).toString())
 		setLastTime(
-			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${
-				minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
+			`${hours >= 0 ? (hours > 9 ? hours : '0' + hours) + '时' : ''}${minutes >= 0 ? (minutes > 9 ? minutes : '0' + minutes) + '分' : ''
 			}${seconds >= 0 ? (seconds > 9 ? seconds : '0' + seconds) + '秒' : ''} `
 		)
 	}
@@ -455,6 +455,7 @@ export default function index({
 			</Button>
 		)
 	}
+
 	return (
 		<>
 			<div className={modules.header}>
@@ -525,6 +526,11 @@ export default function index({
 								)
 							}
 						})}
+						<Template type='btn' src={"/send-out-goods/send-order/push-to-erp"}>
+							<Template open={detail.pushToErpVisible}>
+								<PushToErpBtn id={detail?.id} code={detail?.code} />
+							</Template>
+						</Template>
 						<Template
 							type="btn"
 							open={
