@@ -77,3 +77,15 @@ export const executeFullOrderCancel = (orderDeliveryInfoId: number) => put(`${OR
 
 // 获取导入的发运信息的文件地址(二类订单)
 export const getImportShippedFileUrl = (id: number) => get(`${ORDER_CLIENT_API}/orderDeliveryInfoRedevelopment/getImportShippedFileUrl/${id}`)
+
+// 获取发货单推送金蝶计划列表
+export const getOrderDeliveryInfoPlanList = (orderDeliveryInfoId: number) =>
+	get(`${ORDER_CLIENT_API}/deliveryInfo/getOrderDeliveryInfoPlanList/${orderDeliveryInfoId}`)
+
+// 发货单信息推送金蝶采购订单新增接口
+export const sendOrderDeliveryInfoPlanListToErp = (data: {
+	"orderDeliveryInfoCode": string,
+	"outboundTime": number,
+	"planItemIdList": string[]
+}) =>
+	post(`${ORDER_CLIENT_API}/deliveryInfo/pushDeliveryInfoToErpCommit`, { data })
