@@ -5,11 +5,13 @@ import { tableDataType } from "../interface"
 import { useEffect, useState } from '@shared/deps/react'
 import { deepCopy } from "@/utils/common"
 import modules from '../index.module.scss'
-import { listAdjustPriceInfos } from "@/api/finance/price-apply"
+import { listAdjustPriceInfos, listAdjustPriceInfosForApproval, listAdjustPriceInfosForApprovalCenter } from "@/api/finance/price-apply"
+import { useLocation } from 'react-router-dom'
 
 
 export default function Index(props: { type: number, hisPriceId: number }) {
     const { type: adjustType, hisPriceId } = props
+    const { state } = useLocation()
     const [tableData, setTableData] = useSetState<tableDataType>({
         data: [],
         loading: false,
@@ -57,17 +59,33 @@ export default function Index(props: { type: number, hisPriceId: number }) {
         setTableData({
             loading: true,
         })
-        listAdjustPriceInfos({ adjustType: adjustType, priceApplicationId: Number(hisPriceId ?? 0) }).then(({ data }) => {
+
+        const params = {
+            adjustType: adjustType,
+            priceApplicationId: Number(hisPriceId ?? 0)
+        }
+
+        // 根据状态选择对应的 API
+        let apiCall
+        if (state?.businessKey && state?.processInstanceName) {
+            apiCall = listAdjustPriceInfosForApprovalCenter(params)
+        } else if (state?.type === 'approval') {
+            apiCall = listAdjustPriceInfosForApproval(params)
+        } else {
+            apiCall = listAdjustPriceInfos(params)
+        }
+
+        apiCall.then(({ data }) => {
             setTableData({
                 data: data,
                 loading: false,
             })
-            // setAdjustPriceInfo(data)
-        }).finally(() => {
-            setTableData({
-                loading: false,
-            })
         })
+            .finally(() => {
+                setTableData({
+                    loading: false,
+                })
+            })
     }
 
     useEffect(getInfo, [hisPriceId])

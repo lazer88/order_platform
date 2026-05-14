@@ -19,7 +19,10 @@ import {
 	queryTaskFormFieldPermission,
 	approvalsCheck,
 	getApprovalSummary,
-	getIsAdjustPrice
+	getIsAdjustPrice,
+	getApprovalCenterSummary,
+	getApprovalCenterPriceList,
+	getApprovalCenterDetail,
 } from '@/api/finance/price-apply'
 import DetailConf from '@/views/finance/price-apply/components/detailConf'
 import ProjectInformation from '@/views/finance/price-apply/components/project-information'
@@ -37,6 +40,11 @@ import { isNumber } from '@shared/deps/lodash'
 
 export default (props: Partial<PContextProps>) => {
 	const { state: HistoryState } = useLocation()
+	const isApprovalCenter = HistoryState?.processInstanceName && HistoryState?.businessKey
+	const summaryFn = isApprovalCenter ? getApprovalCenterSummary : getApprovalSummary
+	const priceListFn = isApprovalCenter ? getApprovalCenterPriceList : getApprovalPriceList
+	const detailFn = isApprovalCenter ? getApprovalCenterDetail : getApprovalDetail
+
 	const hisPriceId = HistoryState?.businessKey ?? HistoryState?.id ?? 0
 	const {
 		taskId,
@@ -167,10 +175,10 @@ export default (props: Partial<PContextProps>) => {
 			todoTask: {}
 		}
 		hisPriceId > 0 &&
-			(await getApprovalSummary(Number(hisPriceId))
+			(await summaryFn(Number(hisPriceId))
 				.then(async res => {
 					// 详细信息
-					await getApprovalDetail(Number(hisPriceId)).then(({ data }) => {
+					await detailFn(Number(hisPriceId)).then(({ data }) => {
 						queryDataObject.data = {
 							...data,
 							...res.data,
@@ -209,7 +217,7 @@ export default (props: Partial<PContextProps>) => {
 		}
 		// 价格清单
 		hisPriceId > 0 &&
-			(await getApprovalPriceList(Number(hisPriceId)).then(({ data }) => {
+			(await priceListFn(Number(hisPriceId)).then(({ data }) => {
 				const lists: any = {}
 				const list: any = []
 				data?.map((i: any) => {
