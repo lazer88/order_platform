@@ -293,14 +293,13 @@ export default function Approval(props: any) {
 
                 todoTask?.editableFieldTags?.includes('contractOption') ?
                     businessData.contractOption = statusData?.valInput?.contractOption || queryData?.data?.contractOption || null : null
-                const validParams:any = {}
-                if (queryData?.projectDetailState?.projectBusinessParameters.includes('industryCategoryId')) {
+                const validParams: any = {}
+                if (queryData?.projectDetailState?.projectBusinessParameters?.includes('industryCategoryId')) {
                     validParams.industryCategory = queryData?.projectDetailState?.industryCategoryName
                 }
-                if (queryData?.projectDetailState?.projectBusinessParameters.includes('industrySegmentationId')) {
-                    validParams.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName
-                }
-                if (queryData?.projectDetailState?.projectBusinessParameters.includes('strategicContractCode')) {
+                if (queryData?.projectDetailState?.projectBusinessParameters?.includes('industrySegmentationId')) {
+                    validParams.industrySegmentation = queryData?.projectDetailState?.industrySegmentationName                    }
+                if (queryData?.projectDetailState?.projectBusinessParameters?.includes('strategicContractCode')) {
                     validParams.strategicParticipationMode = queryData?.projectDetailState?.strategicProjectParticipationMode
                 }
                 if (queryData?.data?.projectId) {

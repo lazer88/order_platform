@@ -331,9 +331,6 @@ export default ({ onUpdateConfig, tabType }: any) => {
                         : void 0
                 }
                 if(actionType === 1 && (params.warningMsg || params.materialDetailList?.filter((i: any) => i.warningMsg).length > 0)) {
-                    console.log(params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
-                                    params.materialDetailList?.filter((i: any) => i.warningMsg)
-                                )
                     modal.open({
                         title: '审批确认',
                         onCancel: () => { modal.close()},
