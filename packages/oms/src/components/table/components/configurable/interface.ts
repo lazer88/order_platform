@@ -1,12 +1,15 @@
 import { AnyObject, TableProps, ColumnType } from '@shared/deps/antd'
 
 interface FCP<RecordType = AnyObject> extends Omit<TableProps<RecordType>, 'columns'> {
+	tabKey?: string
 	columns: ColumnsType<RecordType>
 }
 
 interface State {
 	open: boolean
 	version: number
+	loading: boolean
+	submit: boolean
 	config: Record<string, Partial<Column>>
 }
 

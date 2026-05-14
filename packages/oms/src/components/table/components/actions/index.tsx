@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useImperativeHandle, useMemo } from 'react'
+import React, { useEffect, useImperativeHandle, useMemo } from 'react'
 import { BP, FCP } from './interface'
 import { Button, Form, FormInstance, Space } from 'antd'
+import { useMemoizedFn } from 'ahooks'
 import { getBtnJurisdiction } from '@/utils/common'
 import Template from '@/components/template'
 import style from './style.module.scss'
@@ -10,30 +11,30 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const [form] = Form.useForm()
 
 	const SHOW = useMemo(() => {
-		return [items, extra].some(item => React.isValidElement(item)) || (items instanceof Array && items.length > 0)
+		return [items, extra].some(item => React.isValidElement(item)) || (Array.isArray(items) && items.length > 0)
 	}, [items, extra])
 
 	const btns = useMemo(() => {
-		if (items instanceof Array) {
+		if (Array.isArray(items)) {
 			return (
 				<Space size={'middle'}>
 					{items.map((item, index) => {
-						const { path, ...rest } = item as BP
+						const { path, ...rest } = (item ?? {}) as BP
 						if (React.isValidElement(item)) {
-							return React.cloneElement(item, { key: index })
+							return React.cloneElement(item, { key: (item.key ?? path ?? index) as React.Key })
 						} else if (path && !getBtnJurisdiction(path)) {
 							return null
 						}
-						return <Button key={index} {...rest} />
+						return <Button key={(path ?? String(rest.children) ?? index) as React.Key} {...rest} />
 					})}
 				</Space>
 			)
 		}
 	}, [items])
 
-	const onValuesChange = useCallback(actions => onHistory?.({ ...history, actions }), [onHistory])
+	const onValuesChange = useMemoizedFn(actions => onHistory?.({ ...history, actions }))
 
-	const init = useCallback(() => form.setFieldsValue(history?.actions), [])
+	const init = useMemoizedFn(() => form.setFieldsValue(history?.actions))
 
 	useImperativeHandle(ref, () => form, [])
 
@@ -51,4 +52,4 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 
 export type { FormInstance as ActionsRef }
 
-export default Index
+export default React.memo(Index)

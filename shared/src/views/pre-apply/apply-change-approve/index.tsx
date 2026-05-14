@@ -201,13 +201,13 @@ const ApplyChange = (props: IApplyChangeProps) => {
                     return returnData
                 })
                 const validParams:any = {}
-                if (projectInfo?.projectBusinessParameters.includes('industryCategoryId')) {
+                if (projectInfo?.projectBusinessParameters?.includes('industryCategoryId')) {
                     validParams.industryCategory = projectInfo?.industryCategoryName
                 }
-                if (projectInfo?.projectBusinessParameters.includes('industrySegmentationId')) {
+                if (projectInfo?.projectBusinessParameters?.includes('industrySegmentationId')) {
                     validParams.industrySegmentation = projectInfo?.industrySegmentationName
                 }
-                if (projectInfo?.projectBusinessParameters.includes('strategicContractCode')) {
+                if (projectInfo?.projectBusinessParameters?.includes('strategicContractCode')) {
                     validParams.strategicParticipationMode = projectInfo?.strategicProjectParticipationMode
                 }
                 const variablesMap = {

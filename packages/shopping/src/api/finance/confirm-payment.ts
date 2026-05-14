@@ -16,6 +16,11 @@ export const getConfirmPaymentDetail = (id: number) =>
 export const getConfirmPaymentApprovalDetail = (id: number) =>
 	get<IConfirmPaymentDetail>(`${FINANCE_API}/financePaymentRecognitionApplication/approval/detail/${id}`)
 
+
+// 认款申请-查看审批详情-中心
+export const getConfirmPaymentApprovalCenterDetail = (id: number) =>
+	get<IConfirmPaymentDetail>(`${FINANCE_API}/financePaymentRecognitionApplication/approvalCenter/detail/${id}`)
+
 // 认款申请-创建
 export const createConfirmPaymentApply = (data: any) =>
 	post(`${FINANCE_API}/financePaymentRecognitionApplication/create`, {

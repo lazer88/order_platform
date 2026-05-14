@@ -2,8 +2,8 @@ import React, { useEffect } from 'react'
 import Create from '../create'
 import { useBoolean, useMemoizedFn } from 'ahooks'
 import {
-	getApplicationInfoById,
-	getApplicationInvoiceInfoById,
+	getApplicationInfoUpdateById,
+	getApplicationInvoiceInfoUpdateById,
 	getApplicationInvoiceUpdateOfCommodityInfoById
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
@@ -12,15 +12,15 @@ import { Spin } from 'antd'
 import Template from '@/components/template'
 import { getInvoiceInfoHander } from '../create/components/invoice-filling/util'
 
-const Index = () => {
+const Index: React.FC = () => {
 	const { state: History } = useLocation()
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 	const init = useMemoizedFn(() => {
 		const { id, invoiceFilling } = History ?? {}
 		if (!invoiceFilling?.invoiceId) {
 			const list = [
-				getApplicationInfoById(id).then(({ data }) => data),
-				getApplicationInvoiceInfoById(id).then(({ data }) => data),
+				getApplicationInfoUpdateById(id).then(({ data }) => data),
+				getApplicationInvoiceInfoUpdateById(id).then(({ data }) => data),
 				getApplicationInvoiceUpdateOfCommodityInfoById(id).then(({ data }) => data)
 			]
 			setTrue()
@@ -114,4 +114,4 @@ const Index = () => {
 	)
 }
 
-export default Index
+export default React.memo(Index)

@@ -417,3 +417,126 @@ export const getChangeApplyRecord = (id: number) => get(`${FINANCE_API}/financeP
 
 // 查看-变更记录-变更明细
 export const getChangeApplyItemsById = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/getChangeApplyItemsById/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-简要信息（合同生成价）
+export const getApprovalCenterSummaryContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approvalCenter/summary/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-价格清单（合同生成价）
+export const getApprovalCenterPriceListContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approvalCenter/price-list/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-详细信息（合同生成价）
+export const getApprovalCenterDetailContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approvalCenter/detail/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-合同信息记录（合同生成价）
+export const getApprovalCenterContractRecordsContract = (id: number) => get(`${FINANCE_API}/financePriceApplicationContractManager/approvalCenter/contract-records/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单（延期申请）
+export const getViewForApprovalCenterExtension = (id: number) => get(`${FINANCE_API}/financePriceApplicationExtensionApplicationManager/viewForApprovalCenter/${id}`)
+
+// 财务中心-价格申请管理-价格申请-授予预估价-简要信息
+export const getCreateEstimateSummary = (id: number) => get(`${FINANCE_API_FIN}/createEstimate/summary/${id}`)
+
+// 财务中心-价格申请管理-提前发货申请-审批单-简要信息
+export const getAdvanceApprovalSummary = (id: number) => get(`${FINANCE_API_FIN}/advanceApproval/summary/${id}`)
+
+// 审批中心-价格申请管理-提前发货申请-去审批/查看表单-简要信息
+export const getAdvanceApprovalCenterSummary = (id: number) => get(`${FINANCE_API_FIN}/advanceApprovalCenter/summary/${id}`)
+
+// 财务中心-价格申请管理-价格申请-审批单-修改记录
+export const getApprovalModificationHistory = (id: number) => get(`${FINANCE_API_FIN}/approval/modification-history/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-修改记录
+export const getApprovalCenterModificationHistory = (id: number) => get(`${FINANCE_API_FIN}/approvalCenter/modification-history/${id}`)
+
+// 财务中心-价格申请管理-价格申请-授予预估价-详细信息
+export const getCreateEstimateDetail = (id: number) => get(`${FINANCE_API_FIN}/createEstimate/detail/${id}`)
+
+// 财务中心-价格申请管理-提前发货申请-审批单-详细信息
+export const getAdvanceApprovalDetail = (id: number) => get(`${FINANCE_API_FIN}/advanceApproval/detail/${id}`)
+
+// 审批中心-价格申请管理-提前发货申请-去审批/查看表单-详细信息
+export const getAdvanceApprovalCenterDetail = (id: number) => get(`${FINANCE_API_FIN}/advanceApprovalCenter/detail/${id}`)
+
+// 财务中心-价格申请管理-价格申请-审批单-关联项目信息
+export const getApprovalProjectsAssociations = (id: number) => get(`${FINANCE_API_FIN}/approval/projects/${id}/associations`)
+
+// 财务中心-价格申请管理-价格申请-授予预估价-关联项目信息
+export const getCreateEstimateProjectsAssociations = (id: number) => get(`${FINANCE_API_FIN}/createEstimate/projects/${id}/associations`)
+
+// 财务中心-价格申请管理-提前发货申请-审批单-关联项目信息
+export const getAdvanceApprovalProjectsAssociations = (id: number) => get(`${FINANCE_API_FIN}/advanceApproval/projects/${id}/associations`)
+
+// 审批中心-价格申请-去审批/查看表单-关联项目信息
+export const getApprovalCenterProjectsAssociations = (id: number) => get(`${FINANCE_API_FIN}/approvalCenter/projects/${id}/associations`)
+
+// 审批中心-价格申请-去审批/查看表单-简要信息
+export const getApprovalCenterSummary = (id: number) => get(`${FINANCE_API_FIN}/approvalCenter/summary/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-价格清单
+export const getApprovalCenterPriceList = (id: number) => get(`${FINANCE_API_FIN}/approvalCenter/price-list/${id}`)
+
+// 审批中心-价格申请-去审批/查看表单-详细信息
+export const getApprovalCenterDetail = (id: number) => get(`${FINANCE_API_FIN}/approvalCenter/detail/${id}`)
+
+// 审批中心-价格申请-提前发货申请审批-去审批/查看表单
+export const getViewApprovalCenterAdvanceDelivery = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApprovalCenter/${id}`)
+
+// 审批中心-价格申请-提前发货申请审批-去审批/查看表单-价格清单
+export const getViewApprovalCenterAdvanceDeliveryPriceList = (id: number) => get(`${FINANCE_API}/financePriceApplicationAdvanceDeliveryApplicationManager/viewApprovalCenter/priceList/${id}`)
+
+// 合同生成价-预估价-价格申请-查看-简要信息
+export const getSummaryContractEstimate = (id: number) => get(`${FINANCE_API_CON}/summary/estimate/${id}`)
+
+// 合同生成价-预估价-价格申请-查看-价格清单
+export const getPriceListContractEstimate = (id: number) => get(`${FINANCE_API_CON}/price-list/estimate/${id}`)
+
+// 合同生成价-预估价-价格申请-查看-修改记录
+export const getModificationHistoryContractEstimate = (id: number) => get(`${FINANCE_API_CON}/modification-history/estimate/${id}`)
+
+// 合同生成价-预估价-价格申请-查看-详细信息
+export const getDetailContractEstimate = (id: number) => get(`${FINANCE_API_CON}/detail/estimate/${id}`)
+
+// 合同生成价-预估价-价格申请-查看-关联项目信息
+export const associationsContractEstimate = (id: number) => get(`${FINANCE_API_CON}/projects/${id}/associations/estimate`)
+
+// 合同生成价-预估价-价格申请-查看-合同信息记录
+export const getContractRecordsContractEstimate = (id: number) => get(`${FINANCE_API_CON}/contract-records/estimate/${id}`)
+
+// 合同生成价-预估价-价格申请单-使用情况
+export const getPriceApplicationUsageContractEstimate = (applicationId: number) => get(`${FINANCE_API_CON}/getPriceApplicationUsage/estimate/${applicationId}`)
+
+// 合同生成价-预估价-价格申请-调价记录列表
+export const listAdjustPriceInfosContractEstimate = (params: object) => get(`${FINANCE_API}/financePriceApplicationContractAdjustPriceManager/listAdjustPriceInfos/estimate`, { params })
+
+// 合同生成价-价格申请-调价记录列表
+export const listAdjustPriceContractInfos = (params: object) => get(`${FINANCE_API}/financePriceApplicationContractAdjustPriceManager/listAdjustPriceInfos`, { params })
+
+// 价格申请-预估价-查看-简要信息
+export const getSummaryEstimate = (id: number) => get(`${FINANCE_API_FIN}/summary/estimate/${id}`)
+
+// 价格申请-预估价-查看-价格清单
+export const getPriceListEstimate = (id: number) => get(`${FINANCE_API_FIN}/price-list/estimate/${id}`)
+
+// 价格申请-预估价-查看-修改记录
+export const getModificationHistoryEstimate = (id: number) => get(`${FINANCE_API_FIN}/modification-history/estimate/${id}`)
+
+// 价格申请-预估价-查看-详细信息
+export const getDetailEstimate = (id: number) => get(`${FINANCE_API_FIN}/detail/estimate/${id}`)
+
+// 价格申请-预估价-查看-关联项目信息
+export const associationsEstimate = (id: number) => get(`${FINANCE_API_FIN}/projects/${id}/associations/estimate`)
+
+// 价格申请-预估价-查看-合同信息记录
+export const getContractRecordsEstimate = (id: number) => get(`${FINANCE_API_FIN}/contract-records/estimate/${id}`)
+
+// 价格申请-预估价-使用情况
+export const getPriceApplicationUsageEstimate = (applicationId: number) => get(`${FINANCE_API_FIN}/getPriceApplicationUsage/estimate/${applicationId}`)
+
+// 价格申请-预估价-调价记录列表
+export const listAdjustPriceInfosEstimate = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/listAdjustPriceInfos/estimate`, { params })
+
+// 价格申请-审批-调价记录列表
+export const listAdjustPriceInfosApproval = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/approval/listAdjustPriceInfos`, { params })
+
+// 价格申请-审批中心-调价记录列表
+export const listAdjustPriceInfosApprovalCenter = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/approvalCenter/listAdjustPriceInfos`, { params })

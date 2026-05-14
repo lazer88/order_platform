@@ -4,7 +4,7 @@ import { Descriptions, message, Table } from '@shared/deps/antd'
 import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
-import { financeFileDownLoad, getContractRecords } from '@/api/finance/price-apply'
+import { financeFileDownLoad, getApprovalCenterContractRecords, getApprovalContractRecords, getContractRecords, getContractRecordsEstimate } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import modules from './const.module.scss'
 import { getFileCustomName } from './const'
@@ -200,9 +200,22 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 	})
 
 	const getContractInfo = useMemoizedFn(() => {
-		getContractRecords(state?.id).then(res => {
-			setContractInfoTable(res.data)
+		// 根据状态选择对应的 API
+		let apiCall
+		if (state?.businessKey && state?.processInstanceName) {
+			apiCall = getContractRecordsEstimate(state?.id)
+		} else if (state?.type === 'approve') {
+			apiCall = getApprovalCenterContractRecords(state?.id)
+		} else if (state?.type === 'lookEstimatedPrice') {
+			apiCall = getApprovalContractRecords(state?.id)
+		} else {
+			apiCall = getContractRecords(state?.id)
+		}
+		apiCall.then(({ data }) => {
+			setContractInfoTable(data)
+
 		})
+
 	})
 	useEffect(() => {
 		if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {

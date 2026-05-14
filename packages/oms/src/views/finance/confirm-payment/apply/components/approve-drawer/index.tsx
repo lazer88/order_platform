@@ -4,19 +4,20 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import { applySchema } from '../../config'
 import TitleBar from '@/components/title-bar'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
+import { getConfirmPaymentApprovalCenterDetail, getConfirmPaymentApprovalDetail } from '@/api/finance/confirm-payment'
 import dayjs from '@shared/deps/dayjs'
 import ApprovalDrawer from '@/components/approval/components/approval-drawer'
 
 const ConfirmPaymentApprovalDrawer: FC<any> = props => {
 	const formRef = useRef<FormInstance>(null)
-	const { open, businessKey } = props
+	const { open, businessKey, isApprovalCenter = true } = props
 	// 获取详情
 	const getConfirmPayment = useMemoizedFn(async () => {
 		if (!businessKey) {
 			return
 		}
-		getConfirmPaymentApprovalDetail(Number(businessKey)).then(({ data }) => {
+		const api = isApprovalCenter ? getConfirmPaymentApprovalCenterDetail : getConfirmPaymentApprovalDetail
+		api(Number(businessKey)).then(({ data }) => {
 			formRef.current?.setValues({
 				...data,
 				file: data.financeFileDisplayVO

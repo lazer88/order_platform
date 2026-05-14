@@ -5,17 +5,18 @@ import { useEffect, useState } from '@shared/deps/react'
 import type { ColumnsType } from '@shared/deps/antd'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import {
-	financeFileDownLoad,
+	getApprovalCenterContractRecordsContract,
 	getApprovalContractRecords,
 	getApprovalContractRecordsContract,
 	getContractRecords,
-	getContractRecordsContract
+	getContractRecordsContract,
+	getContractRecordsContractEstimate,
 } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
 import { getFileCustomName, ShowLineUpload } from './const'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+import { downloadLargeFile } from '@shared/src/views/price-apply/config';
 
 interface props {
 	detail?: any
@@ -200,22 +201,46 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 		)
 	})
 	const getContractInfo = useMemoizedFn(() => {
-		const HisPriceId = state?.businessKey ?? state?.id ?? 0
+		const hisPriceId = state?.businessKey ?? state?.id ?? 0
 		const isApprove = state?.type === 'approve'
 		const isContractTab = state?.tabKey === 'contract'
+		const isApprovalCenterAndContract = state?.processInstanceName?.includes('合同生成价')
+		const isLookEstimatedPrice = state?.type === 'lookEstimatedPrice'
 
-		const apiCall = isApprove
-			? isContractTab
-				? getApprovalContractRecords
-				: getApprovalContractRecordsContract
-			: isContractTab
-			? getContractRecordsContract
-			: getContractRecords
+		// 第一层：按 contract/price 区分，第二层：按 lookEstimatedPrice/look 区分
+		const tabKey = isContractTab ? 'contract' : 'price'
+		const pageType = isLookEstimatedPrice ? 'lookEstimatedPrice' : 'look'
+		const key = isApprovalCenterAndContract
+			? 'approvalCenter_contract'
+			: `${isApprove ? 'approve' : 'view'}_${tabKey}_${pageType}`
 
-		apiCall(HisPriceId).then(res => {
-			setContractInfoTable(res.data)
+		const apiMap: Record<string, () => Promise<any>> = {
+			// 审批中心 + 合同生成价
+			approvalCenter_contract: () => getApprovalCenterContractRecordsContract(hisPriceId),
+			// 审批模式 + 合同tab + 预估价
+			approve_contract_lookEstimatedPrice: () => getApprovalContractRecordsContract(hisPriceId),
+			// 审批模式 + 合同tab + 查看
+			approve_contract_look: () => getApprovalContractRecordsContract(hisPriceId),
+			// 审批模式 + 价格tab + 预估价
+			approve_price_lookEstimatedPrice: () => getApprovalContractRecords(hisPriceId),
+			// 审批模式 + 价格tab + 查看
+			approve_price_look: () => getApprovalContractRecords(hisPriceId),
+			// 非审批模式 + 合同tab + 预估价
+			view_contract_lookEstimatedPrice: () => getContractRecordsContractEstimate(hisPriceId),
+			// 非审批模式 + 合同tab + 查看
+			view_contract_look: () => getContractRecordsContract(hisPriceId),
+			// 非审批模式 + 价格tab + 预估价
+			view_price_lookEstimatedPrice: () => getContractRecords(hisPriceId),
+			// 非审批模式 + 价格tab + 查看
+			view_price_look: () => getContractRecords(hisPriceId)
+		}
+		apiMap[key]().then(res => {
+			setContractInfoTable(res?.data ?? [])
+		}).catch(err => {
+			message.error('获取合同信息失败')
 		})
 	})
+
 	useEffect(() => {
 		if (['look', 'lookEstimatedPrice', 'officialPrice'].includes(state?.type)) {
 			getContractInfo()

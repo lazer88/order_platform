@@ -342,7 +342,7 @@ export default ({ onUpdateConfig, tabType }: any) => {
                             <Table
                                 columns={[{title: '序号',render: (_, record, index) => index+1 }, {title: '生产用编码',dataIndex: 'commodityProductionCode'}, {title:'型号/名称', dataIndex:'modelOrName'}]}
                                 dataSource={
-                                    params.warningMsg ? [{...params, modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
+                                    params.warningMsg ? [{...params, commodityProductionCode: data?.commodityList?.[0].commodityProductionCode,modelOrName: data?.commodityList?.[0].model}].concat(params.materialDetailList?.filter((i: any) => i.warningMsg) ?? []):
                                     params.materialDetailList?.filter((i: any) => i.warningMsg)
                                 }
                                 pagination={false}

@@ -3,11 +3,13 @@ import { tabColumns, tabColumnsExpanded } from "./config"
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
 import modules from '../index.module.scss'
-import { listAdjustPriceInfos } from "@/api/finance/price-apply"
+import { listAdjustPriceContractInfos, listAdjustPriceInfos, listAdjustPriceInfosApproval, listAdjustPriceInfosApprovalCenter, listAdjustPriceInfosContractEstimate, listAdjustPriceInfosEstimate } from "@/api/finance/price-apply"
+import { useLocation } from 'react-router-dom'
 
 
 export default function Index(props: { type: number, HisPriceId: number }) {
     const { type: adjustType, HisPriceId } = props
+	const { state } = useLocation()
     const [tableData, setTableData] = useSetState<any>({
         data: [],
         loading: false,
@@ -45,10 +47,38 @@ export default function Index(props: { type: number, HisPriceId: number }) {
 
 
     const getInfo = useMemoizedFn(() => {
+		const isContractTab = state?.tabKey === 'contract'
+		const isLookEstimatedPrice = state?.type === 'lookEstimatedPrice'
+        const isApprovalCenter = state?.businessKey && state?.processInstanceName
+        const isApproval = state?.type === 'approve'
+
+		const tabKey = isContractTab ? 'contract' : 'default'
+		const pageType = isLookEstimatedPrice ? 'lookEstimatedPrice' : 'look'
+
+        const key = isApprovalCenter ? 'approvalCenter' : isApproval ? 'approve' : `${tabKey}_${pageType}`
+        
+        const params = {
+            adjustType: adjustType,
+            priceApplicationId: Number(HisPriceId ?? 0)
+        }   
+		const apiMap: Record<string, (param: object) => Promise<any>> = {
+			// 合同生成价 + 预估单
+			contract_lookEstimatedPrice: (param) => listAdjustPriceInfosContractEstimate(param),
+            // 合同生成价 + 查看
+            contract_look: (param) => listAdjustPriceContractInfos(param),
+            // 默认 + 预估单
+            default_lookEstimatedPrice: (param) => listAdjustPriceInfosEstimate(param),
+            // 默认 + 查看
+            default_look: (param) => listAdjustPriceInfos(param),
+            // 审批中心
+            approvalCenter: (param) => listAdjustPriceInfosApprovalCenter(param),
+            // 审批单
+            approve: (param) => listAdjustPriceInfosApproval(param),
+        }
         setTableData({
             loading: true,
         })
-        listAdjustPriceInfos({ adjustType: adjustType, priceApplicationId: Number(HisPriceId ?? 0) }).then(({ data }) => {
+        apiMap[key](params).then(({ data }) => {
             setTableData({
                 data: data,
                 loading: false,

@@ -1,9 +1,10 @@
-import React, { useCallback } from '@shared/deps/react'
+import React, { useRef } from '@shared/deps/react'
+import { useMemoizedFn } from 'ahooks'
 import { Resizable, ResizeCallbackData } from 'react-resizable'
 import { FCP } from './interface'
 
 const Index: React.FC<Partial<FCP>> = props => {
-	const ref = React.useRef<HTMLTableCellElement>(null)
+	const ref = useRef<HTMLTableCellElement>(null)
 	const {
 		cellId = '',
 		width = ref.current?.getBoundingClientRect().width ?? 500,
@@ -15,10 +16,9 @@ const Index: React.FC<Partial<FCP>> = props => {
 		...rest
 	} = props
 
-	const onResize = useCallback((e: React.SyntheticEvent, data: ResizeCallbackData) => {
-		const { width } = data.size
-		resize?.(cellId, width)
-	}, [])
+	const onResize = useMemoizedFn((_: React.SyntheticEvent, data: ResizeCallbackData) => {
+		resize?.(cellId, data.size.width)
+	})
 
 	return (
 		<Resizable

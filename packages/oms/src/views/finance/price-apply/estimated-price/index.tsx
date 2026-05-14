@@ -12,9 +12,12 @@ import {
 	getAwardEstimatePriceList,
 	getContractInfo,
 	getContractInfoDetails,
+	getCreateEstimateDetail,
+	getCreateEstimateProjectsAssociations,
+	getCreateEstimateSummary,
 	getDetail,
 	getProjectInfoByParam,
-	getSummary
+	getSummary,
 } from '@/api/finance/price-apply'
 import DetailConf from '../components/detailConf'
 import ProjectInformation from '../components/project-information'
@@ -74,6 +77,7 @@ export default () => {
 		rowList: []
 	})
 	const [loading, setLoading] = useState(false)
+
 	const itemsTabs = useMemoizedFn(() => {
 		const list = [
 			{
@@ -122,11 +126,31 @@ export default () => {
 		}
 		return list
 	})
+
+	const apiType = HistoryState?.type === 'estimatedPrice' ? 'estimatedPrice' : 'default'
+
+	const apiConfig = {
+        estimatedPrice: {
+			summary: getCreateEstimateSummary,
+			detail: getCreateEstimateDetail,
+			associations: getCreateEstimateProjectsAssociations,
+        },
+        default: {
+            summary: getSummary,
+			detail: getDetail,
+			associations: associations,
+        }
+    }
+
+	const summaryFn = apiConfig[apiType].summary
+	const detailFn = apiConfig[apiType].detail
+	const associationsFn = apiConfig[apiType].associations
+
 	useEffect(() => {
 		// 简要信息
-		getSummary(HisPriceId).then(res => {
+		summaryFn(HisPriceId).then(res => {
 			// 详细信息
-			getDetail(HisPriceId).then(({ data }) => {
+			detailFn(HisPriceId).then(({ data }) => {
 				setDetailState({
 					...data,
 					...res.data,
@@ -138,7 +162,7 @@ export default () => {
 			if (res.data.projectId) {
 				// 项目信息
 				getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-					associations(HisPriceId).then(res_a => {
+					associationsFn(HisPriceId).then(res_a => {
 						setProjectDetailState({
 							...ress.data,
 							...res_a.data

@@ -4,7 +4,7 @@ import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
 import dayjs from '@shared/deps/dayjs'
 import AuthWrapper from '@/components/auth-wrapper'
-import { getAdjustDetail } from '@/api/finance/price-list'
+import { getAdjustDetail, getAdjustDetailForPolicyPrice } from '@/api/finance/price-list'
 import AdjustPrice from '../../components/adjust-price'
 import { ADJUST_STATUS_COLOR } from '../../../config'
 import { useNavigate } from 'react-router-dom'
@@ -70,7 +70,7 @@ const adjustRecord = (props: Props) => {
 
 	const getData = () => {
 		setLoading(true)
-		getAdjustDetail({ priceId: id })
+		getAdjustDetailForPolicyPrice({ priceId: id })
 			.then((res: any) => {
 				console.log(res)
 				if (res.code === '00000') {

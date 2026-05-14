@@ -1,14 +1,15 @@
-import React, { useCallback, useMemo } from '@shared/deps/react'
-import { FCP, Tab } from './interface'
+import React, { useMemo } from '@shared/deps/react'
+import { Location, FCP, Tab } from './interface'
 import { Tabs } from '@shared/deps/antd'
 import { useLocation } from 'react-router-dom'
+import { useMemoizedFn } from 'ahooks'
 import { eventBus } from '@/utils/common'
 import TableRender, { TableReference } from '@/components/table'
 import style from './style.module.scss'
 
 const Index: React.FC<Partial<FCP>> = props => {
 	const { items: _items } = props
-	const { state: History } = useLocation()
+	const { state: History } = useLocation() as Location
 
 	const items = useMemo(() => {
 		return _items?.map((item, index) => {
@@ -31,13 +32,10 @@ const Index: React.FC<Partial<FCP>> = props => {
 		})
 	}, [_items])
 
-	const onChange = useCallback(
-		(key: string) => {
-			eventBus.$emit('update-sub-menu', { ...History, tabKey: key })
-			props.onChange?.(key)
-		},
-		[History]
-	)
+	const onChange = useMemoizedFn((key: string) => {
+		eventBus.$emit('update-sub-menu', { ...History, tabKey: key })
+		props.onChange?.(key)
+	})
 
 	return <Tabs className={style.tabs} activeKey={History?.tabKey} items={items} onChange={onChange} />
 }

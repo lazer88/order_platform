@@ -7,7 +7,7 @@ import ReactBus from '@/utils/react-bus'
 import dayjs, { ConfigType } from '@shared/deps/dayjs'
 import { AContext } from '@/components/approval'
 import modules from './style.module.scss'
-import { getCommodityManualApprovalDetail } from '@/api/commodity'
+import { getCommodityManualApprovalCenterDetail, getCommodityManualApprovalDetail } from '@/api/commodity'
 import { ICommodityManualEntryApprovalDetail } from '@/interface/commodity'
 import { Table } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
@@ -26,7 +26,7 @@ export default ({ onUpdateConfig }: any) => {
 
 		onAsyncInit?.().then(value => {
 			if (HistoryState?.businessKey) {
-				getCommodityManualApprovalDetail(HistoryState?.businessKey)
+				getCommodityManualApprovalCenterDetail(HistoryState?.businessKey)
 					.then(({ data }) => {
 						setState(data)
 					})

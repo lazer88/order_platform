@@ -57,7 +57,7 @@ const addConsultFormConfig = (
                     allMaxSize: 500,
                     isTiled: true
                 },
-                span: 24
+                span: 18
             }
         }
     }

@@ -147,7 +147,7 @@ export default function Index({ projectOpen, setProjectOpen }: IProps) {
                         <div className={modules['card']}>
                             {
                                 detailValue?.replyVOList?.map((item, index) => {
-                                    return <div className={modules['form-list-item-title']}>
+                                    return <div className={`${modules['form-list-item-title']} ${index !== detailValue.replyVOList.length - 1 ? modules['reply-item-margin'] : ''}`}>
                                         {item.replyModule && <TitleBar label={dict?.consult_reply_module_type?.[item.replyModule]} />}
                                         <div className={modules['card']} style={{ padding: '20px 0' }}>
                                             {

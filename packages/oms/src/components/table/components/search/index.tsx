@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
+import React, { useMemo, useRef, useImperativeHandle } from '@shared/deps/react'
+import { useMemoizedFn } from 'ahooks'
 import { Button, Space, Typography } from '@shared/deps/antd'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { FCP } from './interface'
@@ -14,33 +15,61 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	const { column = 4, properties = {}, loading, history = {}, onReset, onSearch, onMount, onHistory } = props
 	const { fold = true, formData = {} } = history
 
-	const watch: WatchProperties = useMemo(() => {
+	const schema: Schema = useMemo(() => {
 		return {
-			'#': formData => {
-				const span = getActionsSpan(formData)
-				form.current?.setSchemaByPath('actions', { span })
-				onHistory?.({ ...history, formData })
+			type: 'object',
+			labelCol: 7,
+			fieldCol: 17,
+			displayType: 'row',
+			column,
+			properties: {
+				...properties,
+				actions: {
+					type: 'html',
+					widget: 'actions',
+					fieldCol: 24
+				}
 			}
 		}
-	}, [history])
+	}, [properties, column])
 
-	const reset = useCallback(() => {
+	const getActionsSpan = useMemoizedFn((nextFormData: object, action = fold) => {
+		const all = Object.keys(properties).reduce((acc, key) => {
+			const fieldSchema = form.current?.getSchemaByPath(key)
+			const { hidden = false, span = 24 / column } = parseAllExpression(fieldSchema, nextFormData, '', schema)
+			if (hidden === false) {
+				acc = acc + span
+			}
+			return acc
+		}, 0)
+		if (action && all >= 24) {
+			return 24 / column
+		}
+		return 24 - (all % 24)
+	})
+
+	const onRootChange = useMemoizedFn((nextFormData: object) => {
+		const span = getActionsSpan(nextFormData)
+		form.current?.setSchemaByPath('actions', { span })
+		onHistory?.({ ...history, formData: nextFormData })
+	})
+
+	const watch = useMemo<WatchProperties>(() => ({ '#': onRootChange }), [])
+
+	const reset = useMemoizedFn(() => {
 		const span = getActionsSpan({}, true)
 		form.current?.setSchemaByPath('actions', { span })
 		onReset?.()
-	}, [history, onReset])
+	})
 
-	const onFoldChange = useCallback(
-		(fold: boolean) => {
-			const span = getActionsSpan(formData, fold)
-			form.current?.setSchemaByPath('actions', { span })
-			onHistory?.({ ...history, fold })
-		},
-		[history]
-	)
+	const onFoldChange = useMemoizedFn((nextFold: boolean) => {
+		const span = getActionsSpan(formData, nextFold)
+		form.current?.setSchemaByPath('actions', { span })
+		onHistory?.({ ...history, fold: nextFold })
+	})
 
-	const actions: React.FC<WidgetProps> = useCallback(() => {
-		return (
+	const actions: React.FC<WidgetProps> = useMemo(() => {
+		return () => (
 			<div className={style.actions}>
 				<Button type="primary" ghost loading={loading} htmlType="reset" onClick={reset}>
 					重置
@@ -66,54 +95,16 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 				</Typography.Link>
 			</div>
 		)
-	}, [fold, loading, reset, onSearch, onFoldChange])
+	}, [fold, loading])
 
-	const schema: Schema = useMemo(() => {
-		return {
-			type: 'object',
-			labelCol: 7,
-			fieldCol: 17,
-			displayType: 'row',
-			column,
-			properties: {
-				...properties,
-				actions: {
-					type: 'html',
-					widget: 'actions',
-					fieldCol: 24
-				}
-			}
-		}
-	}, [properties])
-
-	const getActionsSpan = useCallback(
-		(formData: object, action = fold) => {
-			const all = Object.keys(properties).reduce((acc, key) => {
-				const fieldSchema = form.current?.getSchemaByPath(key)
-				const { hidden = false, span = 24 / column } = parseAllExpression(fieldSchema, formData, '', schema)
-				if (hidden === false) {
-					acc = acc + span
-				}
-				return acc
-			}, 0)
-			if (action && all >= 24) {
-				return 24 / column
-			}
-			return 24 - (all % 24)
-		},
-		[fold, schema]
-	)
-
-	const init = useCallback(() => {
+	const init = useMemoizedFn(() => {
 		const span = getActionsSpan(formData)
 		form.current?.setValues(formData)
 		form.current?.setSchemaByPath('actions', { span })
 		onMount?.()
-	}, [formData])
+	})
 
 	useImperativeHandle(ref, () => form.current!, [])
-
-	// useEffect(init, [history])
 
 	return (
 		<FormRender

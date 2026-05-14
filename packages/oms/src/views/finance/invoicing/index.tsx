@@ -216,14 +216,14 @@ const Index: React.FC = () => {
 				disabled={applicationDisabled}
 				menu={{
 					items: [
-						{
-							label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
-							onClick: () => onApplicationStart(EXPORT_TYPE.APPROVAL),
-							key: 0
-						},
+						// {
+						// 	label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
+						// 	onClick: () => onApplicationStart(EXPORT_TYPE.APPROVAL),
+						// 	key: 0
+						// },
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
-							disabled: (state.application?.selectedRowKeys?.length ?? 0) === 0,
+							disabled: !state.application?.selectedRowKeys?.length,
 							onClick: () => onApplicationStart(EXPORT_TYPE.PART, state.application?.selectedRowKeys),
 							key: 1
 						},
@@ -246,7 +246,7 @@ const Index: React.FC = () => {
 			</Dropdown>
 		)
 	}, [
-		state.application?.selectedRowKeys,
+		state.application?.selectedRowKeys?.length,
 		applicationTimeRemain,
 		applicationLoading,
 		applicationDisabled,
@@ -323,7 +323,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-management/approval',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/invoice-management/approval', {
-					state: { ...value, linkStatus: 'approval' }
+					state: { ...value, path: currentPath, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -378,7 +378,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-application/approval',
 			onClick: (record: Partial<Columns>) => {
 				navigate(pathname + '/invoice-application/approval', {
-					state: { ...record, linkStatus: 'approval' }
+					state: { ...record, path: currentPath, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -556,7 +556,14 @@ const Index: React.FC = () => {
 				}
 			].filter(item => getBtnJurisdiction(item.key))
 		}
-	}, [manageActions])
+	}, [
+		manageActions,
+		applicationActions,
+		manageDependencies,
+		applicationDependencies,
+		rowManageSelection,
+		rowApplicationSelection
+	])
 
 	return (
 		<>

@@ -5,7 +5,7 @@ import { useBoolean } from '@/hooks'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
-import { addJustify, getNonStandardCategoryTree, getNonStandardDetail } from '@/api/commodity/non-standard'
+import { addJustify, getNonStandardCategoryTree, getNonStandardDetailForAdjust } from '@/api/commodity/non-standard'
 import EditTable from '../components/edit-table'
 import DetailHeader from '../components/detail-header'
 import { getDictInfo, ReactBus } from '@/utils/common'
@@ -44,7 +44,7 @@ export default () => {
 	
     useEffect(() => {
 		state?.id &&
-			getNonStandardDetail(state.id).then(res => {
+			getNonStandardDetailForAdjust(state.id).then(res => {
                 form.setFieldValue('categoryIdList',res.data.categoryList.map((i:any) => i.pathIdList) )
 				setDetail(res.data)
             })
@@ -152,7 +152,7 @@ export default () => {
 		chooseModal.off()
     }
         const getOptions = () => {
-            getNonStandardCategoryTree({ nonstandardPointId : state.id}).then(res => {
+            getNonStandardCategoryTree({ nonstandardPointId : state?.id}).then(res => {
                 setOptions(treeList(res.data))
             })
         }

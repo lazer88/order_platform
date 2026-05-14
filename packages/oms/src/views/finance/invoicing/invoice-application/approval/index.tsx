@@ -2,8 +2,11 @@ import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
 	getInvoicingApprovalInfo,
+	getInvoicingApprovalCenterInfo,
 	getInvoiceApprovalInfo,
-	getInvoiceOfCommodityApprovalInfo
+	getInvoiceApprovalCenterInfo,
+	getInvoiceOfCommodityApprovalInfo,
+	getInvoiceOfCommodityApprovalCenterInfo
 } from '@/api/finance/invoicing'
 import { useLocation } from 'react-router-dom'
 import { Locations, Columns, InvoiceColumns, State } from '../view/interface'
@@ -53,46 +56,58 @@ const Index: React.FC = () => {
 	}
 
 	const init = () => {
-		const { businessKey, id } = HistoryState ?? {}
+		const { businessKey, id, path = '/approval' } = HistoryState ?? {}
 		const invoicingId = businessKey ?? id ?? ''
-		getInvoicingApprovalInfo(invoicingId).then(({ data: invoiceOfCustomerInfo }) => {
-			const list = [
-				getInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: invoicingId, isDataMask: false }),
-				getInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(invoicingId)
-			]
-			aref.current?.toggle?.()
-			Promise.all(list)
-				.then(result => {
-					const [{ data: invoice }, { data: commodityList }] = result as unknown as [
+		const approvalFetchersByPath = {
+			'/approval': [
+				getInvoicingApprovalCenterInfo,
+				getInvoiceApprovalCenterInfo,
+				getInvoiceOfCommodityApprovalCenterInfo
+			],
+			'/finance/invoicing': [getInvoicingApprovalInfo, getInvoiceApprovalInfo, getInvoiceOfCommodityApprovalInfo]
+		} as const
+		const [
+			getCurrentInvoicingApprovalInfo,
+			getCurrentInvoiceApprovalInfo,
+			getCurrentInvoiceOfCommodityApprovalInfo
+		] = approvalFetchersByPath[path as keyof typeof approvalFetchersByPath]
+		const list = [
+			getCurrentInvoicingApprovalInfo(invoicingId),
+			getCurrentInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: invoicingId, isDataMask: false }),
+			getCurrentInvoiceOfCommodityApprovalInfo<Partial<Columns>[]>(invoicingId)
+		] as const
+		aref.current?.toggle?.()
+		Promise.all(list)
+			.then(result => {
+				const [{ data: invoiceOfCustomerInfo }, { data: invoice }, { data: commodityList }] =
+					result as unknown as [
+						{ data?: State['data'] },
 						{ data?: Partial<InvoiceColumns> },
 						{ data?: Partial<Columns>[] }
 					]
-					const { applicationTime } = invoiceOfCustomerInfo ?? {}
-					form.current?.setValues({
-						...fromDataHandler(invoice ?? {}),
-						commodityList
-					})
-					setState({
-						data: {
-							...invoiceOfCustomerInfo,
-							sellerSubjectName: '珠海格力电器股份有限公司香洲分公司', // 临时写死销售方主体
-							applicationTime: applicationTime
-								? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss')
-								: '--'
-						}
-					})
-					ReactBus.$emit('update-sub-menu', { ...HistoryState })
-					aref.current?.onAsyncInit?.().then(taskInfo => {
-						if (!taskInfo) {
-							aref.current?.onSetApprovalProps?.('okButtonProps', { show: false })
-						}
-						aref.current?.toggle?.()
-					})
+				const { applicationTime } = invoiceOfCustomerInfo ?? {}
+				form.current?.setValues({
+					...fromDataHandler(invoice ?? {}),
+					commodityList
 				})
-				.catch(() => {
+				setState({
+					data: {
+						...invoiceOfCustomerInfo,
+						sellerSubjectName: '珠海格力电器股份有限公司香洲分公司', // 临时写死销售方主体
+						applicationTime: applicationTime ? dayjs(applicationTime).format('YYYY-MM-DD HH:mm:ss') : '--'
+					}
+				})
+				ReactBus.$emit('update-sub-menu', { ...HistoryState })
+				aref.current?.onAsyncInit?.().then(taskInfo => {
+					if (!taskInfo) {
+						aref.current?.onSetApprovalProps?.('okButtonProps', { show: false })
+					}
 					aref.current?.toggle?.()
 				})
-		})
+			})
+			.catch(() => {
+				aref.current?.toggle?.()
+			})
 	}
 
 	useEffect(init, [])

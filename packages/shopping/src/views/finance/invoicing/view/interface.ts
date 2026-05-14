@@ -8,6 +8,7 @@ interface Locations extends Location {
 interface HistoryState extends Partial<InvoiceColumns> {
 	updateInit: boolean
 	businessKey: string
+	path: string
 }
 
 interface State {

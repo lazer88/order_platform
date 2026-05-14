@@ -28,14 +28,16 @@ export const deliveryProjectChooseColumn: (dict: any) => TableColumnType<any>[] 
 	return [
 		{
 			title: '序号',
+			width: 60,
+			// align: 'right',
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
-		{ title: '项目名称', dataIndex: 'name', render: (text: string) => showStringByLength(text, 12) ?? '--' },
-		{ title: '项目编码', dataIndex: 'projectCode', render: (text) => text || '--' },
+		{ title: '项目名称', dataIndex: 'name', render: (text: string) => <div style={{ color: '#333333' }}>{showStringByLength(text, 12) ?? '--'}</div> },
+		{ title: '项目编码', dataIndex: 'projectCode', render: (text) => <div style={{ color: '#333333' }}>{text || '--'}</div> },
 		{
 			title: '项目类型',
 			dataIndex: 'projectType',
-			render: (text: number) => dict?.oppty_project_type[text] ?? '--'
+			render: (text: number) => <div style={{ color: '#333333' }}>{dict?.oppty_project_type[text] ?? '--'}</div>
 		},
 		{
 			title: '项目状态',
