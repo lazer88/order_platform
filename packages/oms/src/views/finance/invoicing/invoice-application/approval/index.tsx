@@ -56,26 +56,21 @@ const Index: React.FC = () => {
 	}
 
 	const init = () => {
-		const { businessKey, id, path = '/admin/approval' } = HistoryState ?? {}
+		const { businessKey, id, path = '/approval' } = HistoryState ?? {}
 		const invoicingId = businessKey ?? id ?? ''
 		const approvalFetchersByPath = {
-			'/admin/approval': [
+			'/approval': [
 				getInvoicingApprovalCenterInfo,
 				getInvoiceApprovalCenterInfo,
 				getInvoiceOfCommodityApprovalCenterInfo
 			],
-			'/admin/finance/invoicing': [
-				getInvoicingApprovalInfo,
-				getInvoiceApprovalInfo,
-				getInvoiceOfCommodityApprovalInfo
-			]
+			'/finance/invoicing': [getInvoicingApprovalInfo, getInvoiceApprovalInfo, getInvoiceOfCommodityApprovalInfo]
 		} as const
 		const [
 			getCurrentInvoicingApprovalInfo,
 			getCurrentInvoiceApprovalInfo,
 			getCurrentInvoiceOfCommodityApprovalInfo
 		] = approvalFetchersByPath[path as keyof typeof approvalFetchersByPath]
-		console.log(path)
 		const list = [
 			getCurrentInvoicingApprovalInfo(invoicingId),
 			getCurrentInvoiceApprovalInfo<Partial<InvoiceColumns>>({ id: invoicingId, isDataMask: false }),
