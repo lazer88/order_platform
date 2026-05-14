@@ -10,6 +10,7 @@ import {
 	getApprovalContractRecordsContract,
 	getContractRecords,
 	getContractRecordsContract,
+	getContractRecordsContractEstimate,
 } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import { useLocation } from 'react-router-dom'
@@ -205,22 +206,33 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 		const isContractTab = state?.tabKey === 'contract'
 		const isApprovalCenterAndContract = state?.processInstanceName?.includes('合同生成价')
 		const isLookEstimatedPrice = state?.type === 'lookEstimatedPrice'
+
+		// 第一层：按 contract/price 区分，第二层：按 lookEstimatedPrice/look 区分
+		const tabKey = isContractTab ? 'contract' : 'price'
+		const pageType = isLookEstimatedPrice ? 'lookEstimatedPrice' : 'look'
 		const key = isApprovalCenterAndContract
 			? 'approvalCenter_contract'
-			: `${isApprove ? 'approve' : 'view'}_${isContractTab ? 'contract' : isLookEstimatedPrice ? 'lookEstimatedPrice' : 'other'}`
+			: `${isApprove ? 'approve' : 'view'}_${tabKey}_${pageType}`
+
 		const apiMap: Record<string, () => Promise<any>> = {
 			// 审批中心 + 合同生成价
 			approvalCenter_contract: () => getApprovalCenterContractRecordsContract(hisPriceId),
-			// 审批模式 + 合同价生成价tab
-			approve_contract: () => getApprovalContractRecordsContract(hisPriceId),
-			// 审批模式 + 非合同标签页
-			approve_other: () => getApprovalContractRecords(hisPriceId),
-			// 非审批模式 + 合同价生成价tab
-			view_contract: () => getContractRecordsContract(hisPriceId),
-			// 非审批模式 + 预估单
-			view_lookEstimatedPrice: () => getContractRecords(hisPriceId),
-			// 非审批模式 + 非合同标签页（默认）
-			view_other: () => getContractRecords(hisPriceId)
+			// 审批模式 + 合同tab + 预估价
+			approve_contract_lookEstimatedPrice: () => getApprovalContractRecordsContract(hisPriceId),
+			// 审批模式 + 合同tab + 查看
+			approve_contract_look: () => getApprovalContractRecordsContract(hisPriceId),
+			// 审批模式 + 价格tab + 预估价
+			approve_price_lookEstimatedPrice: () => getApprovalContractRecords(hisPriceId),
+			// 审批模式 + 价格tab + 查看
+			approve_price_look: () => getApprovalContractRecords(hisPriceId),
+			// 非审批模式 + 合同tab + 预估价
+			view_contract_lookEstimatedPrice: () => getContractRecordsContractEstimate(hisPriceId),
+			// 非审批模式 + 合同tab + 查看
+			view_contract_look: () => getContractRecordsContract(hisPriceId),
+			// 非审批模式 + 价格tab + 预估价
+			view_price_lookEstimatedPrice: () => getContractRecords(hisPriceId),
+			// 非审批模式 + 价格tab + 查看
+			view_price_look: () => getContractRecords(hisPriceId)
 		}
 		apiMap[key]().then(res => {
 			setContractInfoTable(res?.data ?? [])

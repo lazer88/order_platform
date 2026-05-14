@@ -2,7 +2,7 @@ import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
 import { getOrderStatusColor, lodashToFixed, pricePathNameList } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
-import { useState, useEffect, useRef } from '@shared/deps/react'
+import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import DetailConf from '../components/detailConf'
@@ -23,7 +23,19 @@ import {
 	getModificationHistoryContract,
 	getDetailContract,
 	associationsContract,
-	getPriceApplicationUsageContract
+	getPriceApplicationUsageContract,
+	getSummaryContractEstimate,
+	getPriceListContractEstimate,
+	getModificationHistoryContractEstimate,
+	getDetailContractEstimate,
+	associationsContractEstimate,
+	getPriceApplicationUsageContractEstimate,
+	getSummaryEstimate,
+	getModificationHistoryEstimate,
+	getDetailEstimate,
+	associationsEstimate,
+	getPriceListEstimate,
+	getPriceApplicationUsageEstimate
 } from '@/api/finance/price-apply'
 import { formatTime, getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import ProjectInformation from '../components/project-information'
@@ -50,15 +62,56 @@ oppty_participation_mode,finance_price_application_change_apply_status,finance_p
 )
 
 export default () => {
-	const { state } = useLocation()
+	const { state, pathname } = useLocation()
 	const navigate = useNavigate()
 	const headFormRef = useRef<any>(null)
-	const summaryFn = state?.tabKey === 'contract' ? getSummaryContract : getSummary
-	const priceListFn = state?.tabKey === 'contract' ? getPriceListContract : getPriceList
-	const historyFn = state?.tabKey === 'contract' ? getModificationHistoryContract : getModificationHistory
-	const detailFn = state?.tabKey === 'contract' ? getDetailContract : getDetail
-	const associationsFn = state?.tabKey === 'contract' ? associationsContract : associations
-	const UsageFn = state?.tabKey === 'contract' ? getPriceApplicationUsageContract : getPriceApplicationUsage
+
+	const API_CONFIG = {
+		'prices/look-estimated-price': {
+			contract: {
+				summaryFn: getSummaryContractEstimate,
+				priceListFn: getPriceListContractEstimate,
+				historyFn: getModificationHistoryContractEstimate,
+				detailFn: getDetailContractEstimate,
+				associationsFn: associationsContractEstimate,
+				UsageFn: getPriceApplicationUsageContractEstimate,
+			},
+			price: {
+				summaryFn: getSummaryEstimate,
+				priceListFn: getPriceListEstimate,
+				historyFn: getModificationHistoryEstimate,
+				detailFn: getDetailEstimate,
+				associationsFn: associationsEstimate,
+				UsageFn: getPriceApplicationUsageEstimate,
+			}
+		},
+		default: {
+			contract: {
+				summaryFn: getSummaryContract,
+				priceListFn: getPriceListContract,
+				historyFn: getModificationHistoryContract,
+				detailFn: getDetailContract,
+				associationsFn: associationsContract,
+				UsageFn: getPriceApplicationUsageContract,
+			},
+			price: {
+				summaryFn: getSummary,
+				priceListFn: getPriceList,
+				historyFn: getModificationHistory,
+				detailFn: getDetail,
+				associationsFn: associations,
+				UsageFn: getPriceApplicationUsage,
+			}
+		}
+	}
+
+	const { summaryFn, priceListFn, historyFn, detailFn, associationsFn, UsageFn } = useMemo(() => {
+		const isEstimate = pathname?.includes('prices/look-estimated-price')
+		const isContract = state?.tabKey === 'contract'
+		const key = isEstimate ? 'prices/look-estimated-price' : 'default'
+		const apiSet = API_CONFIG[key]
+		return isContract ? apiSet.contract : apiSet.price
+	}, [pathname, state?.tabKey])
 	// 产品线
 	const [productType, setProductType] = useState(1)
 	// 选择商品
