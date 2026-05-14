@@ -320,3 +320,26 @@ export const getAssociationsEstimate = (id: number) => get(`${FINANCE_API}/finan
 
 // 财务中心-价格申请-查看预估价-合同信息记录
 export const getContractRecordsEstimate = (id: number) => get(`${FINANCE_API}/financePriceApplication/contract-records/estimate/${id}`)
+
+// 价格申请-审批页-调价记录
+export const listAdjustPriceInfosForApproval = (params: object) =>
+	get(`${FINANCE_API}/financePriceApplicationAdjustPrice/approval/listAdjustPriceInfos`, { params })
+
+// 价格申请-审批中心-调价记录
+export const listAdjustPriceInfosForApprovalCenter = (params: object) =>
+	get(`${FINANCE_API}/financePriceApplicationAdjustPrice/approvalCenter/listAdjustPriceInfos`, { params })
+
+// 价格申请-审批中心-简要信息
+export const getApprovalCenterSummary = (id: number) => get(`${FINANCE_API}/financePriceApplication/approvalCenter/summary/${id}`)
+
+// 价格申请-审批中心-价格清单
+export const getApprovalCenterPriceList = (id: number) => get(`${FINANCE_API}/financePriceApplication/approvalCenter/price-list/${id}`)
+
+// 价格申请-审批中心-详细信息
+export const getApprovalCenterDetail = (id: number) => get(`${FINANCE_API}/financePriceApplication/approvalCenter/detail/${id}`)
+
+// 价格申请-审批中心-合同信息记录
+export const getApprovalCenterContractRecords = (id: number) => get(`${FINANCE_API}/financePriceApplication/approvalCenter/contract-records/${id}`)
+
+// 价格申请-审批单-合同信息记录
+export const getApprovalContractRecords = (id: number) => get(`${FINANCE_API}/financePriceApplication/approval/contract-records/${id}`)

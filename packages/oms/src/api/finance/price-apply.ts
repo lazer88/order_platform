@@ -534,3 +534,9 @@ export const getPriceApplicationUsageEstimate = (applicationId: number) => get(`
 
 // 价格申请-预估价-调价记录列表
 export const listAdjustPriceInfosEstimate = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/listAdjustPriceInfos/estimate`, { params })
+
+// 价格申请-审批-调价记录列表
+export const listAdjustPriceInfosApproval = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/approval/listAdjustPriceInfos`, { params })
+
+// 价格申请-审批中心-调价记录列表
+export const listAdjustPriceInfosApprovalCenter = (params: object) => get(`${FINANCE_API}/financePriceApplicationAdjustPriceManager/approvalCenter/listAdjustPriceInfos`, { params })
