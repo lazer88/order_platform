@@ -4,7 +4,7 @@ import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
 import { DictHandler } from '@/utils/common'
 import { PARTICIPATIONMODEMAP, processList } from "../consult/consult-order/futures/config"
-export const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category,consult_action_type', {valueToNumber: true})
+export const dict = await DictHandler('consult_hvac_design_status,oppty_project_type,oppty_project_status,consult_hvac_design_type,consult_hvac_design_project_category,consult_action_type,consult_havc_sale_evaluation_status', {valueToNumber: true})
 
 export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => [{
     title: '序号',
@@ -62,7 +62,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
                 <span style={{ color: obj[val], fontWeight: 600 }}>
                     {dict?.consult_hvac_design_status?.find((o: any) => o.value == val)?.label}
                 </span>
-                {(val == 165 || val == 130) && todo &&  (
+                {(val == 165 || val == 130) && todo && (
                     <div style={{ fontSize: '12px', color: 'rgb(102, 102, 102)' }}>
                         ({todo})
                     </div>
@@ -76,19 +76,26 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
 }, {
     title: '项目名称',
     width: 200,
-    ellipsis: {showTitle: true},
+    ellipsis: { showTitle: true },
     dataIndex: 'projectName'
 }, {
     title: '工程项目进展',
     dataIndex: 'projectProgress',
     render: (value: number) => {
-        return <span>{value ? processList.find(i=> i.value == value)?.label: '/'}</span>
+        return <span>{value ? processList.find(i => i.value == value)?.label : '/'}</span>
     }
 }, {
     title: '总部参与方式',
-    ellipsis: {showTitle: true},
+    ellipsis: { showTitle: true },
     dataIndex: 'participationMode',
     render: value => (value ? PARTICIPATIONMODEMAP[value].label : '')
+    }, {
+    title: '评价状态',
+    dataIndex: 'saleEvaluationStatus',
+    render: (val, record) => {
+        const type = record.itemPageVOList?.[0].saleEvaluationStatus
+        return <span>{type ? dict.consult_havc_sale_evaluation_status?.find(i => i.value == type)?.label : '-'}</span>
+    }
 }, {
     title: '项目类别',
     dataIndex: '',
@@ -214,6 +221,7 @@ export const formInputList = (isAdmin = false) => ({
 			cycleUnit: 'month'
         }
     },
+    
     ...isAdmin ? {
         applicationTime: {
             type: 'array',
@@ -225,6 +233,15 @@ export const formInputList = (isAdmin = false) => ({
                 cycleUnit: 'year'
             }
         },
+        saleEvaluationStatus: {
+            title: '评价状态',
+            placeholder: '请选择评价状态',
+            widget: 'select',
+            props: {
+                allowClear: true,
+                options: dict.consult_havc_sale_evaluation_status
+            },
+        },
         updatedTime: {
             type: 'array',
             title: '更新时间',
@@ -235,7 +252,17 @@ export const formInputList = (isAdmin = false) => ({
                 cycleUnit: 'year'
             }
         }
-    }: {}
+    } : {
+        saleEvaluationStatus: {
+        title: '评价状态',
+        placeholder: '请选择评价状态',
+        widget: 'select',
+        props: {
+            allowClear: true,
+            options: dict.consult_havc_sale_evaluation_status
+        },
+    },
+    }
 })
 export const optionView = (props: any) => {
     const { value, options,filler = '-' } = props
