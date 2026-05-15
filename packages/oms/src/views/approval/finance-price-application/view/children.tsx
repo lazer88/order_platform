@@ -83,8 +83,8 @@ export default (props: Partial<PContextProps>) => {
 					summaryFn: getApprovalCenterSummaryContract,
 					priceListFn: getApprovalCenterPriceListContract,
 					detailFn: getApprovalCenterDetailContract,
-					historyFn: getApprovalModificationHistory,
-					associationsFn: getApprovalProjectsAssociations,
+					historyFn: getApprovalCenterModificationHistory,
+					associationsFn: getApprovalCenterProjectsAssociations,
 				}
 			}
 			// 审批中心-普通价格申请

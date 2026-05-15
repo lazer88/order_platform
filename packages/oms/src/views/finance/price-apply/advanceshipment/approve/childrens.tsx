@@ -57,8 +57,6 @@ export default (props: { onUpdateConfig: Function }) => {
 
 	const { state: HistoryState } = useLocation()
 
-
-
 	const apiType = HistoryState?.processKey ? 'approvalCenter' : 'default'
 
 	const apiConfig = {
@@ -67,7 +65,7 @@ export default (props: { onUpdateConfig: Function }) => {
             summary: getAdvanceApprovalCenterSummary,
             detail: getAdvanceApprovalCenterDetail,
             priceList: getViewApprovalCenterAdvanceDeliveryPriceList,
-            associations: associations,
+            associations: getAdvanceApprovalProjectsAssociations,
         },
         default: {
 			approvalDate: viewApproval,
