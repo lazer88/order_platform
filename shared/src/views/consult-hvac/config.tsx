@@ -475,7 +475,8 @@ export const schema =({
                     ],
                     props: {
                         accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
-                        singleMaxSize: 10,
+                        singleMaxSize: 50,
+                        singleDocumentMaxSize: 50,
                         maxNum: 10,
                         multiple: true,
                         upName: '上传文件'
@@ -709,7 +710,8 @@ export const approvalSchema = (todoTask: any)=> ({
                     ],
                     props: {
                         accept: '.zip,.doc,.docx,.pdf,.xls,.xlsx,.csv,.ppt,.png,.jpg,.dwg,.ahus,.cdr,.rvt,.rfa',
-                        singleMaxSize: 10,
+                        singleMaxSize: 50,
+                        singleDocumentMaxSize: 50,
                         maxNum: 10,
                         multiple: true,
                         upName: '上传文件'

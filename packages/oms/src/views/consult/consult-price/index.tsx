@@ -1,5 +1,5 @@
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
-import { Button, Dropdown, message } from '@shared/deps/antd'
+import { Button, Checkbox, Dropdown, Form, message, Space, Typography } from '@shared/deps/antd'
 import { useMemo, useRef, useState , useContext, useCallback} from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
@@ -10,6 +10,7 @@ import TableRender, { TableRefProps, TableContext, TabsProps } from '@/component
 import Progress from '@/views/approval/components/progress'
 import OperationFactory, { TabType } from './operationFactory'
 import ImportModal from '@/components/import-modal'
+import Template from '@/components/template'
 
 interface IState {
 	applicationTime?: number[]
@@ -200,7 +201,18 @@ export default () => {
                 }
             }
         }, [navigateToView]);
-    
+        const manageDependencies: React.FC<string> = key => {
+		return (
+			<Space size={16}>
+				<Template open={!!selectedRowKeys?.[key]?.length}>
+					已选择 <Typography.Link style={{fontWeight: 600}}>{selectedRowKeys?.[key]?.length} </Typography.Link>项
+				</Template>
+				<Form.Item name={'isOnlyMyApproval'} valuePropName="checked" initialValue={true}>
+					<Checkbox>仅看待我审批</Checkbox>
+				</Form.Item>
+			</Space>
+		)
+	}
     const tabs: Partial<TabsProps> = useMemo(() => {
         return {
             items: consultPriceTabs.filter(i => getBtnJurisdiction(`/consult/consult-price/${i.key}`)).map(item => {
@@ -209,6 +221,7 @@ export default () => {
                     query: {
                         properties:chooseSchema(item.key)
                     },
+                    dependencies: manageDependencies(item.key),
                     scroll: { x: 2500 },
                     ref: tableRef,
                     actions: actions(item.key as TabType),
