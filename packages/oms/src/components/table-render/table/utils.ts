@@ -22,9 +22,10 @@ const getSchemaSpans = (
 	const list = Object.keys(properties ?? {})
 	return list.flatMap(key => {
 		const schema = form.current?.getSchemaByPath(key) ?? properties?.[key]
+		const { span = 6, cellSpan = 1 } = schema
 		const isString = typeof schema.hidden === 'string'
 		const hidden = isString ? getSchemaHidden(schema.hidden, history?.formData) : schema.hidden
-		return !hidden ? [schema.span ?? 6] : []
+		return !hidden ? [span * cellSpan] : []
 	})
 }
 

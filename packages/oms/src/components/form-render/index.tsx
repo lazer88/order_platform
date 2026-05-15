@@ -10,7 +10,6 @@ const FormRender = formRender as unknown as React.FC<FRP>
 
 const Index: React.FC<NFRP> = React.forwardRef((props, ref) => {
 	const { className, widgets: _widgets, colon = false, ...restProps } = props
-	console.log(colon)
 
 	const form = useForm()
 
