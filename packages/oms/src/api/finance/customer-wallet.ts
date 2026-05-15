@@ -31,4 +31,4 @@ export const openAccount = (data: object) => post(`${FINANCE_API}/financeWalletA
 
 // 客户钱包账户-登陆钱包-完整url
 export const getFinanceUrl = (data: any) =>
-	post(`${FINANCE_API}/financeWalletAccount/goAccountPage/fullUrl`, { data })
+	post(`${FINANCE_API}/financeWalletAccount/manager/goAccountPage/fullUrl`, { data })
