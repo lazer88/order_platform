@@ -12,6 +12,7 @@ import {
 	getAdvanceApprovalDetail,
 	getAdvanceApprovalProjectsAssociations,
 	getAdvanceApprovalSummary,
+	getApprovalCenterProjectsAssociations,
 	getApprovalSummary,
 	getContractInfo,
 	getContractInfoDetails,
@@ -65,7 +66,7 @@ export default (props: { onUpdateConfig: Function }) => {
             summary: getAdvanceApprovalCenterSummary,
             detail: getAdvanceApprovalCenterDetail,
             priceList: getViewApprovalCenterAdvanceDeliveryPriceList,
-            associations: getAdvanceApprovalProjectsAssociations,
+            associations: getApprovalCenterProjectsAssociations,
         },
         default: {
 			approvalDate: viewApproval,
