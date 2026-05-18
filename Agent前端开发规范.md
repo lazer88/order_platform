@@ -11,7 +11,7 @@
 | 项 | 约定 |
 | --- | --- |
 | 运行时 | React 17、TypeScript（`strict: true`）、Vite 6 |
-| UI | Ant Design 5（通过 `@shared/deps/antd` 引入）；**表单**须走 `form-render` 与本包封装的 `@/components/form-render`（见第 7.1 节），**禁止**以 `Form` / `Form.Item` 等 `antd` Form 为主方案搭新表单 |
+| UI | Ant Design 5（通过 `@shared/deps/antd` 引入）；**表单**须走 `form-render` 与本包封装的 `@/components/form-render`（见第 7.1 节），**禁止**以 `Form` / `Form.Item` 等 `antd` Form 为主方案搭新表单；**标准列表页**须优先 `@/components/table`、`@/components/tab-table`（见第 7.2 节） |
 | 状态 | Redux Toolkit（`configureStore`，slice 置于 `store/features`） |
 | 路由 | `react-router-dom` v6；业务页由布局内 `import.meta.glob` 按路径懒加载 |
 | 样式 | SCSS / Less；组件样式优先 `*.module.scss`；颜色、间距、圆角等须使用 `src/assets/style/var.scss` 中的 design token（见第 10 节），禁止硬编码 |
@@ -109,6 +109,20 @@ ESLint（根 `.eslintrc.js`）：`eslint:recommended`、`@typescript-eslint/reco
 - **内置 widget 名称（以当前子包 `widgets/index.ts` 为准，OMS / Shopping 略有差异）**：常见包括 `inlineUpload`、`uploadBlock`、`uploadFile`、`password`、`cascader`、`titleBar`（别名 `title`）、`monthRange`、`table`、`dateRangePlus`、`verifyCode`、`sensitive`、`fileView`、`fileSelect` 等；Shopping 另有如 `enhancedTableList` 等，**以你正在修改的包内注册表为准**，勿跨包硬抄 widget 名。
 - **类型与引用**：`import FormRender, { FormInstance, ... } from '@/components/form-render'`；`schema` 与表单项协议遵循 `form-render` 与本项目 `interface.ts` 中的 `Schema` / `FRP` 等定义。
 
+### 7.2 列表页（Table）与多 Tab 列表（TabTable）
+
+- **统一方案（OMS）**：新建或重构**带筛选、分页、工具栏的数据列表页**时，**优先使用**本包封装列表，**不要**在页面里从零拼接 `Form` + `Table` + 分页逻辑（与第 7.1 节表单约束一致：筛选区走 form-render 协议，由封装组件承接）。
+  - **单列表（单路由单表）**：使用 **`@/components/table`**（源码：`packages/oms/src/components/table`）。默认导出组件常用别名 **`TableRender`**，与仓库现有页面一致。
+  - **同一路由下多份独立列表（Tab 切换、每 Tab 一套筛选/分页/请求）**：使用 **`@/components/tab-table`**（源码：`packages/oms/src/components/tab-table`）。其在内部为每个 Tab 渲染上述 **`Table`**，并统一处理 **`Tabs` 的 `activeKey`** 与 **`location.state.tabKey`**（见该组件内 `eventBus.$emit('update-sub-menu', ...)`）。
+- **数据契约**：`Table` / `TabTable` 子表均通过 **`onRequest`** 拉数；实现须返回 **`Promise<{ records, total }>`**，与接口分页字段对齐后在回调中 `resolve`（见 `table/index.tsx` 中 `onQuery` 对返回值的处理）。
+- **命令式刷新**：封装通过 **`ref`** 暴露 **`TableReference`**（含 `init`、`searchRef`、`actionsRef`、`tableRef`）。列表外操作（删除成功、手动重推等）后应调用 **`ref.current?.init()`** 重新拉数，而不是各页重复写一套重置逻辑。
+- **配置拆分（推荐）**：与现有一致，将 **`properties`（筛选项 schema）**、**`columns`、枚举、请求映射** 等放在同模块的 **`config.tsx` / `interface.ts`**，页面 **`index.tsx`** 只负责组合 `ref`、`onRequest`、权限路径（如 `getBtnJurisdiction`）与交互；参考 **`packages/oms/src/views/sales-task/manage`**、**`packages/oms/src/views/interface-compensation/oms-push-records`** 的目录组织。
+- **`TabTable` 的 `items`**：每一项对应一个 Tab 下的完整 **`Table`** 配置（`ref`、`title`、`properties`、`actions`、`table`、`onRequest` 等）。**`Tabs` 项的 `key` 与子表隔离状态用的 `tabKey` 一致**：`tab-table/index.tsx` 将 **`items[].key`**（缺省为 tab 下标字符串）传入子 **`Table`** 的 **`tabKey`**，用于在 **`location.state`** 中按 Tab 分桶保存筛选条件与分页；新增页须为每个 Tab 设置**稳定且唯一**的 **`key`**（例如业务枚举字符串），避免依赖下标。
+- **参考路由（菜单 path，实际访问带布局前缀 `/admin`）**：
+  - **单表**：`/admin/sales-task/manage` → `views/sales-task/manage/index.tsx`，**`import TableRender, { TableReference } from '@/components/table'`**，组合 `properties`、`actions`、`table`、`onRequest`。
+  - **Tab + 多表**：`/admin/interface-compensation/oms-push-records` → `views/interface-compensation/oms-push-records/index.tsx`，**`import TabTable, { Tab, TableReference } from '@/components/tab-table'`**，为每个 Tab 维护独立 **`useRef<TableReference>`** 与 `items` 配置（含行选择、批量操作等与 `table` 配置的配合）。
+- **例外**：**仅维护既有历史页**且任务范围明确为局部修补时，可保留页面内裸 **`Table`**；**新需求、新列表页**一律优先 **`@/components/table`** 或 **`@/components/tab-table`**。
+
 ---
 
 ## 8. 接口层（`src/api`）
@@ -152,8 +166,9 @@ ESLint（根 `.eslintrc.js`）：`eslint:recommended`、`@typescript-eslint/reco
 4. **样式与类名**：样式值须来自 `src/assets/style/var.scss` 的 token，缺则补 token、禁止硬编码；`className` 拼接须用 **classnames（`cx`）**。
 5. **路由/菜单**：新增页面需满足 `views/**/index.tsx` 路径约定，并确认菜单 `path` 与 `$$$` 规则能解析到该文件。
 6. **表单**：新表单须使用 **`@/components/form-render`（form-render + schema + widgets）**，**禁止**以 **`antd` 的 `Form` / `Form.Item`** 为主方案；**禁止**在业务页面从 **`@shared/deps/form-render`** 直接挂载根表单（须走封装以注入默认 widgets 及本包 API）；公共 widget 放在 `src/components/form-render/widgets/` 并在 `widgets/index.ts` 注册。
-7. **类型安全**：在 `strict` 下补齐类型；避免滥用 `any`，必要时与现有代码同样使用 `as unknown as` 等应有注释说明业务原因。
-8. **不擅自新增文档**：除非任务要求，不向仓库提交与本需求无关的 Markdown 或大范围 README 变更。
+7. **列表**：OMS 新建或重构标准列表页须优先 **`@/components/table`**；同一路由多 Tab 多表须优先 **`@/components/tab-table`**；`onRequest` 须返回 **`{ records, total }`**；刷新列表优先 **`ref.current?.init()`**；参考 **`/admin/sales-task/manage`**、**`/admin/interface-compensation/oms-push-records`**（见第 7.2 节）。
+8. **类型安全**：在 `strict` 下补齐类型；避免滥用 `any`，必要时与现有代码同样使用 `as unknown as` 等应有注释说明业务原因。
+9. **不擅自新增文档**：除非任务要求，不向仓库提交与本需求无关的 Markdown 或大范围 README 变更。
 
 ---
 
