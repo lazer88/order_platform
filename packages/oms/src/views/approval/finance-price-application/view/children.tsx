@@ -121,7 +121,7 @@ export default (props: Partial<PContextProps>) => {
 	const [status, setStatus] = useState(0)
 	const [form] = Form.useForm()
 
-	const [changeRow, setChangeRow] = useSetState({ list: false, todoTask: false, detail: false })
+	const [changeRow, setChangeRow] = useSetState({ list: false, todoTask: false, detail: false, project: false })
 
 	const [valInput, setValInput] = useState({
 		validityDuration: 0,
@@ -253,6 +253,7 @@ export default (props: Partial<PContextProps>) => {
 	})
 	const info = useMemoizedFn(async () => {
 		toggle?.()
+		setChangeRow({ list: false, todoTask: false, detail: false, project: false })
 		// 简要信息
 		let isNoPermission = false // 数据权限
 		HisPriceId > 0 &&
@@ -272,14 +273,17 @@ export default (props: Partial<PContextProps>) => {
 					})
 					if (res.data.projectId) {
 						// 项目信息
-						await getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-							associationsFn(Number(HisPriceId)).then(res_a => {
-								setProjectDetailState({
-									...ress.data,
-									...res_a.data
-								})
-							})
+						const { data: projectData } = await getProjectInfoByParam({ id: res.data.projectId })
+						const { data: associationsData } = await associationsFn(Number(HisPriceId))
+						setProjectDetailState({
+							...projectData,
+							...associationsData
 						})
+						setTimeout(() => {
+							setChangeRow({ project: true })
+						}, 200)
+					} else {
+						setChangeRow({ project: true })
 					}
 					if (res.data.contractId) {
 						// 合同信息
@@ -463,10 +467,13 @@ export default (props: Partial<PContextProps>) => {
 				const { actionType } = value ?? {}
 				const { editableFieldTags } = todoTask
 
-				const { sceneType = '', contractOption = '', projectType = '', projectBusinessParameters = [], nature = '' } = detailState ?? {}
+				const { contractOption = '', nature = '' } = detailState ?? {}
+				const sceneType = detailState?.sceneType
+				const projectBusinessParameters = detailState?.projectBusinessParameters ?? []
+				const resolvedProjectType = projectDetailState?.projectType ?? detailState?.projectType
 				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = valInput ?? {}
 				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '', strategicProjectParticipationMode = '', } = projectDetailState ?? {}
-				const isProject = [2, 5].includes(sceneType)
+				const isProject = [2, 5].includes(Number(sceneType ?? 0))
 				const businessData: Record<string, any> = {
 					// 业务科室
 					correspondingBusinessDeptId: editableFieldTags?.includes('correspondingBusinessDept') ? correspondingBusinessDept : null,
@@ -477,7 +484,7 @@ export default (props: Partial<PContextProps>) => {
 					// 是否特批
 					isCompanySpecialApproval: editableFieldTags?.includes('isCompanySpecialApproval') ? isCompanySpecialApproval : null,
 					// 项目类型
-					projectType: isProject ? projectType : null,
+					projectType: isProject ? resolvedProjectType : null,
 					// 项目行业分类
 					industryCategory: isProject && projectBusinessParameters?.includes('industryCategoryId') ? industryCategoryName : null,
 					// 项目行业细分
@@ -508,7 +515,7 @@ export default (props: Partial<PContextProps>) => {
 						editableFieldTags?.includes('fixedUnitPrice')
 							? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
 							: null
-							;[5].includes(detailState?.sceneType) && editableFieldTags?.includes('purchasePrice')
+							;[5].includes(Number(detailState?.sceneType ?? 0)) && editableFieldTags?.includes('purchasePrice')
 								? (priceList.purchasePrice = i.purchasePrice ?? '')
 								: null
 						return priceList
@@ -592,12 +599,37 @@ export default (props: Partial<PContextProps>) => {
 			})
 	})
 
+	const isSubmitDataReady = useMemo(() => {
+		if (!taskKey) return true
+		if (processInstanceId && !todoTask?.editableFieldTags?.length) return false
+		if (Number(HisPriceId) > 0) {
+			if (!detailState?.id || !changeRow.detail || !changeRow.list) return false
+			if (processInstanceId && !changeRow.todoTask) return false
+			const needsProjectData =
+				[2, 5].includes(Number(detailState?.sceneType ?? 0)) && Boolean(detailState?.projectId)
+			if (needsProjectData && !changeRow.project) return false
+		}
+		return true
+	}, [
+		taskKey,
+		processInstanceId,
+		todoTask?.editableFieldTags,
+		HisPriceId,
+		detailState?.id,
+		detailState?.sceneType,
+		detailState?.projectId,
+		changeRow.detail,
+		changeRow.list,
+		changeRow.todoTask,
+		changeRow.project
+	])
+
 	const setOnUpdateConfig = useMemoizedFn((loading?: boolean) => {
 		const params = taskKey
 			? {
 				okButtonProps: {
 					onClick: externalSubmit,
-					loading: loading
+					loading: loading || !isSubmitDataReady,
 				},
 				cancelButtonProps: {
 					value: undefined
@@ -615,11 +647,7 @@ export default (props: Partial<PContextProps>) => {
 		onUpdateConfig?.(params)
 	})
 
-	useEffect(() => {
-		info()
-	}, [])
-
-	useEffect(() => {
+	const getTodoTask = useMemoizedFn(() => {
 		if (processInstanceId) {
 			queryTaskFormFieldPermission({
 				processInstanceId,
@@ -639,11 +667,21 @@ export default (props: Partial<PContextProps>) => {
 				}, 200)
 			})
 		}
-	}, [processInstanceId])
+	})
+
+	useEffect(() => {
+		if (HisPriceId > 0) {
+			info()
+		}
+	}, [HisPriceId])
+
+	useEffect(() => {
+		getTodoTask()
+	}, [processInstanceId, taskKey])
 
 	useEffect(() => {
 		setOnUpdateConfig(submitLoading)
-	}, [valInput, rowSelect, todoTask, submitLoading])
+	}, [valInput, rowSelect, todoTask, submitLoading, detailState, projectDetailState, isSubmitDataReady])
 
 	useEffect(() => {
 		if (changeRow.todoTask && changeRow.list && changeRow.detail) {
