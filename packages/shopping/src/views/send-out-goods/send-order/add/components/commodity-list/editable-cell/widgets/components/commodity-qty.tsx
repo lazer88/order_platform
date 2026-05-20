@@ -93,7 +93,7 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 				{ required: true, message: '请填写本次申请数量' }
 			]}
 		>
-			<Input style={{ width: '80px' }} disabled={isOperate} onBlur={getPayableAmount}></Input>
+			<Input style={{ width: '80px' }} disabled={isOperate || undefined} onBlur={getPayableAmount}></Input>
 		</Form.Item>
 	)
 }

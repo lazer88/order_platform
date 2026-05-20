@@ -295,9 +295,9 @@ const Index = () => {
 	const getDeliveryTypeConfig = useMemoizedFn(
 		(commodityObj?: { customerArchivesId: number; orderInfoId: number; supplier: number; orderType: number; hasNetBatch?: boolean }) => {
 			const paramsObj = {
-				customerArchivesId: commodityObj?.customerArchivesId,
-				orderInfoId: commodityObj?.orderInfoId,
-				supplier: commodityObj?.supplier
+				customerArchivesId: commodityObj?.customerArchivesId || void 0,
+				orderInfoId: commodityObj?.orderInfoId || void 0,
+				supplier: commodityObj?.supplier || void 0,
 			}
 			getDeliveryType(paramsObj, formRef, state, setModalData, setConfigTypeMethod, commodityObj?.orderType, commodityObj?.hasNetBatch)
 		}
@@ -343,6 +343,7 @@ const Index = () => {
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					sceneType: i?.sceneType,
 					purchaseCode: i?.purchaseCode,
+					commodityPriceRelationVersion: i?.commodityPriceRelationVersion,
 					...(state?.deliveryId
 						? {
 							...(i.externalWarehouseDeliveryDetailCode
@@ -386,6 +387,7 @@ const Index = () => {
 					priceRelationId: i.priceRelationId, //  返利价格表明细id
 					sceneType: i?.sceneType,
 					purchaseCode: i?.purchaseCode,
+					commodityPriceRelationVersion: i?.commodityPriceRelationVersion,
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -888,7 +890,7 @@ const Index = () => {
 						</Descriptions.Item>
 					</Descriptions>
 					<FormRender ref={formRef} schema={schema} widgets={{ DeliveryDetails }} />
-					<Form form={form}>
+					<Form form={form} disabled={rejectInfo.deliveryStatus === 123}>
 						<CommodityList
 							baseForm={formRef}
 							commodityInfo={commodityInfo}
@@ -897,6 +899,7 @@ const Index = () => {
 							codeMap={codeMap}
 							getPayableAmount={getPayableAmount}
 							editOrderType={editOrderType}
+							deliveryStatus={rejectInfo.deliveryStatus}
 						/>
 					</Form>
 				</ScrollBar>
