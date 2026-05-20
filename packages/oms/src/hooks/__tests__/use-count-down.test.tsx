@@ -259,4 +259,47 @@ describe('useCountdownHook', () => {
 		const key2 = calls[calls.length - 1]?.[0] as string
 		expect(key1).not.toBe(key2)
 	})
+
+	it('应处理 onRequest 失败', async () => {
+		const mockRequest = vi.fn().mockRejectedValue(new Error('请求失败'))
+		const { result, rerender: hookRerender } = renderHook(() => useCountdownHook({ onRequest: mockRequest }))
+		rerender = hookRerender
+
+		await act(async () => {
+			// onStart() 返回的 Promise 会 reject，由 .catch 捕获防止 unhandled rejection
+			result.current.onStart().catch(() => {})
+			rerender()
+		})
+		// 请求失败后 loading 应重置
+		expect(mockSetState).toHaveBeenCalledWith({ loading: false, targetDate: 0 })
+	})
+
+	it('应支持 bracketing=false 显示无括号', async () => {
+		const duration = 5
+		const interval = 1000
+		const { result, rerender: hookRerender } = renderHook(() =>
+			useCountdownHook({ duration, interval, bracketing: false })
+		)
+		currentTime = Date.now()
+		targetDate = currentTime + duration * interval
+
+		await act(async () => {
+			result.current.onStart()
+			hookRerender()
+		})
+		expect(result.current.timeRemain).toBe(5) // 无括号
+
+		await act(async () => {
+			currentTime += 1000
+			vi.advanceTimersByTime(1000)
+			hookRerender()
+		})
+		expect(result.current.timeRemain).toBe(4)
+	})
+
+	it('应正确初始化 disabled 状态', () => {
+		const { result } = renderHook(() => useCountdownHook({}))
+		// 未启动倒计时时 disabled 应为 false
+		expect(result.current.disabled).toBe(false)
+	})
 })
