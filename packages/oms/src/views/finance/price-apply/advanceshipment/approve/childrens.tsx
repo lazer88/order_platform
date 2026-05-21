@@ -7,12 +7,18 @@ import {
 	associations,
 	checkEstimate,
 	completeTask,
+	getAdvanceApprovalCenterDetail,
+	getAdvanceApprovalCenterSummary,
+	getAdvanceApprovalDetail,
+	getAdvanceApprovalProjectsAssociations,
+	getAdvanceApprovalSummary,
+	getApprovalCenterProjectsAssociations,
 	getApprovalSummary,
 	getContractInfo,
 	getContractInfoDetails,
-	getDetail,
 	getProjectInfoByParam,
-	getSummary,
+	getViewApprovalCenterAdvanceDelivery,
+	getViewApprovalCenterAdvanceDeliveryPriceList,
 	queryTaskFormFieldPermission,
 	viewApproval,
 	viewApprovalPriceList
@@ -51,6 +57,31 @@ export default (props: { onUpdateConfig: Function }) => {
 		useContext(AContext)
 
 	const { state: HistoryState } = useLocation()
+
+	const apiType = HistoryState?.processKey ? 'approvalCenter' : 'default'
+
+	const apiConfig = {
+        approvalCenter: {
+			approvalDate: getViewApprovalCenterAdvanceDelivery,
+            summary: getAdvanceApprovalCenterSummary,
+            detail: getAdvanceApprovalCenterDetail,
+            priceList: getViewApprovalCenterAdvanceDeliveryPriceList,
+            associations: getApprovalCenterProjectsAssociations,
+        },
+        default: {
+			approvalDate: viewApproval,
+            summary: getAdvanceApprovalSummary,
+            detail: getAdvanceApprovalDetail,
+            priceList: viewApprovalPriceList,
+            associations: getAdvanceApprovalProjectsAssociations,
+        }
+    }
+	const viewApprovalFn = apiConfig[apiType].approvalDate
+	const priceListFn = apiConfig[apiType].priceList
+	const summaryFn = apiConfig[apiType]?.summary
+	const detailFn = apiConfig[apiType]?.detail
+	const associationsFn = apiConfig[apiType]?.associations
+
 	const HistoryStateID = HistoryState?.processKey ? Number(HistoryState?.businessKey ?? 0) : HistoryState?.id
 	const { user } = useSelector((store: any) => store.counter)
 	const [form] = Form.useForm()
@@ -218,19 +249,20 @@ export default (props: { onUpdateConfig: Function }) => {
 			}
 		onUpdateConfig?.(params)
 	})
+
 	useEffect(() => {
 		// 提前发货信息
 		if (HistoryStateID) {
 			toggle?.()
-			viewApproval(HistoryStateID)
+			viewApprovalFn(HistoryStateID)
 				.then(async res_a => {
 					onAsyncInit?.()
 					setAdvanceState(res_a.data)
 					const priceApplicationId = res_a.data.priceApplicationId ?? 0
 					// 简要信息
-					getSummary(priceApplicationId).then(res => {
+					summaryFn(priceApplicationId).then(res => {
 						// 详细信息
-						getDetail(priceApplicationId).then(({ data }) => {
+						detailFn(priceApplicationId).then(({ data }) => {
 							setDetailState({
 								...data,
 								...res.data,
@@ -245,7 +277,7 @@ export default (props: { onUpdateConfig: Function }) => {
 						if (res.data.projectId) {
 							// 项目信息
 							getProjectInfoByParam({ id: res.data.projectId }).then(ress => {
-								associations(priceApplicationId).then(res_a => {
+								associationsFn(priceApplicationId).then(res_a => {
 									setProjectDetailState({
 										...ress.data,
 										...res_a.data
@@ -264,7 +296,7 @@ export default (props: { onUpdateConfig: Function }) => {
 						}
 					})
 					// 授予预估价-价格清单
-					viewApprovalPriceList(HistoryStateID).then(({ data }) => {
+					priceListFn(HistoryStateID).then(({ data }) => {
 						const lists: any = {}
 						setRowSelect(
 							data?.map((i: any) => {
@@ -377,7 +409,7 @@ export default (props: { onUpdateConfig: Function }) => {
 						<a
 							style={{ color: '#503FA6' }}
 							onClick={() => {
-								getApprovalSummary(detailState?.priceApplicationId ?? 0)?.then(({data}) => {
+								getApprovalSummary(detailState?.priceApplicationId ?? 0)?.then(({ data }) => {
 									navigate(`/admin/finance/price-apply/prices/approve`, {
 										state: {
 											id: detailState?.priceApplicationId ?? 0,

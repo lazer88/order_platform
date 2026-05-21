@@ -104,6 +104,13 @@ describe('file-preview/config', () => {
 // FilePreview 组件测试
 // ============================================================
 
+// Mock idb（xlsx 内部依赖 idb，jsdom 没有 indexedDB，需要 mock 防止 unhandled rejection）
+vi.mock('idb', () => ({
+	open: vi.fn(),
+	deleteDatabase: vi.fn(),
+	cmp: vi.fn(),
+}))
+
 // Mock xlsx2Html
 vi.mock('@shared/deps/xlsx-preview', () => ({
 	xlsx2Html: vi.fn().mockResolvedValue('<div class="excel-sheets-mock">mock html</div>')

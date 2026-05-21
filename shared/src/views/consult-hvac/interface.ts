@@ -15,6 +15,7 @@ interface itemPageVO {
     designType: number
     id: number
     projectCategory: number
+    saleEvaluationStatus: number
 }
 interface todoTask {
     assignee: number

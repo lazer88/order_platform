@@ -129,25 +129,27 @@ const Index: React.FC = () => {
 					invoiceDateStart,
 					invoiceDateEnd
 				})
-				getApplicationInvoiceExport(params).then(res => {
-					try {
-						const { data, headers } = res
-						const blob = new Blob([data])
-						const url = window.URL.createObjectURL(blob)
-						const a = document.createElement('a')
+				getApplicationInvoiceExport(params)
+					.then(res => {
+						try {
+							const { data, headers } = res
+							const blob = new Blob([data])
+							const url = window.URL.createObjectURL(blob)
+							const a = document.createElement('a')
 
-						a.href = url
-						a.download = `开票申请-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(headers?.date ?? '').format(
-							'YYYY-MM-DD-HHmm'
-						)}.xlsx`
-						document.body.appendChild(a)
-						a.click()
-						a.remove()
-						resolve()
-					} catch (err) {
-						message.error(`导出发生错误、请联系管理员`)
-					}
-				})
+							a.href = url
+							a.download = `开票申请-导出-${EXPORT_TYPE_MAP[exportType]}-${dayjs(
+								headers?.date ?? ''
+							).format('YYYY-MM-DD-HHmm')}.xlsx`
+							document.body.appendChild(a)
+							a.click()
+							a.remove()
+							resolve()
+						} catch (err) {
+							message.error(`导出发生错误、请联系管理员`)
+						}
+					})
+					.catch(reject)
 			} else {
 				message.error('暂无可导出数据')
 				reject()
@@ -216,14 +218,14 @@ const Index: React.FC = () => {
 				disabled={applicationDisabled}
 				menu={{
 					items: [
-						{
-							label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
-							onClick: () => onApplicationStart(EXPORT_TYPE.APPROVAL),
-							key: 0
-						},
+						// {
+						// 	label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
+						// 	onClick: () => onApplicationStart(EXPORT_TYPE.APPROVAL),
+						// 	key: 0
+						// },
 						{
 							label: EXPORT_TYPE_MAP[EXPORT_TYPE.PART],
-							disabled: (state.application?.selectedRowKeys?.length ?? 0) === 0,
+							disabled: !state.application?.selectedRowKeys?.length,
 							onClick: () => onApplicationStart(EXPORT_TYPE.PART, state.application?.selectedRowKeys),
 							key: 1
 						},
@@ -246,7 +248,7 @@ const Index: React.FC = () => {
 			</Dropdown>
 		)
 	}, [
-		state.application?.selectedRowKeys,
+		state.application?.selectedRowKeys?.length,
 		applicationTimeRemain,
 		applicationLoading,
 		applicationDisabled,
@@ -297,15 +299,12 @@ const Index: React.FC = () => {
 	const applicationDependencies = useMemo(() => {
 		return (
 			<Space>
-				<Template open={!!state.manage?.selectedRowKeys?.length}>
-					已选择 <Typography.Link>{state.manage?.selectedRowKeys?.length} </Typography.Link>项
+				<Template open={!!state.application?.selectedRowKeys?.length}>
+					已选择 <Typography.Link>{state.application?.selectedRowKeys?.length} </Typography.Link>项
 				</Template>
-				<Form.Item name={'isMyApproval'} valuePropName="checked" initialValue={true}>
-					<Checkbox>仅看{EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL]}</Checkbox>
-				</Form.Item>
 			</Space>
 		)
-	}, [state.application?.selectedRowKeys])
+	}, [state.application?.selectedRowKeys?.length])
 
 	// 操作按钮
 	const manageTableActions = [
@@ -323,7 +322,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-management/approval',
 			onClick: (value: Partial<Columns>) => {
 				navigate(pathname + '/invoice-management/approval', {
-					state: { ...value, path: pathname, linkStatus: 'approval' }
+					state: { ...value, path: currentPath, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -378,7 +377,7 @@ const Index: React.FC = () => {
 			key: currentPath + '/invoice-application/approval',
 			onClick: (record: Partial<Columns>) => {
 				navigate(pathname + '/invoice-application/approval', {
-					state: { ...record, path: pathname, linkStatus: 'approval' }
+					state: { ...record, path: currentPath, linkStatus: 'approval' }
 				})
 			}
 		},
@@ -556,7 +555,14 @@ const Index: React.FC = () => {
 				}
 			].filter(item => getBtnJurisdiction(item.key))
 		}
-	}, [manageActions])
+	}, [
+		manageActions,
+		applicationActions,
+		manageDependencies,
+		applicationDependencies,
+		rowManageSelection,
+		rowApplicationSelection
+	])
 
 	return (
 		<>
