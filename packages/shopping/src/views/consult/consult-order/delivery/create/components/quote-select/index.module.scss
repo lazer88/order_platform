@@ -1,0 +1,21 @@
+.quote-select {
+	display: flex;
+	align-items: center;
+	line-height: 32px;
+	&-btn {
+		height: 24px;
+		line-height: 24px;
+		font-size: 14px;
+		color: $color-primary;
+		cursor: pointer;
+		margin-right: 2px;
+	}
+	&-active {
+		background-color: #edecf6;
+		border-radius: 2px;
+		padding: 0 4px;
+	}
+	&-tips {
+		color: #9d9d9d;
+	}
+}
