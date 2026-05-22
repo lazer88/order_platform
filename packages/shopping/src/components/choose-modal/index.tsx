@@ -112,47 +112,6 @@ const ChooseModal = (props: IChooseModalProps) => {
 			})
 			.finally(() => {
 				setLoading(false)
-				setTableData({
-					data: [
-						{
-							id: 1,
-							applicationTime: '2025-05-18 09:30:00',
-							code: 'Q202505180001',
-							priceCode: 'PRC-001',
-							materialName: '物料1',
-							materialCode: 'MAT-0011',
-							materialUnit: '件',
-							availablePackQuantity: 10,
-							appliedPackQuantity: 100,
-							materialTotalQty: 100
-						},
-						{
-							id: 2,
-							applicationTime: '2025-05-18 10:15:22',
-							code: 'Q202505180002',
-							priceCode: 'PRC-002',
-							materialName: '物料2',
-							materialCode: 'MAT-0012',
-							materialUnit: '件',
-							availablePackQuantity: 10,
-							appliedPackQuantity: 100,
-							materialTotalQty: 100
-						},
-						{
-							id: 3,
-							applicationTime: '2025-05-18 14:45:07',
-							code: 'Q202505180003',
-							priceCode: 'PRC-003',
-							materialName: '物料3',
-							materialCode: 'MAT-0013',
-							materialUnit: '件',
-							availablePackQuantity: 10,
-							appliedPackQuantity: 100,
-							materialTotalQty: 100
-						}
-					] as any[],
-					total: 6
-				})
 			})
 	}
 

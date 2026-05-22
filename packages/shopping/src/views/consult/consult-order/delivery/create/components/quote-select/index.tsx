@@ -68,7 +68,7 @@ export default function index(props: IProps) {
 				type={'radio'}
 				disabledIds={quoteModal.selectedObj?.code ? [quoteModal.selectedObj.id] : []}
 				searchObj={{
-					opptyProjectId: form.getFieldValue('opptyProjectId')
+					projectId: form.getFieldValue('opptyProjectId')
 				}}
 				columns={getColumns()}
 				onSubmit={handleSubmit}

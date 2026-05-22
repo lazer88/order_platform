@@ -34,6 +34,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SetState } from '@shared/deps/ahooks'
 import { MyDrawerProps, TShowType } from '../interface'
 import ProductType from '../../../components/product-type'
+import SparePartsCommodity from '../../../components/spare-parts-commodity'
 // import DeliveryCycleTxt from '../../../components/deliveryCycle-txt'
 import {
 	consultApprove,
@@ -49,6 +50,8 @@ import { TaskInfo } from '../../../components/approval/interface'
 import Detail from '.'
 import { checkModelForConsultOrder } from '@/api/consult/technical'
 import TransferModal from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
+import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
+import { AllMaterialItem, CommodityItem } from '../../../components/spare-parts-commodity/config'
 interface Item {
 	id: number
 	commodityModel?: string
@@ -76,6 +79,10 @@ export enum REPLY_TYPE {
 	/**货期信息-生产答复vo*/
 	PRODUCTIONREPLY = 'productionReply'
 }
+const keys = `consult_commodity_unit,`
+const dict = await DictHandler(keys, {
+	structure: STRUCTURE.OBJECT_MAP
+})
 export default function index(props: Partial<PContextProps>) {
 	const { onUpdateConfig, setDrawerConfig, state, getPageList, source } = props
 	const { showType, apiFn } = state ?? {}
@@ -122,9 +129,20 @@ export default function index(props: Partial<PContextProps>) {
 		visibleFieldTags: [],
 		editableFieldTags: []
 	}) //列表字段不可查看和不可编辑权限
+	// 厂内是否可以接单
 	const [satisfyReceiveCondition, setSatisfyReceiveCondition] = useState<number | undefined>(undefined)
 	let showWarnList = true
+	// 备品备件 查看展开收起
+	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([1])
 
+	const toggleExpand = useMemoizedFn((record: CommodityItem) => {
+		const isExpanded = expandedRowKeys.includes(record.key)
+		if (isExpanded) {
+			setExpandedRowKeys(expandedRowKeys.filter(k => k !== record.key))
+		} else {
+			setExpandedRowKeys([...expandedRowKeys, record.key])
+		}
+	})
 	useEffect(() => {
 		setSpinning.on()
 		if (state?.id && state?.processInstanceId && toggle) {
@@ -227,7 +245,8 @@ export default function index(props: Partial<PContextProps>) {
 				selectionReportFile: { check: false, edit: false }, //选型报告/参数表文件
 				description: { check: false, edit: false }, // 说明
 				deliveryCycle: { check: false, edit: false, name: 'deliveryCycle' }, // 交货周期日
-				financialQuotation: { check: false, edit: false } //财务报价
+				financialQuotation: { check: false, edit: false }, //财务报价
+				sparePartsCommodityList: { check: false, edit: false } //备品备件列表
 			},
 			technicalReply: {
 				// 技术信息答复vo
@@ -276,7 +295,7 @@ export default function index(props: Partial<PContextProps>) {
 				}
 			})
 		})
-		// data.pricingReplies.pricingReplies = {  check: false, edit: false } //调试代码
+		// data.deliveryReply.sparePartsCommodityList = { check: true, edit: true } //调试代码
 		// 如果是查看，所有的可编辑变成不可编辑
 		if (showType == 'see' || showType == 'receive') {
 			Object.values(data).map(v => {
@@ -319,6 +338,8 @@ export default function index(props: Partial<PContextProps>) {
 				let productRes = await productForm?.current?.validateFields() // 生产信息
 
 				if (consultRes) {
+					console.log(consultRes)
+
 					let file = consultRes?.selectionReportFile ?? []
 					const { applicationModel, referenceModel } = modelOrlData
 					const {
@@ -361,6 +382,27 @@ export default function index(props: Partial<PContextProps>) {
 						consultOrderDeliveryId: state?.id,
 						id: consultDetail?.technicalReply?.id
 					}
+					let isMaterialLink = 1
+					obj.sparePartsCommodityList = consultRes?.sparePartsCommodityList?.map((item: CommodityItem) => {
+						if (item?.materials?.length > 0) {
+							isMaterialLink = 2
+						}
+						return {
+							commodityModel: item?.commodityModel,
+							consultOrderDeliveryId: consultDetail?.id,
+							quantity: item?.qty,
+							unit: item?.unit ? dict?.consult_commodity_unit?.[item?.unit] : '',
+							materialList: item?.materials?.map((v: AllMaterialItem) => ({
+								...v,
+								consultOrderDeliveryId: consultDetail?.id,
+								consultOrderDeliveryMaterialId: v?.id,
+								quantity: v?.hangingQty
+							}))
+						}
+					})
+					obj.sparePartsCommodityList.map((val: { isMaterialLink: number }) => {
+						val.isMaterialLink = isMaterialLink
+					})
 					// 订单提交的时候还要校验一次标准机类型时的申请型号
 					if (obj.deliveryReply?.productType == 1) {
 						let { data } = await checkModelForConsultOrder({ model: obj.deliveryReply?.applicationModel })
@@ -491,6 +533,7 @@ export default function index(props: Partial<PContextProps>) {
 			}
 
 			onSetApprovalState?.({ submit: true })
+			// return console.log(obj)
 
 			setLoading.on()
 			consultApprove(obj)
@@ -528,7 +571,6 @@ export default function index(props: Partial<PContextProps>) {
 					taskKey: processParams?.taskKey
 				})
 			}
-			// res.data.templateType=1
 			setConsultDetail({
 				...res.data
 			})
@@ -539,7 +581,14 @@ export default function index(props: Partial<PContextProps>) {
 			setProjectDetail({ ...res2.data, engineeringDescription: res.data.engineeringDescription })
 			setSpinning.off()
 			// 如果是审批，需要把字段回填
-			let { deliveryReply, technicalReply, procurementReply, productionReply, pricingReplies } = res.data
+			let {
+				deliveryReply,
+				technicalReply,
+				procurementReply,
+				productionReply,
+				pricingReplies,
+				partsCommodityVOList
+			} = res.data
 			// 260116 查看无法显示技术信息，这里判断了审批页面逻辑，把这块逻辑放到前面判断了
 			if (technicalReply) {
 				setSatisfyReceiveCondition(
@@ -597,7 +646,20 @@ export default function index(props: Partial<PContextProps>) {
 					description: deliveryReply?.description,
 					satisfyReceiveCondition:
 						technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition,
-					dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription
+					dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription,
+					sparePartsCommodityList:
+						partsCommodityVOList?.map((v: any, index: number) => ({
+							...v,
+							key: (index + 1).toString(),
+							commodityModel: v?.commodityModel,
+							commodityId: v?.commodityId,
+							unit: dict?.map?.consult_commodity_unit?.find(item => item?.label == v?.unit)?.value || '',
+							qty: v.quantity,
+							materials: v?.replyMaterialVOList?.map((v: any) => ({
+								...v,
+								hangingQty: v?.quantity ?? 0
+							}))
+						})) || []
 				}) //答复信息
 
 				replyForm?.current?.setValues({
@@ -692,8 +754,12 @@ export default function index(props: Partial<PContextProps>) {
 						...productModelColumns(
 							checkEditPermission,
 							REPLY_TYPE.DELIVERYREPLY,
+							toggleExpand,
 							satisfyReceiveCondition,
-							showType
+							showType,
+							consultDetail?.templateType,
+							expandedRowKeys,
+							setExpandedRowKeys
 						),
 						...replyColumns(
 							checkEditPermission[REPLY_TYPE.DELIVERYREPLY],
@@ -707,7 +773,8 @@ export default function index(props: Partial<PContextProps>) {
 					datas={{
 						...consultDetail?.deliveryReply,
 						satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
-						dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription
+						dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription,
+						sparePartsCommodityList: consultDetail?.partsCommodityVOList
 					}}
 				></FormDetail>
 				<div style={{ marginBottom: '45px' }}></div>
@@ -719,14 +786,19 @@ export default function index(props: Partial<PContextProps>) {
 					columns={productModelColumns(
 						checkEditPermission,
 						REPLY_TYPE.DELIVERYREPLY,
+						toggleExpand,
 						satisfyReceiveCondition,
-						showType
+						showType,
+						consultDetail?.templateType,
+						expandedRowKeys,
+						setExpandedRowKeys
 					)}
 					labelStyle={{ width: '140px' }}
 					datas={{
 						...consultDetail?.deliveryReply,
 						satisfyReceiveCondition: consultDetail?.technicalReply?.satisfyReceiveCondition,
-						dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription
+						dissatisfyConditionDescription: consultDetail?.technicalReply?.dissatisfyConditionDescription,
+						sparePartsCommodityList: consultDetail?.partsCommodityVOList
 					}}
 				></FormDetail>
 				<div style={{ marginBottom: '45px' }}></div>
@@ -891,7 +963,7 @@ export default function index(props: Partial<PContextProps>) {
 												modelOrlData,
 												consultDetail
 											)}
-											widgets={{ ProductType, seatDom }}
+											widgets={{ ProductType, seatDom, SparePartsCommodity }}
 											watch={watch}
 										></FormRender>
 										{satisfyReceiveCondition ? (
@@ -934,7 +1006,7 @@ export default function index(props: Partial<PContextProps>) {
 												modelOrlData,
 												consultDetail
 											)}
-											widgets={{ ProductType, seatDom }}
+											widgets={{ ProductType, seatDom, SparePartsCommodity }}
 											watch={watch}
 										></FormRender>
 										<div style={{ marginBottom: '45px' }}></div>

@@ -167,6 +167,7 @@ export const handleDeliverySubmitData = (props: {
 		} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) {
 			return {
 				...commonData,
+				nonstandardPointExplain: i.nonstandardPointExplain,
 				consultMaterialList: i?.packingMaterialList.map((item: IPackingMaterialItem) => ({
 					...item,
 					consultOrderDeliveryId: i.deliveryItemId,

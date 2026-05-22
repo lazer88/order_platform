@@ -25,7 +25,9 @@ import {
 	addConsultOrderDeliveryDraft,
 	checkConsultOrderDispatchRuler,
 	getEditConsultOrderDeliveryDetail,
-	getUserProjectPageList
+	getUserProjectPageList,
+	saveSparePartsTemplateDraft,
+	submitSparePartsTemplate
 } from '@/api/consult/order-fob'
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
@@ -375,7 +377,7 @@ const CreateConsult = () => {
 					return
 				}
 
-				res = await addConsultOrderDelivery(params)
+				res = isSpareParts ? await submitSparePartsTemplate(params) : await addConsultOrderDelivery(params)
 				if (res?.code === '00000') {
 					message.success('提交成功')
 					reactBus.$emit('closeCurrentPage')
@@ -405,13 +407,17 @@ const CreateConsult = () => {
 				return
 			}
 			const values = await form.getFieldsValue()
-			const namePath =
-				values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
-					return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
-				}) ?? []
-			// 存草稿只需校验产品系列
+			if (!isSpareParts) {
+				const namePath =
+					values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
+						return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
+					}) ?? []
+				// 存草稿只需校验产品系列
 
-			await form.validateFields([...namePath])
+				await form.validateFields([...namePath])
+			} else {
+				await form.validateFields()
+			}
 			setBtnLoading(true)
 			try {
 				const params = handleDeliverySubmitData({
@@ -423,7 +429,9 @@ const CreateConsult = () => {
 					isReConsult,
 					isSpareParts
 				})
-				const res = await addConsultOrderDeliveryDraft(params)
+				const res = isSpareParts
+					? await saveSparePartsTemplateDraft(params)
+					: await addConsultOrderDeliveryDraft(params)
 				if (res?.code === '00000') {
 					message.success('提交成功')
 					reactBus.$emit('closeCurrentPage')
@@ -533,7 +541,11 @@ const CreateConsult = () => {
 		} else {
 			const map = await getCategoryMachineType([categoryId])
 
-			machineType = map?.[categoryId] ?? CONSULT_ORDER_TEMPLATE_TYPE.COMMON
+			machineType = map?.[categoryId]
+				? map?.[categoryId]
+				: categoryName.includes(SPARE_PARTS_NAME.ALL_NAME)
+				? CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+				: CONSULT_ORDER_TEMPLATE_TYPE.COMMON
 		}
 
 		const [rootName, idx] = dataPath
@@ -580,7 +592,10 @@ const CreateConsult = () => {
 					</Template>
 				)
 			}
-			if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON) {
+			if (
+				machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON ||
+				machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+			) {
 				return (
 					<>
 						{genConfigFormItem(
