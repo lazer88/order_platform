@@ -1,30 +1,22 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Dropdown, Tabs, message } from '@shared/deps/antd'
-import { PlusOutlined } from '@/assets/images/icons'
+import { Button, Dropdown, message } from '@shared/deps/antd'
 import { downloadFileFromStream, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { CateNode, State, formInputList, getColumns } from './const'
+import { State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
 import NumberRange from '@/components/form-render/widgets/number-range'
-import { getCategoryTreeWithinUserProductLinePermissions } from '@/api/finance/price-apply'
-import {
-	pageList,
-	downloadOrderDeliveryInfoSalesReportFormsKey,
-	getOrderDownloadProgress,
-	downloadOrderDeliveryInfoSalesReportFilesByUniqueId
-} from '@/api/report-center/sales-report'
+import { pageList, downloadExport } from '@/api/performance-management/performance-collation'
 import { useBoolean } from '@/hooks'
 import ActionModal from './components/action-modal'
 import ResultModal, { IProps } from '@/components/result-modal'
+import { STRUCTURE } from '@/utils/dict.handler'
 
-let downTimer: NodeJS.Timeout
 
 const dict = await getDictInfo(
-	'commodity_month_plan_model_status,order_delivery_status,commodity_price_type,',
+	'finance_price_application_scene_type,finance_price_application_status,finance_price_application_contract_option,finance_performance_consolidation_contract_download_status,finance_performance_consolidation_record_view_status',
 	false,
-	void 0,
-	false
+	STRUCTURE.OBJECT_MAP
 )
 
 interface StateModal {
@@ -35,12 +27,11 @@ interface StateModal {
 
 export default function Index() {
 	const tableForm = useRef<TableRefProps>(null)
-	const [cateOptions, setCateOptions] = useState<CateNode[]>([])
 	const [state, setState] = useSetState<Partial<State>>({
 		loading: false,
 		total: 0
 	})
-	const [selectedRowKeys, setSelectedRowKeys] = useSetState<React.Key[]>([])
+	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [exportLoading, setExportLoading] = useBoolean(false)
 	const [stateModal, setStateModal] = useSetState<StateModal>({ open: false })
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
@@ -56,42 +47,48 @@ export default function Index() {
 			},
 			{
 				title: '价格编号',
-				dataIndex: 'code'
+				dataIndex: 'priceCode'
 			},
 			{
 				title: '失败原因',
-				dataIndex: 'reason'
+				dataIndex: 'failReason'
 			}
 		],
 		title: '批量操作结果'
 	})
-	useEffect(() => {
-		getCategoryTrees()
-	}, [])
-	const getCategoryTrees = async () => {
-		const res = await getCategoryTreeWithinUserProductLinePermissions()
-		let tempData = res.data
-		setCateOptions(tempData)
+
+	const transformParams = (params: any) => {
+		const { applicationTime, engineeringContractTotalCost, bidTotalPrice, ...rest } = params
+
+		const splitRange = (value: any, fromKey: string, toKey: string, formatter?: (val: any) => any) => {
+			if (!Array.isArray(value)) return {}
+			const [from, to] = value
+			const format = formatter || ((v: any) => v)
+			return {
+				...(from !== undefined && from !== null && { [fromKey]: format(from) }),
+				...(to !== undefined && to !== null && { [toKey]: format(to) })
+			}
+		}
+
+		return {
+			...rest,
+			...splitRange(applicationTime, 'applicationTimeFrom', 'applicationTimeTo'),
+			...splitRange(
+				engineeringContractTotalCost,
+				'engineeringContractTotalCostFrom',
+				'engineeringContractTotalCostTo'
+			),
+			...splitRange(bidTotalPrice, 'bidTotalPriceFrom', 'bidTotalPriceTo')
+		}
 	}
+
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			const { categoryList, erpTime, ...rest } = params
-			const [timeStart, timeEnd] = erpTime ?? []
-			const newParams = {
-				...rest,
-				categoryList: categoryList?.map((i: any) => {
-					return i[i.length - 1]
-				}),
-				...(timeStart
-					? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
-					: {}),
-				...(timeEnd ? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' } : {})
-			}
+			const newParams = transformParams(params)
 			setState({ loading: true })
 			pageList(newParams)
 				.then(({ data }) => {
 					setState({ total: data.total })
-
 					resolve(data)
 				})
 				.catch(reject)
@@ -102,30 +99,21 @@ export default function Index() {
 	})
 	const { run: onExport } = useDebounceFn(
 		type => {
-			// if (state.total) {
+			if (state.total === 0) {
+				message.error('暂无可导出数据')
+				return
+			}
 			try {
 				setExportLoading.on()
 				const formData = tableForm.current?.getParams()
-				const { applicationTime, updateTime, page, size, ...rest } = formData || {}
-				const [timeStart, timeEnd] = applicationTime ?? []
-				const params = {
-					...rest
-					// applicationTimeStart: timeStart ? +new Date(timeStart + ' 00:00:00') : null,
-					// applicationTimeEnd: timeEnd ? +new Date(timeEnd + '  23:59:59') : null,
-					// updateTimeStart: updateTime?.[0] ? +new Date(updateTime[0] + ' 00:00:00') : null,
-					// updateTimeEnd: updateTime?.[1]?+new Date(updateTime[1] + ' 23:59:59') : null,
-				}
+				const newParams = transformParams(formData)
+				delete newParams.page
+				delete newParams.size
 				const param = {
 					exportType: type,
-					...(type == 1
-						? {
-								ids: selectedRowKeys
-						  }
-						: {
-								pageQuery: params
-						  })
+					...(type == 1 ? { ids: selectedRowKeys } : newParams)
 				}
-				downloadOrderDeliveryInfoSalesReportFormsKey(param)
+				downloadExport(param)
 					.then(res => {
 						downloadFileFromStream(
 							res.data,
@@ -143,99 +131,38 @@ export default function Index() {
 				console.log(err)
 				message.error(`导出发生错误、请联系管理员`)
 			}
-			// else {
-			// 	message.error('暂无可导出数据')
-			// 	reject()
-			// }
 		},
 		{
 			trailing: true,
 			wait: 800
 		}
 	)
-	// const onExport = () => {
-	// 	return new Promise<void>((resolve, reject) => {
-	// 		if (state.total) {
-	// 			setState({ loading: true })
-	// 			const formData = tableForm.current?.getParams()
-	// 			const { categoryList, erpTime, page, size, ...rest } = formData
-	// 			const [timeStart, timeEnd] = erpTime ?? []
-	// 			const newParams = {
-	// 				...rest,
-	// 				categoryList: categoryList?.map((i: any) => {
-	// 					return i[i.length - 1]
-	// 				}),
-	// 				...(timeStart
-	// 					? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
-	// 					: {}),
-	// 				...(timeEnd
-	// 					? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' }
-	// 					: {})
-	// 			}
-	// 			downloadOrderDeliveryInfoSalesReportFormsKey(newParams)
-	// 				.then(res => {
-	// 					const { data: key } = res
-	// 					getDownloadProgress(key, resolve)
-	// 				})
-	// 				.catch(() => {
-	// 					setState({ loading: false })
-	// 					reject()
-	// 				})
-	// 		} else {
-	// 			message.error('暂无可导出数据')
-	// 			reject()
-	// 		}
-	// 	})
-	// }
-	// const getDownloadProgress = useMemoizedFn(async (key: string, resolve) => {
-	// 	downTimer = setTimeout(async () => {
-	// 		try {
-	// 			let { data } = await getOrderDownloadProgress()
-	// 			if (data.percentage == 100) {
-	// 				resolve()
-	// 				setState({ loading: false })
-	// 				clearTimeout(downTimer)
-	// 				//根据uniqueIds唯一标识下载文件
-	// 				data.uniqueIds?.map(async (ids: string) => {
-	// 					try {
-	// 						let res = await downloadOrderDeliveryInfoSalesReportFilesByUniqueId({ key: ids })
-	// 						const { data, headers } = res
-	// 						const blob = new Blob([data])
-	// 						const url = window.URL.createObjectURL(blob)
-	// 						const a = document.createElement('a')
-	// 						a.href = url
-	// 						a.download = `销售报表-导出-${dayjs(headers?.date ?? '').format('YYYY-MM-DD-HHmm')}.xlsx`
-	// 						a.click()
-	// 						a.remove()
-	// 					} catch (error) {
-	// 						message.error(`导出发生错误、请联系管理员`)
-	// 					}
-	// 				})
-	// 			} else {
-	// 				getDownloadProgress(key, resolve)
-	// 			}
-	// 		} catch (error) {
-	// 			setState({ loading: false })
-	// 		}
-	// 	}, 1000)
-	// })
+
 	const batchSetting = (text: string) => {
-		// if (selectedRowKeys?.length == 0) {
-		// 	message.error('请选择数据')
-		// } else {
+		if (selectedRowKeys?.length == 0) {
+			message.error('请选择数据')
+		} else {
 			setStateModal({
 				open: true,
 				ids: selectedRowKeys,
 				actionName: text
 			})
-		// }
+		}
+	}
 
-		// setStateModal({
-		// 				open: true,
-		// 				id: 1,
-		// 				actionName: '删除',
-		// 				commodityId: 2
-		// 			})
+	// 操作成功统一处理
+	const successFunc = (action: string, showResult: any) => {
+		setStateModal({ open: false })
+		if (showResult) {
+			setResultData({
+				...resultData,
+				visible: true,
+				...showResult
+			})
+		} else {
+			// message.success(`${action}成功`)
+			tableForm.current?.tableInit()
+		}
 	}
 
 	const items = () => [
@@ -253,21 +180,6 @@ export default function Index() {
 			}
 		}
 	]
-	// 操作成功统一处理
-	const successFunc = (action: string, showResult: any) => {
-		// setInventoryState({ visible: false })
-		setStateModal({ open: false })
-		if (showResult) {
-			setResultData({
-				...resultData,
-				visible: true,
-				...showResult
-			})
-		} else {
-			// message.success(`${action}成功`)
-			tableForm.current?.tableInit()
-		}
-	}
 	const actions = () => {
 		return [
 			{
@@ -315,7 +227,7 @@ export default function Index() {
 			<TableRender
 				tableId="apply"
 				ref={tableForm}
-				query={{ properties: formInputList(dict, cateOptions), widgets: { NumberRange } }}
+				query={{ properties: formInputList(dict), widgets: { NumberRange } }}
 				actions={actions()}
 				rowSelection={{
 					columnWidth: 40,
@@ -326,20 +238,22 @@ export default function Index() {
 					}
 				}}
 				scroll={{ x: 2400 }}
-				columns={getColumns(dict)}
-				rowKey={record => JSON.stringify(record)}
+				columns={getColumns(dict, tableForm)}
+				rowKey={record => record.id}
 				onRequest={onRequest}
 			/>
 
 			{stateModal.open && (
 				<ActionModal
 					{...stateModal}
+					dict={dict}
 					onSuccess={(str: string, obj: object) => successFunc(str, obj)}
 					onClose={() => setStateModal({ open: false })}
 				/>
 			)}
 			{resultData.visible && (
 				<ResultModal
+					width={800}
 					{...resultData}
 					onOk={() => {
 						tableForm.current?.tableInit()

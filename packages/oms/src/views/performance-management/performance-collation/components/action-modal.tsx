@@ -1,8 +1,17 @@
 import { Button, Modal } from '@shared/deps/antd'
 import warningIcon from '@/assets/images/icons/warning.png'
-import { disable, enable, deleted, multiEnable, multiDisable } from '@/api/commodity-management'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance } from '@/components/form-render'
+import { downloadFileFromStream } from '@/utils/common'
+import dayjs from '@shared/deps/dayjs'
+import {
+	batchSettingViewStatus,
+	batchNote,
+	batchDownloadContractCheck,
+	batchDownloadContract
+} from '@/api/performance-management/performance-collation'
+import { useBoolean } from '@/hooks'
+
 interface State {
 	title?: string
 	errLabel?: string
@@ -19,12 +28,14 @@ interface Props {
 	ids?: any
 	actionName?: string
 	open: boolean
+	dict: Record<string, any>
 	onClose: Function
 	onSuccess: Function
 }
 export default function ActionModal(props: Props) {
-	const { ids, actionName, open, onClose, onSuccess } = props
+	const { ids, actionName, open, dict, onClose, onSuccess } = props
 	const [state, setState] = useState<State>({ type: 0 })
+	const [loading, setLoading] = useBoolean(false)
 	const formRef = useRef<FormInstance>(null)
 	const actionMap = [
 		['批量设置', 'lookup'],
@@ -46,27 +57,19 @@ export default function ActionModal(props: Props) {
 			],
 			func: () => {
 				formRef.current?.validateFields().then((values: any) => {
-					// multiEnable({ shelfIds: id }).then(res => {
-					onSuccess('', {
-						successCount: 11,
-						failureCount: 22,
-						failList: [
-							{
-								code: '1111',
-								reason: '状态不对'
-							}
-						]
-					})
-					// })
+					setLoading.on()
+					batchSettingViewStatus({ idList: ids, viewStatus: values?.viewStatus })
+						.then(res => {
+							onSuccess('', {
+								successCount: res.data.successNum,
+								failureCount: res.data.failNum,
+								failList: res.data.failedList
+							})
+						})
+						.finally(() => {
+							setLoading.off()
+						})
 				})
-
-				// multiEnable({ shelfIds: id }).then(res => {
-				// 	onSuccess('', {
-				// 		successCount: res.data.successNum,
-				// 		failureCount: res.data.failNum,
-				// 		failList: res.data.failVOList
-				// 	})
-				// })
 			}
 		},
 		remarks: {
@@ -81,21 +84,20 @@ export default function ActionModal(props: Props) {
 			],
 			dangerTxt: '注意：如果已有【备注】信息，将被覆盖',
 			func: () => {
-				// formRef.current?.validateFields().then((values: any) => {
-				// disable({ id: id, commodityId: commodityId, ...values })
-				//     .then(() => {
-				//         onSuccess('商品下架')
-				//     })
-				//     .catch(err => {
-				//         if (err.code === 'B0001') {
-				//             setState({
-				//                 type: 4,
-				//                 ...modalLitConfig.down.feedbackModalList[1],
-				//                 errLabel: err.msg
-				//             })
-				//         }
-				//     })
-				// })
+				formRef.current?.validateFields().then((values: any) => {
+					setLoading.on()
+					batchNote({ idList: ids, note: values?.note })
+						.then(res => {
+							onSuccess('', {
+								successCount: res.data.successNum,
+								failureCount: res.data.failNum,
+								failList: res.data.failedList
+							})
+						})
+						.finally(() => {
+							setLoading.off()
+						})
+				})
 			}
 		},
 		contract: {
@@ -108,24 +110,29 @@ export default function ActionModal(props: Props) {
 					promptLabel: '请确认，是否继续？'
 				}
 			],
-			func: () => {
-				onSuccess('', {
-					successCount: 11,
-					failureCount: 22,
-					failList: [
-						{
-							code: '1111',
-							reason: '状态不对'
-						}
-					]
-				})
-				// multiEnable({ shelfIds: id }).then(res => {
-				// 	onSuccess('', {
-				// 		successCount: res.data.successNum,
-				// 		failureCount: res.data.failNum,
-				// 		failList: res.data.failVOList
-				// 	})
-				// })
+			func: async () => {
+				setLoading.on()
+				try {
+					const res = await batchDownloadContractCheck(ids)
+					const { successNum, successDataKey, failNum, failedList } = res?.data || {}
+
+					if (successNum > 0 && successDataKey) {
+						const response = await batchDownloadContract({ successDataKey })
+						downloadFileFromStream(
+							response?.data,
+							`业绩整理-批量下载合同信息--${dayjs().format('YYYY-MM-DD-HHmm')}.zip`
+						)
+					}
+					onSuccess('', {
+						successCount: successNum,
+						failureCount: failNum,
+						failList: failedList
+					})
+				} catch (error) {
+					console.error('批量下载检查或下载失败', error)
+				} finally {
+					setLoading.off()
+				}
 			}
 		}
 	}
@@ -137,10 +144,6 @@ export default function ActionModal(props: Props) {
 			...(modalLitConfig as any)[conf].feedbackModalList[0]
 		}
 
-		console.log(listMap, 11111)
-		console.log(conf, 222)
-		console.log(data, 3333)
-
 		setState(data)
 	}, [actionName])
 
@@ -151,7 +154,7 @@ export default function ActionModal(props: Props) {
 		fieldCol: 18,
 		colon: false,
 		properties: {
-			chayue: {
+			viewStatus: {
 				type: 'string',
 				title: '查阅情况',
 				widget: 'select',
@@ -159,13 +162,10 @@ export default function ActionModal(props: Props) {
 				required: true,
 				hidden: actionName == '批量备注',
 				props: {
-					options: [
-						{ label: '已查阅', value: '已查阅' },
-						{ label: '未查阅', value: '未查阅' }
-					]
+					options: dict?.map?.finance_performance_consolidation_record_view_status
 				}
 			},
-			remark: {
+			note: {
 				type: 'string',
 				title: '备注',
 				required: true,
@@ -196,7 +196,7 @@ export default function ActionModal(props: Props) {
 					>
 						取消
 					</Button>
-					<Button type="primary" onClick={() => state?.func?.()}>
+					<Button type="primary" loading={loading} onClick={() => state?.func?.()}>
 						{state?.actionName}
 					</Button>
 				</>
