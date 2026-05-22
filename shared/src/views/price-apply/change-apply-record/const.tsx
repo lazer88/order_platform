@@ -440,7 +440,12 @@ const totalColumns = (props: constColumnsType) => {
             dataIndex: 'similarCode',
             render: (text: string, record: any) => getColSpan(record, text ?? '--')
         },
-
+        col_33: {
+            title: '关联咨询单',
+            width: 180,
+            dataIndex: 'materialConsultCode',
+            render: (text: string, record: any) => text ?? '--'
+        },
     }
 }
 
@@ -462,6 +467,7 @@ export const getTabColumns = (
     return [
         columns.col_1, // 序号
         columns.col_2, // 变更类型
+        ...(['spareParts'].includes(type) ? [columns.col_33] : []), // 关联咨询单
         columns.col_3, // 商品型号
         columns.col_4, // 商品编码
         // 规格-生产用编码
@@ -469,7 +475,7 @@ export const getTabColumns = (
         columns.col_7, // 单位
         columns.col_8, // 是否标品
         // 是否定制
-        ...(['defalut'].includes(type) ? [columns.col_9] : []),
+        ...(['defalut', 'spareParts'].includes(type) ? [columns.col_9] : []),
         columns.col_10, // 询价单号
         columns.col_11, // 原批复数量
         columns.col_12, // 已使用数量

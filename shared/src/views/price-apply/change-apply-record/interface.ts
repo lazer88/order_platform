@@ -96,8 +96,10 @@ export interface TableTypeRow {
     rowListsClassII: RowListType[],
     rowListsTools: RowListType[],
     rowListsAuxiliary: RowListType[],
+    rowListsSpareParts: RowListType[],
     changeDefaultDel: RowListType[],
     changeClassIIDel: RowListType[],
     changeToolsDel: RowListType[],
     changeAuxiliaryDel: RowListType[],
+    changeSparePartsDel: RowListType[],
 }

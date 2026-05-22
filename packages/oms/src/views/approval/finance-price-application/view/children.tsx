@@ -169,7 +169,8 @@ export default (props: Partial<PContextProps>) => {
 		showQuery: false,
 		rowList: []
 	})
-	const [paramsForSubmit, setParamsForSubmit] = useState({})
+	/** 审批确认弹窗二次提交时，用最新状态重新组装 businessData */
+	const [pendingApprovalValue, setPendingApprovalValue] = useState<Record<string, any> | null>(null)
 
 	const [submitLoading, setSubmitLoading] = useState<boolean>(false)
 
@@ -254,6 +255,7 @@ export default (props: Partial<PContextProps>) => {
 	const info = useMemoizedFn(async () => {
 		toggle?.()
 		setChangeRow({ list: false, todoTask: false, detail: false, project: false })
+		setProjectDetailState({})
 		// 简要信息
 		let isNoPermission = false // 数据权限
 		HisPriceId > 0 &&
@@ -355,7 +357,7 @@ export default (props: Partial<PContextProps>) => {
 		})
 	})
 
-	const getErr = useMemoizedFn(async (err: any, params?: any) => {
+	const getErr = useMemoizedFn(async (err: any, params?: any, approvalValue?: Record<string, any>) => {
 		setSubmitLoading(false)
 		if (err.response?.data?.popupType == 2 || err.popupType == 2) {
 			if (err.code === 'G2871') {
@@ -394,7 +396,7 @@ export default (props: Partial<PContextProps>) => {
 					}
 				}
 				if (type === 2) {
-					setParamsForSubmit(params)
+					setPendingApprovalValue(approvalValue ?? null)
 					setModalData({
 						visible: true,
 						operateType: ModalTypeEnum.CURRENT,
@@ -457,98 +459,112 @@ export default (props: Partial<PContextProps>) => {
 			})
 	})
 
+	const buildSubmitParams = useMemoizedFn(async (value: Record<string, any>) => {
+		const checkList: Record<string, number | string>[] = []
+		let isAdjustPrice = 0
+		const { editableFieldTags } = todoTask
+		const { contractOption = '', nature = '' } = detailState ?? {}
+		const sceneType = detailState?.sceneType
+		const projectBusinessParameters = detailState?.projectBusinessParameters ?? []
+		const resolvedProjectType = projectDetailState?.projectType ?? detailState?.projectType
+		const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = valInput ?? {}
+		const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '', strategicProjectParticipationMode = '', } = projectDetailState ?? {}
+		const isProject = [2, 5].includes(Number(sceneType ?? 0))
+		const businessData: Record<string, any> = {
+			correspondingBusinessDeptId: editableFieldTags?.includes('correspondingBusinessDept') ? correspondingBusinessDept : null,
+			validityDuration: editableFieldTags?.includes('validityDuration') ? validityDuration : null,
+			contractOption: isProject && editableFieldTags?.includes('contractOption') && contractOption !== 1 ? contractOption : null,
+			isCompanySpecialApproval: editableFieldTags?.includes('isCompanySpecialApproval') ? isCompanySpecialApproval : null,
+			projectType: isProject ? resolvedProjectType : null,
+			industryCategory: isProject && projectBusinessParameters?.includes('industryCategoryId') ? industryCategoryName : null,
+			industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentationName : null,
+			strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicProjectParticipationMode : null,
+			isRenovationProject: isProject && projectBusinessParameters?.includes('isRenovationProject') ? isRenovationProject : null,
+			priceLists: rowSelect?.map(i => {
+				const priceList: Record<string, string | number> = {}
+				checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
+				priceList.id = i.id
+				nature === 1 && editableFieldTags?.includes('adjustPrice')
+					? (priceList.adjustPrice = i.adjustPrice)
+					: null
+				nature === 2 && editableFieldTags?.includes('estimatedUnitPrice')
+					? (priceList.estimatedUnitPrice = i.estimatedPrice)
+					: null
+				editableFieldTags?.includes('declarationType')
+					? (priceList.declarationType = i.declarationType ?? '')
+					: null
+				editableFieldTags?.includes('resourceCategory')
+					? (priceList.resourceCategory = i.resourceCategory ?? '')
+					: null
+				editableFieldTags?.includes('similarModel') ? (priceList.similarModel = i.similarModel ?? '') : null
+				editableFieldTags?.includes('similarCode') ? (priceList.similarCode = i.similarCode ?? '') : null
+				editableFieldTags?.includes('fixedUnitPrice')
+					? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
+					: null
+				;[5].includes(Number(detailState?.sceneType ?? 0)) && editableFieldTags?.includes('purchasePrice')
+					? (priceList.purchasePrice = i.purchasePrice ?? '')
+					: null
+				return priceList
+			})
+		}
+
+		await getIsAdjustPrice(
+			checkList?.map(i => {
+				return { id: i.id, adjustPrice: i.price }
+			})
+		).then(({ data }) => {
+			isAdjustPrice = data
+		})
+
+		const params = {
+			...value,
+			businessDataJson: JSON.stringify(businessData),
+			variablesMap: {
+				...(nature === 1 && editableFieldTags?.includes('adjustPrice')
+					? { isAdjustPrice: isAdjustPrice }
+					: {}),
+				...(isProject
+					? {
+						projectType: businessData.projectType,
+						industryCategory: businessData.industryCategory,
+						industrySegmentation: businessData.industrySegmentation,
+						strategicParticipationMode: businessData.strategicParticipationMode,
+						isRenovationProject: businessData.isRenovationProject,
+					}
+					: {})
+			}
+		}
+
+		return {
+			params,
+			checkList,
+			actionType: value?.actionType,
+			nature,
+			sceneType,
+			validityDuration,
+			correspondingBusinessDept,
+			isCompanySpecialApproval,
+			isProject
+		}
+	})
+
 	const externalSubmit = useMemoizedFn(async () => {
 		setSubmitLoading(true)
 		onSetApprovalState?.({ submit: true })
 		onParamsHandler?.()
 			.then(async value => {
-				const checkList: Record<string, number | string>[] = []
-				let isAdjustPrice = 0
-				const { actionType } = value ?? {}
+				const {
+					params,
+					checkList,
+					actionType,
+					nature,
+					sceneType,
+					validityDuration,
+					correspondingBusinessDept,
+					isCompanySpecialApproval,
+					isProject
+				} = await buildSubmitParams(value)
 				const { editableFieldTags } = todoTask
-
-				const { contractOption = '', nature = '' } = detailState ?? {}
-				const sceneType = detailState?.sceneType
-				const projectBusinessParameters = detailState?.projectBusinessParameters ?? []
-				const resolvedProjectType = projectDetailState?.projectType ?? detailState?.projectType
-				const { correspondingBusinessDept = '', validityDuration = '', isCompanySpecialApproval = '' } = valInput ?? {}
-				const { industryCategoryName = '', industrySegmentationName = '', isRenovationProject = '', strategicProjectParticipationMode = '', } = projectDetailState ?? {}
-				const isProject = [2, 5].includes(Number(sceneType ?? 0))
-				const businessData: Record<string, any> = {
-					// 业务科室
-					correspondingBusinessDeptId: editableFieldTags?.includes('correspondingBusinessDept') ? correspondingBusinessDept : null,
-					// 有效期
-					validityDuration: editableFieldTags?.includes('validityDuration') ? validityDuration : null,
-					// 合同类型
-					contractOption: isProject && editableFieldTags?.includes('contractOption') && contractOption !== 1 ? contractOption : null,
-					// 是否特批
-					isCompanySpecialApproval: editableFieldTags?.includes('isCompanySpecialApproval') ? isCompanySpecialApproval : null,
-					// 项目类型
-					projectType: isProject ? resolvedProjectType : null,
-					// 项目行业分类
-					industryCategory: isProject && projectBusinessParameters?.includes('industryCategoryId') ? industryCategoryName : null,
-					// 项目行业细分
-					industrySegmentation: isProject && projectBusinessParameters?.includes('industrySegmentationId') ? industrySegmentationName : null,
-					// 战略项目总部参与方式
-					strategicParticipationMode: isProject && projectBusinessParameters?.includes('strategicContractCode') ? strategicProjectParticipationMode : null,
-					// 是否改造项目
-					isRenovationProject: isProject && projectBusinessParameters?.includes('isRenovationProject') ? isRenovationProject : null,
-					// 价格列表
-					priceLists: rowSelect?.map(i => {
-						let priceList: Record<string, string | number> = {}
-						checkList.push({ id: i.id, price: detailState?.nature === 1 ? i.adjustPrice : i.estimatedPrice })
-						priceList.id = i.id
-						nature === 1 && editableFieldTags?.includes('adjustPrice')
-							? (priceList.adjustPrice = i.adjustPrice)
-							: null
-						nature === 2 && editableFieldTags?.includes('estimatedUnitPrice')
-							? (priceList.estimatedUnitPrice = i.estimatedPrice)
-							: null
-						editableFieldTags?.includes('declarationType')
-							? (priceList.declarationType = i.declarationType ?? '')
-							: null
-						editableFieldTags?.includes('resourceCategory')
-							? (priceList.resourceCategory = i.resourceCategory ?? '')
-							: null
-						editableFieldTags?.includes('similarModel') ? (priceList.similarModel = i.similarModel ?? '') : null
-						editableFieldTags?.includes('similarCode') ? (priceList.similarCode = i.similarCode ?? '') : null
-						editableFieldTags?.includes('fixedUnitPrice')
-							? (priceList.fixedUnitPrice = i.adjustPrice ?? '')
-							: null
-							;[5].includes(Number(detailState?.sceneType ?? 0)) && editableFieldTags?.includes('purchasePrice')
-								? (priceList.purchasePrice = i.purchasePrice ?? '')
-								: null
-						return priceList
-					})
-				}
-
-
-				// 是否调价
-				await getIsAdjustPrice(
-					checkList?.map(i => {
-						return { id: i.id, adjustPrice: i.price }
-					})
-				).then(({ data }) => {
-					isAdjustPrice = data
-				})
-				const params = {
-					...value,
-					businessDataJson: JSON.stringify(businessData),
-					variablesMap: {
-						...(nature === 1 && editableFieldTags?.includes('adjustPrice')
-							? { isAdjustPrice: isAdjustPrice }
-							: {}),
-						...(isProject
-							? {
-								projectType: businessData.projectType,
-								industryCategory: businessData.industryCategory,
-								industrySegmentation: businessData.industrySegmentation,
-								strategicParticipationMode: businessData.strategicParticipationMode,
-								isRenovationProject: businessData.isRenovationProject,
-							}
-							: {})
-					}
-				}
 
 				if (actionType === 1) {
 					if (!validityDuration && editableFieldTags?.includes('validityDuration')) {
@@ -580,7 +596,7 @@ export default (props: Partial<PContextProps>) => {
 									(nature === 2 && editableFieldTags?.includes('estimatedUnitPrice'))
 								) ? checkList : []
 							}).then(() => onSubmitFn(params)
-							).catch((err) => getErr(err, params))
+							).catch((err) => getErr(err, params, value))
 						})
 						.catch((err) => {
 							message.error('请填写价格清单')
@@ -591,7 +607,7 @@ export default (props: Partial<PContextProps>) => {
 						id: Number(HisPriceId),
 						actionType: value.actionType
 					}).then(() => onSubmitFn(params)
-					).catch((err) => getErr(err, params))
+					).catch((err) => getErr(err, params, value))
 				}
 			}).catch((err) => {
 				err?.errorFields?.[0].errors && message.error(err?.errorFields?.[0].errors)
@@ -757,9 +773,19 @@ export default (props: Partial<PContextProps>) => {
 				{...modalData}
 				onClose={() => {
 					setModalData({ visible: false, operateType: '' })
+					setPendingApprovalValue(null)
 				}}
-				submit={() => {
-					onSubmitFn(paramsForSubmit)
+				submit={async () => {
+					if (!pendingApprovalValue) {
+						return
+					}
+					setSubmitLoading(true)
+					try {
+						const { params } = await buildSubmitParams(pendingApprovalValue)
+						onSubmitFn(params)
+					} catch {
+						setSubmitLoading(false)
+					}
 				}}
 			/>
 		</div>

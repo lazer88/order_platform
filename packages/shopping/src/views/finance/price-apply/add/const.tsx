@@ -31,6 +31,7 @@ const detailsInfo = [
 
 
 const RegExpRules = (label: string) => {
+    const required = ['工程合同总造价', '合同设备总价'].includes(label)
     return [
         {
             validator: (_: any, value: any) => {
@@ -46,7 +47,7 @@ const RegExpRules = (label: string) => {
                     return true
                 }
             },
-            required: false
+            required: required
         }
     ]
 }
