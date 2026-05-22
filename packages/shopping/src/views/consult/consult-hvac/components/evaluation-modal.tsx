@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
 import AsyncButton from '@shared/src/components/async-button'
+import { hvacRateSchema } from '@shared/src/views/consult-hvac/config'
+import { rateText } from '@shared/src/views/consult-technology/product-selection/components/rate-config/config'
 
 export type EvaluationModalValue = {
     replyTimeliness: number
@@ -22,78 +24,13 @@ export type EvaluationModalProps = {
     onConfirm: (value: EvaluationModalValue & { consultHvacDesignId?: number; consultHvacDesignIds?: number[] }) => Promise<boolean>
 }
 
-const rateReadOnly = (props: any) => {
-    return (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-            <Rate value={props?.value} disabled />
-            {props?.value >= 0 && <span style={{ marginLeft: 8 }}>{props?.value}星</span>}
-        </div>
-    )
-}
-
-const rateInput = (props: any) => {
-    return (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-            <Rate {...props} />
-            {props?.value >= 0 && <span style={{ marginLeft: 8 }}>{props?.value}星</span>}
-        </div>
-    )
-}
-
 const getSchema = (): Schema => ({
     type: 'object',
     fieldCol: 24,
     column: 1,
     displayType: 'row',
     labelWidth: 150,
-    properties: {
-        replyTimeliness: {
-            title: '答复及时性',
-            type: 'number',
-            widget: 'rateInput',
-            readOnlyWidget: 'rateReadOnly',
-            rules: [{ required: true, message: '请对答复及时性进行评分' }],
-            span: 24
-        },
-        technicianAttitude: {
-            title: '技术员态度',
-            type: 'number',
-            widget: 'rateInput',
-            readOnlyWidget: 'rateReadOnly',
-            rules: [{ required: true, message: '请对技术员态度进行评分' }],
-            span: 24
-        },
-        meetProjectRequirement: {
-            title: '是否满足项目需求',
-            type: 'number',
-            widget: 'radio',
-            rules: [{ required: true, message: '请选择是否满足项目需求' }],
-            props: {
-                options: [
-                    { label: '满足', value: 0 },
-                    { label: '不满足', value: 1 }
-                ]
-            },
-            span: 24
-        },
-        unsatisfiedReason: {
-            title: '请填写不满足原因',
-            type: 'string',
-            widget: 'textArea',
-            hidden: "{{formData?.meetProjectRequirement !== 1}}",
-            rules: [
-                { required: true, message: '请输入不满足原因' },
-                { max: 300, message: '最多 300 字' }
-            ],
-            props: {
-                rows: 4,
-                maxLength: 300,
-                showCount: true,
-                placeholder: '请输入不满足原因'
-            },
-            span: 24
-        }
-    }
+    properties: hvacRateSchema
 })
 
 
@@ -182,7 +119,7 @@ const EvaluationModal: React.FC<EvaluationModalProps> = props => {
             <FormRender
                 ref={formRef}
                 schema={getSchema()}
-                widgets={{ rateInput, rateReadOnly }}
+                widgets={{ rateText }}
                 disabled={mode === 'single' && readonly}
             />
         </Modal>

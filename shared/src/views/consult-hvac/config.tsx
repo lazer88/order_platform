@@ -1,4 +1,4 @@
-import { ColumnsType, Popconfirm, Space, Typography } from "@shared/deps/antd"
+import { ColumnsType, Popconfirm, Space, Typography, Tag } from "@shared/deps/antd"
 import { IHVACTableItem } from "./interface"
 import AuthWrapper from "@/components/auth-wrapper"
 import dayjs from "@shared/deps/dayjs"
@@ -132,7 +132,51 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     },
     
 ]
-
+export const hvacRateSchema = {
+    replyTimeliness: {
+        title: '答复及时性',
+        type: 'number',
+        widget: 'rateText',
+        readOnlyWidget: 'rateReadOnly',
+        rules: [{ required: true, message: '请对答复及时性进行评分' }],
+    },
+    technicianAttitude: {
+        title: '技术员态度',
+        type: 'number',
+        widget: 'rateText',
+        readOnlyWidget: 'rateReadOnly',
+        rules: [{ required: true, message: '请对技术员态度进行评分' }],
+    },
+    meetProjectRequirement: {
+        title: '是否满足项目需求',
+        type: 'number',
+        widget: 'radio',
+        rules: [{ required: true, message: '请选择是否满足项目需求' }],
+        props: {
+            options: [
+                { label: '满足', value: 1 },
+                { label: '不满足', value: 0 }
+            ]
+        },
+    },
+    unsatisfiedReason: {
+        title: '请填写不满足原因',
+        type: 'string',
+        widget: 'textArea',
+        hidden: "{{formData?.meetProjectRequirement !== 0}}",
+        rules: [
+            { required: true, message: '请输入不满足原因' },
+            { max: 300, message: '最多 300 字' }
+        ],
+        props: {
+            rows: 4,
+            maxLength: 300,
+            showCount: true,
+            placeholder: '请输入不满足原因'
+        },
+        span: 24
+    }
+}
 export const hvacAdminTableColumn: (actionListConf: any) => ColumnsType<IHVACTableItem> = (actionListConf) => hvacTableColumn(actionListConf).concat(
     [{
         title: '申请时间',
@@ -509,13 +553,68 @@ export const schema =({
                         upName: '上传文件'
                     }
                 },
+                title3: {
+                    type: 'string',
+                    widget: 'titleBar',
+                    readOnlyWidget: 'titleBar',
+                    span: 24,
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyContent || formData.cardConsultInfoDTOList.saleEvaluationStatus === 1}}`,
+                    props: {
+                        label: '服务评价'
+                    }
+                },
+                replyTimeliness: {
+                    title: '答复及时性',
+                    type: 'number',
+                    readOnlyWidget: 'rateReadOnly',
+                    disabled: true,
+                    hidden: `{{!formData.cardConsultInfoDTOList?.replyTimeliness}}`,
+                    span: 12
+                },
+                technicianAttitude: {
+                    title: '技术员态度',
+                    type: 'number',
+                    readOnlyWidget: 'rateReadOnly',
+                    disabled: true,
+                    hidden: `{{!formData.cardConsultInfoDTOList?.technicianAttitude}}`,
+                    span: 12
+                },
+                meetProjectRequirement: {
+                    title: '是否满足项目需求',
+                    type: 'number',
+                    readOnlyWidget: 'radio',
+                    hidden: `{{!formData.cardConsultInfoDTOList?.technicianAttitude}}`,
+                    props: {
+                        options: [
+                            { label: '满足', value: 1 },
+                            { label: '不满足', value: 0 }
+                        ]
+                    },
+                    span: 12
+                },
+                unsatisfiedReason: {
+                    title: '不满足原因',
+                    type: 'string',
+                    widget: 'textArea',
+                    hidden: "{{formData?.cardConsultInfoDTOList?.meetProjectRequirement !== 0}}",
+                    span: 24
+                },
+                /** 读opic 待评价时展示可提交的评价表单 */
+                saleEvaluationStatus: {
+                    span: 24,
+                    type: 'string',
+                    widget: 'evaluationForm',
+                    readOnlyWidget: 'evaluationForm',
+                    hidden: `{{formData.cardConsultInfoDTOList?.saleEvaluationStatus !== 1}}`,
+                },
                 replyRecord: {
                     span: 24,
                     type: 'array',
                     hidden: `{{!formData.cardConsultInfoDTOList?.replyRecord?.length}}`,
                     widget: 'replyRecord',
                     readOnlyWidget: 'replyRecord',
-                }
+                },
+
             }
         }
     }

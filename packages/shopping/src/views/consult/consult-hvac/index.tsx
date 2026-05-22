@@ -149,7 +149,7 @@ export default () => {
                 rowSelection={{ type: 'checkbox', selectedRowKeys: selectedData.selectedRowKeys, onChange: onRowSelect }}
                 onQueryChange={() => setSelectedData({ selectedRowKeys: [], selectedRows: [] })}
             />
-            {open && <DetailDrawer open={open} id={state.id} onClose={() => modal.off()} />}
+            {open && <DetailDrawer open={open} id={state.id} onClose={() => modal.off()}/>}
             <EvaluationModal
                 visible={evaluationVisible}
                 title={evaluationMode === 'batch' ? '批量服务评价' : '服务评价'}
