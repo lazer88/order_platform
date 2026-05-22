@@ -32,7 +32,7 @@ const ConfirmModal: React.FC<ConfirmProps> = props => {
 	const {
 		title,
 		description,
-		loading,
+		loading = false,
 		visible,
 		num,
 		footer,
