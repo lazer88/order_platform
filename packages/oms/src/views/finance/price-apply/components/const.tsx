@@ -2086,7 +2086,9 @@ const getCol = ({
 	}
 }
 
-export const getTabColumns = ({
+export function getTabColumns(params: TabColumnsProps & { getWidth: true }): number
+export function getTabColumns(params: TabColumnsProps & { getWidth?: false | undefined }): {}[]
+export function getTabColumns({
 	state,
 	changeValues,
 	changeStatus,
@@ -2097,7 +2099,7 @@ export const getTabColumns = ({
 	todoTask,
 	rowSelect,
 	getWidth,
-}: TabColumnsProps) => {
+}: TabColumnsProps): number | {}[] {
 	const col = getCol({
 		state,
 		changeValues,
