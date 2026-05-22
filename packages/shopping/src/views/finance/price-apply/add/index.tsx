@@ -648,11 +648,11 @@ export default () => {
 			},
 			bidTotalPrice: {
 				type: 'string',
-				title: '投标总价(元)',
+				title: '合同设备总价(元)',
 				widget: 'input',
 				placeholder: '请输入',
 				hidden: '{{![2, 5].includes(formData.sceneType)}}',
-				rules: RegExpRules('投标总价')
+				rules: RegExpRules('合同设备总价')
 			},
 			installationFee: {
 				type: 'string',
@@ -939,55 +939,49 @@ export default () => {
 		const applicationErrList: string[] = []
 		const applicationUnitPriceErrList: string[] = []
 		const forecastQuotationList: string[] = []
-		data.map((i: { reason: string; commodityId: number; productionCodeId: number; orderLineId: number }) => {
-			const comKey = i.productionCodeId
-				? `${i.productionCodeId}-${i.commodityId}`
-				: `${i.orderLineId ?? ''}-${i.commodityId}`
+		data.map((i: { reason: string; no: string }) => {
 			if (i.reason == '可用政策数量不足') {
-				PolicyErrList.push(comKey)
+				PolicyErrList.push(i.no)
 			}
 			if (i.reason == '申请数量不能大于下单数量') {
-				applicationErrList.push(comKey)
+				applicationErrList.push(i.no)
 			}
 			if (i.reason == '无有效的商品价格') {
-				modelErrList.push(comKey)
+				modelErrList.push(i.no)
 			}
 			if (i.reason == '申请单价不能小于出厂价') {
-				applicationUnitPriceErrList.push(comKey)
+				applicationUnitPriceErrList.push(i.no)
 			}
 			if (i.reason == '预报单可用数量不足') {
-				forecastQuotationList.push(comKey)
+				forecastQuotationList.push(i.no)
 			}
 		})
 		const datList: any = []
 
 		setRowSelect(
 			rowSelect?.map((i: any) => {
-				const comKey = i.productionCodeId
-					? `${i.productionCodeId}-${i.commodityId}`
-					: `${i.orderLineId || i.orderInfoLineId || ''}-${i.commodityId}`
-				if (applicationErrList.includes(comKey) && i?.orderInfoCode) {
+				if (applicationErrList.includes(i.key) && i?.orderInfoCode) {
 					datList.push({
 						errors: ['不能大于下单数量'],
 						name: [i.key, 'applicationQuantity']
 					})
-				} else if (PolicyErrList.includes(comKey) && i.policyPriceName) {
+				} else if (PolicyErrList.includes(i.key) && i.policyPriceName) {
 					datList.push({
 						errors: ['可用政策数量不足'],
 						name: [i.key, 'applicationQuantity']
 					})
-				} else if (applicationUnitPriceErrList.includes(comKey)) {
+				} else if (applicationUnitPriceErrList.includes(i.key)) {
 					datList.push({
 						errors: ['不能小于出厂价'],
 						name: [i.key, 'applicationUnitPrice']
 					})
-				} else if (forecastQuotationList.includes(comKey)) {
+				} else if (forecastQuotationList.includes(i.key)) {
 					datList.push({
 						errors: ['不能大于预报单可用数量'],
 						name: [i.key, 'applicationQuantity']
 					})
 				}
-				if (modelErrList.includes(comKey)) {
+				if (modelErrList.includes(i.key)) {
 					return { ...i, commodityModelErr: '无有效的商品价格' }
 				} else {
 					return i

@@ -76,6 +76,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
             case 3: // 专用工具
             case 4: // 工程辅材
+            case 5: // 备品备件
                 // 根据询价类别确定子路径和标签页名称
                 const inquiryCategory = record.inquiryCategory;
                 const categoryPath = inquiryCategory === 2 ? 'coded' :
@@ -160,7 +161,6 @@ const ChangeLog: React.FC<IProps> = props => {
     }, [])
 
     const getItemChildren = useCallback((val: any, data: Partial<TableTypeRow>) => {
-        console.log("** ~~ data:", data)
         return <div style={{ marginBottom: '16px' }}>
             <div className={Style.tableContainer}>
                 <TableConfig
@@ -171,7 +171,7 @@ const ChangeLog: React.FC<IProps> = props => {
                     tableId={pathname}
                     dataSource={dataSourceDefault(data.rowListsDefault ?? [], data.changeDefaultDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700, x: 4700 }}
+                    scroll={{ y: 700, }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>二类</span>} />
@@ -184,7 +184,7 @@ const ChangeLog: React.FC<IProps> = props => {
                     tableId={`${pathname}-calssII`}
                     dataSource={dataSourceDefault(data.rowListsClassII ?? [], data.changeClassIIDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700, x: 4700 }}
+                    scroll={{ y: 700 }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>专用工具</span>} />
@@ -197,7 +197,7 @@ const ChangeLog: React.FC<IProps> = props => {
                     tableId={`${pathname}-tools`}
                     dataSource={dataSourceDefault(data.rowListsTools ?? [], data.changeToolsDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700, x: 4700 }}
+                    scroll={{ y: 700, }}
                 ></TableConfig>
                 <div style={{ marginBottom: '16px', marginTop: '64px' }}>
                     <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>工程辅材</span>} />
@@ -210,7 +210,20 @@ const ChangeLog: React.FC<IProps> = props => {
                     tableId={`${pathname}-auxiliary`}
                     dataSource={dataSourceDefault(data.rowListsAuxiliary ?? [], data.changeAuxiliaryDel ?? [])}
                     pagination={false}
-                    scroll={{ y: 700, x: 4700 }}
+                    scroll={{ y: 700, }}
+                ></TableConfig>
+                <div style={{ marginBottom: '16px', marginTop: '64px' }}>
+                    <TitleBar label={<span style={{ margin: '0', fontWeight: 'bold', fontSize: '14px' }}>备品备件</span>} />
+                </div>
+                <TableConfig
+                    rowKey={'key'}
+                    loading={loading}
+                    columns={columnsMerge('spareParts')}
+                    virtual={((data?.rowListsAuxiliary?.length || 0) + (data?.changeSparePartsDel?.length || 0)) > 10}
+                    tableId={`${pathname}-spareParts`}
+                    dataSource={dataSourceDefault(data.rowListsSpareParts ?? [], data.changeSparePartsDel ?? [])}
+                    pagination={false}
+                    scroll={{ y: 700, }}
                 ></TableConfig>
             </div>
         </div>
@@ -245,13 +258,14 @@ const ChangeLog: React.FC<IProps> = props => {
             const rowListsClassII: RowListType[] = [];
             const rowListsTools: RowListType[] = [];
             const rowListsAuxiliary: RowListType[] = [];
+            const rowListsSpareParts: RowListType[] = [];
 
             // 删除分类数组
             const changeDefaultDel: RowListType[] = [];
             const changeClassIIDel: RowListType[] = [];
             const changeToolsDel: RowListType[] = [];
             const changeAuxiliaryDel: RowListType[] = [];
-
+            const changeSparePartsDel: RowListType[] = [];
             try {
                 const { data } = await getChangeApplyItemsById(Number(key))
                 data.map((i: RowListType) => {
@@ -270,7 +284,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 })
             } catch (error) {
                 setLoading(false)
-                console.error(`获取变更申请项目失败: ${error}`)
+                console.error(`获取变更申请明细失败: ${error}`)
             }
 
             // 分类处理数据
@@ -283,6 +297,8 @@ const ChangeLog: React.FC<IProps> = props => {
                     i.changeType === 3 ? changeToolsDel.push(i) : rowListsTools.push(i);
                 } else if (i.commodityClassification === 4) {
                     i.changeType === 3 ? changeAuxiliaryDel.push(i) : rowListsAuxiliary.push(i);
+                } else if (i.commodityClassification === 5) {
+                    i.changeType === 3 ? changeSparePartsDel.push(i) : rowListsSpareParts.push(i);
                 }
             });
 
@@ -294,10 +310,12 @@ const ChangeLog: React.FC<IProps> = props => {
                     rowListsClassII,
                     rowListsTools,
                     rowListsAuxiliary,
+                    rowListsSpareParts,
                     changeDefaultDel,
                     changeClassIIDel,
                     changeToolsDel,
                     changeAuxiliaryDel,
+                    changeSparePartsDel,
                     update: true
                 } as any
             }))

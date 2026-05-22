@@ -62,6 +62,8 @@ interface PAItem {
 	forecastName?: string
 	productionScheduleCode?: string
 	productionCode?: string
+	relConsultItemCode?: string
+	commodityClassification?: number
 }
 export type { PAItem }
 interface FailData {
@@ -91,25 +93,32 @@ interface modalDataType {
 	loading?: boolean
 }
 interface TabColumnsProps {
-	sceneType: number,
-	state: { type: string },
-	changeValues: Function,
-	inputOnBlur: Function,
-	dict?: Record<string, any>,
+	sceneType?: number
+	status?: number
+	state?: { type: string }
+	changeValues?: Function
+	inputOnBlur?: Function
+	dict?: Record<string, any>
 	detail?: {
-		nature: number,
-		sceneType: number,
-		status: number,
-		approvalPass: boolean,
-		consignorChannelOutletsId: number,
-		receiverCompanyId: number,
-		executiveSubject: number,
-		executiveSubjectSource: number,
+		nature: number
+		sceneType: number
+		status: number
+		approvalPass: boolean
+		consignorChannelOutletsId: number
+		receiverCompanyId: number
+		executiveSubject: number
+		executiveSubjectSource: number
 		naturePriceApplicationId: number
-	},
-	todoTask?: todoTaskType,
+	}
+	todoTask?: todoTaskType
 	getWidth?: boolean
 	rowSelect?: Item[]
+	outletsList?: Record<string | number, unknown>
+	projectDetailState?: { executiveSubjectChannelOutletsId?: string | number }
+	setOperateRowId?: Function
+	setModalData?: Function
+	setCheckState?: Function
+	setSelectModal?: Function
 }
 
 export interface DataType {
