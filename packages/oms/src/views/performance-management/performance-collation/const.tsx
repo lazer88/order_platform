@@ -14,6 +14,7 @@ export interface State {
 }
 export interface DataType {
 	id: number
+	priceApplicationId: number
 	contractPartyAName: string
 	contractingEntityName: string
 	executingEntityName: string

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Button, Dropdown, message } from '@shared/deps/antd'
 import { downloadFileFromStream, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { State, formInputList, getColumns } from './const'
+import { DataType, State, formInputList, getColumns } from './const'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import dayjs from '@shared/deps/dayjs'
 import NumberRange from '@/components/form-render/widgets/number-range'
@@ -32,6 +32,7 @@ export default function Index() {
 		total: 0
 	})
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
+	const [selectedRows, setSelectedRows] = useState<DataType[]>([])
 	const [exportLoading, setExportLoading] = useBoolean(false)
 	const [stateModal, setStateModal] = useSetState<StateModal>({ open: false })
 	const [resultData, setResultData] = useState<Omit<IProps, 'onOk'>>({
@@ -111,7 +112,7 @@ export default function Index() {
 				delete newParams.size
 				const param = {
 					exportType: type,
-					...(type == 1 ? { ids: selectedRowKeys } : newParams)
+					...(type == 1 ? { priceApplicationIdList: selectedRows?.map(item => item?.priceApplicationId) } : newParams)
 				}
 				downloadExport(param)
 					.then(res => {
@@ -125,6 +126,7 @@ export default function Index() {
 					})
 					.finally(() => {
 						setSelectedRowKeys([])
+						setSelectedRows([])
 						setExportLoading.off()
 					})
 			} catch (err) {
@@ -233,9 +235,10 @@ export default function Index() {
 					columnWidth: 40,
 					selectedRowKeys,
 					type: 'checkbox',
-					onChange: (selectedRowKeys: React.Key[]) => {
+					onChange: (selectedRowKeys: React.Key[], selectedRows) => {
 						setSelectedRowKeys(selectedRowKeys)
-					}
+						setSelectedRows(selectedRows)
+					},
 				}}
 				scroll={{ x: 2400 }}
 				columns={getColumns(dict, tableForm)}
