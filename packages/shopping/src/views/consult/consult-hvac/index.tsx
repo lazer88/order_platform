@@ -110,6 +110,7 @@ export default () => {
         },
         selectedEvaluationRows.length > 0 ? {
             type: 'html',
+            src: `/consult/consult-hvac/batch-hvac-evaluate`,
             children: (
                 <Button type="primary" onClick={() => openEvaluationModal('batch')}>
                     批量服务评价
