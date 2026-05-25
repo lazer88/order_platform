@@ -81,7 +81,6 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 				setDrawerConfig({ open: false })
 			}
 		} catch (error) {
-
 			setLoading.off()
 		}
 	})
@@ -89,8 +88,8 @@ export default function index({ drawerConfig, setDrawerConfig, state, getPageLis
 	const [receiveBtn, assginBtn, rejectBtn] = useMemo(() => {
 		return [
 			getBtnJurisdiction(getConsultPermission('futures').RECEIVE) &&
-			drawerConfig?.statusActionList &&
-			drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
+				drawerConfig?.statusActionList &&
+				drawerConfig?.statusActionList?.findIndex(v => v == '接单') > -1,
 			getBtnJurisdiction(getConsultPermission('futures').ASSGIN) && state?.status === 124,
 			getBtnJurisdiction(getConsultPermission('futures').REJECT) && state?.status === 124
 		]

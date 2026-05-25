@@ -1,4 +1,4 @@
-import { DictHandler, toPrice } from '@/utils/common'
+import { deepCopy, DictHandler, toPrice } from '@/utils/common'
 import { FormDatasColumns } from '../../../components/form-detail'
 import type { ColumnsType, DataNode } from '@shared/deps/antd'
 import { PARTICIPATIONMODEMAP, projectProgessDict } from '../config'
@@ -7,10 +7,13 @@ import FileShow from '@/components/file-show'
 import { ConsultData, IFormConfigItem, IListConfigListItem, TModelOrlData } from './interface'
 import { FormInstance, Schema, WidgetProps } from '@/components/form-render'
 import { InputNumber, Space, Table, Typography, Popover } from '@shared/deps/antd'
-import { SetState } from '@shared/deps/ahooks'
+import { SetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { Item as Columns } from './pricingReplies/interface'
 import { REG_EXP } from '@/const'
 import _ from '@shared/deps/lodash'
+import { CommodityItem, getOutMaterialColumns } from '../../../components/spare-parts-commodity/config'
+import modeles from './index.module.scss'
+import { getMaterialColumns } from './util'
 
 const keys =
 	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type'
@@ -252,8 +255,12 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 const productModelColumns = (
 	checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
 	type: string,
+	toggleExpand: (record: CommodityItem) => void,
 	satisfyReceiveCondition?: number,
-	showType?: string
+	showType?: string,
+	templateType?: number,
+	expandedRowKeys?: React.Key[],
+	setExpandedRowKeys?: (keys: React.Key[]) => void
 ) => {
 	let showData = showType == 'see'
 	const columns: FormDatasColumns = [
@@ -277,7 +284,7 @@ const productModelColumns = (
 				return value
 			}
 		},
-		...(satisfyReceiveCondition
+		...(satisfyReceiveCondition && templateType !== 4
 			? [
 					{
 						value: 'productType',
@@ -343,6 +350,98 @@ const productModelColumns = (
 						label: '说明:',
 						hidden: showData ? false : !checkEditPermission[type].description.check,
 						span: 24
+					}
+			  ]
+			: templateType === 4 && satisfyReceiveCondition
+			? [
+					{
+						value: 'description',
+						label: '说明:',
+						hidden: showData ? false : !checkEditPermission[type].description.check,
+						span: 24
+					},
+					{
+						value: 'selectionReportFile',
+						label: '附件:',
+						hidden: showData ? false : !checkEditPermission[type].selectionReportFile.check,
+						span: 24,
+						render: (text: string) => {
+							try {
+								return text ? (
+									<FileShow
+										file={JSON.parse(text)?.map((v: { fileUrl: any; fileName: any }) => ({
+											src: v.fileUrl,
+											name: v.fileName
+										}))}
+										showNum={3}
+									/>
+								) : (
+									''
+								)
+							} catch (error) {
+								return ''
+							}
+						}
+					},
+					{
+						value: 'sparePartsCommodityList',
+						label: '物料打包列表:',
+						hidden: showData ? false : !checkEditPermission[type].sparePartsCommodityList.check,
+						span: 24,
+						render: (arr: CommodityItem[], state: any) => {
+							console.log(arr)
+							return (
+								<Table
+									dataSource={arr?.map((v, index) => ({
+										...v,
+										key: (index + 1).toString(),
+										qty: v.quantity
+									}))}
+									columns={getOutMaterialColumns({
+										hasMaterial: arr?.[0]?.isMaterialLink === 2,
+										expandedRowKeys: expandedRowKeys ?? [],
+										del: () => {},
+										toggleExpand,
+										checkDuplicateModel: () => false,
+										isDesc: true
+									})}
+									pagination={false}
+									rowKey={r => r.key || ''}
+									expandable={
+										arr?.[0]?.isMaterialLink === 2
+											? {
+													expandedRowRender: (outRecord: CommodityItem, idx: number) => {
+														console.log(outRecord)
+														return (
+															<div className={modeles['material-table']}>
+																<Table
+																	size="small"
+																	bordered
+																	dataSource={outRecord.replyMaterialVOList?.map(
+																		(v, index) => ({
+																			...v,
+																			key: index.toString()
+																		})
+																	)}
+																	columns={getMaterialColumns(outRecord)}
+																	rowKey={r => r.id!}
+																	pagination={false}
+																/>
+															</div>
+														)
+													},
+													expandedRowKeys,
+													onExpandedRowsChange: (keys: any) => {
+														let openKeys = deepCopy(keys)
+														setExpandedRowKeys?.(openKeys)
+													},
+													showExpandColumn: false
+											  }
+											: undefined
+									}
+								></Table>
+							)
+						}
 					}
 			  ]
 			: [])
@@ -787,7 +886,7 @@ const consultFormConfig = (
 				hidden: satisfyReceiveCondition != 1
 			},
 
-			...(satisfyReceiveCondition
+			...(satisfyReceiveCondition && consultDetail?.templateType !== 4
 				? {
 						productType: {
 							type: 'string',
@@ -913,6 +1012,50 @@ const consultFormConfig = (
 							}
 						}
 				  }
+				: satisfyReceiveCondition && consultDetail?.templateType === 4
+				? {
+						description: {
+							type: 'string',
+							title: '说明',
+							format: 'textarea',
+							disabled: !checkEditPermission[type].description.edit,
+							hidden: !checkEditPermission[type].description.check,
+							placeholder: '请输入',
+							span: 24,
+							props: {
+								maxLength: 500
+							}
+						},
+						selectionReportFile: {
+							type: 'array',
+							title: '附件',
+							rules: [{ required: Boolean(satisfyReceiveCondition), message: '请上传' }],
+							disabled: !checkEditPermission[type].selectionReportFile.edit,
+							hidden: !checkEditPermission[type].selectionReportFile.check,
+							span: 10,
+							widget: 'inlineUpload',
+							props: {
+								maxNum: 10,
+								showDownload: true,
+								// isTiled:true,
+								singleMaxSize: 50,
+								multiple: true,
+								accept: '.pdf,.doc,.docx,.jpg,.jpeg,.png,.xls,.xlsx,.zip,.dwg,.rvt,.rfa,.PDF,.DOC,.DOCX,.JPG,.JPEG,.PNG,.XLS,.XLSX,.ZIP,.DWG,.RVT,.RFA'
+							}
+						},
+						sparePartsCommodityList: {
+							type: 'array',
+							title: '商品列表', //备件商品信息
+							disabled: !checkEditPermission[type].sparePartsCommodityList.edit,
+							hidden: !checkEditPermission[type].sparePartsCommodityList.check,
+							span: 24,
+							widget: 'sparePartsCommodity',
+							props: {
+								allMaterialListProp: consultDetail?.materialVOList || [],
+								checkMaterial: consultDetail?.partsCommodityVOList?.[0]?.isMaterialLink === 2
+							}
+						}
+				  }
 				: {
 						selectionReportFile: {
 							type: 'array',
@@ -980,9 +1123,9 @@ const technologyFormConfig = (
 				title: '压缩机是否非标',
 				placeholder: '请选择',
 				disabled: !checkEditPermission[type].isCompressorNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isCompressorNonstandard.check} || ${templateType === 2} || ${
-					satisfyReceiveCondition != 1
-				} }}`,
+				hidden: `{{${!checkEditPermission[type].isCompressorNonstandard.check} || ${[2, 4].includes(
+					templateType
+				)} || ${satisfyReceiveCondition != 1} }}`,
 				rules: [{ required: true, message: '请选择' }],
 				widget: 'select',
 				default: 0,
@@ -1007,9 +1150,9 @@ const technologyFormConfig = (
 				widget: 'select',
 				rules: [{ required: true, message: '请选择' }],
 				disabled: !checkEditPermission[type].isInverterNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isInverterNonstandard.check || templateType === 2} || ${
-					satisfyReceiveCondition != 1
-				} }}`,
+				hidden: `{{${
+					!checkEditPermission[type].isInverterNonstandard.check || [2, 4].includes(templateType)
+				} || ${satisfyReceiveCondition != 1} }}`,
 				placeholder: '请选择',
 				default: 0,
 				props: {
@@ -1034,7 +1177,7 @@ const technologyFormConfig = (
 				rules: [{ required: true, message: '请选择' }],
 				placeholder: '请选择',
 				disabled: !checkEditPermission[type].isShellNonstandard.edit,
-				hidden: `{{${!checkEditPermission[type].isShellNonstandard.check || templateType === 2} || ${
+				hidden: `{{${!checkEditPermission[type].isShellNonstandard.check || [2, 4].includes(templateType)} || ${
 					satisfyReceiveCondition != 1
 				} }}`,
 				default: 0,
@@ -1060,7 +1203,7 @@ const technologyFormConfig = (
 				format: 'textarea',
 				max: 500,
 				disabled: !checkEditPermission[type].nonstandardDescription.edit,
-				hidden: `{{${!checkEditPermission[type].nonstandardDescription.check || templateType === 2} || ${
+				hidden: `{{${!checkEditPermission[type].nonstandardDescription.check || templateType == 2} || ${
 					satisfyReceiveCondition != 1
 				} }}`,
 				placeholder: '请输入（500字以内）'

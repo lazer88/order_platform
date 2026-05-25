@@ -7,6 +7,7 @@ import modules from './choose.module.scss'
 import { useResetState, useSafeState } from '@shared/deps/ahooks'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { ButtonProps } from '@shared/deps/antd'
+import { set } from 'lodash'
 
 export interface IChooseModalProps {
 	visible: boolean
@@ -16,6 +17,8 @@ export interface IChooseModalProps {
 	tip?: string
 	type: 'checkbox' | 'radio'
 	disabledIds?: React.Key[]
+	selectedRowKeys?: React.Key[]
+	selectedRow?: any[]
 	columns: any
 	schemaList?: Schema
 	searchObj?: Object
@@ -59,16 +62,18 @@ const ChooseModal = (props: IChooseModalProps) => {
 		nameAllLike: ''
 	})
 	const [selectedRows, setSelectedRows] = useState<any>([])
-	const [tableData, setTableData] = useSafeState({
+	const [selectedRowKeys, setSelectedRowKeys] = useState<any>([])
+	const [tableData, setTableData] = useSafeState<{ data: any[]; total: number }>({
 		data: [],
 		total: 0
 	})
 
 	useEffect(() => {
 		if (props.visible) {
-            resetState()
-            init()
-			setSelectedRows([])
+			resetState()
+			init()
+			setSelectedRows(props.selectedRow || [])
+			setSelectedRowKeys(props.selectedRowKeys || [])
 		}
 	}, [props.visible])
 
@@ -116,10 +121,10 @@ const ChooseModal = (props: IChooseModalProps) => {
 		}
 		props.onClose()
 	}
-		const handleOk = (e?: React.MouseEvent) => {
+	const handleOk = (e?: React.MouseEvent) => {
 		if (selectedRows.length > 0) {
 			const arg = props?.type == 'checkbox' ? selectedRows : selectedRows[0]
-            const result = props.onSubmit(arg)
+			const result = props.onSubmit(arg)
 			if (result && typeof result.then === 'function') {
 				setLoading(true)
 				result
@@ -135,20 +140,21 @@ const ChooseModal = (props: IChooseModalProps) => {
 			} else {
 				props.onClose()
 			}
-
 		} else {
 			message.warning(props.tip ? props.tip : `请${props.title}`)
-        }
+		}
 	}
 	const rowSelection = {
+		selectedRowKeys: selectedRowKeys || [],
 		onChange: (selectedRowKeys: React.Key[], selectedRows: any[]) => {
 			setSelectedRows(selectedRows)
+			setSelectedRowKeys(selectedRowKeys)
 		},
 		getCheckboxProps: (record: any) => {
 			// console.log(record.commodityCustomType)
 
 			return {
-				disabled: props.disabledIds && props.disabledIds.includes(record[props?.keyName || 'id'].toString())
+				disabled: props.disabledIds && props.disabledIds.includes(record[props?.keyName || 'id'])
 			}
 		}
 	}
@@ -243,24 +249,24 @@ const ChooseModal = (props: IChooseModalProps) => {
 						columns={props.columns}
 						dataSource={tableData.data}
 						rowKey={record => record[props?.keyName || 'id'] || JSON.stringify(record)}
-                        loading={loading}
-                        scroll={{
-                            y: 430
-                        }}
+						loading={loading}
+						scroll={{
+							y: 430
+						}}
 						pagination={
 							props.noPagination
 								? false
 								: {
-									showQuickJumper: true,
-									showSizeChanger: true,
-									pageSize: params.size,
-									current: params.page,
-									total: tableData.total,
-									showTotal: () => `共 ${tableData.total} 条记录`,
-									pageSizeOptions: [10, 20, 30, 50, 100],
-									onShowSizeChange: sizeChangeHandle,
-									onChange: pageChangeHandler
-								}
+										showQuickJumper: true,
+										showSizeChanger: true,
+										pageSize: params.size,
+										current: params.page,
+										total: tableData.total,
+										showTotal: () => `共 ${tableData.total} 条记录`,
+										pageSizeOptions: [10, 20, 30, 50, 100],
+										onShowSizeChange: sizeChangeHandle,
+										onChange: pageChangeHandler
+								  }
 						}
 					></Table>
 				</>

@@ -198,7 +198,13 @@ export const submitConsultOrderClientImportDevice = (data: { consultId: number; 
 			data
 		}
 	)
+// 备品备件草稿提交
+export const saveSparePartsTemplateDraft = (data: object) =>
+	post(`${CONSULT_API}/client/consultOrderDelivery/saveSparePartsTemplateDraft`, { data })
 
+// 备品备件提交
+export const submitSparePartsTemplate = (data: object) =>
+	post(`${CONSULT_API}/client/consultOrderDelivery/saveAndSubmitSparePartsDeliveryTemplate`, { data })
 /**
  * No description
  *
