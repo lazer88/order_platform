@@ -150,7 +150,7 @@ export const formInputList = (dict: Record<string, any>) => {
 		sceneTypeList: {
 			title: '场景类型',
 			type: 'number',
-			widget: 'select',
+			widget: 'multiSelect',
 			placeholder: '请选择场景类型',
 			props: {
 				allowClear: true,
@@ -162,7 +162,7 @@ export const formInputList = (dict: Record<string, any>) => {
 		statusList: {
 			title: '状态',
 			type: 'number',
-			widget: 'select',
+			widget: 'multiSelect',
 			placeholder: '请选择状态',
 			props: {
 				allowClear: true,
