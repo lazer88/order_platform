@@ -160,7 +160,11 @@ const PushToErpBtn: FC<{ id: number; code?: string }> = ({ id, code }) => {
 					dataSource={data}
 					loading={loading}
 					rowSelection={rowSelection}
-					pagination={false}
+					pagination={{
+						pageSize: 10,
+						showSizeChanger: false,
+						onChange: () => setSelectedRowKeys([]),
+					}}
 					scroll={{ y: 400 }}
 				/>
 			</Modal>

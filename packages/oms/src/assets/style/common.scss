@@ -106,40 +106,108 @@ body {
 	// table组件样式统一调整
 	.ant-table-wrapper {
 		.ant-table-container {
-			border: 1px solid #f0f0f0;
-			// border-bottom-style: none;
-			border-radius: 8px;
-			overflow: hidden;
-
 			.ant-table-content {
-				// overflow: scroll;
-				// overflow: auto;
-
 				&::-webkit-scrollbar {
 					width: 8px;
 					height: 8px;
 					background-color: transparent;
 				}
-
 				&::-webkit-scrollbar-thumb {
 					background-color: rgba(100, 100, 100, 0.3);
 					border-radius: 8px;
 					background-clip: content-box;
 				}
+				.ant-table-thead {
+					.ant-table-cell {
+						border-top: 1px solid #f0f0f0;
+						&:first-child {
+							border-top-left-radius: 8px;
+							border-left: 1px solid #f0f0f0;
+						}
+						&:last-child {
+							border-top-right-radius: 8px;
+							border-right: 1px solid #f0f0f0;
+						}
+					}
+				}
+				.ant-table-tbody {
+					.ant-table-row,
+					.ant-table-placeholder {
+						.ant-table-cell {
+							&:first-child {
+								border-left: 1px solid #f0f0f0;
+							}
+							&:last-child {
+								border-right: 1px solid #f0f0f0;
+							}
+						}
+						&:last-child {
+							.ant-table-cell {
+								border-bottom: 1px solid #f0f0f0;
+								&:first-child {
+									border-bottom-left-radius: 8px;
+								}
+								&:last-child {
+									border-bottom-right-radius: 8px;
+								}
+							}
+						}
+					}
+				}
 			}
-
+			.ant-table-header {
+				.ant-table-thead {
+					.ant-table-cell {
+						border-top: 1px solid #f0f0f0;
+						&:first-child {
+							border-top-left-radius: 8px;
+							border-left: 1px solid #f0f0f0;
+						}
+						&:last-child {
+							border-top-right-radius: 8px;
+							border-right: 1px solid #f0f0f0;
+						}
+					}
+				}
+			}
+			.ant-table-body {
+				.ant-table-tbody {
+					.ant-table-row,
+					.ant-table-placeholder {
+						.ant-table-cell {
+							&:first-child {
+								border-left: 1px solid #f0f0f0;
+							}
+							&:last-child {
+								border-right: 1px solid #f0f0f0;
+							}
+						}
+						&:last-child {
+							.ant-table-cell {
+								border-bottom: 1px solid #f0f0f0;
+								&:first-child {
+									border-bottom-left-radius: 8px;
+								}
+								&:last-child {
+									border-bottom-right-radius: 8px;
+								}
+							}
+						}
+					}
+				}
+			}
 			.ant-table-body,
 			.ant-table-tbody {
 				// overflow: scroll;
 				overflow: auto;
 
-				.ant-table-row:not(.ant-table-row:first-child) {
-					&:last-child {
-						.ant-table-cell {
-							border-bottom-width: 0;
-						}
-					}
-				}
+				// .ant-table-row:not(.ant-table-row:first-child) {
+				// 	&:last-child {
+				// 		.ant-table-cell {
+				// 			border-bottom-width: 0;
+				// 		}
+				// 	}
+				// }
 
 				.ant-table-selection-column {
 					padding-inline-start: $spacing-sm;
@@ -274,10 +342,10 @@ body {
 	.ant-form-item .ant-form-item-label-wrap {
 		white-space: nowrap;
 	}
-        .ant-tooltip .ant-tooltip-inner {
-            max-height: 300px;
-            overflow-y: scroll;
-        }
+	.ant-tooltip .ant-tooltip-inner {
+		max-height: 300px;
+		overflow-y: scroll;
+	}
 	.ant-tabs {
 		.ant-tabs-tab {
 			line-height: 20px;

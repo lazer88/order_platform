@@ -50,7 +50,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, id, onClose, cateOptions }
 				return {
 					isInput: i.categoryType === 2,
 					deliveryPeriod: i.deliveryPeriod,
-					consultationCode: i.consultationCode,
+					consultationItemCode: i.consultationItemCode,
 					commodityModel: i.commodityModel,
 					commodityCode: i.commodityCode,
 					category: i.categoryVO.pathIdList,
@@ -76,7 +76,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, id, onClose, cateOptions }
 		const sendList = goodsList.map((i: any) => {
 			const data: any = {
 				deliveryPeriod: i.deliveryPeriod,
-				consultationCode: i.consultationCode,
+				consultationItemCode: i.consultationItemCode,
                 commodityModel: i.commodityModel,
                 commodityCode: i.commodityCode,
                 unit: i.unit,

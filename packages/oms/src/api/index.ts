@@ -204,8 +204,14 @@ service.interceptors.response.use(
 			} else {
 				let res: Partial<{ code: string; msg: string; error: string; message: string; popupType: number }> = {}
 				try {
+					console.log(responseType)
 					if (responseType === 'blob') {
 						res = JSON.parse(await response.text())
+					} else if (responseType === 'arraybuffer') {
+						const decoder = new TextDecoder('utf-8')
+						const jsonString = decoder.decode(new Uint8Array(response))
+						console.log(jsonString)
+						res = JSON.parse(jsonString)
 					} else {
 						res = JSON.parse(response)
 					}

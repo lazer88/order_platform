@@ -22,7 +22,8 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@': join(__dirname, './src'),
-			'@oms': join(__dirname, './src'),
+            '@shopping': join(__dirname, '../shopping/src'),
+            '@oms': join(__dirname, '../oms/src'),
 			'@shared': join(__dirname, '../../shared')
 		}
 	},

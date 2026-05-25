@@ -80,7 +80,6 @@ const getProperties: (tabs: string) => Schema = tabs => {
             props: {
                 allowClear: true,
             }
-
         },
         specialApproval: {
             type: 'string',
@@ -124,7 +123,40 @@ const getProperties: (tabs: string) => Schema = tabs => {
             type: 'string',
             hidden: true, // 0820 暂时屏蔽
             widget: 'UsedQty',
-        }
+        },
+        projectCodeAllLike: {
+            type: 'string',
+            title: '项目编号',
+            max: 100,
+            widget: 'input',
+            placeholder: '请输入项目编号',
+            props: {
+                allowClear: true,
+            }
+        },
+        isRenovationProject: {
+            type: 'string',
+            title: '是否改造项目',
+            widget: 'select',
+            placeholder: '请选择是否改造项目',
+            props: {
+                allowClear: true,
+                options: [
+                    { label: '是', value: 1 },
+                    { label: '否', value: 0 }
+                ]
+            }
+        },
+        orderCodeAllLike: {
+            type: 'string',
+            title: '关联订单',
+            max: 100,
+            widget: 'input',
+            placeholder: '请输入关联订单',
+            props: {
+                allowClear: true,
+            }
+        },
     }
     return inputList
 }
@@ -158,10 +190,22 @@ const getColumns = (tabs: string) => {
                 render: (text: string) => text ? text : '--'
             },
             {
+                title: '项目编号',
+                width: 100,
+                dataIndex: 'projectCode',
+                render: (text: string) => text ? text : '--'
+            },
+            {
                 title: '项目名称',
                 width: 220,
                 dataIndex: 'projectName',
                 render: (text: string) => text ? showStringByLength(text, 12) : '--'
+            },
+            {
+                title: '是否改造项目',
+                width: 150,
+                dataIndex: 'isRenovationProject',
+                render: (text: number) => isNumber(text)? text === 1 ? '是' : '否' : '--'
             },
             {
                 title: '商品型号',
@@ -294,6 +338,12 @@ const getColumns = (tabs: string) => {
                     const color = text == 1 ? '#503FA6' : text == 2 ? '#F1761C' : ''
                     return <span style={{ color, fontWeight: 'bold' }}>{val}</span>
                 }
+            },
+            {
+                title: '关联订单',
+                width: 150,
+                dataIndex: 'orderCode',
+                render: (text: string) => text ? text : '--'
             },
             {
                 title: '商品编码',

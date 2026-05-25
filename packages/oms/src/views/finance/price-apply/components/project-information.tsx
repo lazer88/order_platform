@@ -158,7 +158,7 @@ export default ({ detailState, dict }: { detailState: any; dict: any }) => {
 					hidden: state?.type == 'add' || state?.type == 'edit'
 				},
 				{
-					label: '投标总价(元)',
+					label: '合同设备总价(元)',
 					key: 'bidTotalPrice',
 					hidden: state?.type == 'add' || state?.type == 'edit'
 				},

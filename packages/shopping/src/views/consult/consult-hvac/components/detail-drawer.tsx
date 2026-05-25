@@ -1,13 +1,17 @@
 import { getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
 import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
-import { dict, optionView, schema } from '@shared/src/views/consult-hvac/config'
+import { dict, optionView, schema,  } from '@shared/src/views/consult-hvac/config'
+import { useState } from "@shared/deps/react"
+import { Rate, Table } from '@shared/deps/antd'
 import { useEffect, useRef } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
 import TitleBar from "@/components/title-bar"
-import { Table } from "@shared/deps/antd"
 import { tabColumns } from "../../consult-technology/product-selection/see/config"
+import SaleEvaluationForm from "./SaleEvaluationForm"
+import store from "@/store"
+import { rateReadOnly } from "@shared/src/views/consult-technology/product-selection/components/rate-config/config"
 
 type Props = {
     id: number
@@ -16,29 +20,40 @@ type Props = {
 }
 export default ({ id, open, onClose }: Props) => {
     const formRef = useRef<FormInstance>(null)
-    useEffect(() => {
+    const { user } = store.getState().counter
+
+    const loadData = () => {
         getHvacDetail(id).then(res => {
             const data = res.data
-            const fileTransfer = (list: any) => list? JSON.parse(list)?.map((i: { name: string; src: string}) => ({...i, fileName: i.name, fileUrl: i.src,ossUrl: i.src })): []
+            
+            const fileTransfer = (list: any) => list ? JSON.parse(list)?.map((i: { name: string; src: string }) => ({ ...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []
             getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
                 getHvacReplyList({ hvacDesignId: id }).then(resp => {
-                formRef.current?.setValues({
-                    ...data,
-                    ...projectData,
-                    cardConsultInfoDTOList: {
-                        ...data.consultHvacDesignItemVOList[0],
-                        projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0]?.projectAttachment),
-                        ...data.consultHvacDesignReplyVO,
-                        replyAttachment: fileTransfer(data.consultHvacDesignReplyVO?.replyAttachment),
-                        replyRecord: resp.data.map((o: any) => ({...o,action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label}))
-                    },
-                applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
-                projectCode: projectData.projectCode
+                    formRef.current?.setValues({
+                        ...data,
+                        ...projectData,
+                        cardConsultInfoDTOList: {
+                            ...data.consultHvacDesignItemVOList[0],
+                            projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0]?.projectAttachment),
+                            ...data.consultHvacDesignReplyVO,
+                            saleEvaluationStatus: data.hvacDesignVO?.applicationPerson == user.nickname ? data.hvacDesignItemVO?.saleEvaluationStatus : undefined, // 评价状态优先取 reply 里的，兼容老数据
+                            replyAttachment: fileTransfer(data.consultHvacDesignReplyVO?.replyAttachment),
+                            replyRecord: resp.data.map((o: any) => ({ ...o, action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label })),
+                        },
+                        applicationTime: dayjs(data.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
+                        projectCode: projectData.projectCode,
+                    })
+                })
             })
         })
-        })
-        })
-    }, [id])
+    }
+
+    useEffect(() => {
+        if (id && open) {
+            loadData()
+        }
+    }, [id, open])
+
     const replyRecord = (props: any) => {
         const { value } = props
         return <div>
@@ -51,13 +66,29 @@ export default ({ id, open, onClose }: Props) => {
             />
         </div>
     }
+
+    /** 评价表单 widget（待评价时展示） */
+    const evaluationForm = (props: any) => {
+        if (props.value !== 1) return null
+        return (
+            <SaleEvaluationForm
+                evaluationId={id}
+                onSuccess={(newStatus) => {
+                    loadData()
+                    // 刷新表单数据以更新 cardConsultInfoDTOList 里的评价字段
+                    setTimeout(loadData, 300)
+                }}
+            />
+        )
+    }
+
     return (
-        <DrawerView width={1200} title={'查看'} open={open} footer={[{label: '确定',onClick: onClose}]} onClose={()=>onClose()}>
+        <DrawerView width={1200} title={'查看'} open={open} footer={[{ label: '确定', onClick: onClose }]} onClose={() => onClose()}>
             <FormRender
                 ref={formRef}
                 schema={schema}
                 readOnly
-                widgets={{optionView, replyRecord}}
+                widgets={{ optionView, replyRecord, evaluationForm:evaluationForm,rateReadOnly }}
             />
         </DrawerView>
     )

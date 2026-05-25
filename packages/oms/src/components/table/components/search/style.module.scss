@@ -1,27 +1,12 @@
 .form {
 	&.fold {
-		// 自动生成2-12列的所有布局
-		@for $col from 2 through 12 {
-			@if 24 % $col == 0 {
-				$col-width: 24 / $col;
-				&.column_#{$col-width} {
-					:global {
-						.ant-row {
-							.ant-col:not(.ant-form-item-control) {
-								&:nth-child(n + #{$col-width}) {
-									&:not(:last-child) {
-										display: none;
-									}
-								}
-								&:nth-child(-n + #{$col-width}) {
-									:local {
-										.actions {
-											.fold_btn {
-												display: none;
-											}
-										}
-									}
-								}
+		@for $index from 2 through 4 {
+			&.fold_index_#{$index} {
+				:global {
+					.ant-row {
+						.ant-col:not(.ant-form-item-control) {
+							&:nth-child(n + #{$index}):not(:last-child) {
+								display: none;
 							}
 						}
 					}
@@ -29,28 +14,21 @@
 			}
 		}
 	}
-	// &.fold {
-	// 	:global {
-	// 		.ant-row {
-	// 			.ant-col {
-	// 				&:nth-child(n + 4) {
-	// 					&:not(:last-child) {
-	// 						display: none;
-	// 					}
-	// 				}
-	// 				&:last-child:has(:nth-child(n + 3)) {
-	// 					:local {
-	// 						.actions {
-	// 							.fold_btn {
-	// 								display: none;
-	// 							}
-	// 						}
-	// 					}
-	// 				}
-	// 			}
-	// 		}
-	// 	}
-	// }
+	&:not([class*='fold_index_']) {
+		.actions {
+			.fold_btn {
+				display: none;
+			}
+		}
+	}
+	:global {
+		.ant-row {
+			.ant-col:not(.ant-form-item-control):has(:local .actions) {
+				max-width: none;
+				flex-grow: 1;
+			}
+		}
+	}
 	.actions {
 		display: flex;
 		justify-content: flex-end;

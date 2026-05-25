@@ -24,3 +24,4 @@ export const getHvacReplyList = (data: object) =>
 export const completeTask = (data: object) => post(`${CONSULT_API}/manager/consultHvacDesign/hvacDesignApprovalCompleteTask`, { data })
 
 export const exportHvac = (data: object) => post(`${CONSULT_API}/manager/consultHvacDesign/export`, { data, responseType: 'blob' })
+export const singleHvacEvaluation = (data: object) => post(`${CONSULT_API}/client/consultHvacDesign/singleEvaluation`, { data })

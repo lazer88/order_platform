@@ -237,7 +237,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={hvacAdminTableColumn(createActionRenderer)}
-                scroll={{ x: 4200 }}
+                scroll={{ x: 4400 }}
                 onRequest={onRequest}
                 rowSelection={rowSelection}
             />
