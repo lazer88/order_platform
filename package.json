@@ -14,6 +14,7 @@
 		"build:qa": "pnpm -r --filter \"./packages/*\" run build:qa",
 		"build:uat": "pnpm -r --filter \"./packages/*\" run build:uat",
 		"build:prod": "pnpm -r --filter \"./packages/*\" run build:prod",
+		"ps-mr": "node ./scripts/git/ps-mr.js",
 		"generate:api": "node ./scripts/swagger-typescript/generate-api.js",
 		"test": "pnpm --filter {oms,shopping} test",
 		"lint": "eslint . --ext .ts,.tsx --fix",

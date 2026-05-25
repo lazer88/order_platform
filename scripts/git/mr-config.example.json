@@ -1,0 +1,16 @@
+{
+  "branches": {
+    "dev": {
+      "reviewer": ["a"],
+      "assignee": ["d"]
+    },
+    "qa": {
+      "reviewer": ["b"],
+      "assignee": ["d"]
+    },
+    "uat": {
+      "reviewer": ["c"],
+      "assignee": ["d"]
+    }
+  }
+}
