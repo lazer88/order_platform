@@ -56,7 +56,7 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			setTableData(list?.map(v => ({ ...v, unit: v?.unit ? dict?.consult_commodity_unit?.[v.unit] : void 0 })))
 			form.setFieldValue(
 				INPUT_GOODS_FORM_LIST_KEY,
-				list?.map(v => ({ ...v, unit: v?.unit ? dict?.consult_commodity_unit?.[v.unit] : void 0 }))
+				list?.map(v => ({ ...v, unit: v?.unit ? dict?.consult_commodity_unit?.[v.unit] || v?.unit : void 0 }))
 			)
 		}
 	}, [list])

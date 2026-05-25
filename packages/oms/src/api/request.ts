@@ -48,6 +48,7 @@ const CHANNEL_API_V2 = `${PROJECT_B}-channel/admin-api/v2`
 const TASK_API = `${PROJECT_A}-task/admin-api/v1`
 
 const FINANCE_API = `${PROJECT_B}-finance/admin-api/v1`
+const FINANCE_API2 = `${PROJECT_B}-finance/admin-api/v2`
 
 const COMMODITY_API = `${PROJECT_B}-commodity/admin-api/v1`
 
@@ -140,6 +141,7 @@ export {
 	CHANNEL_API_V2,
 	TASK_API,
 	FINANCE_API,
+	FINANCE_API2,
 	COMMODITY_API,
 	COMMODITY_API_V2,
 	ACTIVITI_API,

@@ -568,7 +568,13 @@ const Index: React.FC = () => {
 		// })
 		setInputDrawerOpen({
 			open: true,
-			list: list
+			list: res?.data?.map((v: any) => ({
+				...v,
+				consultId: e.id,
+				consultType: e?.consultType,
+				commodityCode: v?.commodityCode,
+				categoryType: 1
+			}))
 		})
 	})
 	// 申请成品码
@@ -612,24 +618,36 @@ const Index: React.FC = () => {
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
 		let list: any[] = []
-		selectedRows.map(v => {
-			let { replyPageListVO, code, statusActionList, consultType, id } = v ?? {}
-			if (statusActionList?.includes('录入商品')) {
-				if (consultType != 7) {
-					list.push({
-						categoryId: replyPageListVO?.categoryId,
-						categoryNamePath: replyPageListVO?.categoryPathName,
-						categoryType: 1,
-						consultId: id,
-						consultType,
-						commodityModel: replyPageListVO?.applicationModel,
-						deliveryPeriod: replyPageListVO?.deliveryCycle,
-						consultationCode: code,
-						productType: replyPageListVO?.productType
-					})
-				}
-			}
-		})
+		// selectedRows.map(v => {
+		// 	let { replyPageListVO, code, statusActionList, consultType, id } = v ?? {}
+		// 	if (statusActionList?.includes('录入商品')) {
+		// 		if (consultType != 7) {
+		// 			list.push({
+		// 				categoryId: replyPageListVO?.categoryId,
+		// 				categoryNamePath: replyPageListVO?.categoryPathName,
+		// 				categoryType: 1,
+		// 				consultId: id,
+		// 				consultType,
+		// 				commodityModel: replyPageListVO?.applicationModel,
+		// 				deliveryPeriod: replyPageListVO?.deliveryCycle,
+		// 				consultationCode: code,
+		// 				productType: replyPageListVO?.productType
+		// 			})
+		// 		}
+		// 	}
+		// })
+		let secondRow = selectedRows?.filter(v => v.consultType !== 7 && v.statusActionList?.includes('录入商品'))
+
+		if (secondRow?.length) {
+			let res: any = await secondOrderConsultManualEntryCommodityList({ idList: secondRow?.map(v => v.id) })
+			let data = res?.data?.map((v: any) => ({
+				...v,
+				consultId: v.deliveryConsultId,
+				consultType: 7,
+				categoryType: 1
+			}))
+			list = list.concat(data)
+		}
 		setInputDrawerOpen({
 			open: true,
 			list: list

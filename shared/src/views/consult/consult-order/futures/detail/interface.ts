@@ -6,6 +6,7 @@ export type TabState = {
 	total: number
 }
 export type ConsultData = {
+	materialVOList?: any[]
 	partsCommodityVOList?: any[]
 	invisibleFieldTags?: string[]
 	applicationPersonPhone?: string
@@ -150,4 +151,20 @@ export type TModelOrlData = {
 	referenceModel: any
 	submitApplicationModelErr?: string
 	canSubmitReferenceModel: boolean
+}
+export interface IPackingMaterialItem {
+	financeQuotationItemId?: any
+	quantity?: number
+	consultOrderDeliveryId: any
+	financeQuotationPriceListId: any
+	consultOrderDeliveryItemId: any
+	deliveryItemId: any
+	id: string | number
+	materialName?: string
+	materialCode?: string
+	materialUnit?: string
+	packingQuantity?: number
+	availablePackQuantity?: number
+	appliedPackQuantity?: number
+	materialTotalQty?: number
 }
