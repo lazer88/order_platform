@@ -49,7 +49,7 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
                         replyContent: data.hvacDesignReplyVO?.replyContent,
                         ...data.consultHvacDesignReplyVO,
-                        saleEvaluationStatus: data.hvacDesignVO?.applicationPerson == user.nickname ? data.hvacDesignItemVO?.saleEvaluationStatus : undefined, // 评价状态优先取 reply 里的，兼容老数据
+                        saleEvaluationStatus: undefined, // 评价状态优先取 reply 里的，兼容老数据
                     },
                     applicationTime: dayjs(data.hvacDesignVO.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                     projectCode: projectData.projectCode

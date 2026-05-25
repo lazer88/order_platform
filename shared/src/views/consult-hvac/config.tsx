@@ -558,7 +558,7 @@ export const schema =({
                     widget: 'titleBar',
                     readOnlyWidget: 'titleBar',
                     span: 24,
-                    hidden: `{{!formData.cardConsultInfoDTOList.replyContent || formData.cardConsultInfoDTOList.saleEvaluationStatus === 1}}`,
+                    hidden: `{{!formData.cardConsultInfoDTOList.replyTimeliness}}`,
                     props: {
                         label: '服务评价'
                     }

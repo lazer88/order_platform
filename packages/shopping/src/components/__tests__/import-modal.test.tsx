@@ -99,7 +99,15 @@ describe('ImportModal', () => {
     columns: [{ title: '名称', dataIndex: 'name' }],
     template: { name: '模板', url: 'http://example.com/template.xlsx' },
     hasTip: false,
-    hasExcute: true
+    hasExcute: true,
+    handleFile: vi.fn().mockResolvedValue({ data: {} }),
+    downloadFailedFile: vi.fn().mockResolvedValue({ data: {} }),
+    uploadConfig: {
+      accept: '.xlsx',
+      postName: 'file',
+      max: 1,
+      importFile: vi.fn().mockResolvedValue({ data: {} })
+    }
   }
 
   beforeEach(() => {
