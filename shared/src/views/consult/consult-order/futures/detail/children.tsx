@@ -41,7 +41,8 @@ import {
 	getConsultDetailById,
 	getProjectDetailById,
 	viewConsultDetail,
-	getReferDetailFuture
+	getReferDetailFuture,
+	listSpareMaterialForConsult
 } from '@/api/consult/order'
 import dayjs from '@shared/deps/dayjs'
 import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
@@ -399,27 +400,31 @@ export default function index(props: Partial<PContextProps>) {
 						consultOrderDeliveryId: state?.id,
 						id: consultDetail?.technicalReply?.id
 					}
-					let isMaterialLink = 1
-					obj.sparePartsCommodityList = consultRes?.sparePartsCommodityList?.map((item: CommodityItem) => {
-						if (item?.materials?.length > 0) {
-							isMaterialLink = 2
-						}
-						return {
-							id: item?.id,
-							commodityModel: item?.commodityModel,
-							consultOrderDeliveryId: consultDetail?.id,
-							quantity: item?.qty,
-							unit: item?.unit ? dict?.consult_commodity_unit?.[item?.unit] : '',
-							materialList: item?.materials?.map((v: AllMaterialItem) => ({
-								...v,
-								consultOrderDeliveryId: consultDetail?.id,
-								quantity: v?.hangingQty
-							}))
-						}
-					})
-					obj.sparePartsCommodityList.map((val: { isMaterialLink: number }) => {
-						val.isMaterialLink = isMaterialLink
-					})
+					if (consultDetail?.templateType === 4) {
+						let isMaterialLink = 1
+						obj.sparePartsCommodityList = consultRes?.sparePartsCommodityList?.map(
+							(item: CommodityItem) => {
+								if (item?.materials?.length > 0) {
+									isMaterialLink = 2
+								}
+								return {
+									id: item?.id,
+									commodityModel: item?.commodityModel,
+									consultOrderDeliveryId: consultDetail?.id,
+									quantity: item?.qty,
+									unit: item?.unit ? dict?.consult_commodity_unit?.[item?.unit] : '',
+									materialList: item?.materials?.map((v: AllMaterialItem) => ({
+										...v,
+										consultOrderDeliveryId: consultDetail?.id,
+										quantity: v?.hangingQty
+									}))
+								}
+							}
+						)
+						obj?.sparePartsCommodityList?.map((val: { isMaterialLink: number }) => {
+							val.isMaterialLink = isMaterialLink
+						})
+					}
 					// 订单提交的时候还要校验一次标准机类型时的申请型号
 					if (obj.deliveryReply?.productType == 1) {
 						let { data } = await checkModelForConsultOrder({ model: obj.deliveryReply?.applicationModel })
@@ -588,9 +593,25 @@ export default function index(props: Partial<PContextProps>) {
 					taskKey: processParams?.taskKey
 				})
 			}
+			if (res.data.templateType == 4) {
+				let { data: availablePackQuantityList } = res.data?.materialVOList?.[0]?.financeQuotationItemId
+					? await listSpareMaterialForConsult({
+							quotationId: res.data?.materialVOList?.[0]?.financeQuotationItemId
+					  })
+					: { data: [] }
+				res.data.materialVOList = res.data.materialVOList?.map((val: { financeQuotationPriceListId: any }) => {
+					return {
+						...val,
+						availablePackQuantity: availablePackQuantityList?.find(
+							(v: { id: any }) => v?.id == val?.financeQuotationPriceListId
+						)?.availablePackQuantity
+					}
+				})
+			}
 			setConsultDetail({
 				...res.data
 			})
+
 			setLastProductTypeVal(res?.data?.deliveryReply?.productType?.toString())
 			setDeliveryCycleEdit({ value: res?.data?.deliveryReply?.deliveryCycle })
 			//根据项目id查询项目详情信息

@@ -11,10 +11,11 @@ import { SetState, useMemoizedFn } from '@shared/deps/ahooks'
 import { Item as Columns } from './pricingReplies/interface'
 import { REG_EXP } from '@/const'
 import _ from '@shared/deps/lodash'
-import { CommodityItem, getOutMaterialColumns } from '../../../components/spare-parts-commodity/config'
+import { AllMaterialItem, CommodityItem, getOutMaterialColumns } from '../../../components/spare-parts-commodity/config'
 import modeles from './index.module.scss'
 import { getMaterialColumns } from './util'
-
+import { IPackingMaterialItem } from './interface'
+import { listSpareMaterialForConsult } from '@/api/consult/order'
 const keys =
 	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type'
 const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })
@@ -121,14 +122,50 @@ const goodsColumns = (consultDetail: any) => {
 	]
 	return columns
 }
+const materialVOListColumns: ColumnsType<IPackingMaterialItem> = [
+	{
+		title: '序号',
+		width: 60,
+		render: (_, __, index) => index + 1
+	},
+	{
+		title: '物料名称',
+		width: 150,
+		dataIndex: 'materialName'
+	},
+	{
+		title: '物料编码',
+		width: 120,
+		dataIndex: 'materialCode'
+	},
+	{
+		title: '单位',
+		width: 80,
+		dataIndex: 'unit'
+	},
+	{
+		title: '打包数量',
+		dataIndex: 'quantity',
+		width: 120,
+		render: text => {
+			return text ? text : '--'
+		}
+	},
+	{
+		title: '可打包数量',
+		width: 120,
+		dataIndex: 'availablePackQuantity'
+	}
+]
 // 咨询内容
 const getConsultColumns = (consultDetail?: ConsultData) => {
-	let isBig = consultDetail?.templateType == 1
+	//templateType 1:大机组模板,2:通用模板,3:二类订单咨询,4:备品备件模板
+	let { templateType } = consultDetail ?? {}
 	let span = consultDetail?.historyDeliveryDetail ? 24 : 8
 	const diffMap = consultDetail?.diffMap ?? {}
 
 	const columns: FormDatasColumns = [
-		...(isBig
+		...(templateType == 1
 			? [
 					{
 						value: 'marketConditions',
@@ -246,7 +283,34 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 				) : (
 					''
 				)
-		}
+		},
+		...(templateType == 4
+			? [
+					{
+						value: 'materialVOList',
+						label: '待打包物料清单:',
+						highlight: Boolean(diffMap?.materialVOList),
+						span: 24,
+						render: (arr: IPackingMaterialItem[]) => {
+							// let { data: availablePackQuantityList } = arr?.[0]?.financeQuotationItemId
+							// 	? await listSpareMaterialForConsult({
+							// 			quotationId: arr?.[0]?.financeQuotationItemId
+							// 	  })
+							// 	: { data: [] }
+							// console.log(arr, availablePackQuantityList)
+
+							return (
+								<Table
+									dataSource={arr ? arr : []}
+									columns={materialVOListColumns}
+									pagination={false}
+								></Table>
+							)
+						}
+						// arr ?  : ''
+					}
+			  ]
+			: [])
 	]
 	return columns
 }
