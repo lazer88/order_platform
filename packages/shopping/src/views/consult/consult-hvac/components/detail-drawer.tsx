@@ -1,7 +1,7 @@
 import { getHvacDetail, getHvacReplyList } from "@/api/consult/hvac"
 import DrawerView from "@/components/drawer-view"
 import FormRender, { FormInstance } from "@/components/form-render"
-import { dict, optionView, schema,  } from '@shared/src/views/consult-hvac/config'
+import { dict, optionView, schema } from '@shared/src/views/consult-hvac/config'
 import { useState } from "@shared/deps/react"
 import { Rate, Table } from '@shared/deps/antd'
 import { useEffect, useRef } from "@shared/deps/react"
