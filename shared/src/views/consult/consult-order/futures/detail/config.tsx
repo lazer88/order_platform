@@ -424,7 +424,7 @@ const productModelColumns = (
 																		})
 																	)}
 																	columns={getMaterialColumns(outRecord)}
-																	rowKey={r => r.id}
+																	rowKey={r => r.id!}
 																	pagination={false}
 																/>
 															</div>

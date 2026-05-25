@@ -59,17 +59,31 @@ export default function index(props: Props) {
 		title: '待打包物料清单'
 	})
 	useEffect(() => {
+		console.log('value变化', value)
+
+		// 初始化物料清单， 如果是编辑回填，需要更新allMaterialList中的可用数量和当前打包数量
 		setAllMaterialList(
-			allMaterialListProp?.map(item => ({
-				...item,
-				id: undefined,
-				materialId: item.id || undefined,
-				packQty: 0,
-				availableQty: (item.quantity ?? 0) - (item.packQty ?? 0)
-			}))
+			allMaterialListProp?.map(item => {
+				let packQty = 0
+				value?.map(val => {
+					if (val.materials?.some(m => m.consultOrderDeliveryMaterialId === item.id)) {
+						packQty +=
+							(val.materials?.find(m => m.consultOrderDeliveryMaterialId === item.id)?.hangingQty || 0) *
+							(val.qty || 0)
+					}
+				})
+				return {
+					...item,
+					id: undefined,
+					consultOrderDeliveryMaterialId: item.id || undefined,
+					packQty: packQty,
+					availableQty: (item.quantity ?? 0) - (packQty ?? 0)
+				}
+			})
 		)
 		setHasMaterial(checkMaterial || false)
-	}, [])
+	}, [value])
+	console.log('allMaterialList', allMaterialList)
 	useEffect(() => {
 		if (value?.length) {
 			setTabData(value)
@@ -100,7 +114,7 @@ export default function index(props: Props) {
 			materials:
 				v.materials?.map((m: AllMaterialItem, mIndex: number) => ({
 					...m,
-					key: m.materialId?.toString() || ''
+					key: m.consultOrderDeliveryMaterialId?.toString() || ''
 				})) ?? []
 		}))
 		setTabData(newData)
@@ -139,6 +153,8 @@ export default function index(props: Props) {
 	})
 
 	const addMaterial = useMemoizedFn((list: AllMaterialItem[]) => {
+		console.log('list', list)
+
 		const newData = tabData.map(item => {
 			if (item.key === materialModal.record?.key) {
 				// const newMaterial: AllMaterialItem = {
@@ -151,7 +167,12 @@ export default function index(props: Props) {
 				return {
 					...item,
 					materials:
-						list?.map(val => ({ ...val, hangingQty: val.hangingQty ?? 0, key: `${val.materialId}` })) || []
+						list?.map(val => ({
+							...val,
+							hangingQty: val.hangingQty ?? 0,
+							id: val?.id,
+							key: `${val.consultOrderDeliveryMaterialId}`
+						})) || []
 				}
 			}
 			return item
@@ -172,7 +193,7 @@ export default function index(props: Props) {
 		})
 		setAllMaterialList(
 			allMaterialList.map(item => {
-				if (item.materialId == record.materialId) {
+				if (item.consultOrderDeliveryMaterialId == record.consultOrderDeliveryMaterialId) {
 					return {
 						...item,
 						packQty: (item.packQty ?? 0) - (record.hangingQty ?? 0)
@@ -188,34 +209,26 @@ export default function index(props: Props) {
 	// 更新 打包物料的数量
 	const updateMaterial = useMemoizedFn((record: AllMaterialItem, index: number, idx: number) => {
 		console.log('updateMaterial', record, index)
-		let list = allMaterialList
-		let total = 0
 		let newData = tabData.map((item, index) => {
 			if (index === idx) {
 				item.materials.map(m => {
 					if (m.key === record.key) {
-						total += (record.hangingQty ?? 0) * (item?.qty ?? 0)
 						m.hangingQty = record.hangingQty ?? 0
 					}
 				})
-			} else {
-				total += item.materials
-					?.filter(m => m.materialId == record.materialId)
-					?.reduce((acc, cur) => acc + (cur.hangingQty ?? 0) * (item?.qty ?? 0), 0)
 			}
 			return item
 		})
 		setTabData(newData)
-		console.log(total)
-		setAllMaterialList(
-			list.map(item => {
-				if (item.materialId === record.materialId) {
-					return { ...item, packQty: total, availableQty: (item.quantity ?? 0) - (total ?? 0) }
-				} else {
-					return item
-				}
-			})
-		)
+		// setAllMaterialList(
+		// 	list.map(item => {
+		// 		if (item.consultOrderDeliveryMaterialId === record.consultOrderDeliveryMaterialId) {
+		// 			return { ...item, packQty: total, availableQty: (item.quantity ?? 0) - (total ?? 0) }
+		// 		} else {
+		// 			return item
+		// 		}
+		// 	})
+		// )
 	})
 	// 确认选择打包物料,回填勾选物料
 	const handleSubmit = useMemoizedFn(() => {
@@ -228,23 +241,28 @@ export default function index(props: Props) {
 	const handleAddMaterial = useMemoizedFn((outRecord: CommodityItem) => {
 		setMaterialModal({ open: true, record: outRecord })
 		console.log(outRecord.materials, allMaterialList)
-		setSelectedRowKeys(outRecord.materials?.map(item => item?.materialId?.toString() || '') ?? [])
+		setSelectedRowKeys(
+			outRecord.materials?.map(item => item?.consultOrderDeliveryMaterialId?.toString() || '') ?? []
+		)
 		setSelectedRows(outRecord.materials)
 	})
 	const rowSelection = {
 		selectedRowKeys: selectedRowKeys || [],
 		onChange: (selectedRowKeys: React.Key[], selectedRows: AllMaterialItem[]) => {
+			console.log('selectedRows', selectedRows)
+
 			setSelectedRowKeys(selectedRowKeys)
 			setSelectedRows(
 				selectedRows?.map(item => {
-					let { hangingQty } = materialModal.record?.materials?.find(
-						val => val.materialId === item.materialId
+					let { hangingQty, id } = materialModal.record?.materials?.find(
+						val => val.consultOrderDeliveryMaterialId === item.consultOrderDeliveryMaterialId
 					) ?? {
 						hangingQty: 0
 					}
 					if (hangingQty) {
 						item.hangingQty = hangingQty ?? 0
 					}
+					item.id = id
 					return item
 				})
 			)
@@ -328,7 +346,7 @@ export default function index(props: Props) {
 					rowSelection={{ type: 'checkbox', ...rowSelection }}
 					dataSource={allMaterialList}
 					columns={waitMaterialColumns}
-					rowKey={r => r.materialId?.toString() || ''}
+					rowKey={r => r.consultOrderDeliveryMaterialId?.toString() || ''}
 					pagination={false}
 				></Table>
 			</Modal>

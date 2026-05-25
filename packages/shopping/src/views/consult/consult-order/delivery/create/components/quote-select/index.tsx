@@ -14,22 +14,28 @@ interface IProps {
 	// ...
 }
 export default function index(props: IProps) {
+	console.log('props', props)
 	const form = Form.useFormInstance()
 
 	const [quoteModal, setQuoteModal] = useSetState<{
 		open: boolean
 		selectedObj:
 			| {
-					applicationTime: number
-					id: number
-					priceCode: string
-					code: string
+					applicationTime?: number
+					id?: number
+					priceCode?: string
+					code?: string
 			  }
 			| undefined
 		title: string
 	}>({
 		open: false,
-		selectedObj: undefined,
+		selectedObj: {
+			applicationTime: undefined,
+			id: props.value?.id,
+			priceCode: props.value?.priceCode,
+			code: props.value?.code
+		},
 		title: '选择引用报价单'
 	})
 	const handleSubmit = useMemoizedFn(records => {
@@ -48,6 +54,7 @@ export default function index(props: IProps) {
 					{quoteModal.selectedObj?.code ? quoteModal.selectedObj?.code : '选择引用报价单'}
 					{quoteModal.selectedObj?.code ? (
 						<CloseOutlined
+							style={{ marginLeft: '5px' }}
 							onClick={e => {
 								e.stopPropagation()
 								setQuoteModal({ open: false, selectedObj: undefined, title: '选择引用报价单' })
@@ -66,7 +73,7 @@ export default function index(props: IProps) {
 				title={quoteModal.title}
 				keyName={'id'}
 				type={'radio'}
-				disabledIds={quoteModal.selectedObj?.code ? [quoteModal.selectedObj.id] : []}
+				disabledIds={quoteModal.selectedObj?.id ? [quoteModal.selectedObj.id] : []}
 				searchObj={{
 					projectId: form.getFieldValue('opptyProjectId')
 				}}

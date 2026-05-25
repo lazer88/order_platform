@@ -388,6 +388,7 @@ export default function index(props: Partial<PContextProps>) {
 							isMaterialLink = 2
 						}
 						return {
+							id: item?.id,
 							commodityModel: item?.commodityModel,
 							consultOrderDeliveryId: consultDetail?.id,
 							quantity: item?.qty,
@@ -395,7 +396,6 @@ export default function index(props: Partial<PContextProps>) {
 							materialList: item?.materials?.map((v: AllMaterialItem) => ({
 								...v,
 								consultOrderDeliveryId: consultDetail?.id,
-								consultOrderDeliveryMaterialId: v?.id,
 								quantity: v?.hangingQty
 							}))
 						}
@@ -657,6 +657,7 @@ export default function index(props: Partial<PContextProps>) {
 							qty: v.quantity,
 							materials: v?.replyMaterialVOList?.map((v: any) => ({
 								...v,
+								consultOrderDeliveryMaterialId: v?.consultOrderDeliveryMaterialId,
 								hangingQty: v?.quantity ?? 0
 							}))
 						})) || []

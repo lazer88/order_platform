@@ -17,6 +17,8 @@ interface IPackingMaterialProps {
 }
 
 const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disabled, idx, ...rest }) => {
+	console.log('value', value)
+
 	const form = Form.useFormInstance()
 	const [packingMaterialModal, setPackingMaterialModal] = useSetState<{
 		open: boolean
@@ -36,7 +38,12 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 		}
 	}, [packingMaterialModal?.open])
 	useEffect(() => {
-		onChange?.([])
+		console.log('触发多少次', value, form.getFieldValue('consult')?.[0].quoteId)
+		if (form.getFieldValue('consult')?.[0].quoteId?.isEdit) {
+			return onChange?.(value)
+		} else {
+			onChange?.([])
+		}
 	}, [form.getFieldValue('consult')?.[0].quoteId])
 	const handleAdd = useMemoizedFn(() => {
 		let { quoteId } = form.getFieldValue('consult')?.[0]
@@ -61,18 +68,18 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 		onChange?.(newData)
 	})
 
-	const handleFieldChange = useMemoizedFn(
-		(index: number, field: keyof IPackingMaterialItem, fieldValue: number | null) => {
-			const newData = value.map((item, i) => {
-				if (i === index) {
-					return { ...item, [field]: fieldValue }
-				}
-				return item
-			})
+	// const handleFieldChange = useMemoizedFn(
+	// 	(index: number, field: keyof IPackingMaterialItem, fieldValue: number | null) => {
+	// 		const newData = value.map((item, i) => {
+	// 			if (i === index) {
+	// 				return { ...item, [field]: fieldValue }
+	// 			}
+	// 			return item
+	// 		})
 
-			onChange?.(newData)
-		}
-	)
+	// 		onChange?.(newData)
+	// 	}
+	// )
 
 	const tableData = useMemoizedFn(() => value.map((item, index) => ({ ...item, index })))()
 	const handleSubmit = useMemoizedFn((records: any) => {
@@ -88,7 +95,7 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 	return (
 		<div>
 			<Table
-				columns={getColumns(handleRemove, handleFieldChange, idx, disabled)}
+				columns={getColumns(handleRemove, idx, disabled)}
 				dataSource={tableData}
 				rowKey="id"
 				pagination={false}

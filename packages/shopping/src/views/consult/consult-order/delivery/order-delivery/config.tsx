@@ -1,6 +1,6 @@
 import { Schema } from '@/components/form-render'
 import { IFormConfigItem, IListConfigItem, IListConfigListItem } from './interface'
-import { Popconfirm, Space, TableColumnProps, Typography } from '@shared/deps/antd'
+import { Popconfirm, Space, Table, TableColumnProps, Typography } from '@shared/deps/antd'
 import AuthWrapper from '@/components/auth-wrapper'
 import { IConsultFobDeliveryItem, IConsultFobListItem } from '@/interface/consult-order'
 import dayjs from '@shared/deps/dayjs'
@@ -12,6 +12,7 @@ import { downloadFileFromUrl, getBtnJurisdiction, toPrice } from '@/utils/common
 import { IListResponseData, IResponseData } from '@/interface/api'
 import { getConsultOrderFobList, getConsultOrderSecondList } from '@/api/consult/order-fob'
 import { ColumnsType } from '@shared/deps/antd'
+import { getColumns } from '../create/components/packing-material/config'
 
 export const CONSULT_PERMISSION_PREFIX = '/consult/consult-order/delivery'
 
@@ -494,6 +495,9 @@ export const commonConsultFormConfig: (
 						rules: [{ required: true, message: '请选择引用报价单' }],
 						labelStyle: {
 							flex: '0 0 11%'
+						},
+						render: v => {
+							return v?.financialQuotaCode || '--'
 						}
 					},
 					{
@@ -511,6 +515,15 @@ export const commonConsultFormConfig: (
 						rules: [{ required: true, message: '请选择待打包物料清单' }],
 						labelStyle: {
 							flex: '0 0 11%'
+						},
+						render: v => {
+							return (
+								<Table
+									columns={getColumns(() => {}, 0, true)}
+									dataSource={v?.packingMaterialList || []}
+									pagination={false}
+								></Table>
+							)
 						}
 					}
 			  ] as (IFormConfigItem & IListConfigListItem)[])
@@ -1030,13 +1043,14 @@ export const productInfoConfigList: IListConfigListItem[] = productInfoFormConfi
 export const commonConsultContentConfigList: (
 	dict?: any,
 	props?: {
+		isSpareParts?: boolean
 		nonStandOptions: DefaultOptionType[]
 		envOptions: any[]
 		envUsageOptions: any[]
 		envCorrosiveOptions: any[]
 	}
 ) => IListConfigListItem[] = (dict, props) => {
-	return commonConsultFormConfig({ dict }, props).map(i => {
+	return commonConsultFormConfig({ dict, isSpareParts: props?.isSpareParts }, props).map(i => {
 		return {
 			key: i.key,
 			label: i.label,

@@ -21,6 +21,7 @@ import HistoryOrderTable from './components/history-order-table'
 import QuoteSelect from './components/quote-select'
 import PackingMaterial from './components/packing-material'
 import { IPackingMaterialItem } from './components/packing-material/config'
+import { getListSpareMaterialForConsult } from '@/api/consult/order'
 
 const FormInlineUploadAdapter = (props: any) => {
 	const form = Form.useFormInstance()
@@ -170,6 +171,7 @@ export const handleDeliverySubmitData = (props: {
 				nonstandardPointExplain: i.nonstandardPointExplain,
 				consultMaterialList: i?.packingMaterialList.map((item: IPackingMaterialItem) => ({
 					...item,
+					id: null,
 					consultOrderDeliveryId: i.deliveryItemId,
 					consultOrderDeliveryItemId: item.deliveryItemId,
 					financeQuotationItemId: i.quoteId?.id,
@@ -274,8 +276,30 @@ export const handleReceiveDeliveryConsultData = async (
 				envCorrosiveOptionsMap[item.usageScenarios] = nonStandardData
 			}
 		}
+		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) {
+			let { data: availablePackQuantityList } = item?.financeQuotaId
+				? await getListSpareMaterialForConsult({
+						quotationId: item?.financeQuotaId
+				  })
+				: { data: [] }
+			console.log('availablePackQuantityList', availablePackQuantityList)
+			params.quoteId = {
+				code: item.financeQuotaCode || 'test',
+				id: item.financeQuotaId,
+				isEdit: true
+			}
+			params.packingMaterialList = item.materialVOList?.map(item => ({
+				...item,
+				materialUnit: item.unit,
+				packingQuantity: item.quantity,
+				availablePackQuantity:
+					availablePackQuantityList?.find((i: { id: number }) => i.id === item.financeQuotationPriceListId)
+						?.availablePackQuantity || 0
+			}))
+		}
 		consultList.push(params)
 	}
+	console.log('consultList', consultList)
 	return {
 		categoryMap,
 		consultList,

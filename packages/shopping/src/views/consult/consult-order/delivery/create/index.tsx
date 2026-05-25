@@ -584,7 +584,10 @@ const CreateConsult = () => {
 			}
 			// 没有sourceId，不是二类，只有新建的才显示
 			let productionSelectContent
-			if (machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
+			if (
+				machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SECOND &&
+				machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+			) {
 				productionSelectContent = (
 					<Template open={!sourceId}>
 						<TitleBar label="产品选型信息" className="mt-64" />

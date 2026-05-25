@@ -12,7 +12,7 @@ export interface IPackingMaterialItem {
 }
 export const getColumns = (
 	handleRemove: (index: number) => void,
-	handleFieldChange: (index: number, field: keyof IPackingMaterialItem, value: number | null) => void,
+	// handleFieldChange: (index: number, field: keyof IPackingMaterialItem, value: number | null) => void,
 	idx: number,
 	disabled?: boolean
 ) => {
@@ -22,16 +22,20 @@ export const getColumns = (
 			width: 60,
 			render: (_, __, index) => index + 1
 		},
-		{
-			title: '操作',
-			width: 80,
-			render: (_, __, index) =>
-				disabled ? null : (
-					<Popconfirm title="确认移除?" onConfirm={() => handleRemove(index)}>
-						<Typography.Link type="danger">移除</Typography.Link>
-					</Popconfirm>
-				)
-		},
+		...(disabled
+			? []
+			: ([
+					{
+						title: '操作',
+						width: 80,
+						render: (_, __, index) =>
+							disabled ? null : (
+								<Popconfirm title="确认移除?" onConfirm={() => handleRemove(index)}>
+									<Typography.Link type="danger">移除</Typography.Link>
+								</Popconfirm>
+							)
+					}
+			  ] as ColumnsType<IPackingMaterialItem & { index: number }>)),
 		{
 			title: '物料名称',
 			width: 150,
@@ -52,7 +56,7 @@ export const getColumns = (
 			width: 120,
 			render: (_, record, index) => {
 				return disabled ? (
-					record.packingQuantity
+					record.packingQuantity ?? '--'
 				) : (
 					<Form.Item
 						style={{ margin: 0 }}

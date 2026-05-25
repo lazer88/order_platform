@@ -37,7 +37,7 @@ export interface AllMaterialItem {
 	key: string
 	hangingQty: number
 	id?: number // 咨询单物料id
-	materialId?: number // 物料id
+	consultOrderDeliveryMaterialId?: number // 物料id
 	consultOrderDeliveryId: number
 	consultOrderDeliveryItemId: number
 	financeQuotationItemId: number
@@ -266,7 +266,8 @@ const getInMaterialColumns = (
 													pre +
 													(cur.materials?.find(
 														(item: AllMaterialItem) =>
-															item?.materialId === record?.materialId
+															item?.consultOrderDeliveryMaterialId ===
+															record?.consultOrderDeliveryMaterialId
 													)?.hangingQty || 0) *
 														(cur.qty || 0),
 												0
@@ -277,7 +278,9 @@ const getInMaterialColumns = (
 
 									let { availableQty, quantity, packQty } =
 										allMaterialList?.find(
-											(item: AllMaterialItem) => item?.materialId === record?.materialId
+											(item: AllMaterialItem) =>
+												item?.consultOrderDeliveryMaterialId ===
+												record?.consultOrderDeliveryMaterialId
 										) ?? {}
 
 									console.log(allQty, availableQty, allMaterialList)
