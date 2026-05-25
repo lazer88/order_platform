@@ -40,32 +40,39 @@ export default function Index() {
 		setCateOptions(tempData)
 	}
 	const transformParams = (params: any) => {
-		const { categoryList, erpTime, orderCreateTime, deliverCreateTime, payTime, actualDeliveryTime, ...rest } =params
+		const { categoryList, erpTime, orderCreateTime, deliverCreateTime, payTime, actualDeliveryTime, ...rest } =
+			params
 
-		const [timeStart, timeEnd] = erpTime ?? []
-		const [orderCreateTimeStart, orderCreateTimeEnd] = orderCreateTime ?? []
-		const [deliverCreateTimeStart, deliverCreateTimeEnd] = deliverCreateTime ?? []
-		const [payTimeStart, payTimeEnd] = payTime ?? []
-		const [actualDeliveryTimeStart, actualDeliveryTimeEnd] = actualDeliveryTime ?? []
+		// 时间范围
+		const processRange = (timeRange: any[] | undefined, startField: string, endField: string) => {
+			if (!timeRange) return {}
+			const [start, end] = timeRange
 
-		const formatStart = (date: any) => date && dayjs(date).format('YYYY-MM-DD') + ' 00:00:00'
-		const formatEnd = (date: any) => date && dayjs(date).format('YYYY-MM-DD') + ' 23:59:59'
+			return {
+				...(start && { [startField]: dayjs(start).startOf('day').valueOf() }), 
+				...(end && { [endField]: dayjs(end).endOf('day').valueOf() })
+			}
+		}
+
+		const timeMappings = [
+			[erpTime, 'erpOrderCreatedTimeListStart', 'erpOrderCreatedTimeListEnd'],
+			[orderCreateTime, 'orderInfoCreatedTimeStart', 'orderInfoCreatedTimeEnd'],
+			[deliverCreateTime, 'orderDeliveryInfoCreatedTimeStart', 'orderDeliveryInfoCreatedTimeEnd'],
+			[payTime, 'paymentTimeStart', 'paymentTimeEnd'],
+			[actualDeliveryTime, 'actualDeliveryTimeStart', 'actualDeliveryTimeEnd']
+		] as const
+
+		const timeFields = timeMappings.reduce((acc, [range, startKey, endKey]) => {
+			return { ...acc, ...processRange(range, startKey, endKey) }
+		}, {})
 
 		return {
 			...rest,
 			categoryList: categoryList?.map((i: any) => i[i.length - 1]),
-			...(timeStart && { erpOrderCreatedTimeListStart: formatStart(timeStart) }),
-			...(timeEnd && { erpOrderCreatedTimeListEnd: formatEnd(timeEnd) }),
-			// ...(orderCreateTimeStart && { orderCreateTimeStart: formatStart(orderCreateTimeStart) }),
-			// ...(orderCreateTimeEnd && { orderCreateTimeEnd: formatEnd(orderCreateTimeEnd) }),
-			// ...(deliverCreateTimeStart && { deliverCreateTimeStart: formatStart(deliverCreateTimeStart) }),
-			// ...(deliverCreateTimeEnd && { deliverCreateTimeEnd: formatEnd(deliverCreateTimeEnd) }),
-			// ...(payTimeStart && { payTimeStart: formatStart(payTimeStart) }),
-			// ...(payTimeEnd && { payTimeEnd: formatEnd(payTimeEnd) }),
-			// ...(actualDeliveryTimeStart && { actualDeliveryTimeStart: formatStart(actualDeliveryTimeStart) }),
-			// ...(actualDeliveryTimeEnd && { actualDeliveryTimeEnd: formatEnd(actualDeliveryTimeEnd) })
+			...timeFields
 		}
 	}
+
 
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
@@ -89,8 +96,6 @@ export default function Index() {
 			if (state.total) {
 				setState({ loading: true })
 				const formData = tableForm.current?.getParams()
-				const { categoryList, erpTime, page, size, ...rest } = formData
-
 				const newParams = transformParams(formData)
 				delete newParams.page
 				delete newParams.size
