@@ -11,6 +11,7 @@ import { useBoolean } from '@/hooks'
 import ActionModal from './components/action-modal'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { STRUCTURE } from '@/utils/dict.handler'
+import Style from './index.module.scss'
 
 
 const dict = await getDictInfo(
@@ -226,25 +227,44 @@ export default function Index() {
 	}
 	return (
 		<>
-			<TableRender
-				tableId="apply"
-				ref={tableForm}
-				query={{ properties: formInputList(dict), widgets: { NumberRange } }}
-				actions={actions()}
-				rowSelection={{
-					columnWidth: 40,
-					selectedRowKeys,
-					type: 'checkbox',
-					onChange: (selectedRowKeys: React.Key[], selectedRows) => {
-						setSelectedRowKeys(selectedRowKeys)
-						setSelectedRows(selectedRows)
-					},
-				}}
-				scroll={{ x: 2400 }}
-				columns={getColumns(dict, tableForm)}
-				rowKey={record => record.id}
-				onRequest={onRequest}
-			/>
+			<div style={{ height: '100%' }} className={Style.tableContainer}>
+				<TableRender
+					tableId="apply"
+					ref={tableForm}
+					query={{ properties: formInputList(dict), widgets: { NumberRange } }}
+					actions={actions()}
+					rowSelection={{
+						columnWidth: 40,
+						selectedRowKeys,
+						type: 'checkbox',
+						onChange: (selectedRowKeys: React.Key[], selectedRows) => {
+							setSelectedRowKeys(selectedRowKeys)
+							setSelectedRows(selectedRows)
+						}
+					}}
+					rowClassName={record => {
+						const downloadStatus = +record.contractDownloadStatus
+						const viewStatus = +record.viewStatus
+						// 灰色：已下载
+						if (downloadStatus === 234) {
+							return 'row-gray'
+						}
+						// 白色：未下载 且 已查阅
+						if (downloadStatus === 235 && viewStatus === 236) {
+							return 'row-white'
+						}
+						// 绿色：未下载 且 未查阅
+						if (downloadStatus === 235 && viewStatus === 237) {
+							return 'row-green'
+						}
+						return ''
+					}}
+					scroll={{ x: 2400 }}
+					columns={getColumns(dict, tableForm)}
+					rowKey={record => record.id}
+					onRequest={onRequest}
+				/>
+			</div>
 
 			{stateModal.open && (
 				<ActionModal
