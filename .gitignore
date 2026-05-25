@@ -50,3 +50,4 @@ packages/*/pnpm-lock.yaml  # 防止误生成
 
 # swagger-typescript 生成配置
 scripts/swagger-typescript/data.json
+scripts/git/mr-config.local.json

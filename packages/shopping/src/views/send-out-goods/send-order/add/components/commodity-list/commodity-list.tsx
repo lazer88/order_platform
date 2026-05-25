@@ -44,11 +44,13 @@ interface IProps {
 	}) => void
 	getPayableAmount: () => void
 	editOrderType?: number
+	deliveryStatus?: number
 }
 
 const CommodityList: FC<IProps> = (props: IProps) => {
-	const { codeMap, commodityInfo, setCommodityInfo, getDeliveryTypeConfig, baseForm, getPayableAmount, editOrderType } = props
+	const { codeMap, commodityInfo, setCommodityInfo, getDeliveryTypeConfig, baseForm, getPayableAmount, editOrderType, deliveryStatus } = props
 	const { state } = useLocation()
+	const isPendingApproval = deliveryStatus === 123
 	const [openWarehouseModal, setOpenWarehouseModal] = useState(false)
 	const form = Form.useFormInstance()
 	const value = form.getFieldValue('commodityDetails')
@@ -78,6 +80,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 	}, [commodityInfo.id])
 
 	const rowSelection = useMemo(() => {
+		if (isPendingApproval) return undefined
 		return {
 			type: 'checkbox',
 			selectedRowKeys,
@@ -85,7 +88,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				setSelectedRowKeys(selectedRowKeys)
 			}
 		} as TableRowSelection<ICommodityTableItem>
-	}, [selectedRowKeys])
+	}, [selectedRowKeys, isPendingApproval])
 
 	useEffect(() => {
 		if (codeMap.length > 0) {
@@ -595,7 +598,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 			inventoryDisplay,
 			state?.deliveryId,
 			baseForm,
-			orderType
+			orderType,
+			isPendingApproval
 		).map((item: any) => {
 			const { dataIndex } = item
 			return {
@@ -616,13 +620,14 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		state?.deliveryId,
 		baseForm,
 		orderType,
-		getPayableAmount
+		getPayableAmount,
+		isPendingApproval
 	])
 
 	return (
 		<div style={{ width: '100%', marginBottom: 16, marginTop: 64 }}>
 			<TitleBar label={<span style={{ fontWeight: 600 }}>商品明细</span>} />
-			{!commodityInfo?.isOperate && (
+			{!commodityInfo?.isOperate && !isPendingApproval && (
 				<Space style={{ marginBottom: '16px' }}>
 					{state?.source !== 'monthlyPlan' && (
 						<Button type="primary" onClick={chooseCommodity}>
@@ -687,7 +692,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 							pagination={false}
 							scroll={{ x: 1920, y: 450 }}
 							virtual={formData?.length > 30}
-							rowSelection={{
+							rowSelection={isPendingApproval ? undefined : {
 								...rowSelection
 							}}
 						/>

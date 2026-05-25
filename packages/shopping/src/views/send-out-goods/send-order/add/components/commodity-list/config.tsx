@@ -16,6 +16,7 @@ export const getCommodityColumns = (
 	deliveryId: number,
 	baseForm: RefObject<FormInstance>,
 	orderType: number,
+	isPendingApproval?: boolean,
 ): ColumnsType<ICommodityTableItem> => {
 	const inventoryColumns = dict?.map?.order_warehouse_info?.map((i: { label: string; value: string }) => {
 		return { title: i.label, dataIndex: i.value, width: i.label.length * 30 }
@@ -33,7 +34,7 @@ export const getCommodityColumns = (
 			title: '操作',
 			width: 210,
 			fixed: 'left' as any,
-			hidden: commodityInfo?.isOperate,
+			hidden: commodityInfo?.isOperate || isPendingApproval,
 			render: (text: string, record: ICommodityTableItem, index: number) => (
 				<Space>
 					<Typography.Text type="danger" style={{ cursor: 'pointer' }} onClick={() => removeData(record)}>
