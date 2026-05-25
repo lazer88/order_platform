@@ -118,4 +118,5 @@ export const exportQuoteDetailApi: (params: object) => Promise<IResponseData<any
 export const pageQuotationForConsult = (data: object) => post(`${FINANCE_V2_API}/financeQuotation/pageQuotationForConsult`, { data })
 
 // 获取备品备件报价清单-咨询单适用
-export const getListSpareMaterialForConsult = (params: object) => get(`${FINANCE_V2_API}/financeQuotationPriceList/listSpareMaterialForConsult`, { params })
+export const listSpareMaterialForConsult = (params: object) => get(`${FINANCE_V2_API}/financeQuotationPriceList/listSpareMaterialForConsult`, { params })
+

@@ -21,7 +21,7 @@ import HistoryOrderTable from './components/history-order-table'
 import QuoteSelect from './components/quote-select'
 import PackingMaterial from './components/packing-material'
 import { IPackingMaterialItem } from './components/packing-material/config'
-import { getListSpareMaterialForConsult } from '@/api/consult/order'
+import { listSpareMaterialForConsult } from '@/api/consult/order'
 
 const FormInlineUploadAdapter = (props: any) => {
 	const form = Form.useFormInstance()
@@ -278,7 +278,7 @@ export const handleReceiveDeliveryConsultData = async (
 		}
 		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) {
 			let { data: availablePackQuantityList } = item?.financeQuotaId
-				? await getListSpareMaterialForConsult({
+				? await listSpareMaterialForConsult({
 						quotationId: item?.financeQuotaId
 				  })
 				: { data: [] }
