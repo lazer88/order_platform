@@ -1051,8 +1051,8 @@ const consultFormConfig = (
 							span: 24,
 							widget: 'sparePartsCommodity',
 							props: {
-								allMaterialListProp: consultDetail?.materialVOList || [],
-								checkMaterial: consultDetail?.partsCommodityVOList?.[0]?.isMaterialLink === 2
+								allMaterialListProp: consultDetail?.materialVOList || []
+								// checkMaterial: consultDetail?.partsCommodityVOList?.[0]?.isMaterialLink === 2
 							}
 						}
 				  }

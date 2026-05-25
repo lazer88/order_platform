@@ -80,12 +80,18 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 
 	const tableData = useMemoizedFn(() => value.map((item, index) => ({ ...item, index })))()
 	const handleSubmit = useMemoizedFn((records: any) => {
+		// return
 		const newData = [
 			...(records?.map((val: { id: string | number }) => ({
 				...val,
-				packingQuantity: value?.find(item => item.id === val.id)?.packingQuantity || null
+				financeQuotationPriceListId: val.id,
+				id: value?.find(item => item.financeQuotationPriceListId === val.id)?.id,
+				packingQuantity:
+					value?.find(item => item.financeQuotationPriceListId === val.id)?.packingQuantity || null
 			})) || [])
 		]
+		console.log('records', records, newData)
+
 		onChange?.(newData)
 	})
 
@@ -113,8 +119,8 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 				title={packingMaterialModal.title}
 				keyName={'id'}
 				type={'checkbox'}
-				selectedRowKeys={value?.map(record => record.id)}
-				selectedRow={value}
+				selectedRowKeys={value?.map(record => record.financeQuotationPriceListId)}
+				selectedRow={value?.map(record => ({ ...record, id: record.financeQuotationPriceListId }))}
 				// disabledIds={tableData.map(record => record.id) ?? []}
 				searchObj={{
 					quotationId: form.getFieldValue('consult')?.[0]?.quoteId?.id || ''

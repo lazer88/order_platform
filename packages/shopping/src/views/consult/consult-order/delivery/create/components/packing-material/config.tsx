@@ -1,5 +1,8 @@
 import { ColumnsType, Form, InputNumber, Popconfirm, Typography } from '@shared/deps/antd'
 export interface IPackingMaterialItem {
+	consultOrderDeliveryId: any
+	financeQuotationPriceListId: any
+	consultOrderDeliveryItemId: any
 	deliveryItemId: any
 	id: string | number
 	materialName?: string

@@ -364,15 +364,17 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 					{/* 产品选型过来的需要带上产品选型信息 */}
 					{sourceType === CONSULT_SOURCE_TYPE.PRODUCT_SELECT && productContent}
 					{/* 为完结且不是产品选型过来，且不是二类订单的，需要展示用户自己上传的产品选型信息 */}
-					{!isFinish && sourceType === CONSULT_SOURCE_TYPE.NEW && (
-						<Description
-							data={deliveryReply}
-							title="产品选型信息"
-							configList={productionSelectionFormConfig}
-							span={8}
-							ellipsisExclude={['selectionReportFile']}
-						/>
-					)}
+					{!isFinish &&
+						sourceType === CONSULT_SOURCE_TYPE.NEW &&
+						machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS && (
+							<Description
+								data={deliveryReply}
+								title="产品选型信息"
+								configList={productionSelectionFormConfig}
+								span={8}
+								ellipsisExclude={['selectionReportFile']}
+							/>
+						)}
 					{/* 已完结才需要显示产品选型信息 */}
 					{isFinish && answerContent}
 				</div>

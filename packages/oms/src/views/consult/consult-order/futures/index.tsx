@@ -553,6 +553,19 @@ const Index: React.FC = () => {
 				productType: replyPageListVO?.productType
 			}
 		]
+		console.log(list)
+		let res: any = await secondOrderConsultManualEntryCommodityList({ idList: [e?.id] })
+		// setInputDrawerOpen({
+		// 	open: true,
+		// 	consultId: e.id,
+		// 	list: res?.data?.map((v: any) => ({
+		// 		...v,
+		// 		consultId: e.id,
+		// 		consultType: e?.consultType,
+		// 		commodityCode: v?.commodityCode,
+		// 		categoryType: 1
+		// 	}))
+		// })
 		setInputDrawerOpen({
 			open: true,
 			list: list

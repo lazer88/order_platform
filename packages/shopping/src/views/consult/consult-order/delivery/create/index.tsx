@@ -262,6 +262,7 @@ const CreateConsult = () => {
 					sourceId
 				)
 				const { consultList, standPointData, envUsageOptionsMap, envCorrosiveOptionsMap } = resultData
+
 				setNonStandardDataMap(standPointData)
 				setWaterMachineData({
 					envUsageOptionsMap,
@@ -330,7 +331,9 @@ const CreateConsult = () => {
 	// 检测咨询单是否需要维护派单规则
 	const handleCheckDispatchRuler = useMemoizedFn(async params => {
 		const data: ICheckDispatchRulerUsingPOSTParams = {
-			categoryIdList: params?.commonTemplateItemList?.map((i: any) => i.categoryId),
+			categoryIdList: !isSpareParts
+				? params?.commonTemplateItemList?.map((i: any) => i.categoryId)
+				: params?.sparePartsTemplateItemList?.map((i: any) => i.categoryId),
 			consultType: params?.consultType,
 			projectId: params?.opptyProjectId,
 			projectParticipationMode: projectDetail?.participationMode
@@ -350,7 +353,6 @@ const CreateConsult = () => {
 			}
 
 			const values = await form.validateFields()
-
 			try {
 				setBtnLoading(true)
 				let res: IResponseData<any> | undefined = undefined
@@ -376,6 +378,7 @@ const CreateConsult = () => {
 					})
 					return
 				}
+				console.log('params', params)
 
 				res = isSpareParts ? await submitSparePartsTemplate(params) : await addConsultOrderDelivery(params)
 				if (res?.code === '00000') {
