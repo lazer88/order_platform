@@ -12,6 +12,7 @@ import { tabColumns } from "../../consult-technology/product-selection/see/confi
 import SaleEvaluationForm from "./SaleEvaluationForm"
 import store from "@/store"
 import { rateReadOnly } from "@shared/src/views/consult-technology/product-selection/components/rate-config/config"
+import { getBtnJurisdiction } from "@/utils"
 
 type Props = {
     id: number
@@ -36,7 +37,7 @@ export default ({ id, open, onClose }: Props) => {
                             ...data.consultHvacDesignItemVOList[0],
                             projectAttachment: fileTransfer(data.consultHvacDesignItemVOList[0]?.projectAttachment),
                             ...data.consultHvacDesignReplyVO,
-                            saleEvaluationStatus: data?.applicationPerson == user.nickname ? data.consultHvacDesignItemVOList?.[0]?.saleEvaluationStatus : undefined, // 评价状态优先取 reply 里的，兼容老数据
+                            saleEvaluationStatus: (data?.applicationPerson == user.nickname)&& getBtnJurisdiction('/consult/consult-hvac/hvac-evaluate')? data.consultHvacDesignItemVOList?.[0]?.saleEvaluationStatus : undefined, // 评价状态优先取 reply 里的，兼容老数据
                             replyAttachment: fileTransfer(data.consultHvacDesignReplyVO?.replyAttachment),
                             replyRecord: resp.data.map((o: any) => ({ ...o, action: dict?.consult_action_type?.find(i => i.value == o.actionType)?.label })),
                         },
