@@ -70,6 +70,20 @@ interface ICommodityTableItem {
 	pickUpMerchantName?: string
 	orderEquipmentDeliveryAddressDTO?: { provinceCode: string }
 	contractId?: number
+	customerArchivesId?: number
+	channelOutletsId?: number
+	relatedContractId?: number
+	relatedContractCode?: string
+	relatedContractCompanyCode?: string
+	relatedContractName?: string
+	relatedQuotationId?: number
+	relatedQuotationPriceListId?: number
+	relatedQuotationPriceCode?: string
+	relatedQuotationVersion?: string
+	relatedQuotationUnshippedQty?: number | string
+	relatedQuotationCommodityModel?: string
+	relatedQuotationCommodityCode?: string
+	relatedQuotationProductionCode?: string
 	productionScheduleCode?: string //排产编码
 	opptyProjectInfoDTO?: {
 		projectCode: string
@@ -85,6 +99,7 @@ interface ICommodityTableItem {
 			detailAdress: string
 		}[]
 	}
+	commodityPriceRelationVersion?: string // 价格版本
 }
 
 //  商品明细信息
@@ -101,6 +116,7 @@ interface ICommodityInfo {
 	customerId?: number
 	contractInfoId?: number //  合同id
 	deliveryInfoType?: number //  发货单类型1:发货单，2:外仓单,3:转移单
+	isMechanicalElectricalCompany?: boolean // 是否机电公司
 }
 
 //  关联价格申请表数据
@@ -246,6 +262,85 @@ interface ICheckOrderInfoLineForWpResItem {
 	orderInfoCode: string
 }
 
+// 根据订单id获取关联的合同信息返回项
+interface IRelatedContractApiItem {
+	id?: number // 合同ID
+	contractNo?: string // 合同编号
+	companyNo?: string // 公司编号
+	contractName?: string // 合同名称
+	contractCode?: string // 合同编号，兼容字段
+	companyCode?: string // 公司编号，兼容字段
+	code?: string // 合同编号，兼容字段
+	name?: string // 合同名称，兼容字段
+}
+
+// 根据订单id批量获取关联的合同信息请求参数
+type IRelatedContractQuery = number[]
+
+// 根据订单id批量获取关联的合同信息返回结构
+interface IRelatedContractRes {
+	contractWithOutProjectDTOList?: IRelatedContractApiItem[]
+	contractWithProjectDTOListMap?: Record<string, IRelatedContractApiItem[]>
+}
+
+// 订单模块关联报价单批量查询条件
+interface IRelatedQuotationConditionParam {
+	contractId?: number // 合同ID
+	orderLineId?: number // 订单行ID
+}
+
+// 订单模块关联报价单请求参数
+interface IRelatedQuotationQuery {
+	conditionParamList?: IRelatedQuotationConditionParam[] // 批量查询条件
+	excludeDeliveryId?: number // 编辑时排除当前发货单ID
+	isAsc?: boolean // 是否升序
+	page?: number // 当前页
+	queryColumns?: string[] // 查询列
+	searchCount?: boolean // 是否查询总数
+	size?: number // 每页数量
+	sort?: string // 排序字段
+	sortOthers?: string[] // 其他排序字段
+}
+
+// 订单模块关联报价单接口返回项
+interface IRelatedQuotationApiItem {
+	contractId?: number // 合同ID
+	orderLineId?: number // 订单行ID
+	commodityCode?: string // 商品编码
+	commodityModel?: string // 商品型号
+	priceCode?: string // 价格编号
+	productionCode?: string // 生产用编码
+	productionCodeId?: number // 生产用编码id(商品属性配置id)
+	quotationId?: number // 报价单ID
+	quotationPriceListId?: number // 报价单价格清单ID
+	unshippedQuantity?: number // 未发数量
+	version?: string // 版本号
+}
+
+// 关联合同下拉前端统一结构
+interface IRelatedContractOption {
+	value: number
+	label: string
+	contractId: number
+	contractCode?: string
+	contractCompanyCode?: string
+	contractName?: string
+}
+
+// 关联报价单下拉前端统一结构
+interface IRelatedQuotationOption {
+	value: number
+	label: string
+	quotationId: number
+	quotationPriceListId: number
+	quotationPriceCode?: string
+	quotationVersion?: string
+	unshippedQty?: number | string
+	commodityModel?: string
+	commodityCode?: string
+	productionCode?: string
+}
+
 export type {
 	ICommodityTableItem,
 	ICommodityInfo,
@@ -259,5 +354,13 @@ export type {
 	IGetDeliveryTypeParams,
 	IInEffectRebateItem,
 	IInEffectRebatePageItem,
-	ICheckOrderInfoLineForWpResItem
+	ICheckOrderInfoLineForWpResItem,
+	IRelatedContractApiItem,
+	IRelatedContractQuery,
+	IRelatedContractRes,
+	IRelatedQuotationConditionParam,
+	IRelatedQuotationQuery,
+	IRelatedQuotationApiItem,
+	IRelatedContractOption,
+	IRelatedQuotationOption
 }
