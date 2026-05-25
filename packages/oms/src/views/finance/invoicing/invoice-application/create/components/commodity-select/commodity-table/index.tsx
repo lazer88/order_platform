@@ -11,8 +11,10 @@ import { columns } from './config'
 import TableConfig from '@/components/table-config'
 import style from './style.module.scss'
 import { WidgetProps } from '@shared/deps/form-render'
+import { pagination as defaultPagination } from '@/const'
 
 const Index: React.FC<WidgetProps> = props => {
+	console.log(props)
 	const channelOutletsId = Form.useWatch('channelOutletsId')
 	const { state: History } = useLocation() as Location
 	const { commoditySelect } = History ?? {}
@@ -55,9 +57,9 @@ const Index: React.FC<WidgetProps> = props => {
 			const { id = '', addons } = props
 			addons?.validateFields().then(data => {
 				const { channelOutletsId } = data
-				const defaultParams = { ...props.pagination, channelOutletsId }
-				const { pagination = props.pagination, params = defaultParams } = commoditySelect ?? {}
-				onQuery({ ...params, channelOutletsId }, { pagination }, { pagination, params })
+				const pagination = defaultPagination
+				const params = { ...defaultPagination, channelOutletsId }
+				onQuery(params, { pagination }, { pagination, params })
 			})
 		}
 	})

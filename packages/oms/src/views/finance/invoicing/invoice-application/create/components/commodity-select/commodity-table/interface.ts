@@ -23,6 +23,8 @@ interface Columns {
 	currentInvoiceQuantity: number
 	supplierName: string
 	channelOutletsId: number
+	priceApplicationNature: number
+	deliveryRefundSupplementStatus: number
 }
 
 export type { Columns }

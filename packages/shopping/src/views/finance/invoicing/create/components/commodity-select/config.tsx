@@ -1,5 +1,5 @@
 import { Schema } from '@/components/form-render'
-import { ColumnsType } from '@shared/deps/antd'
+import { ColumnsType, Typography } from '@shared/deps/antd'
 import { Columns, GetSchemeProps } from './interface'
 import { Popover } from '@shared/deps/antd'
 import { DictHandler } from '@/utils'
@@ -143,6 +143,23 @@ const columns: ColumnsType<Partial<Columns>> = [
 		width: 60,
 		title: '序号',
 		render: (value, record, index) => index + 1
+	},
+	{
+		title: '注意',
+		dataIndex: 'attention',
+		render: (_, record) => {
+			const { priceApplicationNature, deliveryRefundSupplementStatus } = record
+			const attention =
+				!!priceApplicationNature &&
+				priceApplicationNature === 2 &&
+				!!deliveryRefundSupplementStatus &&
+				deliveryRefundSupplementStatus !== 137
+			return attention ? (
+				<Typography.Text type="danger">需在【发货单】处理【退补】后才能开票</Typography.Text>
+			) : (
+				'--'
+			)
+		}
 	},
 	{
 		title: '客户名称',
