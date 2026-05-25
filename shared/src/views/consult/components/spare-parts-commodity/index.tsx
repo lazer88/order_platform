@@ -35,7 +35,7 @@ interface Props {
 	id: string
 	onChange?: (e: any) => void
 	disabled?: boolean
-	checkMaterial?: boolean
+	// checkMaterial?: boolean
 	hidden?: boolean
 	allMaterialListProp: AllMaterialItem[]
 }
@@ -43,7 +43,7 @@ interface Props {
 export default function index(props: Props) {
 	console.log('props', props)
 
-	const { addons, value, disabled, allMaterialListProp, checkMaterial } = props
+	const { addons, value, disabled, allMaterialListProp } = props
 	const [hasMaterial, setHasMaterial] = useState<boolean>(false)
 	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([1])
 	const [tabData, setTabData] = useState<CommodityItem[]>([])
@@ -60,12 +60,15 @@ export default function index(props: Props) {
 	})
 	useEffect(() => {
 		console.log('value变化', value)
-
+		let checkMaterial = false
 		// 初始化物料清单， 如果是编辑回填，需要更新allMaterialList中的可用数量和当前打包数量
 		setAllMaterialList(
 			allMaterialListProp?.map(item => {
 				let packQty = 0
 				value?.map(val => {
+					if (val.materials?.length) {
+						checkMaterial = true
+					}
 					if (val.materials?.some(m => m.consultOrderDeliveryMaterialId === item.id)) {
 						packQty +=
 							(val.materials?.find(m => m.consultOrderDeliveryMaterialId === item.id)?.hangingQty || 0) *
@@ -81,7 +84,7 @@ export default function index(props: Props) {
 				}
 			})
 		)
-		setHasMaterial(checkMaterial || false)
+		setHasMaterial(checkMaterial || hasMaterial)
 	}, [value])
 	console.log('allMaterialList', allMaterialList)
 	useEffect(() => {

@@ -497,7 +497,7 @@ export const commonConsultFormConfig: (
 							flex: '0 0 11%'
 						},
 						render: v => {
-							return v?.financialQuotaCode || '--'
+							return v?.financeQuotaCode || '--'
 						}
 					},
 					{
@@ -1100,7 +1100,7 @@ export const productionSelectionFormConfig: (IFormConfigItem & IListConfigListIt
 		render: v => {
 			let fileList: any[] = []
 			try {
-				const list = JSON.parse(v?.selectionReportFile)
+				const list = v?.selectionReportFile ? JSON.parse(v?.selectionReportFile) : []
 				if (Array.isArray(list)) {
 					fileList = list.map((i, idx) => {
 						return {

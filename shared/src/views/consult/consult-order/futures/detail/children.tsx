@@ -246,7 +246,7 @@ export default function index(props: Partial<PContextProps>) {
 				description: { check: false, edit: false }, // 说明
 				deliveryCycle: { check: false, edit: false, name: 'deliveryCycle' }, // 交货周期日
 				financialQuotation: { check: false, edit: false }, //财务报价
-				sparePartsCommodityList: { check: false, edit: false } //备品备件列表
+				sparePartsCommodityList: { check: false, edit: false, name: 'sparePartsCommodityList' } //备品备件列表
 			},
 			technicalReply: {
 				// 技术信息答复vo
@@ -331,6 +331,7 @@ export default function index(props: Partial<PContextProps>) {
 					return
 				}
 				let consultRes = await consultForm?.current?.validateFields() //选型信息
+
 				let replyRes = await replyForm?.current?.validateFields() // 回复内容
 				let technologyRes = await technologyForm?.current?.validateFields() // 技术信息
 				let pricingRes = await pricingForm?.current?.validateFields() // 核价物料信息
@@ -353,29 +354,45 @@ export default function index(props: Partial<PContextProps>) {
 					} = consultRes
 					// const conRes_applicationModel_split = conRes_applicationModel?.split('/')
 					// const conRes_referenceModel_split = conRes_referenceModel?.split('/')
-					obj.deliveryReply = {
-						applicationModel: applicationModel ? applicationModel?.commodityModel : conRes_applicationModel, // 这个参考型号如果是接口返回的选项，则用选项的型号值，否则如果是手动回填值，需要切割判断，/ 数量大于2的时候切割出具体型号；否则直接取手动回填值型号,
-						applicationModelCommodityId: applicationModel?.commodityId,
-						consultOrderDeliveryId: state?.id,
-						description: description,
-						productType: productType,
-						categoryId: referenceModel?.category, // 取参考型号的类目id
-						referenceModel: referenceModel ? referenceModel?.commodityModel : conRes_referenceModel, // 这个参考型号如果是接口返回的选项，则用选项的型号值，否则如果是手动回填值，需要切割判断，/ 数量大于2的时候切割出具体型号；否则直接取手动回填值型号
-						referenceModelCommodityId: referenceModel?.commodityId,
-						referenceModelMaterialCode: referenceModel?.productionCode
-							? referenceModel?.commodityCode + '/' + referenceModel?.productionCode
-							: referenceModel?.commodityCode
-							? referenceModel?.commodityCode
-							: referenceModelMaterialCode, //顶码或子码
-						selectionReportFile: JSON.stringify(
-							file?.map((v: { name: any; src: any }) => ({
-								fileName: v.name,
-								fileUrl: v.src
-							}))
-						),
-						series: consultRes?.series,
-						id: consultDetail?.deliveryReply?.id
-					}
+					console.log(
+						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]),
+						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
+							v => v.edit && v?.name != 'deliveryCycle' && v?.name != 'sparePartsCommodityList'
+						) > -1
+					)
+
+					obj.deliveryReply =
+						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
+							v => v.edit && v?.name != 'deliveryCycle' && v?.name != 'sparePartsCommodityList'
+						) > -1
+							? {
+									applicationModel: applicationModel
+										? applicationModel?.commodityModel
+										: conRes_applicationModel, // 这个参考型号如果是接口返回的选项，则用选项的型号值，否则如果是手动回填值，需要切割判断，/ 数量大于2的时候切割出具体型号；否则直接取手动回填值型号,
+									applicationModelCommodityId: applicationModel?.commodityId,
+									consultOrderDeliveryId: state?.id,
+									description: description,
+									productType: productType,
+									categoryId: referenceModel?.category, // 取参考型号的类目id
+									referenceModel: referenceModel
+										? referenceModel?.commodityModel
+										: conRes_referenceModel, // 这个参考型号如果是接口返回的选项，则用选项的型号值，否则如果是手动回填值，需要切割判断，/ 数量大于2的时候切割出具体型号；否则直接取手动回填值型号
+									referenceModelCommodityId: referenceModel?.commodityId,
+									referenceModelMaterialCode: referenceModel?.productionCode
+										? referenceModel?.commodityCode + '/' + referenceModel?.productionCode
+										: referenceModel?.commodityCode
+										? referenceModel?.commodityCode
+										: referenceModelMaterialCode, //顶码或子码
+									selectionReportFile: JSON.stringify(
+										file?.map((v: { name: any; src: any }) => ({
+											fileName: v.name,
+											fileUrl: v.src
+										}))
+									),
+									series: consultRes?.series,
+									id: consultDetail?.deliveryReply?.id
+							  }
+							: null
 					obj.technicalReply = {
 						satisfyReceiveCondition,
 						dissatisfyConditionDescription,
