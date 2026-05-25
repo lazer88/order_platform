@@ -41,6 +41,7 @@ packages/*/pnpm-lock.yaml  # 防止误生成
 # 编辑器/IDE
 .idea/
 .vscode/
+.codegraph/*
 !.vscode/extensions.json
 *.suo
 *.ntvs*
