@@ -1,6 +1,7 @@
 import { useState } from '@shared/deps/react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
+import { useDeviceKey } from '@shared/src/views/login/hooks/useDeviceKey'
 import { getAddress } from '@/api/request'
 import { setUser, setToken, CounterState, User, setAddress } from '@/store/features/counter'
 import { getCaptcha, sendSmsCode, retrievePassword, login, updatePassword, closeLogin, twoFactorBindPhoneNumber } from '@/api/login'
@@ -27,7 +28,7 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
     const [userState, setUserState] = useLocalStorageState<User>('oms-user')
     const [address, setLocalAddress] = useLocalStorageState('oms-address')
     const [changeValue, setChangeValue] = useLocalStorageState<any>('oms-change-Value')
-    const [deviceKey, setDeviceKey] = useLocalStorageState<string>('oms-device-key')
+    const { deviceKey, setDeviceKey } = useDeviceKey('oms-device-key')
     const [countdown, setCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-verify-countdown')
     const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-forget-countdown')
     const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-bind-countdown')

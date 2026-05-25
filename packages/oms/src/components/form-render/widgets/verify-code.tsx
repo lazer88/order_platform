@@ -4,6 +4,7 @@ import { FormInstance } from '@/components/form-render'
 import { sendSmsCode, sendSmsCodeForCheck } from '@/api/basics/user'
 import { Input, Button, message } from '@shared/deps/antd'
 import SliderCaptcha, { ISliderCaptcha } from '@shared/src/views/login/compoents/slider-captcha'
+import { useDeviceKey } from '@shared/src/views/login/hooks/useDeviceKey'
 
 interface IProps {
 	value?: string
@@ -16,6 +17,7 @@ interface IProps {
 const Index: React.FC<IProps> = props => {
 	const [loading, { setFalse, setTrue }] = useBoolean(false)
 	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('phone-code-verify-countdown')
+	const { deviceKey } = useDeviceKey('oms-device-key')
 	const onInput = (e: ChangeEvent<HTMLInputElement>) => {
 		e.target.value = e.target.value?.replace(/[^\d]/, '')
 		return e
@@ -30,10 +32,12 @@ const Index: React.FC<IProps> = props => {
 		if (mobile) {
 			if (!mobileError.length) {
 				const request = props.codeType === '4' ? sendSmsCodeForCheck : sendSmsCode
-				const params = new FormData()
-				params.append('phoneNumber', mobile)
-				params.append('smsCodeType', props.codeType.toString())
-				params.append('sliderCaptchaId', sliderCaptchaId)
+				const params = {
+					phoneNumber: mobile,
+					smsCodeType: props.codeType.toString(),
+					sliderCaptchaId,
+					deviceKey: deviceKey || ''
+				}
 				setTrue()
 				request(params)
 					.then(() => {
