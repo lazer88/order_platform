@@ -328,7 +328,6 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 				</>
 			)
 		}
-		console.log('machineType', machineType)
 		if (
 			machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON ||
 			machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE ||

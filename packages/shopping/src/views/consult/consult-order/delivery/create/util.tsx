@@ -282,7 +282,6 @@ export const handleReceiveDeliveryConsultData = async (
 						quotationId: item?.financeQuotaId
 				  })
 				: { data: [] }
-			console.log('availablePackQuantityList', availablePackQuantityList)
 			params.quoteId = {
 				code: item.financeQuotaCode || 'test',
 				id: item.financeQuotaId,
@@ -299,7 +298,6 @@ export const handleReceiveDeliveryConsultData = async (
 		}
 		consultList.push(params)
 	}
-	console.log('consultList', consultList)
 	return {
 		categoryMap,
 		consultList,

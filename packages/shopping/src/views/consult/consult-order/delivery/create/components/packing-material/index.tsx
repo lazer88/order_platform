@@ -17,8 +17,6 @@ interface IPackingMaterialProps {
 }
 
 const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disabled, idx, ...rest }) => {
-	console.log('value', value)
-
 	const form = Form.useFormInstance()
 	const [packingMaterialModal, setPackingMaterialModal] = useSetState<{
 		open: boolean
@@ -38,7 +36,6 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 		}
 	}, [packingMaterialModal?.open])
 	useEffect(() => {
-		console.log('触发多少次', value, form.getFieldValue('consult')?.[0].quoteId)
 		if (form.getFieldValue('consult')?.[0].quoteId?.isEdit) {
 			return onChange?.(value)
 		} else {

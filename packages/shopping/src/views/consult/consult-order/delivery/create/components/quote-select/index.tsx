@@ -14,7 +14,6 @@ interface IProps {
 	// ...
 }
 export default function index(props: IProps) {
-	console.log('props', props)
 	const form = Form.useFormInstance()
 
 	const [quoteModal, setQuoteModal] = useSetState<{
