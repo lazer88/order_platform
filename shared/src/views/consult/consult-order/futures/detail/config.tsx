@@ -15,7 +15,6 @@ import { AllMaterialItem, CommodityItem, getOutMaterialColumns } from '../../../
 import modeles from './index.module.scss'
 import { getMaterialColumns } from './util'
 import { IPackingMaterialItem } from './interface'
-import { listSpareMaterialForConsult } from '@/api/consult/order'
 const keys =
 	'oppty_project_type,consult_market_conditions,consult_fixed_or_variable_frequency,consult_product_type,consult_product_type,consult_adjustment_type'
 const dict = await DictHandler(keys, { structure: STRUCTURE.OBJECT_MAP })

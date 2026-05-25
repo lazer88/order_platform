@@ -5,7 +5,7 @@ import { PlusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseModal from '@/components/choose-modal'
 import { set } from 'lodash'
-import { getListSpareMaterialForConsult, pageQuotationForConsult } from '@/api/consult/order'
+import { listSpareMaterialForConsult, pageQuotationForConsult } from '@/api/consult/order'
 import { getColumns, getPackingMaterialColumns, IPackingMaterialItem } from './config'
 import modules from './index.module.scss'
 
@@ -130,7 +130,7 @@ const PackingMaterial: FC<IPackingMaterialProps> = ({ value = [], onChange, disa
 				onClose={() => {
 					setPackingMaterialModal({ open: false })
 				}}
-				getList={getListSpareMaterialForConsult}
+				getList={listSpareMaterialForConsult}
 			></ChooseModal>
 		</div>
 	)
