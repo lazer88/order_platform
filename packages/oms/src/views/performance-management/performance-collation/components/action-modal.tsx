@@ -171,8 +171,12 @@ export default function ActionModal(props: Props) {
 				required: true,
 				widget: 'textArea',
 				placeholder: '请输入备注信息(100字符内)',
-				maxLength: 100,
-				hidden: actionName == '批量设置'
+				max: 100,
+				hidden: actionName == '批量设置',
+				props: {
+					maxLength: 100,
+					allowClear: true
+				}
 			}
 		}
 	}
