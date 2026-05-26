@@ -279,19 +279,19 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (value: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
-			width: 160,
+			width: 220,
 			title: '合同甲方',
 			dataIndex: 'contractPartyAName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '合同单位',
 			dataIndex: 'contractingEntityName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '执行单位',
 			dataIndex: 'executingEntityName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
@@ -334,7 +334,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: text => (text ? text : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '项目名称',
 			dataIndex: 'projectName',
 			render: text =>  (text ? showStringByLength(text, 12) : '--')
@@ -430,7 +430,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: text => (text ? text : '--')
 		},
 		{
-			width: 180,
+			width: 220,
 			title: '项目地址',
 			dataIndex: 'projectAddress',
 			render: value => {
@@ -480,7 +480,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (text: number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '备注',
 			dataIndex: 'note',
 			render: text =>  (text ? showStringByLength(text, 12) : '--')
