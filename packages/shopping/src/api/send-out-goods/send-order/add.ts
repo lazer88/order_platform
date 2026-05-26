@@ -5,13 +5,23 @@ import {
 	CHANNEL_API,
 	ORDER_CLIENT_API,
 	FINANCE_API,
+	FINANCE_V2_API,
 	CUSTOMER_API,
 	TOOL_ADMIN_API,
 	CHANNEL_API_V2,
-	COMMODITY_API
+	COMMODITY_API,
+	CONTRACT_API
 } from '@/api/request'
 import { IListResponseData } from '@/interface/api'
-import { ICheckOrderInfoLineForWpResItem, IInEffectRebateItem, IInEffectRebatePageItem } from '@/views/send-out-goods/send-order/add/interface'
+import {
+	ICheckOrderInfoLineForWpResItem,
+	IInEffectRebateItem,
+	IInEffectRebatePageItem,
+	IRelatedContractQuery,
+	IRelatedContractRes,
+	IRelatedQuotationQuery,
+	IRelatedQuotationApiItem
+} from '@/views/send-out-goods/send-order/add/interface'
 
 // 发货单选择订单商品列表 第一步
 export const orderList = (data: object) => post(`${ORDER_CLIENT_API}/orderInfo/orderList`, { data })
@@ -226,3 +236,16 @@ export const checkOrderInfoLineForWp = (data: {
 	orderSource: string | number
 }) =>
 	post<ICheckOrderInfoLineForWpResItem[]>(`${ORDER_CLIENT_API}/deliveryInfo/checkOrderInfoLineForWp`, { data })
+
+// 发货单商品-关联合同下拉接口
+export const getRelatedContractOptionsForDelivery = (data: IRelatedContractQuery) =>
+	post<IRelatedContractRes>(`${CONTRACT_API}/ContractInfo/listContractsByOrderInfoId`, { data })
+
+// 发货单商品-关联报价单下拉接口
+export const getRelatedQuotationOptionsForDelivery = (
+	data: IRelatedQuotationQuery
+) =>
+	post<IRelatedQuotationApiItem[]>(
+		`${FINANCE_V2_API}/financeQuotation/listOrderRelateQuotation`,
+		{ data }
+	)

@@ -593,6 +593,41 @@ export default function index() {
 			isEditBatchNum,
 			approvalConfig
 		)
+		if (approvalConfig.approvalItemDTOList?.[0]?.contractCode) {
+			const orderTypeIndex = columns.findIndex((column: any) => column?.dataIndex === 'orderType')
+			columns.splice(orderTypeIndex + 1, 0,
+				{
+					title: '关联合同',
+					width: 160,
+					dataIndex: 'contractCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '关联报价单',
+					width: 160,
+					dataIndex: 'priceCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品型号',
+					width: 180,
+					dataIndex: 'priceCommodityModel',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品编码',
+					width: 180,
+					dataIndex: 'priceCommodityCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品生产用编码',
+					width: 200,
+					dataIndex: 'priceProductionCode',
+					render: (value: string) => value || '--'
+				}
+			)
+		}
 		if (isSecondOrderType) {
 			//  二类发货单不展示以下字段
 			columns = columns.filter(

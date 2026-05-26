@@ -9,6 +9,8 @@ import {
 	calculateTheTotalAmountPayable,
 	getChannelOutletsCodeById,
 	getCustomerErpCodeByArchivesId,
+	getRelatedContractOptionsForDelivery,
+	getRelatedQuotationOptionsForDelivery,
 	monthPlanModifyOrderDeliveryInfoSplit,
 	monthPlanOrderDeliveryInfoSplit,
 	monthlyPlanModifyOrderInfoLineList,
@@ -29,6 +31,19 @@ import React from '@shared/deps/react'
 import { TableRowSelection } from '@shared/deps/antd'
 import { getCommodityColumns } from './config'
 import EditableCell from './editable-cell'
+import {
+	getRelatedQuotationList,
+	normalizeRelatedContractOption,
+	normalizeRelatedQuotationOption
+} from './editable-cell/widgets/components/related-options'
+
+type CustomerDictItem = {
+	label?: string
+	value?: string | number
+}
+
+const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
+
 interface IProps {
 	baseForm: RefObject<FormInstance>
 	commodityInfo: ICommodityInfo
@@ -71,6 +86,127 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 	const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
 	const [showTable, onShowTable] = useBoolean(false)
 	const [showChooseOrderCommodity, onShowChooseOrderCommodity] = useBoolean(false)
+
+	const isMechanicalElectricalCompany = useMemoizedFn((channelOutletsId?: number | string) => {
+		if (!channelOutletsId) return false
+		const channelId = String(channelOutletsId)
+		const customerList = (dict.map.order_customer_name ?? []) as CustomerDictItem[]
+		return customerList.some(item => String(item?.value ?? '') === channelId)
+	})
+
+	const shouldShowRelatedColumns = useMemoizedFn((info?: Partial<ICommodityInfo>) => {
+		const deliveryType = baseForm.current?.getValues().deliveryType
+		return (
+			info?.isMechanicalElectricalCompany === true &&
+			MECHANICAL_ELECTRICAL_DELIVERY_TYPES.includes(String(deliveryType))
+		)
+	})
+
+	const getCustomerArchivesIdByCommodityData = useMemoizedFn((data: ICommodityTableItem[]) => {
+		return data?.find(i => i.customerArchivesId)?.customerArchivesId ?? 0
+	})
+
+	const getChannelOutletsIdByCommodityData = useMemoizedFn((data: ICommodityTableItem[]) => {
+		return data?.find(i => i.channelOutletsId)?.channelOutletsId ?? 0
+	})
+
+	const syncCommodityInfoByCommodityData = useMemoizedFn((data: ICommodityTableItem[], info?: Partial<ICommodityInfo>) => {
+		const customerArchivesId = info?.customerArchivesId ?? getCustomerArchivesIdByCommodityData(data)
+		const channelOutletsId = info?.channelOutletsId ?? getChannelOutletsIdByCommodityData(data)
+		const nextInfo = {
+			...commodityInfo,
+			...info,
+			customerArchivesId,
+			channelOutletsId,
+			isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
+		}
+		setCommodityInfo(nextInfo)
+		return nextInfo
+	})
+
+	const getContractListByOrderInfoId = useMemoizedFn((data: any, orderInfoId: number) => {
+		const contractMap = data?.contractWithProjectDTOListMap ?? {}
+		if (Object.prototype.hasOwnProperty.call(contractMap, orderInfoId)) {
+			return contractMap[orderInfoId] ?? []
+		}
+		return data?.contractWithOutProjectDTOList ?? []
+	})
+
+	const autoFillRelatedQuotation = useMemoizedFn(async (row: ICommodityTableItem) => {
+		if (!row.relatedContractInfoId || row.relatedFinanceQuotationPriceListId) return row
+		try {
+			const { data } = await getRelatedQuotationOptionsForDelivery({
+				conditionParamList: [
+					{
+						contractId: row.relatedContractInfoId,
+						orderLineId: row.id
+					}
+				],
+				...(state?.deliveryId ? { excludeDeliveryId: state.deliveryId } : {})
+			})
+			const quotationList = getRelatedQuotationList(data, row.id)
+			if (quotationList.length !== 1) return row
+			const option = normalizeRelatedQuotationOption(quotationList[0])
+			return {
+				...row,
+				relatedFinanceQuotationId: option.quotationId,
+				relatedFinanceQuotationPriceListId: option.quotationPriceListId,
+				relatedQuotationPriceCode: option.quotationPriceCode,
+				relatedFinanceQuotationVersion: option.quotationVersion,
+				relatedQuotationUnshippedQty: option.unshippedQty,
+				relatedQuotationCommodityModel: option.commodityModel,
+				relatedQuotationCommodityCode: option.commodityCode,
+				relatedQuotationProductionCode: option.productionCode
+			}
+		} catch {
+			return row
+		}
+	})
+
+	const autoFillRelatedContractAndQuotation = useMemoizedFn(async (data: ICommodityTableItem[], info?: Partial<ICommodityInfo>) => {
+		if (!data?.length || !shouldShowRelatedColumns(info ?? commodityInfo)) return data
+		const orderInfoIdList = [...new Set(data.map(i => i.orderInfoId).filter(Boolean))] as number[]
+		if (!orderInfoIdList.length) return data
+		try {
+			const { data: contractData } = await getRelatedContractOptionsForDelivery(orderInfoIdList)
+			const filledContractData = data.map(row => {
+				if (row.relatedContractInfoId) return row
+				const contractList = getContractListByOrderInfoId(contractData, row.orderInfoId)
+				if (contractList?.length !== 1) return row
+				const option = normalizeRelatedContractOption(contractList[0])
+				return {
+					...row,
+					relatedContractInfoId: option.contractInfoId,
+					relatedContractCode: option.contractCode,
+					relatedContractCompanyCode: option.contractCompanyCode,
+					relatedContractName: option.contractName
+				}
+			})
+			return await Promise.all(filledContractData.map(autoFillRelatedQuotation))
+		} catch {
+			return data
+		}
+	})
+
+	const setCommodityDetails = useMemoizedFn((data: ICommodityTableItem[]) => {
+		form.setFieldValue('commodityDetails', data)
+		data.forEach((row, index) => {
+			form.setFields([
+				{ name: ['commodityDetails', index, 'relatedContractInfoId'], value: row.relatedContractInfoId },
+				{ name: ['commodityDetails', index, 'relatedContractCode'], value: row.relatedContractCode },
+				{ name: ['commodityDetails', index, 'relatedContractCompanyCode'], value: row.relatedContractCompanyCode },
+				{ name: ['commodityDetails', index, 'relatedContractName'], value: row.relatedContractName },
+				{ name: ['commodityDetails', index, 'relatedFinanceQuotationId'], value: row.relatedFinanceQuotationId },
+				{ name: ['commodityDetails', index, 'relatedFinanceQuotationPriceListId'], value: row.relatedFinanceQuotationPriceListId },
+				{ name: ['commodityDetails', index, 'relatedQuotationPriceCode'], value: row.relatedQuotationPriceCode },
+				{ name: ['commodityDetails', index, 'relatedFinanceQuotationVersion'], value: row.relatedFinanceQuotationVersion },
+				{ name: ['commodityDetails', index, 'relatedQuotationUnshippedQty'], value: row.relatedQuotationUnshippedQty },
+				{ name: ['commodityDetails', index, 'relatedQuotationCommodityModel'], value: row.relatedQuotationCommodityModel },
+				{ name: ['commodityDetails', index, 'relatedQuotationCommodityCode'], value: row.relatedQuotationCommodityCode },
+				{ name: ['commodityDetails', index, 'relatedQuotationProductionCode'], value: row.relatedQuotationProductionCode }
+			])
+		})
+	})
 
 	useEffect(() => {
 		if (commodityInfo.id) {
@@ -144,18 +280,19 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				monthPlanOrderSplitCommodityDTOList: monthlyPlanData
 			}).then(({ data }) => {
 				const { channelOutletsId, customerName, codeList } = data
-				const commodityInfo = {
+				const nextInfo = {
 					customerName: customerName,
 					channelOutletsId: channelOutletsId,
 					customerSource: 1,
 					customerArchivesId: 0,
-					productLine: monthlyPlanData?.[0]?.productLine
+					productLine: monthlyPlanData?.[0]?.productLine,
+					isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
 				}
-				setCommodityInfo(commodityInfo)
+				setCommodityInfo(nextInfo)
 				getPartnerCode(
-					commodityInfo.customerSource,
-					commodityInfo.channelOutletsId,
-					commodityInfo.customerArchivesId
+					nextInfo.customerSource,
+					nextInfo.channelOutletsId,
+					nextInfo.customerArchivesId
 				)
 				if (codeList?.length > 0) {
 					monthlyPlanOrderInfoLineList({
@@ -168,7 +305,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					}).then(async res => {
 						let commodityData = await getStock(res.data)
 						commodityData = await checkBasicPrice(commodityData)
-						form.setFieldValue('commodityDetails', commodityData)
+						commodityData = await autoFillRelatedContractAndQuotation(commodityData, nextInfo)
+						setCommodityDetails(commodityData)
 						getPayableAmount()
 						if (commodityData?.length > 0) {
 							getDeliveryTypeConfig({
@@ -188,9 +326,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 	//  修改发货单和订单模块提交发货单回显数据
 	const echoData = useMemoizedFn(() => {
 		const { commodityData, channelOutletsId, customerArchivesId, customerSource } = commodityInfo
-		setCommodityInfo({
-			...commodityInfo
-		})
+		syncCommodityInfoByCommodityData(commodityData ?? [], commodityInfo)
 		getPartnerCode(customerSource, channelOutletsId, customerArchivesId)
 	})
 
@@ -245,16 +381,31 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		setSelectedRowKeys([])
 		form.setFieldValue('commodityDetails', newData)
 		getPayableAmount()
+		const customerArchivesId = getCustomerArchivesIdByCommodityData(newData) || commodityInfo.customerArchivesId
+		const channelOutletsId = getChannelOutletsIdByCommodityData(newData) || commodityInfo.channelOutletsId
+		setCommodityInfo({
+			...commodityInfo,
+			customerArchivesId,
+			channelOutletsId,
+			isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
+		})
 		
 		if (newData.length > 0) {
 			getDeliveryTypeConfig({
-				customerArchivesId: commodityInfo.customerArchivesId,
+				customerArchivesId,
 				orderInfoId: newData[0]?.orderInfoId,
 				supplier: newData[0]?.supplier,
 				orderType: newData[0]?.orderType,
 				hasNetBatch: newData.some((item: any) => item.orderSource === 2)
 			})
 		} else {
+			setCommodityInfo({
+				...commodityInfo,
+				// customerArchivesId: 0,
+				// channelOutletsId: 0,
+				// customerName: '',
+				isMechanicalElectricalCompany: false
+			})
 			getDeliveryTypeConfig()
 		}
 	})
@@ -291,7 +442,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					return i
 				}
 			})
-			setCommodityInfo(data)
+			const nextInfo = syncCommodityInfoByCommodityData(handleData, data)
 			getPartnerCode(customerSource, channelOutletsId, customerArchivesId)
 			getDeliveryType({
 				customerArchivesId: customerArchivesId,
@@ -308,8 +459,10 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				contractInfoId
 			)
 			setSelectedRowKeys([])
-			form.setFieldValue('commodityDetails', handleData)
-			getPayableAmount()
+			autoFillRelatedContractAndQuotation(handleData, nextInfo).then(nextData => {
+				setCommodityDetails(nextData)
+				getPayableAmount()
+			})
 		}
 	)
 
@@ -332,16 +485,30 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		setSelectedRowKeys([])
 		form.setFieldValue('commodityDetails', newData)
 		getPayableAmount()
+		const customerArchivesId = getCustomerArchivesIdByCommodityData(newData) || commodityInfo.customerArchivesId
+		const channelOutletsId = getChannelOutletsIdByCommodityData(newData) || commodityInfo.channelOutletsId
 
 		if (newData.length > 0) {
+			setCommodityInfo({
+				...commodityInfo,
+				customerArchivesId,
+				channelOutletsId,
+				isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
+			})
 			getDeliveryTypeConfig({
-				customerArchivesId: commodityInfo.customerArchivesId,
+				customerArchivesId,
 				orderInfoId: newData[0]?.orderInfoId,
 				supplier: newData[0]?.supplier,
 				orderType: newData[0]?.orderType,
 				hasNetBatch: newData.some((item: any) => item.orderSource === 2)
 			})
 		} else {
+			setCommodityInfo({
+				...commodityInfo,
+				// customerArchivesId: commodityInfo.customerArchivesId,
+				// customerName: '',
+				isMechanicalElectricalCompany: false
+			})
 			getDeliveryTypeConfig({
 				customerArchivesId: commodityInfo.customerArchivesId,
 				orderInfoId: 0,
@@ -440,7 +607,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				channelOutletsId: channelOutletsId || 0,
 				customerSource: customerSource
 			}
-			setCommodityInfo(infoObj)
+			const nextInfo = syncCommodityInfoByCommodityData(chooseData, infoObj)
 			getPartnerCode(customerSource, channelOutletsId, customerArchivesId)
 			getDeliveryTypeConfig({
 				customerArchivesId: customerArchivesId || 0,
@@ -462,8 +629,10 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 				warehouseCode: warehouseList[0].value
 			})
 			setSelectedRowKeys([])
-			form.setFieldValue('commodityDetails', chooseData)
-			getPayableAmount()
+			autoFillRelatedContractAndQuotation(chooseData, nextInfo).then(nextData => {
+				setCommodityDetails(nextData)
+				getPayableAmount()
+			})
 		}
 	)
 
@@ -503,8 +672,10 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 		const editNewData = [...editfilterData, ...filterData]
 		const data = state?.deliveryId ? editNewData : newData
 		setSelectedRowKeys([])
-		form.setFieldValue('commodityDetails', data)
-		getPayableAmount()
+		autoFillRelatedContractAndQuotation(data, commodityInfo).then(nextData => {
+			setCommodityDetails(nextData)
+			getPayableAmount()
+		})
 		setModalData({
 			visible: true,
 			title: '数据更新',
@@ -544,8 +715,9 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 						}),
 						deliveryInfoId: state?.deliveryId
 					}).then(async ({ data }) => {
-						const commodityData = await getStock(data)
-						form.setFieldValue('commodityDetails', commodityData)
+						let commodityData = await getStock(data)
+						commodityData = await autoFillRelatedContractAndQuotation(commodityData, info)
+						setCommodityDetails(commodityData)
 						getPayableAmount()
 						const formData = form.getFieldValue('commodityDetails')
 						const orgQty = formData?.reduce((acc: number, cur: ICommodityTableItem) => {
@@ -608,7 +780,8 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					index: currentIndex,
 					dataIndex,
 					commodityInfo,
-					getPayableAmount
+					getPayableAmount,
+					deliveryId: state?.deliveryId
 				})
 			}
 		})

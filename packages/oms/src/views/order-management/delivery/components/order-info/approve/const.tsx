@@ -100,6 +100,11 @@ export type productColumns = {
 	estimatedPrice: number
 	officialPrice: number
 	priceApplicationPriceCode?: number
+	contractCode?: string
+	priceCode?: string
+	priceCommodityCode?: string
+	priceCommodityModel?: string
+	priceProductionCode?: string
 }
 export const tabColumns = (
 	dict: any,
@@ -114,6 +119,7 @@ export const tabColumns = (
 	const navigate: NavigateFunction = useNavigate()
     const {filtersOptions} = tableData
     const hasCustomizeColumn = [1, 2, 3].includes((Number(tableData?.data?.[0]?.orderType) as number) ?? '')
+	const hasContractColumns = !!tableData?.data?.[0]?.contractCode
     
 	const columns: ColumnsType<productColumns> = [
 		{
@@ -172,6 +178,40 @@ export const tabColumns = (
 				<div>{text ? (dict.order_type ? dict.order_type?.[text.toString()] : '--') : '--'} </div>
 			)
 		},
+		...(hasContractColumns
+			? [
+					{
+						title: '关联合同',
+						width: 160,
+						dataIndex: 'contractCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '关联报价单',
+						width: 160,
+						dataIndex: 'priceCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品型号',
+						width: 180,
+						dataIndex: 'priceCommodityModel',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品编码',
+						width: 180,
+						dataIndex: 'priceCommodityCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品生产用编码',
+						width: 200,
+						dataIndex: 'priceProductionCode',
+						render: (value: string) => value || '--'
+					}
+				]
+			: []),
 		{
 			title: '商品型号',
 			width: 120,
