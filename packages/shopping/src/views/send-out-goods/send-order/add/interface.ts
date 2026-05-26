@@ -76,9 +76,16 @@ interface ICommodityTableItem {
 	relatedFinanceQuotationId?: number
 	relatedFinanceQuotationPriceListId?: number
 	relatedFinanceQuotationVersion?: string
+	relatedCompanyNo?: string
 	relatedContractCode?: string
+	relatedContractNo?: string
 	relatedContractCompanyCode?: string
 	relatedContractName?: string
+	quotationCommodityCode?: string
+	quotationCommodityModel?: string
+	quotationCommodityUnshippedQty?: number | string
+	quotationPriceCode?: string
+	quotationProductionCode?: string
 	relatedQuotationPriceCode?: string
 	relatedQuotationUnshippedQty?: number | string
 	relatedQuotationCommodityModel?: string
@@ -270,10 +277,6 @@ interface IRelatedContractApiItem {
 	contractNo?: string // 合同编号
 	companyNo?: string // 公司编号
 	contractName?: string // 合同名称
-	contractCode?: string // 合同编号，兼容字段
-	companyCode?: string // 公司编号，兼容字段
-	code?: string // 合同编号，兼容字段
-	name?: string // 合同名称，兼容字段
 }
 
 // 根据订单id批量获取关联的合同信息请求参数

@@ -44,6 +44,29 @@ import CommodityList from './components/commodity-list/commodity-list'
 
 const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
 
+const normalizeRelatedEchoFields = (item: ICommodityTableItem): ICommodityTableItem => ({
+	...item,
+	relatedContractInfoId: item.relatedContractInfoId,
+	relatedContractCode: item.relatedContractCode,
+	relatedContractCompanyCode: item.relatedContractCompanyCode,
+	relatedQuotationPriceCode: item.quotationPriceCode,
+	relatedQuotationUnshippedQty: item.quotationCommodityUnshippedQty,
+	relatedQuotationCommodityModel: item.quotationCommodityModel,
+	relatedQuotationCommodityCode: item.quotationCommodityCode,
+	relatedQuotationProductionCode: item.quotationProductionCode,
+	relatedFinanceQuotationVersion: item.relatedFinanceQuotationVersion,
+	relatedFinanceQuotationId: item.relatedFinanceQuotationId,
+	relatedFinanceQuotationPriceListId: item.relatedFinanceQuotationPriceListId
+})
+
+const isMechanicalElectricalCompany = (channelOutletsId?: number | string) => {
+	if (!channelOutletsId) return false
+	const channelId = String(channelOutletsId)
+	return (dict.map.order_customer_name ?? []).some(
+		(item: { value?: number | string }) => String(item?.value ?? '') === channelId
+	)
+}
+
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)
 	const footFormRef = useRef<FormInstance>(null)
@@ -198,7 +221,9 @@ const Index = () => {
 				} else {
 					editData = await getDeliveryEditCommodity(state?.deliveryId)
 				}
-				let editCommodityData: ICommodityTableItem[] = editData?.data ?? []
+				let editCommodityData: ICommodityTableItem[] =(editData?.data ?? []).map(
+					normalizeRelatedEchoFields
+				)
 				//  价格类型回显数据处理
 				editCommodityData = editCommodityData.map(i => {
 					let val = ''
@@ -232,7 +257,8 @@ const Index = () => {
 					customerSource: customerSource,
 					channelOutletsId: channelOutletsId,
 					deliveryInfoType: deliveryInfoType,
-					contractInfoId: contractInfoId
+					contractInfoId: contractInfoId,
+					isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
 				})
 				//  外仓提货编辑时，需要把返回的外仓仓库处理成options数组给到提货基地表单项，用于回填数据
 				if (orderConsigneeInfoDTO.deliveryType === '6') {
