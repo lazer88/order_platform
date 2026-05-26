@@ -7,7 +7,7 @@ import {
 import { productColumns, TDeliveryType, TInfoVO, TOrderState, TProduct, TState, TSubmitData } from './interface'
 import { FormInstance } from '@/components/form-render'
 import dayjs from '@shared/deps/dayjs'
-import { RangePickerProps } from '@shared/deps/antd'
+import { message, RangePickerProps } from '@shared/deps/antd'
 import { getCustomList } from '@/api/shopping-cart'
 import { getOpptyAddressList } from '@/api/order/detail'
 import { TFile } from './components/new-inline-upload'
@@ -113,28 +113,34 @@ export const handleOrderData = async (
 // 根据用户和业务链路获取配送信息配置
 export const getDeliveryConfig = async (dict: any, state: TOrderState) => {
 	let deliveryConfig: TDeliveryType[] = []
-	let { data: config }: { data: TDeliveryType[] } = await getOrderDeliveryTypeConfig({
-		businessType: 1,
-		customerArchivesId: state?.customerArchivesId,
-		placeOrderType: state?.placeOrderType,
-		supplier: state?.supplier
-	})
-	// 当前只需要工地类型的干线运输
-	deliveryConfig = config
-		?.filter(v => [1, 2, 3].includes(Number(v.deliveryType)))
-		.map(v => {
-			return {
-				...v,
-				value: v?.deliveryType,
-				label: dict?.order_delivery_type[v?.deliveryType],
-				deliveryOptions: v.deliveryMethodList
-					?.filter(val => !['3', '4'].includes(val)) // 过滤中小车配送和零担运输
-					?.map(item => ({
-						value: item,
-						label: dict?.order_delivery_method[item]
-					}))
-			}
+	try {
+		let { data: config }: { data: TDeliveryType[] } = await getOrderDeliveryTypeConfig({
+			businessType: 1,
+			customerArchivesId: state?.customerArchivesId,
+			placeOrderType: state?.placeOrderType,
+			supplier: state?.supplier
 		})
+		// 当前只需要工地类型的干线运输
+		deliveryConfig = config
+			?.filter(v => [1, 2, 3].includes(Number(v.deliveryType)))
+			.map(v => {
+				return {
+					...v,
+					value: v?.deliveryType,
+					label: dict?.order_delivery_type[v?.deliveryType],
+					deliveryOptions: v.deliveryMethodList
+						?.filter(val => !['3', '4'].includes(val)) // 过滤中小车配送和零担运输
+						?.map(item => ({
+							value: item,
+							label: dict?.order_delivery_method[item]
+						}))
+				}
+			})
+	} catch (error: any) {
+		console.log(error)
+		let { response } = error
+		message.error(response?.data?.msg || '获取配送信息配置失败')
+	}
 	return deliveryConfig
 }
 // 根据商品id获取商品备注必填信息

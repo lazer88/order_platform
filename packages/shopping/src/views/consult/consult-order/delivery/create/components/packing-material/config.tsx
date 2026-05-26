@@ -68,7 +68,10 @@ export const getColumns = (
 							{ required: true, message: '请输入打包数量' },
 							{
 								validator: (_, value) => {
-									if (record?.availablePackQuantity && value > record?.availablePackQuantity) {
+									if (
+										(record?.availablePackQuantity || record?.availablePackQuantity === 0) &&
+										value > record?.availablePackQuantity
+									) {
 										return Promise.reject('打包数量不能大于可打包数量')
 									}
 									return Promise.resolve()
