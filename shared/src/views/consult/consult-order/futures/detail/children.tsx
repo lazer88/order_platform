@@ -588,19 +588,30 @@ export default function index(props: Partial<PContextProps>) {
 				})
 			}
 			if (res.data.templateType == 4) {
-				let { data: availablePackQuantityList } = res.data?.materialVOList?.[0]?.financeQuotationItemId
-					? await listSpareMaterialForConsult({
-							quotationId: res.data?.materialVOList?.[0]?.financeQuotationItemId
-					  })
-					: { data: [] }
-				res.data.materialVOList = res.data.materialVOList?.map((val: { financeQuotationPriceListId: any }) => {
-					return {
-						...val,
-						availablePackQuantity: availablePackQuantityList?.find(
-							(v: { id: any }) => v?.id == val?.financeQuotationPriceListId
-						)?.availablePackQuantity
+				try {
+					let { data: availablePackQuantityList } = res.data?.materialVOList?.[0]?.financeQuotationItemId
+						? await listSpareMaterialForConsult({
+								quotationId: res.data?.materialVOList?.[0]?.financeQuotationItemId
+						  })
+						: { data: [] }
+					res.data.materialVOList = res.data.materialVOList?.map(
+						(val: { financeQuotationPriceListId: any }) => {
+							return {
+								...val,
+								availablePackQuantity: availablePackQuantityList?.find(
+									(v: { id: any }) => v?.id == val?.financeQuotationPriceListId
+								)?.availablePackQuantity
+							}
+						}
+					)
+					if (res.data?.historyDeliveryDetail?.materialVOList?.length) {
+						res.data.historyDeliveryDetail.materialVOList =
+							res.data.historyDeliveryDetail.materialVOList.map((item: any) => ({
+								...item,
+								deliveryDate: item?.deliveryDate ? dayjs(item.deliveryDate) : item?.deliveryDate
+							}))
 					}
-				})
+				} catch (error) {}
 			}
 			setConsultDetail({
 				...res.data
