@@ -757,7 +757,7 @@ const Index = () => {
 				if (code == '00000') {
 					setSubmitLoading(false)
 					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList.length > 0) {
+					if (errorDeliveryTypeList?.length > 0) {
 						openErrorDeliveryTypeModal(errorDeliveryTypeList)
 						return
 					}
