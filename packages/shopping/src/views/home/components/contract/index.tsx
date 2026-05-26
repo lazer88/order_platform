@@ -157,8 +157,8 @@ export default () => {
 			}) ?? []
 		const handleStandardList =
 			res?.data?.standardList?.map(item => {
-				item.quotationBomId = 666
-				item.businessClassification = 2
+				// item.quotationBomId = 666
+				// item.businessClassification = 2
 				return {
 					...item,
 					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
