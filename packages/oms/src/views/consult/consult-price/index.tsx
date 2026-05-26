@@ -58,7 +58,7 @@ export default () => {
             'coded': false,
             'uncoded': false,
         })
-	const [selectedRowKeys, setSelectedRowKeys] =useSetState<Record<string, React.Key[]>>({})
+	const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({device: [], coded: [], uncoded: []})
 	
     const navigateToView =useCallback( (tabType: TabType, record: Partial<IConsultTableItem>, type: string) => {
 		navigate(`/admin/consult/consult-price/${tabType}/view`, { state: { id: record.id, type: type, status: record.status ,tabName: tabType} })
