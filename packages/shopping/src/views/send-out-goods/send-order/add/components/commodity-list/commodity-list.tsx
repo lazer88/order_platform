@@ -244,7 +244,9 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 						notShippedQtySum: updateData[0]?.notShippedQtySum,
 						// 更新返利价可用数量
 						availableQty: updateData[0]?.availableQuantity ? updateData[0]?.availableQuantity : i.availableQty,
-						...(updateData[0]?.commodityPrice ? { commodityPrice: updateData[0]?.commodityPrice } : {})
+						...(updateData[0]?.commodityPrice ? { commodityPrice: updateData[0]?.commodityPrice } : {}),
+						// 更新关联报价单未发货数量
+						relatedQuotationUnshippedQty: updateData[0]?.relatedQuotationUnshippedQty
 					}
 				} else {
 					return i

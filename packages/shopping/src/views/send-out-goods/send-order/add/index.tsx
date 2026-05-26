@@ -815,7 +815,8 @@ const Index = () => {
 						requestedShipmentQty: codeMapValue?.requestedShipmentQty,
 						notShippedQtySum: codeMapValue?.notShippedQtySum,
 						commodityPrice: codeMapValue?.commodityPrice,
-						availableQuantity: codeMapValue?.availableQuantity
+						availableQuantity: codeMapValue?.availableQuantity,
+						relatedQuotationUnshippedQty: codeMapValue?.quotationCommodityUnshippedQty
 					}
 					codeMapData.push(item)
 				}
