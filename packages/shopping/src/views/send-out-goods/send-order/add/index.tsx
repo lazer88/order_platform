@@ -361,6 +361,7 @@ const Index = () => {
 					supplier: i.supplier, //  供货方
 					orderInfoCode: i.orderInfoCode,
 					orderInfoLineCode: i.code,
+					orderInfoLineId: i.id,
 					commodityId: i.commodityId,
 					commodityCode: i.commodityCode,
 					nodeId: i.nodeId,
@@ -401,6 +402,7 @@ const Index = () => {
 			orderDeliveryInfoDetailDTOList = commodityForm.commodityDetails.map((i: ICommodityTableItem) => {
 				const obj = {
 					orderInfoLineCode: i.code,
+					orderInfoLineId: i.id,
 					priceApplicationPriceListId: i.priceApplicationPriceListId,
 					orderInfoId: i.orderInfoId,
 					commodityQty: i.commodityQty,
@@ -676,7 +678,7 @@ const Index = () => {
 				if (code == '00000') {
 					setSubmitLoading(false)
 					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList.length > 0) {
+					if (errorDeliveryTypeList?.length > 0) {
 						openErrorDeliveryTypeModal(errorDeliveryTypeList)
 						return
 					}
@@ -794,11 +796,12 @@ const Index = () => {
 			}
 			if (
 				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
-				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
+				tooltip === '部分价格申请单可用数量已更新，无法满足使用' ||
+				tooltip === '部分报价单未发数量已更新，无法满足使用'
 			) {
 				const list = sendData?.orderDeliveryInfoDetailDTOList
 				const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
-				const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
+				const tips = tooltip === '部分报价单未发数量已更新，无法满足使用' ? '部分报价单未发数量已更新，无法满足使用' : isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
 				setModalData({
 					title: '操作失败',
 					visible: true,
