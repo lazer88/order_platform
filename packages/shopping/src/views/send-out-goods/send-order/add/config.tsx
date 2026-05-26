@@ -7,7 +7,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useLocation } from 'react-router-dom'
 
 const dict = await getDictDetails(
-	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type,order_select_price_type,commodity_price_num_config,order_source',
+	'tool_shipping_address_info_address_type,order_delivery_method,finance_invoice_type,order_warehouse_info,order_type,order_delivery_status,commodity_product_line_value,commodity_price_type,finance_price_application_scene_type,finance_price_application_status,order_status,order_delivery_type,oppty_participation_mode,oppty_project_type,order_select_price_type,commodity_price_num_config,order_source,order_customer_name',
 	false,
 	ObjectMapStructure
 )

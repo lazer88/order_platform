@@ -15,7 +15,9 @@ const Index: React.FC<ColumnWidgetProps> = props => {
 		'commodityPriceType',
 		'commodityPrice',
 		'commodityCode',
-		'opptyProjectInfoDTO'
+		'opptyProjectInfoDTO',
+		'relatedContractInfoId',
+		'relatedFinanceQuotationPriceListId'
 	]
 	return (
 		<td {...restProps}>
@@ -26,6 +28,7 @@ const Index: React.FC<ColumnWidgetProps> = props => {
 					commodityInfo={commodityInfo}
 					record={record}
 					getPayableAmount={getPayableAmount}
+					deliveryId={props.deliveryId}
 				/>
 			</Template>
 		</td>

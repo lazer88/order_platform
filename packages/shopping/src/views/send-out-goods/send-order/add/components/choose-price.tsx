@@ -12,7 +12,7 @@ import {
 	IPriceListData,
 	IPriceListModalState
 } from '../interface'
-import { getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
+import { getBasicPriceRelationId, getBasicPriceTableId, getTableKey, isEqualSpecial, uniqueByTwoProperties } from '../until'
 import { getInEffectStandardPriceList, getInEffectStandardPriceListV3 } from '@/api/send-out-goods/send-order/add'
 import BatchUseResult from './batch-use-result'
 import PriceListModal from './price-list-modal'
@@ -139,22 +139,27 @@ const ChoosePrice: FC<IProps> = ({
 						}
 					)
 					if (commodityIdFind > -1) {
-						const price = data[commodityIdFind]?.price
-						const type = data[commodityIdFind]?.type
+						const basicPriceData = data[commodityIdFind]
+						const price = basicPriceData?.price
+						const type = basicPriceData?.type
+						const priceId = getBasicPriceTableId(basicPriceData)
 						return {
 							...i,
 							commodityPrice: price,
 							commodityPriceType: type,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
-							specifiedPriceId: void 0,
+							specifiedPriceId: priceId,
+							priceRelationId: getBasicPriceRelationId(basicPriceData),
 							priceApplicationPriceListId: void 0,
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
 							priceRebateId: void 0,
 							sceneType: 0,
-							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
+							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_${priceId ?? ''}`,
+							commodityPriceRelationVersion: basicPriceData?.version,
+							priceApplicationVersion: void 0
 						}
 					} else {
 						noStandPriceData.push(i)
@@ -280,7 +285,9 @@ const ChoosePrice: FC<IProps> = ({
 					priceRelationId: matchCommodity?.relationId,
 					priceRebateId: void 0,
 					sceneType: 0,
-					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`
+					customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${priceId}`,
+					commodityPriceRelationVersion: void 0,
+					priceApplicationVersion: void 0
 				}
 			} else {
 				return i
@@ -324,8 +331,10 @@ const ChoosePrice: FC<IProps> = ({
 								noPriceAvailable: void 0,
 								sceneType: 0,
 								priceRelationId: matchRebate?.relationId,
-								isShowPrice: data[0]?.priceCommodityVOList?.[0]?.price === '' ? true : false, // 空字符串时表示无价格权限
-								customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`
+								isShowPrice: matchRebate?.price === '' ? true : false, // 空字符串时表示无价格权限
+								customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data[0]?.id}`,
+								commodityPriceRelationVersion: void 0,
+								priceApplicationVersion: void 0
 							}
 						} else {
 							return i
@@ -375,10 +384,13 @@ const ChoosePrice: FC<IProps> = ({
 									: i.commodityQty,
 							isEstimatedPrice: matchData[0]?.priceApplicationNature === 2, //  预估价展示预估标签
 							isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
+							specifiedPriceId: void 0,
 							priceRelationId: void 0,
 							priceRebateId: void 0,
 							sceneType: matchData[0]?.sceneType,
-							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${matchData[0]?.priceListId}`
+							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${matchData[0]?.priceListId}`,
+							priceApplicationVersion: matchData[0]?.changeApplyVersion,
+							commodityPriceRelationVersion: void 0
 						}
 					} else {
 						return i

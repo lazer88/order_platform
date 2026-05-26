@@ -42,6 +42,8 @@ import SubmitFooter from './components/submit-footer'
 import DuplicateCommodity from './components/duplicate-commodity'
 import CommodityList from './components/commodity-list/commodity-list'
 
+const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
+
 const Index = () => {
 	const formRef = useRef<FormInstance>(null)
 	const footFormRef = useRef<FormInstance>(null)
@@ -71,8 +73,10 @@ const Index = () => {
 		customerArchivesId: 0,
 		customerSource: 0,
 		channelOutletsId: 0,
-		partnerCode: ''
+		partnerCode: '',
+		isMechanicalElectricalCompany: false
 	})
+
 	const [createdName, setCreatedName] = useState(user.nickname ?? '')
 	const [form] = Form.useForm()
 	const [modalData, setModalData] = useSetState<ConfirmProps>({ visible: false, title: '', description: '' })
@@ -100,8 +104,26 @@ const Index = () => {
 		open: false,
 		failData: []
 	})
+	const errorDeliveryTypeColumns = [
+		{ title: '订单号', dataIndex: 'orderInfoCode', key: 'orderInfoCode' },
+		{ title: '商品型号', dataIndex: 'commodityModel', key: 'commodityModel' },
+		{ title: '失败原因', dataIndex: 'failReason', key: 'failReason' }
+	]
 	// 编辑时候的orderType，传入选择商品里面，且不能更改orderType类型
 	const [editOrderType, setEditOrderType] = useState<number>()
+
+	const openErrorDeliveryTypeModal = useMemoizedFn((failList: any[]) => {
+		setResultModalData({
+			visible: true,
+			title: '操作失败',
+			single: true,
+			warnMsg: '以下商品的配送类型需要进行调整，请核对',
+			tableColumns: errorDeliveryTypeColumns,
+			failList,
+			width: 800,
+			onOk: () => setResultModalData({ visible: false })
+		})
+	})
 
 	useEffect(() => {
 		if (state?.deliveryId) {
@@ -181,7 +203,11 @@ const Index = () => {
 				editCommodityData = editCommodityData.map(i => {
 					let val = ''
 					let priceRebateId = undefined
-					if (i?.priceApplicationPriceListId) {
+					// 基准价
+					if (i?.commodityPriceType === 1) {
+						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_${i?.specifiedPriceId ?? ''}`
+					} else if (i?.priceApplicationPriceListId) {
+						// 价格申请单
 						val = `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${i?.priceApplicationPriceListId}`
 					} else if (i?.specifiedPriceId) {
 						if (Number(i.commodityPriceType) === 4) {
@@ -189,10 +215,9 @@ const Index = () => {
 							val = `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${i?.specifiedPriceId}`
 							priceRebateId = i?.specifiedPriceId
 						} else {
+							// 指定价
 							val = `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${i?.specifiedPriceId}`
 						}
-					} else if (i?.commodityPriceType === 1) {
-						val = `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
 					}
 					return { ...i, customizeType: val, priceRebateId }
 				})
@@ -317,6 +342,9 @@ const Index = () => {
 
 	const getData = useMemoizedFn((result: any) => {
 		const [baseForm, footForm, commodityForm] = result
+		const shouldSubmitRelatedQuotation =
+			commodityInfo.isMechanicalElectricalCompany === true &&
+			MECHANICAL_ELECTRICAL_DELIVERY_TYPES.includes(String(baseForm.deliveryType))
 		let orderDeliveryInfoDetailDTOList = []
 		if (baseForm.deliveryType === '6') {
 			//  外仓提货
@@ -344,6 +372,16 @@ const Index = () => {
 					sceneType: i?.sceneType,
 					purchaseCode: i?.purchaseCode,
 					commodityPriceRelationVersion: i?.commodityPriceRelationVersion,
+					priceApplicationVersion: i?.priceApplicationVersion,
+					priceVersion: i?.priceVersion,
+					...(shouldSubmitRelatedQuotation
+						? {
+							relatedContractInfoId: i.relatedContractInfoId,
+							relatedFinanceQuotationId: i.relatedFinanceQuotationId,
+							relatedFinanceQuotationPriceListId: i.relatedFinanceQuotationPriceListId,
+							relatedFinanceQuotationVersion: i.relatedFinanceQuotationVersion
+						}
+						: {}),
 					...(state?.deliveryId
 						? {
 							...(i.externalWarehouseDeliveryDetailCode
@@ -388,6 +426,16 @@ const Index = () => {
 					sceneType: i?.sceneType,
 					purchaseCode: i?.purchaseCode,
 					commodityPriceRelationVersion: i?.commodityPriceRelationVersion,
+					priceApplicationVersion: i?.priceApplicationVersion,
+					priceVersion: i?.priceVersion,
+					...(shouldSubmitRelatedQuotation
+						? {
+							relatedContractInfoId: i.relatedContractInfoId,
+							relatedFinanceQuotationId: i.relatedFinanceQuotationId,
+							relatedFinanceQuotationPriceListId: i.relatedFinanceQuotationPriceListId,
+							relatedFinanceQuotationVersion: i.relatedFinanceQuotationVersion
+						}
+						: {}),
 					//  编辑时发货单明细需要将deliveryInfoDetailId存入id中,发货单id存入orderDeliveryInfoId，发货单code存入orderDeliveryInfoCode
 					...(state?.deliveryId
 						? {
@@ -506,6 +554,20 @@ const Index = () => {
 			return message.error('存在未填写本次申请数量的商品')
 		}
 		if (
+			commodityInfo.isMechanicalElectricalCompany === true &&
+			MECHANICAL_ELECTRICAL_DELIVERY_TYPES.includes(String(deliveryType)) &&
+			commodityDetails?.some((i: ICommodityTableItem) => !i.relatedContractInfoId)
+		) {
+			return message.error('存在未选择关联合同的商品')
+		}
+		if (
+			commodityInfo.isMechanicalElectricalCompany === true &&
+			MECHANICAL_ELECTRICAL_DELIVERY_TYPES.includes(String(deliveryType)) &&
+			commodityDetails?.some((i: ICommodityTableItem) => !i.relatedFinanceQuotationPriceListId)
+		) {
+			return message.error('存在未选择关联报价单的商品')
+		}
+		if (
 			commodityDetails?.some(
 				(
 					i: ICommodityTableItem //  存在可选价格类型却没有选择的情况
@@ -596,6 +658,7 @@ const Index = () => {
 
 	const submit = useMemoizedFn(result => {
 		let obj: Object = getData(result)
+		console.log('obj', obj)
 		if (state?.deliveryId) {
 			//  编辑发货单
 			edit(obj)
@@ -612,7 +675,11 @@ const Index = () => {
 			.then(({ code, data }) => {
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip } = data
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
+					if (errorDeliveryTypeList.length > 0) {
+						openErrorDeliveryTypeModal(errorDeliveryTypeList)
+						return
+					}
 					if (success) {
 						navigate('/send-out-goods/send-order/success', {
 							state: {
@@ -661,7 +728,11 @@ const Index = () => {
 				const { code, data } = res
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip } = data
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
+					if (errorDeliveryTypeList.length > 0) {
+						openErrorDeliveryTypeModal(errorDeliveryTypeList)
+						return
+					}
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')

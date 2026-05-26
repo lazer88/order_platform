@@ -66,6 +66,11 @@ export type productColumns = {
 	productionCode?: string //商品用编码
 	commodityCode?: string // 商品编码
 	priceApplicationPriceCode?: string
+	contractCode?: string
+	priceCode?: string
+	priceCommodityCode?: string
+	priceCommodityModel?: string
+	priceProductionCode?: string
 }
 let orderTypeColor: Record<string, CSSProperties> = {
 	1: {
@@ -111,10 +116,12 @@ const FilterIcon = () => (
 export const tabColumns = (
 	dict: any,
 	filtersOptions: { text: string; value: number | string }[],
-	detail: Record<string, number | boolean>
+	detail: Record<string, number | boolean>,
+	productList: productColumns[] = []
 ) => {
 	// 【订单类型=标准订单、月计划订单、非标订单】
 	const hasCustomizeColumn = [1, 2, 3].includes((Number(detail?.orderType) as number) ?? '')
+	const hasContractColumns = !!productList?.[0]?.contractCode
 	const columns: ColumnsType<productColumns> = [
 		{
 			title: '序号',
@@ -161,6 +168,40 @@ export const tabColumns = (
 				</div>
 			)
 		},
+		...(hasContractColumns
+			? [
+					{
+						title: '关联合同',
+						width: 160,
+						dataIndex: 'contractCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '关联报价单',
+						width: 160,
+						dataIndex: 'priceCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品型号',
+						width: 180,
+						dataIndex: 'priceCommodityModel',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品编码',
+						width: 180,
+						dataIndex: 'priceCommodityCode',
+						render: (value: string) => value || '--'
+					},
+					{
+						title: '报价单商品生产用编码',
+						width: 200,
+						dataIndex: 'priceProductionCode',
+						render: (value: string) => value || '--'
+					}
+				]
+			: []),
 		{
 			title: '商品型号',
 			width: 160,

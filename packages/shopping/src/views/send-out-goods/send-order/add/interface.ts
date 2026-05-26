@@ -72,14 +72,14 @@ interface ICommodityTableItem {
 	contractId?: number
 	customerArchivesId?: number
 	channelOutletsId?: number
-	relatedContractId?: number
+	relatedContractInfoId?: number
+	relatedFinanceQuotationId?: number
+	relatedFinanceQuotationPriceListId?: number
+	relatedFinanceQuotationVersion?: string
 	relatedContractCode?: string
 	relatedContractCompanyCode?: string
 	relatedContractName?: string
-	relatedQuotationId?: number
-	relatedQuotationPriceListId?: number
 	relatedQuotationPriceCode?: string
-	relatedQuotationVersion?: string
 	relatedQuotationUnshippedQty?: number | string
 	relatedQuotationCommodityModel?: string
 	relatedQuotationCommodityCode?: string
@@ -99,7 +99,9 @@ interface ICommodityTableItem {
 			detailAdress: string
 		}[]
 	}
-	commodityPriceRelationVersion?: string // 价格版本
+	commodityPriceRelationVersion?: string // 价格表版本
+	priceApplicationVersion?: string // 价格申请单版本
+	priceVersion?: string // 价格版本
 }
 
 //  商品明细信息
@@ -321,7 +323,7 @@ interface IRelatedQuotationApiItem {
 interface IRelatedContractOption {
 	value: number
 	label: string
-	contractId: number
+	contractInfoId: number
 	contractCode?: string
 	contractCompanyCode?: string
 	contractName?: string

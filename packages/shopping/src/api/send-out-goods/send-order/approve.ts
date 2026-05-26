@@ -20,3 +20,7 @@ export const completeTask = (data: object) => post(`${ACTIVITI_API}/activitiFlow
 // 查看发货单审批明细的库存数据
 export const deliveryApprovalStock = (id: number | string) =>
 	get(`${ORDER_CLIENT_API}/approval/deliveryApprovalStock/${id}`)
+
+// 网批订单是否取消关联
+export const isCancelWpOrderLink = (data: { deliveryType: string | number; wpOrderCodeList: string[] }) =>
+	post(`${ORDER_CLIENT_API}/wp/orderInfo/isCancelWpOrderLink`, { data })

@@ -21,6 +21,10 @@ import {
 } from './config'
 import Decimal from 'decimal.js'
 
+export const getBasicPriceTableId = (priceData?: Record<string, any>) => priceData?.id
+
+export const getBasicPriceRelationId = (priceData?: Record<string, any>) => priceData?.priceRelationId
+
 //  商品明细列表唯一值判断逻辑
 /*
 	非外仓提货发货单：code是唯一标识
@@ -147,8 +151,10 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 					)
 					if (commodityIdFind > -1) {
 						//  创建时默认选择基准价
-						const price = data[commodityIdFind]?.price
-						const type = data[commodityIdFind]?.type
+						const basicPriceData = data[commodityIdFind]
+						const price = basicPriceData?.price
+						const type = basicPriceData?.type
+						const priceId = getBasicPriceTableId(basicPriceData)
 						return {
 							...i,
 							commodityPrice: price,
@@ -156,12 +162,15 @@ export const checkBasicPrice = (tableData: ICommodityTableItem[]) => {
 							commodityQty: i.commodityQty,
 							isShowPrice: price === '' ? true : false, //  price返回空字符串时表示无价格权限
 							//  切换到基准价时，需置空以下字段
-							specifiedPriceId: void 0,
+							specifiedPriceId: priceId,
+							priceRelationId: getBasicPriceRelationId(basicPriceData),
 							priceApplicationPriceListId: void 0,
 							priceApplicationId: void 0,
 							isEstimatedPrice: void 0,
 							noPriceAvailable: void 0,
-							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
+							customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_${priceId ?? ''}`,
+							commodityPriceRelationVersion: basicPriceData?.version,
+							priceApplicationVersion: void 0
 						}
 					} else {
 						return i
@@ -578,7 +587,9 @@ export const calculateAmount = (
 				priceRelationId: i?.priceRelationId,
 				specifiedPriceId: i?.specifiedPriceId,
 				commodityId: i?.commodityId,
-				commodityPriceType: i?.commodityPriceType
+				commodityPriceType: i?.commodityPriceType,
+				commodityPriceRelationVersion: i?.commodityPriceRelationVersion,
+				priceApplicationVersion: i?.priceApplicationVersion
 			}
 		})
 		calculateTheTotalAmountPayable({
