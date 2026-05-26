@@ -282,19 +282,19 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			width: 160,
 			title: '合同甲方',
 			dataIndex: 'contractPartyAName',
-			render: text => showStringByLength(text, 12)
+			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
 			width: 140,
 			title: '合同单位',
 			dataIndex: 'contractingEntityName',
-			render: text => showStringByLength(text, 12)
+			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
 			width: 140,
 			title: '执行单位',
 			dataIndex: 'executingEntityName',
-			render: text => showStringByLength(text, 12)
+			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
 			width: 180,
@@ -306,14 +306,15 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 		{
 			width: 140,
 			title: '价格编号',
-			dataIndex: 'priceCode'
+			dataIndex: 'priceCode',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '场景类型',
 			dataIndex: 'sceneType',
 			render: value => {
-				return <>{dict.finance_price_application_scene_type[value] || ''}</>
+				return <>{dict.finance_price_application_scene_type[value] || '--'}</>
 			}
 		},
 		{
@@ -322,32 +323,36 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			dataIndex: 'status',
 			render: (text: number) => (
 				<span style={{ color: getOrderStatusColor(text), fontWeight: 'bold' }}>
-					{dict.finance_price_application_status[text] || ''}
+					{dict.finance_price_application_status[text] || '--'}
 				</span>
 			)
 		},
 		{
 			width: 140,
 			title: '项目编号',
-			dataIndex: 'projectCode'
+			dataIndex: 'projectCode',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '项目名称',
 			dataIndex: 'projectName',
-			render: text => showStringByLength(text, 12)
+			render: text =>  (text ? showStringByLength(text, 12) : '--')
 		},
 		{
 			width: 190,
 			title: '工程合同总造价（元）',
 			dataIndex: 'engineeringContractTotalCost',
-			sorter: (a: any, b: any) => a.engineeringContractTotalCost - b.engineeringContractTotalCost
+			sorter: (a: any, b: any) => a.engineeringContractTotalCost - b.engineeringContractTotalCost,
+			render: text => (text ? text : '--')
+
 		},
 		{
 			width: 180,
 			title: '合同设备总价（元）',
 			dataIndex: 'bidTotalPrice',
-			sorter: (a: any, b: any) => a.bidTotalPrice - b.bidTotalPrice
+			sorter: (a: any, b: any) => a.bidTotalPrice - b.bidTotalPrice,
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 420,
@@ -401,7 +406,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			title: '产品大类',
 			dataIndex: 'categoryBigList',
 			render: value => {
-				return <>{value?.length > 0 ? [...new Set(value)]?.join(',') : ''}</>
+				return <>{value?.length > 0 ? [...new Set(value)]?.join(',') : '--'}</>
 			}
 		},
 		{
@@ -409,25 +414,27 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			title: '商品型号',
 			dataIndex: 'commodityModelList',
 			render: value => {
-				return <>{value?.length > 0 ? [...new Set(value)]?.join(',') : ''}</>
+				return <>{value?.length > 0 ? [...new Set(value)]?.join(',') : '--'}</>
 			}
 		},
 		{
 			width: 140,
 			title: '行业大类',
-			dataIndex: 'industryCategoryName'
+			dataIndex: 'industryCategoryName',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 140,
 			title: '行业细分',
-			dataIndex: 'industrySegmentationName'
+			dataIndex: 'industrySegmentationName',
+			render: text => (text ? text : '--')
 		},
 		{
 			width: 180,
 			title: '项目地址',
 			dataIndex: 'projectAddress',
 			render: value => {
-				return <>{value?.length > 0 ? showStringByLength(value?.join(','), 12) : ''}</>
+				return <>{value?.length > 0 ? showStringByLength(value?.join(','), 12) : '--'}</>
 			}
 		},
 		{
@@ -436,7 +443,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			dataIndex: 'contractDownloadStatus',
 			render: (text: number) => (
 				<span style={{ color: getContractDownloadStatus(text), fontWeight: 'bold' }}>
-					{dict.finance_performance_consolidation_contract_download_status[text] || ''}
+					{dict.finance_performance_consolidation_contract_download_status[text] || '--'}
 				</span>
 			)
 		},
@@ -461,7 +468,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			dataIndex: 'viewStatus',
 			render: (text: number) => (
 				<span style={{ color: getViewStatus(text), fontWeight: 'bold' }}>
-					{dict.finance_performance_consolidation_record_view_status[text] || ''}
+					{dict.finance_performance_consolidation_record_view_status[text] || '--'}
 				</span>
 			)
 		},
@@ -476,7 +483,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			width: 140,
 			title: '备注',
 			dataIndex: 'note',
-			render: text => showStringByLength(text, 12)
+			render: text =>  (text ? showStringByLength(text, 12) : '--')
 		}
 	]
 	return column

@@ -1,0 +1,19 @@
+.tableContainer {
+	:global {
+		.ant-table-wrapper .ant-table {
+			.row-gray {
+				background-color: #f7f7f7; /* 浅灰色 */
+			}
+
+			/* 白色背景行（通常为默认背景，可不写，但显式声明便于维护） */
+			.row-white {
+				background-color: #ffffff;
+			}
+
+			/* 绿色背景行 */
+			.row-green {
+				background-color: #ecf7ea; /* 浅绿色 */
+			}
+		}
+	}
+}
