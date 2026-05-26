@@ -643,7 +643,7 @@ const Index: React.FC = () => {
 			let data = res?.data?.map((v: any) => ({
 				...v,
 				consultId: v.deliveryConsultId,
-				consultType: 7,
+				consultType: v.deliveryConsultType,
 				categoryType: 1
 			}))
 			list = list.concat(data)
