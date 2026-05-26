@@ -157,7 +157,13 @@ export default () => {
 			}) ?? []
 		const handleStandardList =
 			res?.data?.standardList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+				item.quotationBomId = 666
+				item.businessClassification = 2
+				return {
+					...item,
+					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					actualPaymentPrice: null
+				}
 			}) ?? []
 		const handleSecondClassList =
 			res?.data?.secondClassList?.map(item => {
@@ -363,6 +369,8 @@ export default () => {
 					canOrder = false
 				}
 				return {
+					businessClassification: item?.businessClassification,
+					quotationBomId: item?.quotationBomId,
 					priceApplicationNature: item.nature,
 					commodityId: item.commodityId,
 					commodityTotalQty: item.commodityTotalQty,

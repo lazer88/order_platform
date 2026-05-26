@@ -252,6 +252,7 @@ const getColumns = ({
 							>
 								<NumberControl
 									type="list"
+									disabled={record.quotationBomId ? true : false}
 									value={1}
 									onChange={(num: number) => {
 										console.log(num, type)

@@ -29,6 +29,7 @@ export default ({
 				className={`${modules['btn']} flex-v-center flex-center`}
 				onClick={e => {
 					e.preventDefault()
+					if (disabled) return
 					!disabled && current > 1 && dec()
 					current > 1 && onChange?.(current - 1)
 				}}
@@ -57,6 +58,7 @@ export default ({
 				className={`${modules['btn']} flex-v-center flex-center`}
 				onClick={e => {
 					e.preventDefault()
+					if (disabled) return
 					!disabled && inc()
 					onChange?.(current + 1)
 				}}

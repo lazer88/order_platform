@@ -380,6 +380,9 @@ export default function Index() {
 							item.quotationId = item?.quotationPriceId || item.quotationId
 							item.wpOrderCode = item?.saleOrderCode
 							item.wpOrderLineCode = item?.saleOrderLineCode
+							item.businessClassification = item?.businessClassification
+							item.quotationBomId = item?.quotationBomId
+							item.priceApplicationPriceType = item?.priceApplicationPriceType
 
 							if (item.priceApplicationPriceListId) isIgnorePrompt = false
 							return item
@@ -494,6 +497,8 @@ export default function Index() {
 				editSubmit(params, arr, isSave)
 				return
 			}
+			return
+
 			try {
 				let res: any = await orderSubmit(params)
 				if (res.data.success) {
