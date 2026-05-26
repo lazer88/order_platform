@@ -779,7 +779,7 @@ const replyColumns = (
 			value: 'deliveryCycle',
 			label: '交货周期:',
 			hidden: !checkEditPermission['deliveryCycle'].check,
-			span: 8,
+			span: 16,
 			render: (baseValue, state) => {
 				if (checkEditPermission['deliveryCycle'].edit) {
 					return (
