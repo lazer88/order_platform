@@ -304,7 +304,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
-			width: 140,
+			width: 180,
 			title: '价格编号',
 			dataIndex: 'priceCode',
 			render: text => (text ? text : '--')

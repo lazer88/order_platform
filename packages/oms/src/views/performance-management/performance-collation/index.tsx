@@ -269,7 +269,7 @@ export default function Index() {
 						return ''
 					}}
 					dependencies={dependencies}
-					scroll={{ x: 2400 }}
+					scroll={{ x: 2600 }}
 					columns={getColumns(dict, tableForm)}
 					rowKey={record => record.id}
 					onRequest={onRequest}
