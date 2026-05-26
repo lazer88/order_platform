@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from '@shared/deps/react'
-import { Button, Dropdown, message } from '@shared/deps/antd'
+import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { Button, Dropdown, message, Space, Typography } from '@shared/deps/antd'
 import { downloadFileFromStream, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DataType, State, formInputList, getColumns } from './const'
@@ -12,7 +12,7 @@ import ActionModal from './components/action-modal'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { STRUCTURE } from '@/utils/dict.handler'
 import Style from './index.module.scss'
-
+import Template from '@/components/template'
 
 const dict = await getDictInfo(
 	'finance_price_application_scene_type,finance_price_application_status,finance_price_application_contract_option,finance_performance_consolidation_contract_download_status,finance_performance_consolidation_record_view_status',
@@ -225,6 +225,15 @@ export default function Index() {
 			}
 		]
 	}
+	const dependencies = useMemo(() => {
+		return (
+			<Space>
+				<Template open={!!selectedRowKeys?.length}>
+					已选择 <Typography.Link>{selectedRowKeys?.length} </Typography.Link>项
+				</Template>
+			</Space>
+		)
+	}, [selectedRowKeys])
 	return (
 		<>
 			<div style={{ height: '100%' }} className={Style.tableContainer}>
@@ -259,6 +268,7 @@ export default function Index() {
 						}
 						return ''
 					}}
+					dependencies={dependencies}
 					scroll={{ x: 2400 }}
 					columns={getColumns(dict, tableForm)}
 					rowKey={record => record.id}
