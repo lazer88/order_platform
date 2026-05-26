@@ -7,7 +7,7 @@ import {
 import { productColumns, TDeliveryType, TInfoVO, TOrderState, TProduct, TState, TSubmitData } from './interface'
 import { FormInstance } from '@/components/form-render'
 import dayjs from '@shared/deps/dayjs'
-import { RangePickerProps } from '@shared/deps/antd'
+import { message, RangePickerProps } from '@shared/deps/antd'
 import { getCustomList } from '@/api/shopping-cart'
 import { getOpptyAddressList } from '@/api/order/detail'
 import { TFile } from './components/new-inline-upload'
@@ -67,13 +67,15 @@ export const handleOrderData = async (
 			item.orderQty = item.canOrderNum // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
 			item.availableQuantity = item?.priceRelationId ? item.availableRebateNum : void 0 // availableRebateNum返利价可用数量
 			// item.quotationBomId = 666
-			// item.businessClassification = 2
+			// item.businessClassification = 5
+			// item.consultOrderDeliveryId = 1627
+			// item.specialInquiryNumber = '特殊咨询单测试666'
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
 				if (item.quotationPriceListId) quotationPriceListIdList.push(item.quotationPriceListId)
 			}
-			if (item.specialInquiryNumber) {
+			if (item.specialInquiryNumber && item.businessClassification != 5) {
 				isConsultOrder = true
 				item.selectionReport = item?.fileList ?? []
 			}
@@ -113,28 +115,34 @@ export const handleOrderData = async (
 // 根据用户和业务链路获取配送信息配置
 export const getDeliveryConfig = async (dict: any, state: TOrderState) => {
 	let deliveryConfig: TDeliveryType[] = []
-	let { data: config }: { data: TDeliveryType[] } = await getOrderDeliveryTypeConfig({
-		businessType: 1,
-		customerArchivesId: state?.customerArchivesId,
-		placeOrderType: state?.placeOrderType,
-		supplier: state?.supplier
-	})
-	// 当前只需要工地类型的干线运输
-	deliveryConfig = config
-		?.filter(v => [1, 2, 3].includes(Number(v.deliveryType)))
-		.map(v => {
-			return {
-				...v,
-				value: v?.deliveryType,
-				label: dict?.order_delivery_type[v?.deliveryType],
-				deliveryOptions: v.deliveryMethodList
-					?.filter(val => !['3', '4'].includes(val)) // 过滤中小车配送和零担运输
-					?.map(item => ({
-						value: item,
-						label: dict?.order_delivery_method[item]
-					}))
-			}
+	try {
+		let { data: config }: { data: TDeliveryType[] } = await getOrderDeliveryTypeConfig({
+			businessType: 1,
+			customerArchivesId: state?.customerArchivesId,
+			placeOrderType: state?.placeOrderType,
+			supplier: state?.supplier
 		})
+		// 当前只需要工地类型的干线运输
+		deliveryConfig = config
+			?.filter(v => [1, 2, 3].includes(Number(v.deliveryType)))
+			.map(v => {
+				return {
+					...v,
+					value: v?.deliveryType,
+					label: dict?.order_delivery_type[v?.deliveryType],
+					deliveryOptions: v.deliveryMethodList
+						?.filter(val => !['3', '4'].includes(val)) // 过滤中小车配送和零担运输
+						?.map(item => ({
+							value: item,
+							label: dict?.order_delivery_method[item]
+						}))
+				}
+			})
+	} catch (error: any) {
+		console.log(error)
+		let { response } = error
+		message.error(response?.data?.msg || '获取配送信息配置失败')
+	}
 	return deliveryConfig
 }
 // 根据商品id获取商品备注必填信息

@@ -153,7 +153,13 @@ export default () => {
 		setTabsType('1')
 		const handleNonstandardList =
 			res?.data.nonstandardList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+				// item.quotationBomId = 666
+				// item.businessClassification = 5
+				return {
+					...item,
+					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					actualPaymentPrice: null
+				}
 			}) ?? []
 		const handleStandardList =
 			res?.data?.standardList?.map(item => {
