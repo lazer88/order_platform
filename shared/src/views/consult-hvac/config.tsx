@@ -14,7 +14,7 @@ export const hvacTableColumn: (actionListConf: any) => ColumnsType<IHVACTableIte
     render: (text: string, record: object, index: number) => <span style={{ color: '#333' }}>{index + 1}</span>
 }, {
     title: '操作',
-    width: 160,
+    width: 200,
     fixed: true,
     render: (_, record) => (
         <Space>

@@ -145,7 +145,7 @@ export default () => {
                 actions={actions}
                 rowKey="id"
                 columns={hvacTableColumn(createActionRenderer)}
-                scroll={{ x: 2000 }}
+                scroll={{ x: 2100 }}
                 onRequest={onRequest}
                 rowSelection={{ type: 'checkbox', selectedRowKeys: selectedData.selectedRowKeys, onChange: onRowSelect }}
                 onQueryChange={() => setSelectedData({ selectedRowKeys: [], selectedRows: [] })}

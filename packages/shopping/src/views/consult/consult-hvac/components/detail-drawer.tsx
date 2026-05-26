@@ -27,7 +27,7 @@ export default ({ id, open, onClose }: Props) => {
         getHvacDetail(id).then(res => {
             const data = res.data
             
-            const fileTransfer = (list: any) => list ? JSON.parse(list)?.map((i: { name: string; src: string }) => ({ ...i, fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []
+            const fileTransfer = (list: any) => list ? JSON.parse(list)?.map((i: { fileName?: string; name?: string; fileUrl?: string; src: string }) => ({ ...i, fileName: i.fileName || i.name, fileUrl: i.fileUrl || i.src, ossUrl: i.fileUrl ||i.src })) : []
             getOpptyProjectInfoDetail({ id: data?.opptyProjectId }).then(({ data: projectData }) => {
                 getHvacReplyList({ hvacDesignId: id }).then(resp => {
                     formRef.current?.setValues({
