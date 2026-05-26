@@ -153,7 +153,8 @@ const materialVOListColumns: ColumnsType<IPackingMaterialItem> = [
 	{
 		title: '可打包数量',
 		width: 120,
-		dataIndex: 'availablePackQuantity'
+		dataIndex: 'availablePackQuantity',
+		render: text => (text ? text : '--')
 	}
 ]
 // 咨询内容
