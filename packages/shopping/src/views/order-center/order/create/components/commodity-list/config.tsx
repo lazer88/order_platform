@@ -373,7 +373,7 @@ export const getTabColumns = ({
 										state?.isEdit &&
 										!detail?.contractInfoId &&
 										state?.orderSource !== 2) ||
-									(!state?.isEdit && state?.orderSource !== 2) ? (
+									(!state?.isEdit && state?.orderSource !== 2 && !record.quotationBomId) ? (
 										<InputNumberCard controls={false} min={1} max={99999} />
 									) : (
 										<>{record.commodityTotalQty}</>

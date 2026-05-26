@@ -355,12 +355,6 @@ export default function index(props: Partial<PContextProps>) {
 					} = consultRes
 					// const conRes_applicationModel_split = conRes_applicationModel?.split('/')
 					// const conRes_referenceModel_split = conRes_referenceModel?.split('/')
-					console.log(
-						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]),
-						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
-							v => v.edit && v?.name != 'deliveryCycle' && v?.name != 'sparePartsCommodityList'
-						) > -1
-					)
 
 					obj.deliveryReply =
 						Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
@@ -988,7 +982,7 @@ export default function index(props: Partial<PContextProps>) {
 								{/* 如果是审批，且当前字段需要编辑，就用formRender组件 */}
 								{state?.showType == 'approval' &&
 								Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
-									v => v.edit && v?.name != 'deliveryCycle'
+									v => v.edit && v?.name != 'deliveryCycle' && v?.name != 'sparePartsCommodityList'
 								) > -1 ? (
 									<>
 										<TitleBar label="产品选型信息"></TitleBar>
@@ -1031,7 +1025,7 @@ export default function index(props: Partial<PContextProps>) {
 							<div>
 								{state?.showType == 'approval' &&
 								Object.values(checkEditPermission[REPLY_TYPE.DELIVERYREPLY]).findIndex(
-									v => v.edit && v?.name != 'deliveryCycle'
+									v => v.edit && v?.name != 'deliveryCycle' && v?.name != 'sparePartsCommodityList'
 								) > -1 ? (
 									<>
 										<TitleBar label="产品选型信息"></TitleBar>

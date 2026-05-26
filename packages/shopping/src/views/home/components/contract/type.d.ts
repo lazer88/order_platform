@@ -20,6 +20,9 @@ export interface CommodityList {
 	actualPaymentPrice: string | null
 }
 export interface GoodsList {
+	businessClassification?: number
+	quotationBomId?: number
+	priceApplicationPriceType?: string
 	displayName: any
 	productionCode: any
 	productionCodeId: any

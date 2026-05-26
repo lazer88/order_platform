@@ -66,6 +66,8 @@ export const handleOrderData = async (
 			item.externalResidualPressureMin = item.externalResidualPressureMin ? item.externalResidualPressureMin : 0
 			item.orderQty = item.canOrderNum // canOrderNum是合同订单才有的可下单数量字段赋值给 orderQty 是为了和月计划订单的字段统一
 			item.availableQuantity = item?.priceRelationId ? item.availableRebateNum : void 0 // availableRebateNum返利价可用数量
+			// item.quotationBomId = 666
+			// item.businessClassification = 2
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
