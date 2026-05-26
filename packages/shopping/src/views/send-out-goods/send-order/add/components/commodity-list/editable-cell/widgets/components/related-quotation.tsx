@@ -180,7 +180,7 @@ const RelatedQuotation: FC<IProps> = ({ record, index, deliveryId }) => {
 					allowClear
 					showSearch
 					value={relatedFinanceQuotationPriceListId}
-					disabled={!relatedContractInfoId}
+					disabled={!relatedContractInfoId || undefined}
 					filterOption={false}
 					style={{ width: '100%' }}
 					placeholder="请选择关联报价单"

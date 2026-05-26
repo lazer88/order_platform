@@ -126,6 +126,21 @@ const RelatedContract: FC<IProps> = ({ record, index }) => {
 		)
 	}
 
+	const renderLabel = (option?: Partial<IRelatedContractOption>) => {
+		const text = getContractDisplayText(option)
+		if (!text) return null
+		return (
+			<Tooltip
+				title={text}
+				placement="topLeft"
+				overlayStyle={tooltipOverlayStyle}
+				overlayInnerStyle={tooltipOverlayInnerStyle}
+			>
+				<span style={{ ...ellipsisStyle, display: 'block' }}>{text}</span>
+			</Tooltip>
+		)
+	}
+
 	return (
 		<Form.Item name={[index, 'relatedContractInfoId']} rules={[{ required: true, message: '请选择关联合同' }]}>
 			<Spin spinning={loading}>
@@ -138,6 +153,7 @@ const RelatedContract: FC<IProps> = ({ record, index }) => {
 					placeholder="请选择关联合同"
 					options={selectOptions}
 					optionRender={option => renderOption(option.data.data)}
+					labelRender={option => renderLabel(selectOptions.find(item => item.value === option.value)?.data)}
 					onChange={onChange}
 					onClear={() => onChange(void 0)}
 					onOpenChange={open => {
