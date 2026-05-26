@@ -22,7 +22,8 @@ export const getGoodsListColumns = (
 	setDrawerConfig: any,
 	data: any,
 	isSecondOrder: boolean,
-	setEditModal?: SetState<MyModal>
+	setEditModal?: SetState<MyModal>,
+	setMaterialModal?: SetState<any>
 ) => {
 	const columns: ColumnsType<any> = [
 		{
@@ -37,16 +38,28 @@ export const getGoodsListColumns = (
 			dataIndex: 'operation',
 			width: 100,
 			fixed: 'left',
-			render: (text: string, record: any, index: number) => (
-				<Space>
-					{/* <Typography.Link style={{ marginLeft: 8 }}>关联价格单</Typography.Link> */}
-					{record?.isCustomize == 1 ? (
-						<Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>
-					) : (
-						'--'
-					)}
-				</Space>
-			)
+			render: (text: string, record: any, index: number) => {
+				const showCustomize = record?.isCustomize == 1 && !isSecondOrder
+				const showMaterial = record?.attachedMaterialList?.length > 0
+				if (!showCustomize && !showMaterial) return <>--</>
+				return (
+					<Space size={8}>
+						{showCustomize && <Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>}
+						{showMaterial && (
+							<Typography.Link
+								onClick={() =>
+									setMaterialModal?.({
+										open: true,
+										data: record
+									})
+								}
+							>
+								查看物料
+							</Typography.Link>
+						)}
+					</Space>
+				)
+			}
 		},
 		{
 			title: '商品型号',

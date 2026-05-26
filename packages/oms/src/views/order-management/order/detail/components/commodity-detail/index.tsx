@@ -1,5 +1,5 @@
 import { useEffect } from '@shared/deps/react'
-import { Typography, Table, Modal, ModalProps } from '@shared/deps/antd'
+import { Typography, Table, Modal, ModalProps, Drawer, Button, Descriptions } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { pageOrderLineList } from '@/api/order-management/order/order-detail'
@@ -33,6 +33,7 @@ export interface MyModal extends ModalProps {
 }
 export default function index(props: props) {
 	const { id, data, isSecondOrder } = props
+	console.log(data)
 	const [params, setParams] = useResetState({
 		page: 1,
 		size: 10
@@ -48,6 +49,13 @@ export default function index(props: props) {
 		loading: false,
 		data: [],
 		total: 0
+	})
+	const [materialModal, setMaterialModal] = useSetState<{
+		open: boolean
+		data: any
+	}>({
+		open: false,
+		data: []
 	})
 	const [drawerConfig, setDrawerConfig] = useSetState<MyDrawerProps>({
 		type: 1, // 1是查看，接单 2是审批
@@ -77,15 +85,17 @@ export default function index(props: props) {
 		pageOrderLineList(obj)
 			.then((res: any) => {
 				const { code, data } = res
-				const { records, total } = data
+				let { records, total } = data
 				if (code === '00000') {
 					setTableData({
 						loading: false,
 						data: records,
 						total
 					})
-					let show = records?.some((i: any) => i.isCustomize == 1)
-					show && !isSecondOrder ? onShowColumn.on() : onShowColumn.off()
+					let showCustomize = records?.some((i: any) => i.isCustomize == 1)
+					let showMaterial = records?.some((i: any) => i.attachedMaterialList?.length)
+					let show = showCustomize || showMaterial
+					show && !isSecondOrder ? onShowColumn.on() : showMaterial ? onShowColumn.on() : onShowColumn.off()
 				}
 			})
 			.finally(() => {
@@ -121,10 +131,22 @@ export default function index(props: props) {
 				scroll={{ x: isSecondOrder ? 1400 : 2100 }}
 				columns={
 					showColumn
-						? getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder, setEditModal)
-						: getGoodsListColumns(openModal, setDrawerConfig, data, isSecondOrder, setEditModal).filter(
-								(i: any) => i.dataIndex != 'operation'
+						? getGoodsListColumns(
+								openModal,
+								setDrawerConfig,
+								data,
+								isSecondOrder,
+								setEditModal,
+								setMaterialModal
 						  )
+						: getGoodsListColumns(
+								openModal,
+								setDrawerConfig,
+								data,
+								isSecondOrder,
+								setEditModal,
+								setMaterialModal
+						  ).filter((i: any) => i.dataIndex != 'operation')
 				}
 				rowKey={record => record.id}
 				dataSource={tableData.data}
@@ -185,6 +207,69 @@ export default function index(props: props) {
 					pagination={false}
 				></Table>
 			</Modal>
+			<Drawer
+				title="物料信息"
+				open={materialModal.open}
+				width={800}
+				footer={
+					<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+						<Button type="default" onClick={() => setMaterialModal({ open: false, data: undefined })}>
+							取消
+						</Button>
+						<Button type="primary" onClick={() => setMaterialModal({ open: false, data: undefined })}>
+							确定
+						</Button>
+					</div>
+				}
+				onClose={() => setMaterialModal({ open: false, data: undefined })}
+			>
+				<Descriptions column={2} style={{ marginBottom: 20 }}>
+					<Descriptions.Item label="商品编码">{materialModal?.data?.commodityCode}</Descriptions.Item>
+					<Descriptions.Item label="更新时间">
+						{materialModal?.data?.createdTime
+							? dayjs(materialModal?.data?.createdTime).format('YYYY-MM-DD HH:mm:ss')
+							: '--'}
+					</Descriptions.Item>
+				</Descriptions>
+				<Table
+					rowKey={(_, index) => String(index)}
+					dataSource={materialModal.data?.attachedMaterialList || []}
+					pagination={false}
+					columns={[
+						{
+							title: '序号',
+							width: 70,
+							align: 'center',
+							render: (_, __, index) => index + 1
+						},
+						{
+							title: '物料名称',
+							dataIndex: 'materialName',
+							width: 180,
+							render: (text: string) => text || '--'
+						},
+						{
+							title: '物料编码',
+							dataIndex: 'materialCode',
+							width: 150,
+							render: (text: string) => text || '--'
+						},
+						{
+							title: '单位',
+							dataIndex: 'unit',
+							width: 100,
+							render: (text: string, record: any) => text || record?.materialUnit || '--'
+						},
+						{
+							title: '数量',
+							dataIndex: 'quantity',
+							width: 100,
+							align: 'right',
+							render: (text: number, record: any) => text ?? record?.hangingQty ?? '--'
+						}
+					]}
+				/>
+			</Drawer>
 			{/* {isSecondOrder ? (
 				<DetailDunAn
 					drawerConfig={drawerConfig}
