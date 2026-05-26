@@ -178,7 +178,7 @@ export const inputDrawerColumns = (params: {
 			}
 		},
 		{
-			title: '咨询单号',
+			title: '咨询子单号',
 			width: 200,
 			dataIndex: 'consultationCode'
 		}

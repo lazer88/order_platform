@@ -540,40 +540,14 @@ const Index: React.FC = () => {
 	// 录入商品
 	const inputProduct = useMemoizedFn(async (e: Columns) => {
 		const { replyPageListVO, code, deliveryItemPageResultDTOS } = e ?? {}
-		let list = [
-			{
-				categoryId: deliveryItemPageResultDTOS?.[0]?.categoryId,
-				categoryNamePath: deliveryItemPageResultDTOS?.[0]?.categoryPathName,
-				categoryType: 1,
-				consultId: e.id,
-				consultType: e?.consultType,
-				commodityModel: replyPageListVO?.applicationModel,
-				deliveryPeriod: replyPageListVO?.deliveryCycle,
-				consultationCode: code,
-				productType: replyPageListVO?.productType
-			}
-		]
-		console.log(list)
 		let res: any = await secondOrderConsultManualEntryCommodityList({ idList: [e?.id] })
-		// setInputDrawerOpen({
-		// 	open: true,
-		// 	consultId: e.id,
-		// 	list: res?.data?.map((v: any) => ({
-		// 		...v,
-		// 		consultId: e.id,
-		// 		consultType: e?.consultType,
-		// 		commodityCode: v?.commodityCode,
-		// 		categoryType: 1
-		// 	}))
-		// })
-		setInputDrawerOpen({
+        setInputDrawerOpen({
 			open: true,
 			list: res?.data?.map((v: any) => ({
 				...v,
 				consultId: e.id,
 				consultType: e?.consultType,
-				commodityCode: v?.commodityCode,
-				categoryType: 1
+                categoryType: 1,
 			}))
 		})
 	})
