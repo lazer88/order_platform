@@ -156,7 +156,7 @@ export const formInputList = (dict: Record<string, any>) => {
 				allowClear: true,
 				mode: 'multiple',
 				maxTagCount: 1,
-				options: dict?.map?.finance_price_application_scene_type
+				options: dict?.map?.finance_price_application_scene_type?.filter((val: any) => [2,5].includes(+val?.value))
 			}
 		},
 		statusList: {
@@ -227,7 +227,7 @@ export const formInputList = (dict: Record<string, any>) => {
 			max: 100,
 			placeholder: '请输入商品型号'
 		},
-		contractDownloadStatusList: {
+		 contractDownloadStatus: {
 			title: '合同信息下载情况',
 			type: 'number',
 			widget: 'select',
@@ -237,7 +237,7 @@ export const formInputList = (dict: Record<string, any>) => {
 				options: dict?.map?.finance_performance_consolidation_contract_download_status
 			}
 		},
-		viewStatusList: {
+		viewStatus: {
 			title: '查阅情况',
 			type: 'number',
 			widget: 'select',
