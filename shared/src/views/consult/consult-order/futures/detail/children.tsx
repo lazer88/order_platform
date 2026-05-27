@@ -53,6 +53,7 @@ import { checkModelForConsultOrder } from '@/api/consult/technical'
 import TransferModal from '@shared/src/views/consult-technology/other-technology/detail/components/transfer-modal'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { AllMaterialItem, CommodityItem } from '../../../components/spare-parts-commodity/config'
+import { validateSparePartsMaterialFullAllocation } from '../../../components/spare-parts-commodity/utils'
 interface Item {
 	id: number
 	commodityModel?: string
@@ -395,6 +396,19 @@ export default function index(props: Partial<PContextProps>) {
 						id: consultDetail?.technicalReply?.id
 					}
 					if (consultDetail?.templateType === 4) {
+						if (checkEditPermission[REPLY_TYPE.DELIVERYREPLY]?.sparePartsCommodityList?.edit) {
+							const materialAllocationErr = validateSparePartsMaterialFullAllocation(
+								consultDetail?.materialVOList,
+								consultRes?.sparePartsCommodityList
+							)
+							if (materialAllocationErr) {
+								consultForm?.current?.setErrorFields([
+									{ name: 'sparePartsCommodityList', error: [materialAllocationErr] }
+								])
+								message.warning(materialAllocationErr)
+								return
+							}
+						}
 						let isMaterialLink = 1
 						obj.sparePartsCommodityList = consultRes?.sparePartsCommodityList?.map(
 							(item: CommodityItem) => {
