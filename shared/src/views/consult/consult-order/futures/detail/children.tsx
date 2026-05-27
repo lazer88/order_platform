@@ -396,7 +396,10 @@ export default function index(props: Partial<PContextProps>) {
 						id: consultDetail?.technicalReply?.id
 					}
 					if (consultDetail?.templateType === 4) {
-						if (checkEditPermission[REPLY_TYPE.DELIVERYREPLY]?.sparePartsCommodityList?.edit) {
+						if (
+							checkEditPermission[REPLY_TYPE.DELIVERYREPLY]?.sparePartsCommodityList?.edit &&
+							consultRes?.sparePartsCommodityList?.[0]?.hasMaterial
+						) {
 							const materialAllocationErr = validateSparePartsMaterialFullAllocation(
 								consultDetail?.materialVOList,
 								consultRes?.sparePartsCommodityList
@@ -409,18 +412,16 @@ export default function index(props: Partial<PContextProps>) {
 								return
 							}
 						}
-						let isMaterialLink = 1
 						obj.sparePartsCommodityList = consultRes?.sparePartsCommodityList?.map(
 							(item: CommodityItem) => {
-								if (item?.materials?.length > 0) {
-									isMaterialLink = 2
-								}
+								
 								return {
 									id: item?.id,
 									commodityModel: item?.commodityModel,
 									consultOrderDeliveryId: consultDetail?.id,
 									quantity: item?.qty,
 									unit: item?.unit ? dict?.consult_commodity_unit?.[item?.unit] : '',
+									isMaterialLink: item?.hasMaterial ? 2 : 1,
 									materialList: item?.materials?.map((v: AllMaterialItem) => ({
 										...v,
 										consultOrderDeliveryId: consultDetail?.id,
@@ -429,9 +430,6 @@ export default function index(props: Partial<PContextProps>) {
 								}
 							}
 						)
-						obj?.sparePartsCommodityList?.map((val: { isMaterialLink: number }) => {
-							val.isMaterialLink = isMaterialLink
-						})
 					}
 					// 订单提交的时候还要校验一次标准机类型时的申请型号
 					if (obj.deliveryReply?.productType == 1) {
@@ -708,6 +706,7 @@ export default function index(props: Partial<PContextProps>) {
 						partsCommodityVOList?.map((v: any, index: number) => ({
 							...v,
 							key: (index + 1).toString(),
+							hasMaterial: v?.isMaterialLink === 2,
 							commodityModel: v?.commodityModel,
 							commodityId: v?.commodityId,
 							unit: dict?.map?.consult_commodity_unit?.find(item => item?.label == v?.unit)?.value || '',

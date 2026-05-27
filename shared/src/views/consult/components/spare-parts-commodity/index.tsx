@@ -132,6 +132,7 @@ export default function index(props: Props) {
 		const newKey = (tabData.length + 1).toString()
 		const newRol: CommodityItem = {
 			key: newKey,
+			hasMaterial: hasMaterial,
 			commodityModel: undefined,
 			code: undefined,
 			unit: undefined,
@@ -277,7 +278,14 @@ export default function index(props: Props) {
 				<Button type="primary" icon={<PlusOutlined />} onClick={addTable} disabled={disabled}>
 					新增产品型号
 				</Button>
-				<Checkbox checked={hasMaterial} onChange={() => setHasMaterial(!hasMaterial)}>
+				<Checkbox
+					checked={hasMaterial}
+					onChange={() => {
+						setHasMaterial(!hasMaterial)
+						console.log(addons)
+						addons.setValueByPath(addons.dataPath, tabData.map(item => ({ ...item, hasMaterial: !hasMaterial })))
+					}}
+				>
 					下挂物料明细
 				</Checkbox>
 			</Space>
