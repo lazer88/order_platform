@@ -153,10 +153,13 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择场景类型',
 			props: {
-				allowClear: true,
 				mode: 'multiple',
-				maxTagCount: 1,
-				options: dict?.map?.finance_price_application_scene_type?.filter((val: any) => [2,5].includes(+val?.value))
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
+				allowClear: true,
+				options: dict?.map?.finance_price_application_scene_type?.filter((val: { value: string }) =>
+					[2, 5].includes(+val?.value)
+				)
 			}
 		},
 		statusList: {
@@ -165,6 +168,9 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择状态',
 			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
 				allowClear: true,
 				options: dict?.map?.finance_price_application_status
 			}
@@ -211,6 +217,9 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择合同信息',
 			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
 				allowClear: true,
 				options: dict?.map?.finance_price_application_contract_option
 			}
@@ -227,7 +236,7 @@ export const formInputList = (dict: Record<string, any>) => {
 			max: 100,
 			placeholder: '请输入商品型号'
 		},
-		 contractDownloadStatus: {
+		contractDownloadStatus: {
 			title: '合同信息下载情况',
 			type: 'number',
 			widget: 'select',
@@ -279,19 +288,19 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (value: string, record: DataType, index: number) => <>{index + 1}</>
 		},
 		{
-			width: 160,
+			width: 220,
 			title: '合同甲方',
 			dataIndex: 'contractPartyAName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '合同单位',
 			dataIndex: 'contractingEntityName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '执行单位',
 			dataIndex: 'executingEntityName',
 			render: text => (text ? showStringByLength(text, 12) : '--')
@@ -304,7 +313,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (text: string) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
-			width: 140,
+			width: 180,
 			title: '价格编号',
 			dataIndex: 'priceCode',
 			render: text => (text ? text : '--')
@@ -334,7 +343,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: text => (text ? text : '--')
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '项目名称',
 			dataIndex: 'projectName',
 			render: text =>  (text ? showStringByLength(text, 12) : '--')
@@ -430,7 +439,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: text => (text ? text : '--')
 		},
 		{
-			width: 180,
+			width: 220,
 			title: '项目地址',
 			dataIndex: 'projectAddress',
 			render: value => {
@@ -480,7 +489,7 @@ export const getColumns = (dict: Record<string, any>, tableForm: any) => {
 			render: (text: number) => <>{text ? dayjs(text).format('YYYY-MM-DD HH:mm:ss') : '--'}</>
 		},
 		{
-			width: 140,
+			width: 220,
 			title: '备注',
 			dataIndex: 'note',
 			render: text =>  (text ? showStringByLength(text, 12) : '--')
