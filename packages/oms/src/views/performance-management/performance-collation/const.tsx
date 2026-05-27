@@ -153,10 +153,13 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择场景类型',
 			props: {
-				allowClear: true,
 				mode: 'multiple',
-				maxTagCount: 1,
-				options: dict?.map?.finance_price_application_scene_type?.filter((val: any) => [2,5].includes(+val?.value))
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
+				allowClear: true,
+				options: dict?.map?.finance_price_application_scene_type?.filter((val: { value: string }) =>
+					[2, 5].includes(+val?.value)
+				)
 			}
 		},
 		statusList: {
@@ -165,6 +168,9 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择状态',
 			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
 				allowClear: true,
 				options: dict?.map?.finance_price_application_status
 			}
@@ -211,6 +217,9 @@ export const formInputList = (dict: Record<string, any>) => {
 			widget: 'multiSelect',
 			placeholder: '请选择合同信息',
 			props: {
+				mode: 'multiple',
+				maxTagCount: 'responsive',
+				optionFilterProp: 'label',
 				allowClear: true,
 				options: dict?.map?.finance_price_application_contract_option
 			}
@@ -227,7 +236,7 @@ export const formInputList = (dict: Record<string, any>) => {
 			max: 100,
 			placeholder: '请输入商品型号'
 		},
-		 contractDownloadStatus: {
+		contractDownloadStatus: {
 			title: '合同信息下载情况',
 			type: 'number',
 			widget: 'select',
