@@ -612,7 +612,11 @@ const Index = () => {
 							}
 						}
 					)
-					param.productLineValue = productType
+					if (!productType) {
+						setLoading(false)
+						return message.error('请选择产品线')
+					}
+					param.productLineValue = Number(productType)
 					param.numConfig = rebatNumber
 					param.type = 4
 					// console.log(param);
@@ -800,7 +804,7 @@ const Index = () => {
 					) // 客户
 				})
 				setRebatNumber(val.numConfig) // 返利数量
-				setProductType(val.productLineValue) // 产品线
+				setProductType(Number(val.productLineValue)) // 产品线
 				// 商品类目
 				getProductLineAuthorizationCategoryTree(val.productLineValue).then(res => {
 					setCateOptions(res.data)
@@ -855,7 +859,10 @@ const Index = () => {
 					}
 				}
 			)
-			setProductType(state?.productLineValue)
+			const lineValue = Number(state?.productLineValue)
+			if (lineValue) {
+				setProductType(lineValue)
+			}
 			setCommodityTable({
 				data: data,
 				total: data.length
