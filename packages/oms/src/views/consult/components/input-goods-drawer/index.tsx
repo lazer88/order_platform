@@ -11,7 +11,7 @@ import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'
 import { createForConsultOrder } from '@/api/consult/order'
-import { updateInstockStatus } from '@/api/consult/sku-consult'
+import { updateCommodityInstockStatus, updateInstockStatus } from '@/api/consult/sku-consult'
 import { DictHandler, FilterByName } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
 
@@ -122,7 +122,11 @@ const InputGoodsDrawers: FC<IDrawersProps> = ({ open, onClose, cateOptions, list
 			list?.map(v => ({ id: v.consultId, itemId: v.itemId })),
 			'id'
 		)
-		await updateInstockStatus(params)
+		if(type === 'futures') {
+			await updateCommodityInstockStatus(params)
+		} else {
+			await updateInstockStatus(params)
+		}
 	}
 
 	const _showFailModal = (msg: string) => {

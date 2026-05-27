@@ -7,6 +7,7 @@ export type TabState = {
 }
 export type ConsultData = {
 	materialVOList?: any[]
+	financeQuotaCode?: string
 	partsCommodityVOList?: any[]
 	invisibleFieldTags?: string[]
 	applicationPersonPhone?: string
