@@ -511,7 +511,8 @@ export default function index() {
 					title: '关联合同',
 					width: 160,
 					dataIndex: 'contractCode',
-					render: (value: string) => value || '--'
+					render: (value: string, record: any) =>
+						value ? `${value}${record.contractName ? `(${record.contractName})` : ''}` : '--'
 				},
 				{
 					title: '关联报价单',
