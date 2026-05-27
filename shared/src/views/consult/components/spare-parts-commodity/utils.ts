@@ -1,6 +1,6 @@
 import { AllMaterialItem, CommodityItem } from './config'
 
-const getMaterialKey = (item: AllMaterialItem) => item.id ?? item.consultOrderDeliveryMaterialId
+const getMaterialKey = (item: AllMaterialItem) =>item.consultOrderDeliveryMaterialId ?? item.id 
 
 /** 计算某物料在各商品型号上的已分配总量（下挂数量 × 商品数量） */
 export const calcAllocatedMaterialQty = (
