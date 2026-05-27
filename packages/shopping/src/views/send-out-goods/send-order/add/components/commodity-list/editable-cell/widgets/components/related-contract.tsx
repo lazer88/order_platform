@@ -1,13 +1,19 @@
-import { getRelatedContractOptionsForDelivery } from '@/api/send-out-goods/send-order/add'
+import { getRelatedContractOptionsForDelivery, getRelatedQuotationOptionsForDelivery } from '@/api/send-out-goods/send-order/add'
 import { ICommodityTableItem, IRelatedContractOption } from '@/views/send-out-goods/send-order/add/interface'
 import { Form, Select, Spin, Tooltip } from '@shared/deps/antd'
 import React, { FC, useMemo, useState } from '@shared/deps/react'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { getContractDisplayText, normalizeRelatedContractOption } from './related-options'
+import {
+	getContractDisplayText,
+	getRelatedQuotationList,
+	normalizeRelatedContractOption,
+	normalizeRelatedQuotationOption
+} from './related-options'
 
 interface IProps {
 	record: ICommodityTableItem
 	index: number
+	deliveryId?: number
 }
 
 const ellipsisStyle: React.CSSProperties = {
@@ -25,7 +31,7 @@ const tooltipOverlayInnerStyle: React.CSSProperties = {
 	wordBreak: 'break-all'
 }
 
-const RelatedContract: FC<IProps> = ({ record, index }) => {
+const RelatedContract: FC<IProps> = ({ record, index, deliveryId }) => {
 	const [options, setOptions] = useState<IRelatedContractOption[]>([])
 	const [loading, setLoading] = useState(false)
 	const form = Form.useFormInstance()
@@ -71,7 +77,7 @@ const RelatedContract: FC<IProps> = ({ record, index }) => {
 		}
 	})
 
-	const clearRelatedQuotation = (nextRow: ICommodityTableItem) => ({
+	const clearRelatedQuotation = (nextRow: ICommodityTableItem): ICommodityTableItem => ({
 		...nextRow,
 		relatedFinanceQuotationId: void 0,
 		relatedFinanceQuotationPriceListId: void 0,
@@ -83,22 +89,62 @@ const RelatedContract: FC<IProps> = ({ record, index }) => {
 		relatedQuotationProductionCode: void 0
 	})
 
-	const onChange = useMemoizedFn((value?: number) => {
+	const autoFillRelatedQuotation = useMemoizedFn(async (row: ICommodityTableItem) => {
+		if (!row.relatedContractInfoId) return row
+		try {
+			const { data } = await getRelatedQuotationOptionsForDelivery({
+				conditionParamList: [
+					{
+						contractId: row.relatedContractInfoId,
+						orderLineId: row.id
+					}
+				],
+				...(deliveryId ? { excludeDeliveryId: deliveryId } : {})
+			})
+			const quotationList = getRelatedQuotationList(data, row.id)
+			if (quotationList.length !== 1) return row
+			const option = normalizeRelatedQuotationOption(quotationList[0])
+			return {
+				...row,
+				relatedFinanceQuotationId: option.quotationId,
+				relatedFinanceQuotationPriceListId: option.quotationPriceListId,
+				relatedQuotationPriceCode: option.quotationPriceCode,
+				relatedFinanceQuotationVersion: option.quotationVersion,
+				relatedQuotationUnshippedQty: option.unshippedQty,
+				relatedQuotationCommodityModel: option.commodityModel,
+				relatedQuotationCommodityCode: option.commodityCode,
+				relatedQuotationProductionCode: option.productionCode
+			}
+		} catch {
+			return row
+		}
+	})
+
+	const onChange = useMemoizedFn(async (value?: number) => {
 		const option = options.find(item => item.value === value)
 		const rowPath = ['commodityDetails', index]
 		const currentRow = form.getFieldValue(rowPath)
-		const nextRow = clearRelatedQuotation({
+		let nextRow = clearRelatedQuotation({
 			...currentRow,
 			relatedContractInfoId: option?.contractInfoId,
 			relatedContractCode: option?.contractCode,
 			relatedContractCompanyCode: option?.contractCompanyCode,
 			relatedContractName: option?.contractName
 		})
+		if (nextRow.relatedContractInfoId) {
+			setLoading(true)
+			try {
+				nextRow = await autoFillRelatedQuotation(nextRow)
+			} finally {
+				setLoading(false)
+			}
+		}
 		const commodityDetails = form.getFieldValue('commodityDetails') || []
 		const nextCommodityDetails = [...commodityDetails]
 		nextCommodityDetails[index] = nextRow
 		form.setFieldValue('commodityDetails', nextCommodityDetails)
 		form.validateFields([['commodityDetails', index, 'relatedContractInfoId']]).catch(() => {})
+		form.validateFields([['commodityDetails', index, 'relatedFinanceQuotationPriceListId']]).catch(() => {})
 	})
 
 	const selectOptions = useMemo(() => {
