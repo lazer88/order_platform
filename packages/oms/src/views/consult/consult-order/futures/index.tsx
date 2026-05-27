@@ -156,7 +156,7 @@ const Index: React.FC = () => {
 				state: {
 					id: HistoryState?.id ?? 0,
 					showType: 'see',
-					consultType: 7
+					consultType: HistoryState?.consultType ?? 7
 				},
 				footer: void 0
 			})

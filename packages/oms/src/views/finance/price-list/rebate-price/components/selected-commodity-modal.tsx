@@ -240,7 +240,8 @@ export default (props: props) => {
 							(commodityTable.data.length &&
 								formRef.current?.getValueByPath('productLineValue') == productType)
 						) {
-							setProductType(formRef.current?.getValueByPath('productLineValue'))
+							const lineValue = Number(formRef.current?.getValueByPath('productLineValue'))
+							setProductType(lineValue)
 							setCommodityTable({
 								data: commodityTable.data.concat(processData),
 								total: commodityTable.data.concat(processData)?.length
@@ -553,7 +554,7 @@ export default (props: props) => {
 		setCommoditySelectTable({ data: processData })
 		setCommodityTable({ data: processData, total: processData.length })
 		setModalData({ visible: false, operateType: '' })
-		setProductType(formRef.current?.getValueByPath('productLineValue'))
+		setProductType(Number(formRef.current?.getValueByPath('productLineValue')))
 		setCommodityRowKey([])
 		setCommodityVisible(false)
 		setCateOptions(selectCateOptions)
@@ -572,6 +573,10 @@ export default (props: props) => {
 					let list: any = []
 					if (res.data.productLineValueList) {
 						if (res.data.productLineValueList.length == 1 && !productType) {
+							const lineValue = Number(res.data.productLineValueList[0])
+							if (lineValue) {
+								setProductType(lineValue)
+							}
 							getProductLineAuthorizationCategoryTree(res.data.productLineValueList[0]).then(res => {
 								setSelectCateOptions(res.data)
 							})
@@ -593,6 +598,10 @@ export default (props: props) => {
 								: undefined
 					})
 					if (list.length == 1) {
+						const lineValue = Number(list[0]?.value)
+						if (lineValue && !productType) {
+							setProductType(lineValue)
+						}
 						getPageCommoditiesForUniversal({ productLineValue: list[0]?.value.toString() }, 1, 10)
 					}
 				})
