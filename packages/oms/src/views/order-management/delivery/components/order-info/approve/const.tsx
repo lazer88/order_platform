@@ -101,6 +101,7 @@ export type productColumns = {
 	officialPrice: number
 	priceApplicationPriceCode?: number
 	contractCode?: string
+	contractName?: string
 	priceCode?: string
 	priceCommodityCode?: string
 	priceCommodityModel?: string
@@ -184,7 +185,8 @@ export const tabColumns = (
 						title: '关联合同',
 						width: 160,
 						dataIndex: 'contractCode',
-						render: (value: string) => value || '--'
+						render: (value: string, record: productColumns) =>
+							value ? `${value}${record.contractName ? `(${record.contractName})` : ''}` : '--'
 					},
 					{
 						title: '关联报价单',

@@ -618,7 +618,7 @@ export const validateWpCommodityDeliveryType = async (
 	closeModal: () => void,
 	orderSourceVal?: string | number
 ): Promise<boolean> => {
-	const wpCommodityData = selectedData.filter(item => item.orderSource == 2)
+	const wpCommodityData = selectedData?.filter(item => item.orderSource == 2) ?? []
 	if (wpCommodityData.length > 0) {
 		const orderInfoLineCodeList = wpCommodityData.map(item => item.code)
 		const currentOrderSource = orderSourceVal ?? wpCommodityData[0]?.orderSource
