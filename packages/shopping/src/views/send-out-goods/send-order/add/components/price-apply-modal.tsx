@@ -24,6 +24,7 @@ export interface IPriceApplyItem {
 	no: string
 	estimatedUnitPriceTmp: string
 	approvedUnitPriceTmp: string
+	changeApplyVersion?: string
 }
 
 interface IHeaderState {

@@ -16,6 +16,23 @@ const columns: ColumnsType<Partial<Columns>> = [
 		render: (value, record, index) => index + 1
 	},
 	{
+		title: '注意',
+		dataIndex: 'attention',
+		render: (_, record) => {
+			const { priceApplicationNature, deliveryRefundSupplementStatus } = record
+			const attention =
+				!!priceApplicationNature &&
+				priceApplicationNature === 2 &&
+				!!deliveryRefundSupplementStatus &&
+				deliveryRefundSupplementStatus !== 137
+			return attention ? (
+				<Typography.Text type="danger">需在【发货单】处理【退补】后才能开票</Typography.Text>
+			) : (
+				'--'
+			)
+		}
+	},
+	{
 		title: '客户名称',
 		dataIndex: 'customerName',
 		ellipsis: {

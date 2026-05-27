@@ -33,38 +33,79 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 		}
 	}, [properties, column])
 
-	const getActionsSpan = useMemoizedFn((nextFormData: object, action = fold) => {
-		const all = Object.keys(properties).reduce((acc, key) => {
-			const fieldSchema = form.current?.getSchemaByPath(key)
-			const { hidden = false, span = 24 / column } = parseAllExpression(fieldSchema, nextFormData, '', schema)
-			if (hidden === false) {
-				acc = acc + span
+	const FOLD_ACTION_INDEX = useMemo(() => {
+		const { formData } = history
+		const list = Object.keys(properties)
+			.map(key => {
+				const fieldSchema = form.current?.getSchemaByPath(key) ?? properties?.[key]
+				const {
+					hidden = false,
+					span = 24 / column,
+					cellSpan = 1
+				} = parseAllExpression(fieldSchema, formData, '', schema)
+				return hidden ? 0 : span * cellSpan
+			})
+			.filter(Boolean)
+		let FOLD_ACTION_INDEX = 0
+		let sum = 0
+		for (let i = 0; i < list.length; i++) {
+			sum += list[i]
+			if (sum >= 24) {
+				FOLD_ACTION_INDEX = i + 1
+				break
 			}
-			return acc
-		}, 0)
-		if (action && all >= 24) {
-			return 24 / column
 		}
-		return 24 - (all % 24)
-	})
+		return FOLD_ACTION_INDEX
+	}, [history, properties])
+
+	// const getActionsSpan = useMemoizedFn((nextFormData: object, action = fold) => {
+	// 	const list = Object.keys(properties)
+	// 		.map(key => {
+	// 			const fieldSchema = form.current?.getSchemaByPath(key) ?? properties?.[key]
+	// 			const {
+	// 				hidden = false,
+	// 				span = 24 / column,
+	// 				cellSpan = 1
+	// 			} = parseAllExpression(fieldSchema, nextFormData, '', schema)
+	// 			return hidden ? 0 : span * cellSpan
+	// 		})
+	// 		.filter(Boolean)
+	// 	const FOLD_ACTION_INDEX = findFirstIndex(list)
+	// 	const all = Object.keys(properties).reduce((acc, key) => {
+	// 		const fieldSchema = form.current?.getSchemaByPath(key)
+	// 		const {
+	// 			hidden = false,
+	// 			span = 24 / column,
+	// 			cellSpan = 1
+	// 		} = parseAllExpression(fieldSchema, nextFormData, '', schema)
+	// 		if (hidden === false) {
+	// 			acc = acc + span * cellSpan
+	// 		}
+	// 		return acc
+	// 	}, 0)
+	// 	if (action && all >= 24) {
+	// 		return 24 / column
+	// 	}
+	// 	return 24 - (all % 24)
+	// })
 
 	const onRootChange = useMemoizedFn((nextFormData: object) => {
-		const span = getActionsSpan(nextFormData)
-		form.current?.setSchemaByPath('actions', { span })
+		// const span = getActionsSpan(nextFormData)
+		// form.current?.setSchemaByPath('actions', { span })
 		onHistory?.({ ...history, formData: nextFormData })
 	})
 
 	const watch = useMemo<WatchProperties>(() => ({ '#': onRootChange }), [])
 
 	const reset = useMemoizedFn(() => {
-		const span = getActionsSpan({}, true)
-		form.current?.setSchemaByPath('actions', { span })
+		// const span = getActionsSpan({}, true)
+		// form.current?.setSchemaByPath('actions', { span })
 		onReset?.()
 	})
 
 	const onFoldChange = useMemoizedFn((nextFold: boolean) => {
-		const span = getActionsSpan(formData, nextFold)
-		form.current?.setSchemaByPath('actions', { span })
+		// const span = getActionsSpan(formData, nextFold)
+		// form.current?.setSchemaByPath('actions', { span })
 		onHistory?.({ ...history, fold: nextFold })
 	})
 
@@ -98,9 +139,9 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	}, [fold, loading])
 
 	const init = useMemoizedFn(() => {
-		const span = getActionsSpan(formData)
+		// const span = getActionsSpan(formData)
 		form.current?.setValues(formData)
-		form.current?.setSchemaByPath('actions', { span })
+		// form.current?.setSchemaByPath('actions', { span })
 		onMount?.()
 	})
 
@@ -109,7 +150,7 @@ const Index = React.forwardRef<FormInstance, Partial<FCP>>((props, ref) => {
 	return (
 		<FormRender
 			ref={form}
-			className={cx(style.form, style[`column_${column}`], { [style.fold]: fold })}
+			className={cx(style.form, style[`fold_index_${FOLD_ACTION_INDEX}`], { [style.fold]: fold })}
 			schema={schema}
 			watch={watch}
 			widgets={{ actions }}

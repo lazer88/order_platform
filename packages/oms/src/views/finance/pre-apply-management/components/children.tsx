@@ -1,5 +1,5 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
-import { approvalSchema, optionView } from '@shared/src/views/consult-hvac/config'
+import { optionView } from '@shared/src/views/consult-hvac/config'
 import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'

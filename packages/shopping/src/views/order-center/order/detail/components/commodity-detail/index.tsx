@@ -1,5 +1,5 @@
 import { useState, useEffect, ReactNode } from '@shared/deps/react'
-import { Typography, Table, Form, Tooltip, message } from '@shared/deps/antd'
+import { Typography, Table, Form, Tooltip, message, Modal, Space, Button, Descriptions } from '@shared/deps/antd'
 import { useSetState, useResetState } from '@shared/deps/ahooks'
 import TitleBar from '@/components/title-bar'
 import { editOrderGoods, getCustomizedByOrderLineId, pageList, listConsultApproval } from '@/api/order/detail'
@@ -18,6 +18,8 @@ import { IConsultFobListItem } from '@/interface/consult-order'
 import FileShow from '@/components/file-show'
 import ProdectSelectDraw from '@/views/consult/consult-commercial-tools/see'
 import { IProjectOpen } from '@/views/consult/consult-commercial-tools/interface'
+import { Drawer } from 'antd/lib'
+import dayjs from '@shared/deps/dayjs'
 
 type Data = {
 	loading: boolean
@@ -64,6 +66,14 @@ export default function index(props: props) {
 		open: false,
 		data: undefined
 	})
+	const [materialModal, setMaterialModal] = useSetState<{
+		open: boolean
+		data: any
+	}>({
+		open: false,
+		data: []
+	})
+
 	useEffect(() => {
 		setEdit(false)
 		form.resetFields()
@@ -85,15 +95,21 @@ export default function index(props: props) {
 		pageList(obj)
 			.then((res: any) => {
 				const { code, data } = res
-				const { records, total } = data
+				let { records, total } = data
 				if (code === '00000') {
 					setTableData({
 						loading: false,
 						data: records,
 						total
 					})
-					let show = records?.some((i: any) => i.isCustomize == 1)
-					show && detail.orderType !== 4 ? onShowColumn.on() : onShowColumn.off()
+					let showCustomize = records?.some((i: any) => i.isCustomize == 1)
+					let showMaterial = records?.some((i: any) => i.attachedMaterialList?.length)
+					let show = showCustomize || showMaterial
+					show && detail.orderType !== 4
+						? onShowColumn.on()
+						: showMaterial
+						? onShowColumn.on()
+						: onShowColumn.off()
 				}
 			})
 			.finally(() => {
@@ -102,6 +118,7 @@ export default function index(props: props) {
 				})
 			})
 	}
+	console.log(tableData.data, materialModal.data)
 
 	const openModal = async (record: any) => {
 		// if(detail?.)
@@ -144,16 +161,28 @@ export default function index(props: props) {
 			dataIndex: 'operation',
 			width: 100,
 			fixed: 'left',
-			render: (text: string, record: any, index: number) => (
-				<>
-					{/* <Typography.Link style={{ marginLeft: 8 }}>关联申请单</Typography.Link> */}
-					{record?.isCustomize == 1 && detail.orderType !== 4 ? (
-						<Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>
-					) : (
-						'--'
-					)}
-				</>
-			)
+			render: (text: string, record: any, index: number) => {
+				const showCustomize = record?.isCustomize == 1 && detail.orderType !== 4
+				const showMaterial = record?.attachedMaterialList?.length > 0
+				if (!showCustomize && !showMaterial) return <>--</>
+				return (
+					<Space size={8}>
+						{showCustomize && <Typography.Link onClick={() => openModal(record)}>定制要求</Typography.Link>}
+						{showMaterial && (
+							<Typography.Link
+								onClick={() =>
+									setMaterialModal({
+										open: true,
+										data: record
+									})
+								}
+							>
+								查看物料
+							</Typography.Link>
+						)}
+					</Space>
+				)
+			}
 		},
 		{
 			title: '商品型号',
@@ -480,6 +509,69 @@ export default function index(props: props) {
 					open={checkState.open}
 				/>
 			)}
+			<Drawer
+				title="物料信息"
+				open={materialModal.open}
+				width={800}
+				footer={
+					<div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+						<Button type="default" onClick={() => setMaterialModal({ open: false, data: undefined })}>
+							取消
+						</Button>
+						<Button type="primary" onClick={() => setMaterialModal({ open: false, data: undefined })}>
+							确定
+						</Button>
+					</div>
+				}
+				onClose={() => setMaterialModal({ open: false, data: undefined })}
+			>
+				<Descriptions column={2} style={{ marginBottom: 20 }}>
+					<Descriptions.Item label="商品编码">{materialModal?.data?.commodityCode}</Descriptions.Item>
+					<Descriptions.Item label="更新时间">
+						{materialModal?.data?.createdTime
+							? dayjs(materialModal?.data?.createdTime).format('YYYY-MM-DD HH:mm:ss')
+							: '--'}
+					</Descriptions.Item>
+				</Descriptions>
+				<Table
+					rowKey={(_, index) => String(index)}
+					dataSource={materialModal.data?.attachedMaterialList || []}
+					pagination={false}
+					columns={[
+						{
+							title: '序号',
+							width: 70,
+							align: 'center',
+							render: (_, __, index) => index + 1
+						},
+						{
+							title: '物料名称',
+							dataIndex: 'materialName',
+							width: 180,
+							render: (text: string) => text || '--'
+						},
+						{
+							title: '物料编码',
+							dataIndex: 'materialCode',
+							width: 150,
+							render: (text: string) => text || '--'
+						},
+						{
+							title: '单位',
+							dataIndex: 'unit',
+							width: 100,
+							render: (text: string, record: any) => text || record?.materialUnit || '--'
+						},
+						{
+							title: '数量',
+							dataIndex: 'quantity',
+							width: 100,
+							align: 'right',
+							render: (text: number, record: any) => text ?? record?.hangingQty ?? '--'
+						}
+					]}
+				/>
+			</Drawer>
 		</>
 	)
 }

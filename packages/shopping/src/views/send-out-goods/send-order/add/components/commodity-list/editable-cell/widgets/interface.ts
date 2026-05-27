@@ -6,6 +6,7 @@ interface ColumnWidgetProps {
     record: ICommodityTableItem
     commodityInfo: ICommodityInfo
     getPayableAmount: () => void
+    deliveryId?: number
 }
 
 type WidgetProps = Omit<ColumnWidgetProps, 'editable'>

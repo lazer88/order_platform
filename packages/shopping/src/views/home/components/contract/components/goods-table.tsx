@@ -111,6 +111,9 @@ const Index = React.forwardRef((props: Props, ref) => {
 			setSelectedRows(selectedRows)
 			selectedRows.forEach(item => {
 				if (item.commodityTotalQty === 1) item.actualPaymentPrice = item.price
+				if (item.quotationBomId) {
+					item.commodityTotalQty = item.canOrderNum
+				}
 			})
 		}
 	}

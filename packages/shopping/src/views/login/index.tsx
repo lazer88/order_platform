@@ -1,6 +1,7 @@
 import { useContext, useState } from '@shared/deps/react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
+import { useDeviceKey } from '@shared/src/views/login/hooks/useDeviceKey'
 import { getAddress } from '@/api/request'
 import { setUser, setToken, setAddress, User, CounterState } from '@/store/features/counter'
 import {
@@ -38,7 +39,7 @@ export default () => {
 	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
 	const [, setAddressState] = useLocalStorageState('shopping-address')
 	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
-	const [deviceKey, setDeviceKey] = useLocalStorageState<string>('shopping-device-key')
+	const { deviceKey, setDeviceKey } = useDeviceKey('shopping-device-key')
 	const { setRoutes } = useContext(RouterContext) ?? {}
 	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('shopping-phone-code-verify-countdown')
 	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(

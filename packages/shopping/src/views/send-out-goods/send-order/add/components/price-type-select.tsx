@@ -12,7 +12,7 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
 import { CHOOSE_PRICE_TYPE_ENUM, dict } from '../config'
 import { useLocation } from 'react-router-dom'
-import { getTableKey } from '../until'
+import { getBasicPriceRelationId, getBasicPriceTableId } from '../until'
 import React from '@shared/deps/react'
 
 interface IProps {
@@ -78,6 +78,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 			})
 
 			const optionsOne = basicPrice?.data?.map((i: any) => {
+				const priceId = getBasicPriceTableId(i)
 				return {
 					label: (
 						<div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -87,7 +88,7 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 							<span>可用数量：--</span>
 						</div>
 					),
-					value: `1_`,
+					value: `1_${priceId ?? ''}`,
 					data: i
 				}
 			})
@@ -174,12 +175,18 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 
 	const getVal = useMemoizedFn(() => {
 		let val = undefined
-		if (record?.priceApplicationPriceListId) {
+		if (record?.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.BASIC) {
+			val = `1_${record?.specifiedPriceId ?? ''}`
+		} else if (record?.priceApplicationPriceListId) {
 			val = `3_${record?.priceApplicationPriceListId}`
-		} else if (record?.priceRebateId) {
+		} else if (record?.priceRebateId || record?.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE) {
 			// 返利价也存在specifiedPriceId
 			val = `4_${record?.customizeType?.split('_')[1]}`
-		} else if (record?.specifiedPriceId) {
+		} else if (
+			record?.specifiedPriceId &&
+			(record?.customizeType?.startsWith(`${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_`) ||
+				Number(record?.commodityPriceType) === 3)
+		) {
 			val = `2_${record?.specifiedPriceId}`
 		} else {
 			//  默认选中基准价
@@ -204,21 +211,24 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 
 	const getUpdatedRow = useMemoizedFn((currentRow: any, type: string, data: any) => {
 		if (type === '1') {
+			const priceId = getBasicPriceTableId(data)
 			return {
 				...currentRow,
 				commodityPrice: data?.price,
 				commodityPriceType: data?.type,
 				isShowPrice: data?.price === '' ? true : false, //  price返回空字符串时表示无价格权限
 				//  切换到基准价时，需置空以下字段
-				specifiedPriceId: void 0,
+				specifiedPriceId: priceId,
 				priceApplicationPriceListId: void 0,
 				priceApplicationId: void 0,
 				isEstimatedPrice: void 0,
 				noPriceAvailable: void 0,
 				priceRebateId: void 0,
-				priceRelationId: void 0,
+				priceRelationId: getBasicPriceRelationId(data),
 				sceneType: 0,
-				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_`
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.BASIC}_${priceId ?? ''}`,
+				commodityPriceRelationVersion: data?.version,
+				priceApplicationVersion: void 0
 			}
 		} else if (type === '2') {
 			// 指定价
@@ -244,7 +254,9 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceRebateId: void 0,
 				priceRelationId: relationId,
 				sceneType: 0,
-				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.DESIGNATED}_${data?.priceId}`,
+				commodityPriceRelationVersion: void 0, //指定价没有版本
+				priceApplicationVersion: void 0 //指定价没有版本
 			}
 		} else if (type === '3') {
 			// 价格申请单
@@ -274,7 +286,9 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				priceRelationId: void 0,
 				sceneType: data?.sceneType,
 				isShowPrice: price === '' ? true : false, // 空字符串时表示无价格权限
-				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.PRICEAPPLY}_${data?.priceListId}`,
+				priceApplicationVersion: data?.changeApplyVersion,
+				commodityPriceRelationVersion: void 0
 			}
 		} else if (type === '4') {
 			// 返利价
@@ -298,7 +312,9 @@ const PriceTypeSelect: FC<IProps> = ({ record, commodityInfo, getPayableAmount, 
 				commodityPriceType: 4, // 返利价类型
 				priceRelationId: data?.relationId,
 				isShowPrice: data?.price === '' ? true : false, // 空字符串时表示无价格权限
-				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`
+				customizeType: `${CHOOSE_PRICE_TYPE_ENUM.REBATE}_${data?.id}`,
+				commodityPriceRelationVersion: void 0, // 返利价没有版本
+				priceApplicationVersion: void 0 // 返利价没有版本
 			}
 		}
 	})

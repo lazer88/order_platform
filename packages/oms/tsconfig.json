@@ -35,7 +35,12 @@
 		"outDir": "./dist",
 		"paths": {
 			"@/*": ["src/*"],
-			"@oms/*": ["src/*"],
+            "@oms/*": [
+                "../oms/src/*"
+            ],
+            "@shopping/*": [
+                "../shopping/src/*"
+            ],
 			// 添加 monorepo 内部引用路径
 			"@shared/*": ["../../shared/*"]
 		}

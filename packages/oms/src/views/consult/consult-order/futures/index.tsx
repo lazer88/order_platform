@@ -540,22 +540,15 @@ const Index: React.FC = () => {
 	// 录入商品
 	const inputProduct = useMemoizedFn(async (e: Columns) => {
 		const { replyPageListVO, code, deliveryItemPageResultDTOS } = e ?? {}
-		let list = [
-			{
-				categoryId: deliveryItemPageResultDTOS?.[0]?.categoryId,
-				categoryNamePath: deliveryItemPageResultDTOS?.[0]?.categoryPathName,
-				categoryType: 1,
+		let res: any = await secondOrderConsultManualEntryCommodityList({ idList: [e?.id] })
+        setInputDrawerOpen({
+			open: true,
+			list: res?.data?.map((v: any) => ({
+				...v,
 				consultId: e.id,
 				consultType: e?.consultType,
-				commodityModel: replyPageListVO?.applicationModel,
-				deliveryPeriod: replyPageListVO?.deliveryCycle,
-				consultationCode: code,
-				productType: replyPageListVO?.productType
-			}
-		]
-		setInputDrawerOpen({
-			open: true,
-			list: list
+                categoryType: 1,
+			}))
 		})
 	})
 	// 申请成品码
@@ -599,24 +592,36 @@ const Index: React.FC = () => {
 	// 批量录入
 	const batchInputProduct = useMemoizedFn(async () => {
 		let list: any[] = []
-		selectedRows.map(v => {
-			let { replyPageListVO, code, statusActionList, consultType, id } = v ?? {}
-			if (statusActionList?.includes('录入商品')) {
-				if (consultType != 7) {
-					list.push({
-						categoryId: replyPageListVO?.categoryId,
-						categoryNamePath: replyPageListVO?.categoryPathName,
-						categoryType: 1,
-						consultId: id,
-						consultType,
-						commodityModel: replyPageListVO?.applicationModel,
-						deliveryPeriod: replyPageListVO?.deliveryCycle,
-						consultationCode: code,
-						productType: replyPageListVO?.productType
-					})
-				}
-			}
-		})
+		// selectedRows.map(v => {
+		// 	let { replyPageListVO, code, statusActionList, consultType, id } = v ?? {}
+		// 	if (statusActionList?.includes('录入商品')) {
+		// 		if (consultType != 7) {
+		// 			list.push({
+		// 				categoryId: replyPageListVO?.categoryId,
+		// 				categoryNamePath: replyPageListVO?.categoryPathName,
+		// 				categoryType: 1,
+		// 				consultId: id,
+		// 				consultType,
+		// 				commodityModel: replyPageListVO?.applicationModel,
+		// 				deliveryPeriod: replyPageListVO?.deliveryCycle,
+		// 				consultationCode: code,
+		// 				productType: replyPageListVO?.productType
+		// 			})
+		// 		}
+		// 	}
+		// })
+		let secondRow = selectedRows?.filter(v => v.consultType !== 7 && v.statusActionList?.includes('录入商品'))
+
+		if (secondRow?.length) {
+			let res: any = await secondOrderConsultManualEntryCommodityList({ idList: secondRow?.map(v => v.id) })
+			let data = res?.data?.map((v: any) => ({
+				...v,
+				consultId: v.deliveryConsultId,
+				consultType: v.deliveryConsultType,
+				categoryType: 1
+			}))
+			list = list.concat(data)
+		}
 		setInputDrawerOpen({
 			open: true,
 			list: list

@@ -32,8 +32,16 @@ export const deliveryProjectChooseColumn: (dict: any) => TableColumnType<any>[] 
 			// align: 'right',
 			render: (text: string, record: any, index: number) => <>{index + 1}</>
 		},
-		{ title: '项目名称', dataIndex: 'name', render: (text: string) => <div style={{ color: '#333333' }}>{showStringByLength(text, 12) ?? '--'}</div> },
-		{ title: '项目编码', dataIndex: 'projectCode', render: (text) => <div style={{ color: '#333333' }}>{text || '--'}</div> },
+		{
+			title: '项目名称',
+			dataIndex: 'name',
+			render: (text: string) => <div style={{ color: '#333333' }}>{showStringByLength(text, 12) ?? '--'}</div>
+		},
+		{
+			title: '项目编码',
+			dataIndex: 'projectCode',
+			render: text => <div style={{ color: '#333333' }}>{text || '--'}</div>
+		},
 		{
 			title: '项目类型',
 			dataIndex: 'projectType',
@@ -83,4 +91,9 @@ export const deliverySelectProductColumns: TableColumnType<any>[] = [
 	}
 ]
 
+// 备品备件
+export const SPARE_PARTS_NAME = {
+	ALL_NAME: '备品备件/备品备件/备品备件',
+	SHORT_NAME: '备品备件'
+}
 export const deliverySelectProductKeys = deliverySelectProductColumns.map(item => item.dataIndex)

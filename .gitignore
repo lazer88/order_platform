@@ -38,9 +38,13 @@ packages/*/pnpm-lock.yaml  # 防止误生成
 **/.vite/
 **/coverage/
 
+# shared 本地 TypeScript 配置（路径别名，仅 IDE/本地校验）
+shared/tsconfig.json
+
 # 编辑器/IDE
 .idea/
 .vscode/
+.codegraph/*
 !.vscode/extensions.json
 *.suo
 *.ntvs*
@@ -50,3 +54,4 @@ packages/*/pnpm-lock.yaml  # 防止误生成
 
 # swagger-typescript 生成配置
 scripts/swagger-typescript/data.json
+scripts/git/mr-config.local.json

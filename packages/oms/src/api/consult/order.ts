@@ -1,4 +1,4 @@
-import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, CUSTOMER_API, ACTIVITI_API } from '@/api/request'
+import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, FINANCE_API2, ACTIVITI_API } from '@/api/request'
 import { AxiosRequestConfig, ResponseType } from 'axios'
 import { ICategoryListItem } from '@/views/consult/consult-order/futures/interface'
 import { IResponseData } from '@shared/src/views/login/interface'
@@ -128,3 +128,5 @@ export const batchCompleteTaskForDelivery = (data: object) => put(`${CONSULT_API
 
 // 二类咨询单导出报价清单
 export const exportQuoteDetailApi: (params: object) => Promise<IResponseData<any>> = (params: object) => get(`${CONSULT_API}/manager/consult-order-delivery-reply/exportSecondDeviceDetailList`, { params, responseType: 'blob' })
+// 获取备品备件报价清单-咨询单适用
+export const listSpareMaterialForConsult = (params: object) => get(`${FINANCE_API2}/financeQuotationPriceList/listSpareMaterialForConsult`, { params })

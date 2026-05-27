@@ -189,9 +189,10 @@ const Index = React.forwardRef<Partial<TableRefProps>, Partial<TableProps>>((pro
 		return tableHeight - tableHeaderHeight
 	}, [tableSize, tableHeaderSize?.height, state.records])
 
-	const onActionsChange = useMemoizedFn((actions: object) => {
-		const params = { ...history?.params, ...actions }
-		setHistory?.({ actions, params })
+    const onActionsChange = useMemoizedFn((actions: object) => {
+        const searchpagination = { page: 1, size: history.pagination?.size || pagination.size }
+        const params = { ...history?.params, ...actions, ...searchpagination}
+		setHistory?.({ actions, params, pagination: searchpagination })
 		onQueryChange?.(params)
 		onRequest(params)
 	})

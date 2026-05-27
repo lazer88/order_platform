@@ -125,6 +125,46 @@ const properties: SchemaBase = {
 			maxLength: 100
 		}
 	},
+	saleCodeAllLike: {
+		type: 'string',
+		title: '销售单号',
+		placeholder: '请输入销售单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	orderInfoCodeAllLike: {
+		type: 'string',
+		title: '订单号',
+		placeholder: '请输入订单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	orderInfoLineCodeAllLike: {
+		type: 'string',
+		title: '订单行号',
+		placeholder: '请输入订单行号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
+	deliveryInfoCodeAllLike: {
+		type: 'string',
+		title: '发货单号',
+		placeholder: '请输入发货单号',
+		rules: CN_BOOLEAN,
+		props: {
+			allowClear: true,
+			maxLength: 100
+		}
+	},
 	deliveryLineCodeAllLike: {
 		type: 'string',
 		title: '发货单行号',

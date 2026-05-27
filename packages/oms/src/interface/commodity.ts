@@ -25,7 +25,7 @@ export interface ICommodityManualEntryDetailVOListItem {
 	categoryVO: ICommodityManualCategory
     commodityModel: string
     commodityCode: string
-	consultationCode: string
+	consultationItemCode: string
 	deliveryPeriod: number
     manualEntryDetailId: number
     unit: string

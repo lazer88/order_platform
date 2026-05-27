@@ -18,6 +18,10 @@ import { cx } from '@shared/deps'
 import Styles from './index.module.scss'
 import { ICategoryListItem, IConsultDeliveryVOListItem, IOrderDeliveryReplyVO } from '@/interface/consult-order'
 import HistoryOrderTable from './components/history-order-table'
+import QuoteSelect from './components/quote-select'
+import PackingMaterial from './components/packing-material'
+import { IPackingMaterialItem } from './components/packing-material/config'
+import { listSpareMaterialForConsult } from '@/api/consult/order'
 
 const FormInlineUploadAdapter = (props: any) => {
 	const form = Form.useFormInstance()
@@ -52,7 +56,9 @@ const FORM_WIDGET: Record<string, any> = {
 	file: <FormInlineUploadAdapter singleMaxSize={50} maxNum={10} singleDocumentMaxSize={50} allMaxSize={500} />,
 	productSelect: <ProductSelect />,
 	productType: <ProductType />,
-	historyTable: <HistoryOrderTable />
+	historyTable: <HistoryOrderTable />,
+	quoteSelect: <QuoteSelect />,
+	packingMaterial: <PackingMaterial idx={0} />
 }
 
 const changeFileToJson = (file?: any[]) => {
@@ -89,8 +95,9 @@ export const handleDeliverySubmitData = (props: {
 	sourceId?: number
 	deliveryReplyData?: IOrderDeliveryReplyVO
 	isReConsult?: boolean
+	isSpareParts?: boolean
 }) => {
-	const { values, projectDetail, consultType, deliveryReplyData, isReConsult } = props
+	const { values, projectDetail, consultType, deliveryReplyData, isReConsult, isSpareParts } = props
 	console.log('values', values)
 	const sourceId = props.sourceId ?? values?.sourceId
 	let params: any = {
@@ -105,63 +112,82 @@ export const handleDeliverySubmitData = (props: {
 		relationId: isReConsult ? values.relationId : undefined // 再次咨询或者再次咨询编辑需要带上
 	}
 	let deliveryItemId: any // 产品回复信息只有一条，所以可以直接赋值
+	let ItemList = values[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any) => {
+		deliveryItemId = i.deliveryItemId
+		const commonData = {
+			deliveryItemId: i.deliveryItemId,
+			code: i.code,
+			categoryId: i.category?.value,
+			model: i.model?.label ? i.model?.label : i.model?.value,
+			file: changeFileToJson(i.file),
+			commodityId: i.model?.label ? i.model?.value : undefined,
+			templateType: i.machineType
+		}
+		if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE) {
+			return {
+				...commonData,
+				marketConditions: i.marketConditions,
+				qty: i.qty,
+				nonstandardPointExplain: i.nonstandardPointExplain,
+				ambientTemperature: i.ambientTemperature,
+				envConditions: i.envConditions,
+				fixedOrVariableFrequency: i.fixedOrVariableFrequency,
+				heatingConditions: i.heatingConditions,
+				isMandatoryFulfillmentItem: i.isMandatoryFulfillmentItem,
+				refrigerationConditions: i.refrigerationConditions,
+				selectionReportFile: !sourceId ? changeFileToJson(i.selectionReportFile) : undefined
+			}
+		} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON) {
+			return {
+				...commonData,
+				nonstandardPointItemId: i.nonstandardPointItemId?.join(','),
+				corrosiveSubstances: i.corrosiveSubstances,
+				marketConditions: i.marketConditions,
+				nonstandardPointExplain: i.nonstandardPointExplain,
+				usageEnv: i.usageEnv,
+				usageScenarios: i.usageScenarios,
+				qty: i.qty,
+				selectionReportFile: !sourceId ? changeFileToJson(i.selectionReportFile) : undefined
+			}
+		} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
+			return {
+				...commonData,
+				isRepeatConsult: i.isRepeatConsult ? 1 : 0,
+				selectionChecklist: changeFileToJson(i.selectionChecklist),
+				itemHistoryConsultList: i.isRepeatConsult
+					? i.itemHistoryConsultList?.map((v: IOrderHistoryConsultListItem) => {
+							return {
+								consultOrderDeliveryId: v.consultOrderDeliveryId ?? v.id,
+								consultOrderDeliveryItem: v.consultOrderDeliveryItem
+							}
+					  })
+					: undefined,
+
+				...pick(i, ['selectionNum', 'urgentLevel', 'nonstandardPointExplain', 'changeDescription'])
+			}
+		} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) {
+			return {
+				...commonData,
+				nonstandardPointExplain: i.nonstandardPointExplain,
+				consultMaterialList: i?.packingMaterialList.map((item: IPackingMaterialItem) => ({
+					...item,
+					id: item.id,
+					consultOrderDeliveryId: item.consultOrderDeliveryId,
+					consultOrderDeliveryItemId: item.consultOrderDeliveryItemId,
+					financeQuotationItemId: i.quoteId?.id,
+					financeQuotationPriceListId: item.financeQuotationPriceListId,
+					materialCode: item.materialCode,
+					materialName: item.materialName,
+					quantity: item.packingQuantity,
+					unit: item.materialUnit
+				}))
+			}
+		}
+	})
 	params = {
 		...params,
-		commonTemplateItemList: values[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any) => {
-			deliveryItemId = i.deliveryItemId
-			const commonData = {
-				deliveryItemId: i.deliveryItemId,
-				code: i.code,
-				categoryId: i.category?.value,
-				model: i.model?.label ? i.model?.label : i.model?.value,
-				file: changeFileToJson(i.file),
-				commodityId: i.model?.label ? i.model?.value : undefined,
-				templateType: i.machineType
-			}
-			if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE) {
-				return {
-					...commonData,
-					marketConditions: i.marketConditions,
-					qty: i.qty,
-					nonstandardPointExplain: i.nonstandardPointExplain,
-					ambientTemperature: i.ambientTemperature,
-					envConditions: i.envConditions,
-					fixedOrVariableFrequency: i.fixedOrVariableFrequency,
-					heatingConditions: i.heatingConditions,
-					isMandatoryFulfillmentItem: i.isMandatoryFulfillmentItem,
-					refrigerationConditions: i.refrigerationConditions,
-					selectionReportFile: !sourceId ? changeFileToJson(i.selectionReportFile) : undefined
-				}
-			} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON) {
-				return {
-					...commonData,
-					nonstandardPointItemId: i.nonstandardPointItemId?.join(','),
-					corrosiveSubstances: i.corrosiveSubstances,
-					marketConditions: i.marketConditions,
-					nonstandardPointExplain: i.nonstandardPointExplain,
-					usageEnv: i.usageEnv,
-					usageScenarios: i.usageScenarios,
-					qty: i.qty,
-					selectionReportFile: !sourceId ? changeFileToJson(i.selectionReportFile) : undefined
-				}
-			} else if (i.machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
-				return {
-					...commonData,
-					isRepeatConsult: i.isRepeatConsult ? 1 : 0,
-					selectionChecklist: changeFileToJson(i.selectionChecklist),
-					itemHistoryConsultList: i.isRepeatConsult
-						? i.itemHistoryConsultList?.map((v: IOrderHistoryConsultListItem) => {
-								return {
-									consultOrderDeliveryId: v.consultOrderDeliveryId ?? v.id,
-									consultOrderDeliveryItem: v.consultOrderDeliveryItem
-								}
-						  })
-						: undefined,
-
-					...pick(i, ['selectionNum', 'urgentLevel', 'nonstandardPointExplain', 'changeDescription'])
-				}
-			}
-		})
+		commonTemplateItemList: isSpareParts ? undefined : ItemList,
+		sparePartsTemplateItemList: isSpareParts ? ItemList : undefined
 	}
 	if (!!sourceId && deliveryReplyData) {
 		params.technologyReply = {
@@ -249,6 +275,26 @@ export const handleReceiveDeliveryConsultData = async (
 				const nonStandardData = await getWaterMachineCorrosive(item.usageScenarios)
 				envCorrosiveOptionsMap[item.usageScenarios] = nonStandardData
 			}
+		}
+		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) {
+			let { data: availablePackQuantityList } = item?.financeQuotaId
+				? await listSpareMaterialForConsult({
+						quotationId: item?.financeQuotaId
+				  })
+				: { data: [] }
+			params.quoteId = {
+				code: item.financeQuotaCode || 'test',
+				id: item.financeQuotaId,
+				isEdit: true
+			}
+			params.packingMaterialList = item.materialVOList?.map(item => ({
+				...item,
+				materialUnit: item.unit,
+				packingQuantity: item.quantity,
+				availablePackQuantity:
+					availablePackQuantityList?.find((i: { id: number }) => i.id === item.financeQuotationPriceListId)
+						?.availablePackQuantity || 0
+			}))
 		}
 		consultList.push(params)
 	}
@@ -413,6 +459,7 @@ export const genConfigFormItem = (configList: IFormConfigItem[], idx?: number) =
 										disabled,
 										options,
 										dataPath,
+										idx,
 										onChange
 									})
 								}

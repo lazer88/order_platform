@@ -187,6 +187,12 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 			max: 100,
 			placeholder: '请输入销售单号'
 		},
+		erpSaleOrderCodeList: {
+			title: '销售订单',
+			type: 'string',
+			max: 100,
+			placeholder: '请输入销售订单'
+		},
 		orderDeliveryInfoCodeLike: {
 			title: '发货单号',
 			type: 'string',
@@ -315,7 +321,27 @@ export const formInputList = (dict: Record<string, any>, cateOptions: CateNode[]
 			type: 'string',
 			max: 100,
 			placeholder: '请输入订单号'
-		}
+		},
+		orderCreateTime: {
+			title: '订单创建时间',
+			type: 'array',
+			widget: 'dateRange'
+		},
+		deliverCreateTime: {
+			title: '发货单创建时间',
+			type: 'array',
+			widget: 'dateRange'
+		},
+		payTime: {
+			title: '支付时间',
+			type: 'array',
+			widget: 'dateRange'
+		},
+		actualDeliveryTime: {
+			title: '实际发货时间',
+			type: 'array',
+			widget: 'dateRange'
+		},
 	}
 	return inputList
 }

@@ -39,20 +39,44 @@ export default function Index() {
 		let tempData = res.data
 		setCateOptions(tempData)
 	}
+	const transformParams = (params: any) => {
+		const { categoryList, erpTime, orderCreateTime, deliverCreateTime, payTime, actualDeliveryTime, ...rest } =
+			params
+
+		// 时间范围
+		const processRange = (timeRange: any[] | undefined, startField: string, endField: string) => {
+			if (!timeRange) return {}
+			const [start, end] = timeRange
+
+			return {
+				...(start && { [startField]: dayjs(start).startOf('day').valueOf() }), 
+				...(end && { [endField]: dayjs(end).endOf('day').valueOf() })
+			}
+		}
+
+		const timeMappings = [
+			[erpTime, 'erpOrderCreatedTimeListStart', 'erpOrderCreatedTimeListEnd'],
+			[orderCreateTime, 'orderInfoCreatedTimeStart', 'orderInfoCreatedTimeEnd'],
+			[deliverCreateTime, 'orderDeliveryInfoCreatedTimeStart', 'orderDeliveryInfoCreatedTimeEnd'],
+			[payTime, 'paymentTimeStart', 'paymentTimeEnd'],
+			[actualDeliveryTime, 'actualDeliveryTimeStart', 'actualDeliveryTimeEnd']
+		] as const
+
+		const timeFields = timeMappings.reduce((acc, [range, startKey, endKey]) => {
+			return { ...acc, ...processRange(range, startKey, endKey) }
+		}, {})
+
+		return {
+			...rest,
+			categoryList: categoryList?.map((i: any) => i[i.length - 1]),
+			...timeFields
+		}
+	}
+
+
 	const onRequest = useMemoizedFn(async params => {
 		return new Promise<{ records: Partial<any>[]; total: number }>((resolve, reject) => {
-			const { categoryList, erpTime, ...rest } = params
-			const [timeStart, timeEnd] = erpTime ?? []
-			const newParams = {
-				...rest,
-				categoryList: categoryList?.map((i: any) => {
-					return i[i.length - 1]
-				}),
-				...(timeStart
-					? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
-					: {}),
-				...(timeEnd ? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' } : {})
-			}
+			 const newParams = transformParams(params);
 			setState({ loading: true })
 			pageList(newParams)
 				.then(({ data }) => {
@@ -72,20 +96,9 @@ export default function Index() {
 			if (state.total) {
 				setState({ loading: true })
 				const formData = tableForm.current?.getParams()
-				const { categoryList, erpTime, page, size, ...rest } = formData
-				const [timeStart, timeEnd] = erpTime ?? []
-				const newParams = {
-					...rest,
-					categoryList: categoryList?.map((i: any) => {
-						return i[i.length - 1]
-					}),
-					...(timeStart
-						? { erpOrderCreatedTimeListStart: dayjs(timeStart).format('YYYY-MM-DD') + ' 00:00:00' }
-						: {}),
-					...(timeEnd
-						? { erpOrderCreatedTimeListEnd: dayjs(timeEnd).format('YYYY-MM-DD') + ' 23:59:59' }
-						: {})
-				}
+				const newParams = transformParams(formData)
+				delete newParams.page
+				delete newParams.size
 				downloadOrderDeliveryInfoSalesReportFormsKey(newParams)
 					.then(res => {
 						const { data: key } = res

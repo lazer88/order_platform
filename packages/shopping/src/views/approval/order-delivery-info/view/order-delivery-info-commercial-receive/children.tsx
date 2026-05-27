@@ -25,9 +25,15 @@ import { queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { downloadFileFromUrl, toPrice } from '@/utils/common'
 import Head from '../componments/head'
 import ReactBus from '@/utils/react-bus'
-import { completeTask, deliveryApproval, deliveryApprovalStock } from '@/api/send-out-goods/send-order/approve'
+import {
+	completeTask,
+	deliveryApproval,
+	deliveryApprovalStock,
+	isCancelWpOrderLink
+} from '@/api/send-out-goods/send-order/approve'
 import { ColumnsType } from '@shared/deps/antd'
 import TableConfig from '@/components/table-config'
+import ResultModal, { IProps as IResultProps } from '@/components/result-modal'
 export default function index() {
 	const {
 		form,
@@ -52,6 +58,7 @@ export default function index() {
 	const [supplierOutletsId, setSupplierOutletsId] = useState()
 	const [outputOpen, setOutputOpen] = useState({ name: '', open: false })
 	const [outputData, setOutputData] = useState<any>([])
+	const [resultData, setResultData] = useState<IResultProps | null>(null)
 	const [addId, setAddId] = useState()
 	const [endInfo, setEndInfo] = useSetState<InfoType>({
 		phoneShow: {
@@ -111,6 +118,20 @@ export default function index() {
 		showContractInfo: []
 	})
 	const [isSecondOrderType, setIsSecondOrderType] = useState(false)
+	const wpCancelLinkColumns: ColumnsType<any> = [
+		{
+			title: '网批订单行号',
+			dataIndex: 'orderRowCode'
+		},
+		{
+			title: '校验结果',
+			dataIndex: 'result'
+		},
+		{
+			title: '原因说明',
+			dataIndex: 'msg'
+		}
+	]
 
 	useEffect(() => {
 		console.log(open, isSecondOrderType);
@@ -328,7 +349,7 @@ export default function index() {
 			appointDeliverBaseList: []
 		}
 
-		getApprovalParams?.().then(params => {
+		getApprovalParams?.().then(async params => {
 			businessDataJson.eventName = params?.actionName
 			businessDataJson.approvalComments = params?.content
 			businessDataJson.id = state?.businessKey
@@ -347,6 +368,36 @@ export default function index() {
 					if (isEdit === true && params?.actionType !== 2) {
 						setIsShowError(true)
 						message.error('商品的发货基地不能为空，请核对')
+						return
+					}
+				}
+			}
+			if (params?.actionType !== 2) {
+				const approvalItemDTOList = approvalConfig.approvalItemDTOList ?? []
+				const wpOrderCodeList = Array.from(
+					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderCode).filter(Boolean))
+				) as string[]
+				if (wpOrderCodeList.length > 0) {
+					try {
+						const res: any = await isCancelWpOrderLink({
+							deliveryType: approvalConfig.deliveryType,
+							wpOrderCodeList
+						})
+						const failData = res.data
+						if (failData.length > 0) {
+							setResultData({
+								title: '操作失败',
+								width: 960,
+								single: true,
+								warnMsg: '以下商品的所属的网批订单状态不允许提交发货，请核对',
+								tableColumns: wpCancelLinkColumns,
+								failList: failData,
+								visible: true,
+								onOk: () => setResultData(null)
+							})
+							return
+						}
+					} catch (err) {
 						return
 					}
 				}
@@ -453,6 +504,41 @@ export default function index() {
 			isShowError,
 			approvalConfig
 		)
+		if (approvalConfig.approvalItemDTOList?.[0]?.contractCode) {
+			const orderTypeIndex = columns.findIndex((column: any) => column?.dataIndex === 'orderType')
+			columns.splice(orderTypeIndex + 1, 0,
+				{
+					title: '关联合同',
+					width: 160,
+					dataIndex: 'contractCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '关联报价单',
+					width: 160,
+					dataIndex: 'priceCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品型号',
+					width: 180,
+					dataIndex: 'priceCommodityModel',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品编码',
+					width: 180,
+					dataIndex: 'priceCommodityCode',
+					render: (value: string) => value || '--'
+				},
+				{
+					title: '报价单商品生产用编码',
+					width: 200,
+					dataIndex: 'priceProductionCode',
+					render: (value: string) => value || '--'
+				}
+			)
+		}
 		if (approvalConfig.approvalItemDTOList?.[0]?.orderType === 4) {
 			setIsSecondOrderType(true)
 			//  二类发货单不展示以下字段
@@ -734,6 +820,7 @@ export default function index() {
 						dataSource={outputData}
 					></Table>
 				</Modal>
+				{!!resultData && <ResultModal {...resultData} />}
 			</Spin>
 		</div>
 	)

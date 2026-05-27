@@ -41,7 +41,7 @@ import SummaryTotal from './components/summary-total'
 const dict = await getDictDetails(
 	`order_status,order_product_line,finance_invoice_type,global_bank,tool_shipping_address_info_address_type,order_delivery_method,finance_price_application_applicant_type,
 	order_warehouse_info,commodity_price_type,commodity_attribute,tool_link_node_type,oppty_project_status,oppty_project_type,global_business_classification,global_price_nature,
-	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type,consult_commercial_tool_type,commodity_price_num_config`,
+	finance_price_application_scene_type,finance_price_application_status,order_delivery_type,order_file_classification,order_file_source,consult_order_delivery_type,consult_commercial_tool_type,commodity_price_num_config,global_business_classification`,
 	false,
 	ObjectMapStructure
 )
@@ -380,6 +380,9 @@ export default function Index() {
 							item.quotationId = item?.quotationPriceId || item.quotationId
 							item.wpOrderCode = item?.saleOrderCode
 							item.wpOrderLineCode = item?.saleOrderLineCode
+							item.businessClassification = item?.businessClassification
+							item.quotationBomId = item?.quotationBomId
+							item.priceApplicationPriceType = item?.priceApplicationPriceType
 
 							if (item.priceApplicationPriceListId) isIgnorePrompt = false
 							return item
@@ -494,6 +497,8 @@ export default function Index() {
 				editSubmit(params, arr, isSave)
 				return
 			}
+			// return
+
 			try {
 				let res: any = await orderSubmit(params)
 				if (res.data.success) {

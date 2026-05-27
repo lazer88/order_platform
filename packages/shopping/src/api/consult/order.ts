@@ -1,4 +1,4 @@
-import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API } from '@/api/request'
+import { get, post, put, CONSULT_API, OPPTY_API, COMMODITY_API, FINANCE_V2_API } from '@/api/request'
 import { IResponseData } from '@/interface/api'
 
 // 货期咨询分页
@@ -113,3 +113,10 @@ export const getReferDetailFuture = (data: object) => post(`${CONSULT_API}/manag
 
 // 二类咨询单导出报价清单
 export const exportQuoteDetailApi: (params: object) => Promise<IResponseData<any>> = (params: object) => get(`${CONSULT_API}/manager/consult-order-delivery-reply/exportSecondDeviceDetailList`, { params, responseType: 'blob' })
+
+//分页查询报价单-咨询单适用
+export const pageQuotationForConsult = (data: object) => post(`${FINANCE_V2_API}/financeQuotation/pageQuotationForConsult`, { data })
+
+// 获取备品备件报价清单-咨询单适用
+export const listSpareMaterialForConsult = (params: object) => get(`${FINANCE_V2_API}/financeQuotationPriceList/listSpareMaterialForConsult`, { params })
+

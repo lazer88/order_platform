@@ -15,6 +15,12 @@ interface itemPageVO {
     designType: number
     id: number
     projectCategory: number
+    saleEvaluationStatus: number
+    /** 服务评价字段（saleEvaluationStatus=2 时返回） */
+    replyTimeliness?: number
+    technicianAttitude?: number
+    meetProjectRequirement?: number
+    unsatisfiedReason?: string
 }
 interface todoTask {
     assignee: number

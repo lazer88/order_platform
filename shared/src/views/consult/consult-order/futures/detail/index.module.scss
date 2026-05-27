@@ -82,3 +82,16 @@
 	align-items: center;
 	border-top: 1px solid $color-border-secondary;
 }
+.material-table {
+	background-color: #ffffff;
+	.add-btn {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border: 0.5px dashed rgb(217, 215, 228);
+		color: $color-primary;
+		border-radius: 0px 0px 8px 8px;
+		background-color: #ffffff;
+	}
+}

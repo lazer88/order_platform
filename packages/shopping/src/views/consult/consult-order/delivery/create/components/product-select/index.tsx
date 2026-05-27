@@ -8,16 +8,29 @@ import FormItemProductRadio from './components/product-radio'
 import FormProductSeries from './components/product-series'
 import { SearchOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
+import { useLocation } from 'react-router-dom'
+import { CREATE_CONSULT_STATUS } from '../../../order-delivery/config'
+import { SPARE_PARTS_NAME } from '../../config'
 interface IProps {
 	onChange?: any
 	value?: any
 	placeholder?: string
 	treeData?: ICategoryListItem[]
 	disabled?: boolean
+	sparePartsDisabled?: boolean
 	// ...
 }
 
-const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择', treeData, disabled }) => {
+const ProductSelect: FC<IProps> = ({
+	onChange,
+	value,
+	placeholder = '请选择',
+	treeData,
+	disabled,
+	sparePartsDisabled
+}) => {
+	const { state: HistoryState } = useLocation() as any
+
 	const selectRef = useRef<BaseSelectRef>(null)
 	const [chooseModalData, setChooseModalData] = useSetState({
 		visible: false
@@ -41,11 +54,24 @@ const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择',
 	const [options, setOptions] = useState<any[]>([])
 
 	useEffect(() => {
-		if (treeData) {
+		if (treeData && chooseModalData.visible) {
+			// 备品备件只能在FOB状态下选择，且当isSparePartsDisabled为true时，备品备件不可选
+			treeData.map(item => {
+				if (
+					(item.name === SPARE_PARTS_NAME.SHORT_NAME &&
+						HistoryState.consultType.toString() !== CREATE_CONSULT_STATUS.FOB.toString()) ||
+					(item.name === SPARE_PARTS_NAME.SHORT_NAME && sparePartsDisabled)
+				) {
+					item.disable = true
+				} else {
+					item.disable = false
+				}
+			})
 			const tableData = changeTreeToTableData(treeData)
+
 			setTableData(tableData)
 		}
-	}, [treeData])
+	}, [treeData, chooseModalData.visible])
 
 	const changeTreeToTableData = (treeData: ICategoryListItem[]) => {
 		const tableList: any[] = []
@@ -97,6 +123,7 @@ const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择',
 
 	useEffect(() => {
 		initProductSelected()
+		//　打开弹窗时，获取其他数据
 	}, [chooseModalData.visible, value])
 
 	const initProductSelected = useMemoizedFn(() => {
@@ -183,7 +210,7 @@ const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择',
 	useEffect(() => {
 		// 搜索字段时，自动选择合适的第一个
 		if (includeMap?.includeProductTypeMap) {
-            const keys = Array.from(includeMap.includeProductTypeMap.keys())
+			const keys = Array.from(includeMap.includeProductTypeMap.keys())
 			const productType = keys?.pop() // 默认选择第一个
 			if (productType) {
 				_changeProductType(productType, selectedValue.searchName)
@@ -308,7 +335,11 @@ const ProductSelect: FC<IProps> = ({ onChange, value, placeholder = '请选择',
 				footer={renderFooter}
 				destroyOnHidden
 			>
-				<Form form={form} onValuesChange={handleFormValueChange} style={{ maxHeight: `${window.innerHeight - 350}px`, overflow: 'scroll' }}>
+				<Form
+					form={form}
+					onValuesChange={handleFormValueChange}
+					style={{ maxHeight: `${window.innerHeight - 350}px`, overflow: 'scroll' }}
+				>
 					<Form.Item name="searchName" wrapperCol={{ span: 6 }}>
 						<Input
 							allowClear

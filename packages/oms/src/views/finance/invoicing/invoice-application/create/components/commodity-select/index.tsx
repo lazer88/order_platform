@@ -2,7 +2,7 @@ import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { schema } from './config'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { Button, message, Space } from 'antd'
+import { Button, Space } from 'antd'
 import { useLocation } from 'react-router-dom'
 import { Columns, State } from './interface'
 import { CommoditySelect, Location } from '../../interface'
@@ -14,7 +14,6 @@ import commodityTable from './commodity-table'
 
 const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	const form = useRef<FormInstance>(null)
-	const [messageApi, messageContext] = message.useMessage()
 	const { state: History } = useLocation() as Location
 	const { commoditySelect = {} } = History ?? {}
 	const [state, setState] = useSetState<Partial<State>>({ pagination })
@@ -28,7 +27,7 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	}, [History?.commoditySelect?.formData])
 
 	const actions = useMemoizedFn(() => {
-		const { getValueByPath, getSchemaByPath, resetFields, setValueByPath, validateFields } = form.current ?? {}
+		const { getValueByPath, resetFields, setValueByPath, validateFields } = form.current ?? {}
 		const onRest = useMemoizedFn(() => {
 			const channelOutletsId = getValueByPath?.('channelOutletsId')
 			const formData = { channelOutletsId }
@@ -79,11 +78,13 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	})
 
 	const onQuery = useMemoizedFn((data: {}, state: Partial<State>, history: Partial<CommoditySelect> = {}) => {
+		const channelOutletsId = form.current?.getValueByPath('channelOutletsId')
 		const params = {
 			...data,
 			deliveryInfoType: 1,
 			customerSource: 1,
-			deliveryStatusList: [17, 80, 81, 82, 83]
+			deliveryStatusList: [17, 80, 81, 82, 83],
+			channelOutletsId
 		}
 		setState({ ...state, loading: true })
 		getCommodityListForInvoice(params)
@@ -125,17 +126,14 @@ const Index = React.forwardRef<Partial<FormInstance>>((props, ref) => {
 	useEffect(init, [])
 
 	return (
-		<>
-			<FormRender
-				ref={form}
-				schema={schema}
-				disabled={state.loading}
-				watch={watch}
-				globalProps={globalProps}
-				widgets={{ actions, commodityTable }}
-			/>
-			{messageContext}
-		</>
+		<FormRender
+			ref={form}
+			schema={schema}
+			disabled={state.loading}
+			watch={watch}
+			globalProps={globalProps}
+			widgets={{ actions, commodityTable }}
+		/>
 	)
 })
 

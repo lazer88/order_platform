@@ -5,7 +5,27 @@ import { dict } from "../../config";
 import { InfoCircleOutlined } from "@ant-design/icons";
 import { FormInstance } from "@/components/form-render";
 import dayjs from "dayjs";
-import { RefObject } from "@shared/deps/react";
+import { CSSProperties, RefObject } from "@shared/deps/react";
+
+const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
+
+const ellipsisTextStyle: CSSProperties = {
+	display: 'block',
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap'
+}
+
+const renderText = (text?: string | number) => {
+	if (text || text === 0) {
+		return (
+			<Popover content={text} placement="topLeft">
+				<span style={ellipsisTextStyle}>{text}</span>
+			</Popover>
+		)
+	}
+	return '--'
+}
 
 //  商品明细列表
 export const getCommodityColumns = (
@@ -16,10 +36,15 @@ export const getCommodityColumns = (
 	deliveryId: number,
 	baseForm: RefObject<FormInstance>,
 	orderType: number,
+	isPendingApproval?: boolean,
 ): ColumnsType<ICommodityTableItem> => {
 	const inventoryColumns = dict?.map?.order_warehouse_info?.map((i: { label: string; value: string }) => {
 		return { title: i.label, dataIndex: i.value, width: i.label.length * 30 }
 	})
+	const deliveryType = baseForm.current?.getValues().deliveryType
+	const showRelatedColumns =
+		commodityInfo?.isMechanicalElectricalCompany === true &&
+		MECHANICAL_ELECTRICAL_DELIVERY_TYPES.includes(String(deliveryType))
 	const columns: ColumnsType<ICommodityTableItem> = [
 		{
 			width: 90,
@@ -33,7 +58,7 @@ export const getCommodityColumns = (
 			title: '操作',
 			width: 210,
 			fixed: 'left' as any,
-			hidden: commodityInfo?.isOperate,
+			hidden: commodityInfo?.isOperate || isPendingApproval,
 			render: (text: string, record: ICommodityTableItem, index: number) => (
 				<Space>
 					<Typography.Text type="danger" style={{ cursor: 'pointer' }} onClick={() => removeData(record)}>
@@ -310,6 +335,48 @@ export const getCommodityColumns = (
 				showTitle: false
 			},
 			required: true
+		},
+		{
+			title: '关联合同',
+			dataIndex: 'relatedContractInfoId',
+			width: 220,
+			required: true,
+			hidden: !showRelatedColumns
+		},
+		{
+			title: '关联报价单',
+			dataIndex: 'relatedFinanceQuotationPriceListId',
+			width: 260,
+			required: true,
+			hidden: !showRelatedColumns
+		},
+		{
+			title: '报价单商品未发数量',
+			dataIndex: 'relatedQuotationUnshippedQty',
+			width: 160,
+			hidden: !showRelatedColumns,
+			render: renderText
+		},
+		{
+			title: '报价单商品型号',
+			dataIndex: 'relatedQuotationCommodityModel',
+			width: 160,
+			hidden: !showRelatedColumns,
+			render: renderText
+		},
+		{
+			title: '报价单商品编码',
+			dataIndex: 'relatedQuotationCommodityCode',
+			width: 160,
+			hidden: !showRelatedColumns,
+			render: renderText
+		},
+		{
+			title: '报价单商品生产用编码',
+			dataIndex: 'relatedQuotationProductionCode',
+			width: 180,
+			hidden: !showRelatedColumns,
+			render: renderText
 		},
 		{
 			title: (

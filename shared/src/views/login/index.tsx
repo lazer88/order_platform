@@ -8,7 +8,7 @@ import FirstLogin from './compoents/first-login'
 import ForgetPassword from './compoents/forget-password'
 import PasswordLogin from './compoents/password-login'
 import PhoneCodeLogin from './compoents/phone-code-login'
-import { guid, setEncrypt, regexp, tagColor } from './config'
+import { setEncrypt, regexp, tagColor } from './config'
 import PrivacyPolicy from './compoents/privacy-policy'
 import SmsLogin from './compoents/sms-login'
 import FailModal from './compoents/fail-modal'
@@ -43,7 +43,6 @@ export default (props: IProps) => {
 		hasTokenMethod,
 		login,
 		setUserValue,
-		setDeviceKey,
 		changeValue,
 		setChangeValue,
 		tokenState,
@@ -178,12 +177,14 @@ export default (props: IProps) => {
 	const getPhoneCodeVerify = (form: FormInstance, type: string, sendType: ISendType, sliderCaptchaId: string) => {
 		const phoneCode = form.getFieldValue('mobile')
 		if (phoneCode && regexp.phoneCode.test(phoneCode)) {
-			const params = new FormData()
-			params.append('phoneNumber', phoneCode)
-			params.append('smsCodeType', type)
+			const params: Record<string, string> = {
+				phoneNumber: phoneCode,
+				smsCodeType: type,
+				deviceKey: deviceKey || ''
+			}
 			// 双因子验证不传sliderCaptchaId
 			if (sendType !== 'double') {
-				params.append('sliderCaptchaId', sliderCaptchaId)
+				params.sliderCaptchaId = sliderCaptchaId
 			}
 			setState({ verifyLoading: true })
 			sendSmsCode(params)
@@ -560,10 +561,6 @@ export default (props: IProps) => {
 
 		window.addEventListener('resize', handleResize)
 
-		// 无uuid设置uuid
-		if (!deviceKey) {
-			setDeviceKey(guid())
-		}
 		if (changeValue === undefined) {
 			setLoading(false)
 		}

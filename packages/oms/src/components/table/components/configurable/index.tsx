@@ -42,7 +42,10 @@ const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 	}, [pathname, tabKey, user?.id])
 
 	const tableConfigPathName = useMemo(() => {
-		const breadcrumb = routes.find(({ path }) => `/admin${path}` === pathname)?.label.split('-') ?? []
+		const breadcrumb =
+			routes
+				.find(({ path }) => (pathname.startsWith('/admin') ? `/admin${path}` : path === pathname))
+				?.label.split('-') ?? []
 		return breadcrumb.join('-')
 	}, [pathname])
 

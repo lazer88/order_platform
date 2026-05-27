@@ -151,7 +151,18 @@ const Index: React.FC<FCP> = props => {
 			selectedRowKeys,
 			preserveSelectedRowKeys: true,
 			getCheckboxProps: record => {
-				const { releaseQty = 0, commodityQty = 0, appliedInvoicesQty = 0 } = record
+				const {
+					releaseQty = 0,
+					commodityQty = 0,
+					appliedInvoicesQty = 0,
+					priceApplicationNature = 0,
+					deliveryRefundSupplementStatus = 0
+				} = record
+				const attention =
+					!!priceApplicationNature &&
+					priceApplicationNature === 2 &&
+					!!deliveryRefundSupplementStatus &&
+					deliveryRefundSupplementStatus !== 137
 				return {
 					disabled:
 						appliedInvoicesQty === releaseQty ||
@@ -161,7 +172,8 @@ const Index: React.FC<FCP> = props => {
 								item?.customerName !== record.customerName ||
 								item.supplier !== record.supplier ||
 								item.productLine !== record.productLine
-						)
+						) ||
+						attention
 				}
 			},
 			onChange(selectedRowKeys, selectedRows) {

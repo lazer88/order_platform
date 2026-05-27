@@ -81,7 +81,8 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
 
 	const showApprovalTableMap = useMemo(() => {
-		if (isApprove) { // 审批的时候下方就会有审批记录，不需要再进行展示，不需要经过白名单来控制
+		if (isApprove) {
+			// 审批的时候下方就会有审批记录，不需要再进行展示，不需要经过白名单来控制
 			return
 		}
 		if (!data?.processInstanceId && !data?.innerProcessInstanceId && !data?.processInstanceIdList?.length) {
@@ -240,7 +241,10 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const renderTitle = useMemo(() => {
 		return (
 			<div className={Style['title-wrapper']}>
-				<div className={Style['title-code']}><span className='mr-16'>咨询子单号: {templateData?.itemCode ?? '--'}</span> <span>咨询单号：{templateData?.code ?? '--'}</span></div>
+				<div className={Style['title-code']}>
+					<span className="mr-16">咨询子单号: {templateData?.itemCode ?? '--'}</span>{' '}
+					<span>咨询单号：{templateData?.code ?? '--'}</span>
+				</div>
 				<div className={Style['title-info']}>
 					<div className={Style['title-info-item']}>
 						<div className={Style['title-info-item-label']}>申请人</div>
@@ -324,16 +328,21 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 				</>
 			)
 		}
-
-		if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON || machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE) {
+		if (
+			machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON ||
+			machineType === CONSULT_ORDER_TEMPLATE_TYPE.MACHINE ||
+			machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+		) {
 			content = (
 				<>
 					<div className="mb-64">
-						{machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON && (
+						{(machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON ||
+							machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS) && (
 							<Description
 								title="咨询内容"
 								data={consultTemplate}
 								configList={commonConsultContentConfigList(dict, {
+									isSpareParts: machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS,
 									...commonOpts
 								})}
 								ellipsisExclude={['file']}
@@ -355,15 +364,17 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 					{/* 产品选型过来的需要带上产品选型信息 */}
 					{sourceType === CONSULT_SOURCE_TYPE.PRODUCT_SELECT && productContent}
 					{/* 为完结且不是产品选型过来，且不是二类订单的，需要展示用户自己上传的产品选型信息 */}
-					{!isFinish && sourceType === CONSULT_SOURCE_TYPE.NEW && (
-						<Description
-							data={deliveryReply}
-							title="产品选型信息"
-							configList={productionSelectionFormConfig}
-							span={8}
-							ellipsisExclude={['selectionReportFile']}
-						/>
-					)}
+					{!isFinish &&
+						sourceType === CONSULT_SOURCE_TYPE.NEW &&
+						machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS && (
+							<Description
+								data={deliveryReply}
+								title="产品选型信息"
+								configList={productionSelectionFormConfig}
+								span={8}
+								ellipsisExclude={['selectionReportFile']}
+							/>
+						)}
 					{/* 已完结才需要显示产品选型信息 */}
 					{isFinish && answerContent}
 				</div>

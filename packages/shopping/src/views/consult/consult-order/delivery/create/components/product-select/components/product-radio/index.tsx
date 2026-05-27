@@ -8,11 +8,10 @@ interface IProps {
 	formName: string
 	dataList?: ICategoryListItem[]
 	title: string
-    includeMap?: Map<number, true>
+	includeMap?: Map<number, true>
 }
 
 const FormItemProductRadio: FC<IProps> = ({ formName, dataList, title, includeMap }) => {
-    
 	const [options, setOptions] = useState<any[]>([])
 
 	useEffect(() => {
@@ -23,18 +22,18 @@ const FormItemProductRadio: FC<IProps> = ({ formName, dataList, title, includeMa
 
 	const changeDataList = useMemoizedFn((dataList: ICategoryListItem[], includeMap) => {
 		const options = dataList?.map(item => {
-            const disabled = includeMap ? !includeMap.has(item.id) : false
+			const disabled = includeMap ? !includeMap.has(item.id) : false
 			return {
 				label: item.name,
 				value: item.id,
-                disabled
+				disabled: disabled || item.disable
 			}
 		})
 		setOptions(options)
 	})
 
 	return (
-		<div className='mb-8'>
+		<div className="mb-8">
 			<TitleBar label={title} />
 
 			<Form.Item name={formName}>
@@ -43,7 +42,9 @@ const FormItemProductRadio: FC<IProps> = ({ formName, dataList, title, includeMa
 						{options.map(i => {
 							return (
 								<Col className="mb-8" span={6} key={i.value}>
-									<Radio disabled={i.disabled} value={i.value}>{i.label}</Radio>
+									<Radio disabled={i.disabled} value={i.value}>
+										{i.label}
+									</Radio>
 								</Col>
 							)
 						})}

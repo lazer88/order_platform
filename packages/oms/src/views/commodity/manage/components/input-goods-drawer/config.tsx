@@ -299,9 +299,9 @@ export const inputDrawerColumns = (params: {
 			}
 		},
 		{
-			title: '咨询单号',
+			title: '咨询子单号',
 			width: 200,
-			dataIndex: 'consultationCode',
+			dataIndex: 'consultationItemCode',
 			render: (data, record, index) => {
 				return (
 					<Form.Item
@@ -315,9 +315,9 @@ export const inputDrawerColumns = (params: {
 								}
 							}
 						]}
-						name={[index, 'consultationCode']}
+						name={[index, 'consultationItemCode']}
 					>
-						<Input maxLength={20} placeholder="请输入咨询单号" />
+						<Input maxLength={20} placeholder="请输入咨询子单号" />
 					</Form.Item>
 				)
 			}

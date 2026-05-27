@@ -373,7 +373,7 @@ export const getTabColumns = ({
 										state?.isEdit &&
 										!detail?.contractInfoId &&
 										state?.orderSource !== 2) ||
-									(!state?.isEdit && state?.orderSource !== 2) ? (
+									(!state?.isEdit && state?.orderSource !== 2 && !record.quotationBomId) ? (
 										<InputNumberCard controls={false} min={1} max={99999} />
 									) : (
 										<>{record.commodityTotalQty}</>
@@ -477,9 +477,7 @@ export const getTabColumns = ({
 			align: 'right',
 			dataIndex: 'notes'
 		},
-		...(state?.orderType == 3
-			? []
-			: productLine != 1 || state?.orderType == 1
+		...([1, 3].includes(state?.orderType) || productLine != 1
 			? []
 			: [
 					{
@@ -536,7 +534,8 @@ export const getTabColumns = ({
 								// 	record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 									isFromContract &&
-									!isFromConsult) ? (
+									!isFromConsult &&
+									record?.businessClassification != 5) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -581,7 +580,9 @@ export const getTabColumns = ({
 								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									isFromContract &&
+									record?.businessClassification != 5) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -639,7 +640,9 @@ export const getTabColumns = ({
 								record?.commodityAttribute == 1) ||
 								(state?.orderType == ORDER_TYPE.SECOND_ORDER && !isFromConsult && !isFromContract) ||
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
-								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromContract) ? (
+								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
+									isFromContract &&
+									record?.businessClassification != 5) ? (
 								'--'
 							) : (
 								<Form.Item

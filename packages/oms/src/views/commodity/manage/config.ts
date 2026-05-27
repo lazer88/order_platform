@@ -180,10 +180,10 @@ export const formInputList = (ifGree: boolean, treeData: any, prodOptions: any) 
         props: {}
         // hidden: `{{formData.status !== 19}}`
     },
-    consultationCodeAllLike: {
-        title: '咨询单号',
+    consultationItemCodeAllLike: {
+        title: '咨询子单号',
         widget: 'input',
-        placeholder: '请输入咨询单号',
+        placeholder: '请输入咨询子单号',
         type: 'string',
         max: 255,
         hidden: !ifGree,

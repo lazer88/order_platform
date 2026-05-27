@@ -80,7 +80,24 @@ export interface IEditConsultOrderDeliveryDetail {
 	status: number
 	relationId?: number
 }
-
+interface ConsultOrderDeliveryItem {
+	availablePackQuantity?: number
+	id: number;
+	code?: string
+	consultOrderDeliveryId: number;
+	consultOrderDeliveryItemId: number;
+	financeQuotationItemId: number | null;
+	financeQuotationPriceListId: number;
+	materialName: string;
+	materialCode: string;
+	unit: string;
+	quantity: number;
+	total: number | null;
+	createdTime: string | null;
+	updatedTime: string | null;
+	createdBy: number | null;
+	updatedBy: number | null;
+}
 export interface IOrderDeliveryReplyVO {
 	applicationModel: string
 	applicationModelCommodityId: number
@@ -100,6 +117,9 @@ export interface IOrderDeliveryReplyVO {
 }
 
 export interface IConsultDeliveryVOListItem {
+	financeQuotaId?: number
+	financeQuotaCode?: string
+	financialQuotaId?: number
 	ambientTemperature: string
 	categoryId: number
 	commodityId: number
@@ -126,6 +146,7 @@ export interface IConsultDeliveryVOListItem {
 	isRepeatConsult: number
 	series: string
 	code?: string
+	materialVOList?: ConsultOrderDeliveryItem[]
 }
 // 咨询答复vo，包含产品选型、交货周期和待报价
 interface IDeliveryReply {

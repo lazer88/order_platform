@@ -17,9 +17,12 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 		availableQty,
 		commodityPriceType,
 		specifiedPriceId,
-		commodityCode
+		commodityCode,
+		relatedFinanceQuotationPriceListId,
+		relatedQuotationUnshippedQty
 	} = record ?? {}
-	const { isOperate } = commodityInfo
+	const { isOperate, contractInfoId } = commodityInfo
+	const isContractOrder = !!contractInfoId
 	return (
 		<Form.Item
 			name={[index, 'commodityQty']}
@@ -30,6 +33,13 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 					validator: async (rule, value) => {
 						if (value > notShippedQtySum) {
 							throw new Error('不能超过可申请数量')
+						}
+						if (
+							!isContractOrder &&
+							relatedFinanceQuotationPriceListId &&
+							Number(value) > Number(relatedQuotationUnshippedQty)
+						) {
+							throw new Error('不能超过报价单未发数量')
 						}
 					}
 				},
@@ -93,7 +103,7 @@ const CommodityQty: FC<IProps> = (props: IProps) => {
 				{ required: true, message: '请填写本次申请数量' }
 			]}
 		>
-			<Input style={{ width: '80px' }} disabled={isOperate} onBlur={getPayableAmount}></Input>
+			<Input style={{ width: '80px' }} disabled={isOperate || undefined} onBlur={getPayableAmount}></Input>
 		</Form.Item>
 	)
 }

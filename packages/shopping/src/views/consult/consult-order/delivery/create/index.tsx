@@ -25,7 +25,9 @@ import {
 	addConsultOrderDeliveryDraft,
 	checkConsultOrderDispatchRuler,
 	getEditConsultOrderDeliveryDetail,
-	getUserProjectPageList
+	getUserProjectPageList,
+	saveSparePartsTemplateDraft,
+	submitSparePartsTemplate
 } from '@/api/consult/order-fob'
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
@@ -58,6 +60,7 @@ import ResultModal, { IProps } from '@/components/result-modal'
 import dayjs from 'dayjs'
 import { getConstultUserDetail } from '@/api/consult/technical'
 import { setUser } from '@/store/features/counter'
+import { SPARE_PARTS_NAME } from './config'
 interface ILocationProps {
 	state?: {
 		type?: 'reConsult'
@@ -96,7 +99,7 @@ const CreateConsult = () => {
 	const [modalData, setModalData] = useState<Omit<ConfirmProps, 'visible'>>({
 		title: '',
 		description: '',
-		onCancel: () => { }
+		onCancel: () => {}
 	})
 
 	const { state: HistoryState } = useLocation() as ILocationProps
@@ -136,6 +139,8 @@ const CreateConsult = () => {
 		// 再次咨询或者再次咨询编辑
 		return HistoryState?.type === 'reConsult' || !!consultData?.relationId
 	}, [HistoryState?.type, consultData?.relationId])
+	// 是否为备品备件咨询
+	const [isSpareParts, setIsSpareParts] = useState<boolean>(false)
 
 	const [nonStandardDataMap, setNonStandardDataMap] = useSetState<Record<string, DefaultOptionType[]>>({})
 
@@ -160,7 +165,6 @@ const CreateConsult = () => {
 		title: '提交失败'
 	})
 
-
 	// 技术咨询跳转过来初始化
 	const initFromTech = useMemoizedFn(async () => {
 		if (HistoryState?.categoryId) {
@@ -174,9 +178,9 @@ const CreateConsult = () => {
 				category,
 				model: HistoryState?.model
 					? {
-						label: HistoryState?.commodityId ? HistoryState?.model : undefined,
-						value: HistoryState?.commodityId ? HistoryState?.commodityId : HistoryState?.model
-					}
+							label: HistoryState?.commodityId ? HistoryState?.model : undefined,
+							value: HistoryState?.commodityId ? HistoryState?.commodityId : HistoryState?.model
+					  }
 					: undefined,
 				file: HistoryState?.file?.map(i => {
 					return {
@@ -205,6 +209,7 @@ const CreateConsult = () => {
 	})
 
 	useEffect(() => {
+		// 技术咨询跳转过来初始化
 		initFromTech()
 		_getWaterMachineUsageEnv()
 		// 新增的进入页面自动打开选择项目,屏蔽回填和技术咨询跳过来的
@@ -257,11 +262,16 @@ const CreateConsult = () => {
 					sourceId
 				)
 				const { consultList, standPointData, envUsageOptionsMap, envCorrosiveOptionsMap } = resultData
+
 				setNonStandardDataMap(standPointData)
 				setWaterMachineData({
 					envUsageOptionsMap,
 					envCorrosiveOptionsMap
 				})
+
+				setIsSpareParts(
+					consultList.some((item: any) => item.category?.label?.includes(SPARE_PARTS_NAME.ALL_NAME))
+				)
 				form.setFieldsValue({
 					[DELIVERY_CREATE_FORM_LIST_NAME]: consultList,
 					engineeringDescription,
@@ -319,9 +329,11 @@ const CreateConsult = () => {
 	})
 
 	// 检测咨询单是否需要维护派单规则
-	const handleCheckDispatchRuler = useMemoizedFn(async (params) => {
+	const handleCheckDispatchRuler = useMemoizedFn(async params => {
 		const data: ICheckDispatchRulerUsingPOSTParams = {
-			categoryIdList: params?.commonTemplateItemList?.map((i: any) => i.categoryId),
+			categoryIdList: !isSpareParts
+				? params?.commonTemplateItemList?.map((i: any) => i.categoryId)
+				: params?.sparePartsTemplateItemList?.map((i: any) => i.categoryId),
 			consultType: params?.consultType,
 			projectId: params?.opptyProjectId,
 			projectParticipationMode: projectDetail?.participationMode
@@ -350,7 +362,8 @@ const CreateConsult = () => {
 					sourceId: HistoryState?.sourceId ?? values?.sourceId,
 					projectDetail: projectDetail,
 					deliveryReplyData: deliveryReplyData,
-					isReConsult
+					isReConsult,
+					isSpareParts
 				})
 				// 检测是否符合规则
 				const dispatchRuleCheckRes = await handleCheckDispatchRuler(params)
@@ -365,8 +378,9 @@ const CreateConsult = () => {
 					})
 					return
 				}
+				console.log('params', params)
 
-				res = await addConsultOrderDelivery(params)
+				res = isSpareParts ? await submitSparePartsTemplate(params) : await addConsultOrderDelivery(params)
 				if (res?.code === '00000') {
 					message.success('提交成功')
 					reactBus.$emit('closeCurrentPage')
@@ -396,12 +410,17 @@ const CreateConsult = () => {
 				return
 			}
 			const values = await form.getFieldsValue()
-			const namePath =
-				values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
-					return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
-				}) ?? []
-			// 存草稿只需校验产品系列
-			await form.validateFields([...namePath])
+			if (!isSpareParts) {
+				const namePath =
+					values?.[DELIVERY_CREATE_FORM_LIST_NAME]?.map((i: any, idx: number) => {
+						return [DELIVERY_CREATE_FORM_LIST_NAME, idx, 'category']
+					}) ?? []
+				// 存草稿只需校验产品系列
+
+				await form.validateFields([...namePath])
+			} else {
+				await form.validateFields()
+			}
 			setBtnLoading(true)
 			try {
 				const params = handleDeliverySubmitData({
@@ -410,9 +429,12 @@ const CreateConsult = () => {
 					sourceId: HistoryState?.sourceId ?? values?.sourceId,
 					projectDetail: projectDetail,
 					deliveryReplyData: deliveryReplyData,
-					isReConsult
+					isReConsult,
+					isSpareParts
 				})
-				const res = await addConsultOrderDeliveryDraft(params)
+				const res = isSpareParts
+					? await saveSparePartsTemplateDraft(params)
+					: await addConsultOrderDeliveryDraft(params)
 				if (res?.code === '00000') {
 					message.success('提交成功')
 					reactBus.$emit('closeCurrentPage')
@@ -513,13 +535,20 @@ const CreateConsult = () => {
 	// 更改产品系列
 	const handleChangeCategory = useMemoizedFn(async (value: any, dataPath: any) => {
 		const categoryId = value.value
+		const categoryName = value.label
+		setIsSpareParts(categoryName.includes(SPARE_PARTS_NAME.ALL_NAME))
 		// 获取模板类型
 		let machineType
 		if (Number(HistoryState?.consultType) === CREATE_CONSULT_STATUS.SECOND_ORDER) {
 			machineType = CONSULT_ORDER_TEMPLATE_TYPE.SECOND
 		} else {
 			const map = await getCategoryMachineType([categoryId])
-			machineType = map?.[categoryId] ?? CONSULT_ORDER_TEMPLATE_TYPE.COMMON
+
+			machineType = map?.[categoryId]
+				? map?.[categoryId]
+				: categoryName.includes(SPARE_PARTS_NAME.ALL_NAME)
+				? CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+				: CONSULT_ORDER_TEMPLATE_TYPE.COMMON
 		}
 
 		const [rootName, idx] = dataPath
@@ -558,7 +587,10 @@ const CreateConsult = () => {
 			}
 			// 没有sourceId，不是二类，只有新建的才显示
 			let productionSelectContent
-			if (machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SECOND) {
+			if (
+				machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SECOND &&
+				machineType !== CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+			) {
 				productionSelectContent = (
 					<Template open={!sourceId}>
 						<TitleBar label="产品选型信息" className="mt-64" />
@@ -566,11 +598,15 @@ const CreateConsult = () => {
 					</Template>
 				)
 			}
-			if (machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON) {
+			if (
+				machineType === CONSULT_ORDER_TEMPLATE_TYPE.COMMON ||
+				machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
+			) {
 				return (
 					<>
 						{genConfigFormItem(
 							commonConsultFormConfig({
+								isSpareParts,
 								dict,
 								nonStandardPointMap: nonStandardDataMap,
 								waterMachineData,
@@ -692,12 +728,9 @@ const CreateConsult = () => {
 											fontWeight: 'bold'
 										}
 									}}
-									label='咨询单号:'
+									label="咨询单号:"
 								>
-									{
-										consultData?.code ? consultData?.code
-											: '--'
-									}
+									{consultData?.code ? consultData?.code : '--'}
 								</Descriptions.Item>
 								<Descriptions.Item
 									styles={{
@@ -708,12 +741,11 @@ const CreateConsult = () => {
 											fontWeight: 'bold'
 										}
 									}}
-									label='咨询子单号:'
+									label="咨询子单号:"
 								>
-									{
-										consultData?.consultDeliveryItemVOList?.[0]?.code ? consultData?.consultDeliveryItemVOList?.map(item => item.code).join(',')
-											: '--'
-									}
+									{consultData?.consultDeliveryItemVOList?.[0]?.code
+										? consultData?.consultDeliveryItemVOList?.map(item => item.code).join(',')
+										: '--'}
 								</Descriptions.Item>
 								<Descriptions.Item
 									styles={{
@@ -724,7 +756,7 @@ const CreateConsult = () => {
 											fontWeight: 'bold'
 										}
 									}}
-									label='申请人:'
+									label="申请人:"
 								>
 									{HistoryState?.id ? consultData?.applicationPerson ?? '--' : user?.nickname}
 								</Descriptions.Item>
@@ -737,9 +769,11 @@ const CreateConsult = () => {
 											fontWeight: 'bold'
 										}
 									}}
-									label='申请人联系电话:'
+									label="申请人联系电话:"
 								>
-									{HistoryState?.id ? consultData?.applicationPersonPhone ?? '--' : user?.mobile ?? '--'}
+									{HistoryState?.id
+										? consultData?.applicationPersonPhone ?? '--'
+										: user?.mobile ?? '--'}
 								</Descriptions.Item>
 								<Descriptions.Item
 									styles={{
@@ -750,9 +784,11 @@ const CreateConsult = () => {
 											fontWeight: 'bold'
 										}
 									}}
-									label='申请时间:'
+									label="申请时间:"
 								>
-									{HistoryState?.id ? dayjs(consultData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') ?? '--' : dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')}
+									{HistoryState?.id
+										? dayjs(consultData?.applicationTime).format('YYYY-MM-DD HH:mm:ss') ?? '--'
+										: dayjs(new Date()).format('YYYY-MM-DD HH:mm:ss')}
 								</Descriptions.Item>
 							</Descriptions>
 						</div>
@@ -810,7 +846,9 @@ const CreateConsult = () => {
 														productInfoFormConfig({
 															onChangeCategory: handleChangeCategory,
 															cateOptions,
-															isReConsult
+															isReConsult,
+															isSpareParts,
+															sparePartsDisabled: data?.length > 1
 														}),
 														index
 													)}
@@ -879,21 +917,23 @@ const CreateConsult = () => {
 																	</Template>
 
 																	<div className={Style['form-list-item-btn']}>
-																		<Button
-																			danger
-																			disabled={isRejectCard}
-																			onClick={() => {
-																				if (data.length === 1) {
-																					message.warning(
-																						'删除失败，至少需要一个咨询卡片'
-																					)
-																					return
-																				}
-																				remove(index)
-																			}}
-																		>
-																			删除
-																		</Button>
+																		{!isSpareParts && (
+																			<Button
+																				danger
+																				disabled={isRejectCard}
+																				onClick={() => {
+																					if (data.length === 1) {
+																						message.warning(
+																							'删除失败，至少需要一个咨询卡片'
+																						)
+																						return
+																					}
+																					remove(index)
+																				}}
+																			>
+																				删除
+																			</Button>
+																		)}
 																		{/* <Button
 																			disabled={copyDisabled || !!sourceId}
 																			type="primary"
@@ -904,7 +944,12 @@ const CreateConsult = () => {
 																		>
 																			复制
 																		</Button> */}
-																		<Template open={data.length - 1 === index}>
+																		<Template
+																			open={
+																				data.length - 1 === index &&
+																				!isSpareParts
+																			}
+																		>
 																			<Button
 																				disabled={
 																					(!!sourceId && !isRejectConsult) ||

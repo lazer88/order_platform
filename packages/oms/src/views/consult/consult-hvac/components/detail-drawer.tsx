@@ -6,11 +6,14 @@ import { useEffect, useRef, useState } from "@shared/deps/react"
 import dayjs from "@shared/deps/dayjs"
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { getOpptyProjectInfoDetail } from "@/api/consult/technical"
-import { Form, Input, Table } from "@shared/deps/antd"
+import { Form, Input, Rate, Table } from "@shared/deps/antd"
 import { getTaskListPage } from "@/api/approval"
 import Template from "@/components/template"
 import { columns } from "@/components/approval/config"
 import TitleBar from "@/components/title-bar"
+import SaleEvaluationForm from "@shopping/views/consult/consult-hvac/components/SaleEvaluationForm"
+import store from "@/store"
+import { rateReadOnly } from "@shared/src/views/consult-technology/product-selection/components/rate-config/config"
 
 type Props = {
     id: number
@@ -27,11 +30,15 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
     const [state, setState] = useState<{list: []}>({
 		list: [],
 	})
-
+    const { user } = store.getState().counter
     useEffect(() => {
+        loadData()
+        getTaskInfo()
+    }, [id])
+    const loadData = () => { 
         getHvacDetail(id).then(res => {
             const data = res.data
-            const fileTransfer = (list: any) =>  list? JSON.parse(list).map((i: { name: string; src: string}) => ({ fileName: i.name, fileUrl: i.src ,ossUrl: i.src})): []
+            const fileTransfer = (list: any) => list ? JSON.parse(list).map((i: { name: string; src: string }) => ({ fileName: i.name, fileUrl: i.src, ossUrl: i.src })) : []
             getOpptyProjectInfoDetail({ id: data?.hvacDesignVO.opptyProjectId }).then(({ data: projectData }) => {
                 formRef.current?.setValues({
                     ...data.hvacDesignVO,
@@ -40,24 +47,25 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
                         ...data.hvacDesignItemVO,
                         projectAttachment: fileTransfer(data.hvacDesignItemVO?.projectAttachment),
                         replyAttachment: fileTransfer(data.hvacDesignReplyVO?.replyAttachment),
-                        replyContent : data.hvacDesignReplyVO?.replyContent
+                        replyContent: data.hvacDesignReplyVO?.replyContent,
+                        ...data.consultHvacDesignReplyVO,
+                        saleEvaluationStatus: undefined, // 评价状态优先取 reply 里的，兼容老数据
                     },
                     applicationTime: dayjs(data.hvacDesignVO.applicationTime).format('YYYY-MM-DD hh:mm:ss'),
                     projectCode: projectData.projectCode
                 })
             })
         })
-        getTaskInfo()
-    }, [id])
-    	const getTaskInfo = () => {
-                    if (processInstanceId) {
-                        getTaskListPage({ processInstanceId: processInstanceId })
-                            .then(({ data }) => {
-                                const list = data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
-                                setState({ list })
-                            })
-                    } 
-            }
+    }
+    const getTaskInfo = () => {
+        if (processInstanceId) {
+            getTaskListPage({ processInstanceId: processInstanceId })
+                .then(({ data }) => {
+                    const list = data?.map((col: object, index: number) => ({ ...col, key: index + 1 }))
+                    setState({ list })
+                })
+        }
+    }
     const handleReject = (id: number) => {
         modal.open({
                 title: '驳回给用户',
@@ -79,6 +87,18 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
                 footer: undefined
             }
             )
+    }
+    const evaluationForm = (props: any) => {
+            
+        if (props.value !== 1) return null
+        return (
+            <SaleEvaluationForm
+                evaluationId={id}
+                onSuccess={(newStatus) => {
+                    loadData()
+                }}
+            />
+        )
     }
     return (
         <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()}
@@ -106,7 +126,7 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
                 ref={formRef}
                 schema={schema}
                 readOnly
-                widgets={{optionView}}
+                widgets={{optionView, evaluationForm:evaluationForm, rateReadOnly}}
             />
             <Template open={!(!processInstanceId )}>
 				<TitleBar label="审批记录" style={{ marginTop: '40px' }} />

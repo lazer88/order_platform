@@ -380,8 +380,8 @@ export default () => {
 						)
                     },
                     {
-                        title: '咨询单号',
-                        dataIndex: 'consultationCode',
+                        title: '咨询子单号',
+                        dataIndex: 'consultationItemCode',
                         width: 200,
                         render: (_: string) => _ || '-'
                     },

@@ -46,6 +46,8 @@ interface Columns {
 	commodityQty: number
 	category: number
 	invoiceCategory: number
+	priceApplicationNature: number
+	deliveryRefundSupplementStatus: number
 }
 
 interface SchemeConfig {
