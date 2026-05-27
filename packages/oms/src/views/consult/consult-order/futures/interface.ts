@@ -3,6 +3,7 @@ interface Locations extends Location {
 	state: Partial<HistoryState> | null
 }
 interface HistoryState {
+	consultType?: number
 	formData: Partial<FormData>
 	pagination: Pagination
 	params: object

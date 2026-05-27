@@ -133,7 +133,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		if (HistoryState?.sysCRM) {
 			setCheckState({
 				open: true,
-				data: { id: HistoryState?.id ?? 0, consultType: 7 },
+				data: { id: HistoryState?.id ?? 0, consultType: HistoryState?.consultType ?? 7 },
 				subType: undefined
 			})
 			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })
