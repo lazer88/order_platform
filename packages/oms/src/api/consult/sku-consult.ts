@@ -52,6 +52,9 @@ export const skuCodeApplyApprovalCheck = (data: object) => post(`${CONSULT_API}/
 // 二类订单咨询-录入商品后调用更新入库状态
 export const updateInstockStatus = (data: object) => post(`${CONSULT_API}/manager/second-order-consult/updateInstockStatus`, { data })
 
+// 货期咨询-录入商品后调用更新入库状态
+export const updateCommodityInstockStatus = (data: object) => post(`${CONSULT_API}/manager/consult-order-delivery/updateCommodityInstockStatus`, { data })
+
 // 成品码申请-二类咨询单-下载模板数据
 export const downloadConsultSkuCommodityTemplate = (params: object) => get(`${CONSULT_API}/manager/consultSkuCodeApplicationSecondCommodityList/download`, { params, responseType: 'blob' })
 
