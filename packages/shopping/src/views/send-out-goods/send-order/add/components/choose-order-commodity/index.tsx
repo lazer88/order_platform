@@ -9,8 +9,7 @@ import {
 	checkBusinessLinkVerify,
 	getChannelOutletsList,
 	ordinaryDeliveryChooseOrder,
-	ordinaryDeliveryModifyChooseOrder,
-	checkOrderInfoLineForWp
+	ordinaryDeliveryModifyChooseOrder
 } from '@/api/send-out-goods/send-order/add'
 import { dict } from '../../config'
 import styles from './styles.module.scss'
@@ -357,7 +356,8 @@ const Index: React.FC<IProps> = ({
 					deliveryType,
 					setResultModalData,
 					() => setResultModalData({ visible: false }),
-					orderSourceVal as string | number
+					orderSourceVal as string | number,
+					deliveryId
 				)
 				if (!isWpValid) return
 

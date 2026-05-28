@@ -568,7 +568,9 @@ const Index = () => {
 			commodityDetails,
 			deliveryType,
 			setResultModalData,
-			() => setResultModalData({ visible: false })
+			() => setResultModalData({ visible: false }),
+			undefined,
+			state?.deliveryId
 		)
 		if (!isWpValid) return
 
