@@ -8,12 +8,14 @@ import { DefaultOptionType } from '@shared/deps/antd'
 import { optionsToMap } from './util'
 import FileShow from '@/components/file-show'
 import { DELIVERY_CREATE_FORM_LIST_NAME } from '../create/config'
-import { downloadFileFromUrl, getBtnJurisdiction, toPrice } from '@/utils/common'
+import { deepCopy, downloadFileFromUrl, getBtnJurisdiction, toPrice } from '@/utils/common'
 import { IListResponseData, IResponseData } from '@/interface/api'
 import { getConsultOrderFobList, getConsultOrderSecondList } from '@/api/consult/order-fob'
 import { ColumnsType } from '@shared/deps/antd'
 import { getColumns } from '../create/components/packing-material/config'
-
+import { CommodityItem, getOutMaterialColumns } from '@shared/src/views/consult/components/spare-parts-commodity/config'
+import modeles from './index.module.scss'
+import { getMaterialColumns } from '@shared/src/views/consult/consult-order/futures/detail/util'
 export const CONSULT_PERMISSION_PREFIX = '/consult/consult-order/delivery'
 
 export const CONSULT_SECOND_PERMISSION_PREFIX = '/consult/consult-second-order'
@@ -1128,7 +1130,13 @@ export const productionSelectionFormConfig: (IFormConfigItem & IListConfigListIt
 ]
 
 // 产品选型信息
-export const productSelectInfoConfigList: (dict?: any) => IListConfigListItem[] = dict => {
+export const productSelectInfoConfigList: (
+	dict?: any,
+	isSpareParts?: boolean,
+	expandedRowKeys?: React.Key[],
+	setExpandedRowKeys?: (keys: React.Key[]) => void,
+	toggleExpand?: (record: CommodityItem) => void
+) => IListConfigListItem[] = (dict, isSpareParts, expandedRowKeys, setExpandedRowKeys, toggleExpand) => {
 	return [
 		{
 			key: 'productType',
@@ -1137,25 +1145,29 @@ export const productSelectInfoConfigList: (dict?: any) => IListConfigListItem[] 
 				return v ? dict?.consult_product_type?.[v?.productType] ?? '--' : '--'
 			}
 		},
-		{
-			key: 'applicationModel',
-			label: '申请型号'
-		},
-		{
-			key: 'referenceModel',
-			label: '参考型号'
-		},
-		{
-			key: 'referenceModelMaterialCode',
-			label: '参考型号物料编码'
-		},
-		{
-			key: 'series',
-			label: '产品系列'
-		},
+		...(isSpareParts
+			? []
+			: [
+					{
+						key: 'applicationModel',
+						label: '申请型号'
+					},
+					{
+						key: 'referenceModel',
+						label: '参考型号'
+					},
+					{
+						key: 'referenceModelMaterialCode',
+						label: '参考型号物料编码'
+					},
+					{
+						key: 'series',
+						label: '产品系列'
+					}
+			  ]),
 		{
 			key: 'selectionReportFile',
-			label: '选型报告/参数表',
+			label: isSpareParts ? '附件' : '选型报告/参数表',
 			span: 24,
 			labelCol: 4,
 			wrapperCol: 8,
@@ -1190,6 +1202,72 @@ export const productSelectInfoConfigList: (dict?: any) => IListConfigListItem[] 
 				)
 			}
 		},
+		...(isSpareParts
+			? [
+					{
+						key: 'partsCommodityVOList',
+						label: '物料打包列表',
+						span: 24,
+						labelCol: 4,
+						// wrapperCol: 8,
+						labelStyle: {
+							flex: '0 0 11%'
+						},
+						render: (state: { partsCommodityVOList: CommodityItem[] }) => {
+							return (
+								<Table
+									dataSource={state?.partsCommodityVOList?.map((v, index) => ({
+										...v,
+										key: (index + 1).toString(),
+										qty: v.quantity
+									}))}
+									columns={getOutMaterialColumns({
+										hasMaterial: state?.partsCommodityVOList?.[0]?.isMaterialLink === 2,
+										expandedRowKeys: expandedRowKeys ?? [],
+										del: () => {},
+										toggleExpand: toggleExpand ? toggleExpand : () => {},
+										checkDuplicateModel: () => false,
+										isDesc: true
+									})}
+									pagination={false}
+									rowKey={r => r.key || ''}
+									expandable={
+										state?.partsCommodityVOList?.[0]?.isMaterialLink === 2
+											? {
+													expandedRowRender: (outRecord: CommodityItem, idx: number) => {
+														return (
+															<div className={modeles['material-table']}>
+																<Table
+																	size="small"
+																	bordered
+																	dataSource={outRecord.replyMaterialVOList?.map(
+																		(v, index) => ({
+																			...v,
+																			key: index.toString()
+																		})
+																	)}
+																	columns={getMaterialColumns(outRecord)}
+																	rowKey={r => r.id!}
+																	pagination={false}
+																/>
+															</div>
+														)
+													},
+													expandedRowKeys,
+													onExpandedRowsChange: (keys: any) => {
+														let openKeys = deepCopy(keys)
+														setExpandedRowKeys?.(openKeys)
+													},
+													showExpandColumn: false
+											  }
+											: undefined
+									}
+								></Table>
+							)
+						}
+					}
+			  ]
+			: []),
 		{
 			key: 'description',
 			label: '说明',

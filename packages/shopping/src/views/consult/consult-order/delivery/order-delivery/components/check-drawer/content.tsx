@@ -37,6 +37,7 @@ import { StoreState } from '@/store'
 import { getTaskListHistoryPage, getTaskListPage } from '@/api/approval'
 import Template from '@/components/template'
 import ImportPrice, { IImportPriceRef } from '../import-price'
+import { CommodityItem } from '@shared/src/views/consult/components/spare-parts-commodity/config'
 
 interface IProps {
 	data?: Pick<
@@ -79,7 +80,18 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 	const [consultTemplate, setConsultTemplate] = useState<any>()
 
 	const [replyData, setReplyData] = useState<IOrderDeliveryReplyRecordListItem[]>([])
+// 备品备件 查看展开收起
+	const [expandedRowKeys, setExpandedRowKeys] = useState<React.Key[]>([])
 
+	const toggleExpand = useMemoizedFn((record: CommodityItem) => {
+		
+		const isExpanded = expandedRowKeys.includes(record.key)
+		if (isExpanded) {
+			setExpandedRowKeys(expandedRowKeys.filter(k => k !== record.key))
+		} else {
+			setExpandedRowKeys([...expandedRowKeys, record.key])
+		}
+	})
 	const showApprovalTableMap = useMemo(() => {
 		if (isApprove) {
 			// 审批的时候下方就会有审批记录，不需要再进行展示，不需要经过白名单来控制
@@ -268,7 +280,7 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 			</div>
 		)
 	}, [templateData])
-
+	
 	const renderConsult = useMemo(() => {
 		const sourceType = consultTemplate?.sourceType
 		let answerContent: JSX.Element | null = null
@@ -290,6 +302,7 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 			</Template>
 		)
 		const isSecond = machineType === CONSULT_ORDER_TEMPLATE_TYPE.SECOND
+		const isSpareParts = machineType === CONSULT_ORDER_TEMPLATE_TYPE.SPARE_PARTS
 		const deliveryReply = consultTemplate?.deliveryReplyVO
 
 		// const consultType = templateData?.consultType
@@ -301,11 +314,14 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 		// 全新发起的咨询内容
 		if (sourceType === CONSULT_SOURCE_TYPE.NEW) {
 			// 合并产品选型信息到答复内容里面
-			const configList = [...productSelectInfoConfigList(dict), ...newAnswerContent]
+			const configList = [
+				...productSelectInfoConfigList(dict, isSpareParts, expandedRowKeys, setExpandedRowKeys, toggleExpand),
+				...newAnswerContent
+			]
 			answerContent = (
 				<Description
 					ellipsisExclude={['selectionReportFile']}
-					data={deliveryReply}
+					data={{...deliveryReply, partsCommodityVOList:consultTemplate?.partsCommodityVOList	}}
 					title="产品选型信息"
 					configList={configList}
 					span={8}
@@ -315,9 +331,15 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 			// 产品选型那过来的咨询内容
 			productContent = (
 				<Description
-					data={deliveryReply}
+					data={{...deliveryReply, partsCommodityVOList:consultTemplate?.partsCommodityVOList}}
 					title="产品选型信息"
-					configList={productSelectInfoConfigList(dict)}
+					configList={productSelectInfoConfigList(
+						dict,
+						isSpareParts,
+						expandedRowKeys,
+						setExpandedRowKeys,
+						toggleExpand
+					)}
 					span={8}
 					ellipsisExclude={['selectionReportFile']}
 				/>
@@ -423,7 +445,7 @@ const CheckDrawerContent: ForwardRefRenderFunction<IImportPriceRef, IProps> = (
 				</Template>
 			</div>
 		)
-	}, [showApprovalTableMap, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList, isApprove])
+	}, [showApprovalTableMap, consultTemplate, machineType, commonOpts, replyData, isFinish, approvalList, isApprove,expandedRowKeys])
 
 	return (
 		<Spin spinning={loading}>
