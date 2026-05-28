@@ -47,8 +47,8 @@ const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
 const normalizeRelatedEchoFields = (item: ICommodityTableItem): ICommodityTableItem => ({
 	...item,
 	relatedContractInfoId: item.relatedContractInfoId,
-	relatedContractCode: item.relatedContractCode,
-	relatedContractCompanyCode: item.relatedContractCompanyCode,
+	relatedContractCode: item.relatedContractNo,
+	relatedContractCompanyCode: item.relatedCompanyNo,
 	relatedQuotationPriceCode: item.quotationPriceCode,
 	relatedQuotationUnshippedQty: item.quotationCommodityUnshippedQty,
 	relatedQuotationCommodityModel: item.quotationCommodityModel,
