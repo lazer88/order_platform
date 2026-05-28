@@ -135,7 +135,8 @@ const materialVOListColumns: ColumnsType<IPackingMaterialItem> = [
 	{
 		title: '物料编码',
 		width: 120,
-		dataIndex: 'materialCode'
+		dataIndex: 'materialCode',
+		render: (text: string) => (text ? text : '--')
 	},
 	{
 		title: '单位',
