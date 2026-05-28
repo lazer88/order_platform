@@ -159,6 +159,20 @@ const RelatedQuotation: FC<IProps> = ({ record, index, deliveryId }) => {
 		)
 	}
 
+	const renderLabel = (option?: IRelatedQuotationOption) => {
+		if (!option) return null
+		return (
+			<Tooltip
+				title={option.quotationPriceCode || '--'}
+				placement="topLeft"
+				overlayStyle={tooltipOverlayStyle}
+				overlayInnerStyle={tooltipOverlayInnerStyle}
+			>
+				<span style={{ ...lineStyle, display: 'block' }}>{option.quotationPriceCode || '--'}</span>
+			</Tooltip>
+		)
+	}
+
 	const selectOptions = useMemo(() => {
 		const optionMap = new Map<number, IRelatedQuotationOption>()
 		options.forEach(option => optionMap.set(option.value, option))
@@ -186,6 +200,7 @@ const RelatedQuotation: FC<IProps> = ({ record, index, deliveryId }) => {
 					placeholder="请选择关联报价单"
 					options={selectOptions}
 					optionRender={option => renderOption(option.data.data)}
+					labelRender={option => renderLabel(selectOptions.find(item => item.value === option.value)?.data)}
 					onChange={onChange}
 					onClear={() => onChange(void 0)}
 					onOpenChange={open => {
