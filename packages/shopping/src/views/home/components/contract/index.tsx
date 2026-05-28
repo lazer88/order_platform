@@ -158,6 +158,7 @@ export default () => {
 				return {
 					...item,
 					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					num: item?.quotationBomId ? item.canOrderNum : 1,
 					actualPaymentPrice: null
 				}
 			}) ?? []
@@ -168,6 +169,7 @@ export default () => {
 				return {
 					...item,
 					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					num: item?.quotationBomId ? item.canOrderNum : 1,
 					actualPaymentPrice: null
 				}
 			}) ?? []
@@ -193,6 +195,8 @@ export default () => {
 				0,
 			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
 		})
+		console.log('handleNonstandardList', handleNonstandardList)
+
 		setTableList({
 			nonstandardList: handleNonstandardList,
 			standardList: handleStandardList,
@@ -537,10 +541,19 @@ export default () => {
 							总金额：
 						</div>
 						<div style={{ display: 'flex', alignItems: 'baseline' }}>
-							<div style={{ color: '#F1761C', fontSize: '20px' }}>
-								￥{tabData?.totalPrice === '--.--' ? '--.--' : toPrice(Number(tabData?.totalPrice))}
-							</div>
-							<div>元</div>
+							{tabData?.totalPrice === '暂无' ? (
+								<span>暂无</span>
+							) : (
+								<>
+									<div style={{ color: '#F1761C', fontSize: '20px' }}>
+										￥
+										{tabData?.totalPrice === '--.--'
+											? '--.--'
+											: toPrice(Number(tabData?.totalPrice))}
+									</div>
+									<div>元</div>
+								</>
+							)}
 						</div>
 					</div>
 					<Button
