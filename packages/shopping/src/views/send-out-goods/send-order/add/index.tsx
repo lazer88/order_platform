@@ -135,12 +135,12 @@ const Index = () => {
 	// 编辑时候的orderType，传入选择商品里面，且不能更改orderType类型
 	const [editOrderType, setEditOrderType] = useState<number>()
 
-	const openErrorDeliveryTypeModal = useMemoizedFn((failList: any[]) => {
+	const openErrorDeliveryTypeModal = useMemoizedFn((failList: any[], msg?: string) => {
 		setResultModalData({
 			visible: true,
 			title: '操作失败',
 			single: true,
-			warnMsg: '以下商品的配送类型需要进行调整，请核对',
+			warnMsg: msg,
 			tableColumns: errorDeliveryTypeColumns,
 			failList,
 			width: 800,
@@ -221,7 +221,7 @@ const Index = () => {
 				} else {
 					editData = await getDeliveryEditCommodity(state?.deliveryId)
 				}
-				let editCommodityData: ICommodityTableItem[] =(editData?.data ?? []).map(
+				let editCommodityData: ICommodityTableItem[] = (editData?.data ?? []).map(
 					normalizeRelatedEchoFields
 				)
 				//  价格类型回显数据处理
@@ -703,11 +703,8 @@ const Index = () => {
 			.then(({ code, data }) => {
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList?.length > 0) {
-						openErrorDeliveryTypeModal(errorDeliveryTypeList)
-						return
-					}
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
+
 					if (success) {
 						navigate('/send-out-goods/send-order/success', {
 							state: {
@@ -722,6 +719,14 @@ const Index = () => {
 							}
 						})
 					} else {
+						if (errorDeliveryTypeList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')
+							return
+						}
+						if (errorWpStatusList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的所属的网批订单状态不允许提交发货，请核对')
+							return
+						}
 						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
@@ -756,16 +761,20 @@ const Index = () => {
 				const { code, data } = res
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList?.length > 0) {
-						openErrorDeliveryTypeModal(errorDeliveryTypeList)
-						return
-					}
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')
 						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
 					} else {
+						if (errorDeliveryTypeList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')
+							return
+						}
+						if (errorWpStatusList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的所属的网批订单状态不允许提交发货，请核对')
+							return
+						}
 						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
