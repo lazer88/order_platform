@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosRequestHeaders } from '@shared/deps/axios'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { notification } from '@shared/deps/antd'
 import { setToken } from '@/store/features/counter'
 import store from '@/store'
@@ -41,7 +42,7 @@ const closeLogin = (time: number = 3000) => {
 	if (ChangeValue) {
 		localStorage.setItem('shopping-change-Value', ChangeValue)
 	}
-	if (location.pathname === '/login') {
+	if (location.pathname === toPath('/login')) {
 		window.location.reload()
 	} else {
 		// notError('登录超时、请重新登录')
@@ -51,8 +52,8 @@ const closeLogin = (time: number = 3000) => {
 
 		notError('登录超时、请重新登录')
 		setTimeout(() => {
-			if (location.pathname === '/url-handler') {
-				location.href = `/login/url-handler${location.search}`
+			if (location.pathname === toPath('/url-handler')) {
+				location.href = `${toPath('/login/url-handler')}${location.search}`
 			} else {
 				window.location.reload()
 			}

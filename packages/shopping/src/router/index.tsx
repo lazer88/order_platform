@@ -1,4 +1,5 @@
 import React, { createContext, useEffect } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath, ADMIN_BASE_PATH } from '@/const'
 import { useRoutes, BrowserRouter } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { setToken, setUser, setAddress, User } from '@/store/features/counter'
@@ -23,17 +24,17 @@ import { App } from '@shared/deps/antd'
 const RouterContext = createContext<Partial<RouterContextProps> | null>(null)
 
 // 登录白名单
-const WHITE_LIST = ['/login']
+const WHITE_LIST = [toPath('/login')]
 
 const Index: React.FC = () => {
 	const { modal } = App.useApp()
-	const [target, setTarget] = useSetState({ path: '/', options: {} })
+	const [target, setTarget] = useSetState({ path: toPath('/'), options: {} })
 	const [, setTokenState] = useLocalStorageState('shopping-token')
 	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
 	const searchParams = new URLSearchParams(location.search)
 	useFavicon(favicon)
 	const dispatch = useDispatch()
-	const [state, setState] = useSetState<State>({ loading: false, routes: [{ path: '/*', element: <Errors /> }] })
+	const [state, setState] = useSetState<State>({ loading: false, routes: [{ path: toPath('/*'), element: <Errors /> }] })
 	const [user] = useLocalStorageState<User>('shopping-user')
 	const [token] = useLocalStorageState('shopping-token')
 	const [address] = useLocalStorageState('shopping-address')
@@ -109,7 +110,7 @@ const Index: React.FC = () => {
 						loginDate
 					}
 					drawWatermark(watermarkConfig)
-					if (location.pathname === '/admin' || location.pathname === '/admin/') {
+					if (location.pathname === ADMIN_BASE_PATH || location.pathname === `${ADMIN_BASE_PATH}/`) {
 						setTimeout(() => {
 							setState({ loading: false })
 						}, 2000)
@@ -132,8 +133,8 @@ const Index: React.FC = () => {
 				})
 		} else {
 			setState({ routes: basicsRoutes })
-			if (location.pathname !== '/login') {
-				location.href = `/login${location.search}`
+			if (location.pathname !== toPath('/login')) {
+				location.href = `${toPath('/login')}${location.search}`
 			}
 		}
 	}
@@ -150,9 +151,9 @@ const Index: React.FC = () => {
 			setChangeValue(value)
 			setTarget(value?.target)
 			if (value?.target?.path === '/') {
-				location.href = `/`
+				location.href = toPath('/')
 			}
-			// location.href = `/`
+			// location.href = toPath('/')
 		}
 
 		if (token) {
@@ -161,10 +162,10 @@ const Index: React.FC = () => {
 			setState({ routes: basicsRoutes })
 			setState({ loading: false })
 			if (!WHITE_LIST.includes(location.pathname)) {
-				currentObj ? (location.href = `/login`) : (location.href = `/login${location.search}`)
+				currentObj ? (location.href = toPath('/login')) : (location.href = `${toPath('/login')}${location.search}`)
 			}
 		}
-		if (location.pathname === '/admin' || location.pathname === '/admin/') {
+		if (location.pathname === ADMIN_BASE_PATH || location.pathname === `${ADMIN_BASE_PATH}/`) {
 			setState({ loading: true })
 			setTimeout(() => {
 				setState({ loading: false })
@@ -185,7 +186,7 @@ const Index: React.FC = () => {
 						})
 					)
 				)
-				window.location.href = `url-handler?p=${p}`
+				window.location.href = `${toPath('/url-handler')}?p=${p}`
 				// window.open(`url-handler?p=${p}`)
 			}
 			// 用户id不同才切换登录

@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Tooltip, Row, Col, Space, Button } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../plan/detail/index.module.scss'
@@ -209,7 +210,7 @@ export default function index({ type }: { type?: string }) {
 							<>
 								<Button
 									danger
-									onClick={() => navigate(`/monthly/submit-adjust`, { state: { id: monthlyId } })}
+									onClick={() => navigate(toPath('/monthly/submit-adjust'), { state: { id: monthlyId } })}
 								>
 									编辑
 								</Button>

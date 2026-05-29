@@ -1,4 +1,5 @@
 import { Button, message, Space, Steps } from '@shared/deps/antd';
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from '@shared/deps/react';
 import ImportCommodity from "./components/import-commodity";
 import UpdateSeries from "./components/update-series";
@@ -71,7 +72,7 @@ const Index = () => {
         handleAutoSetup({commodityList: data}).then((res) => {
             if (res.data) {
                 
-                formatResultData(res.data, '自动启用上架设置成功',() => navigate('/admin/commodity/manage'))
+                formatResultData(res.data, '自动启用上架设置成功',() => navigate(toAdminPath('/commodity/manage')))
             }
         }).catch((err) => {
             
@@ -125,7 +126,7 @@ const Index = () => {
                 label: '取消',
                 key: 'cancel',
                 type: 'default',
-                onClick: () => navigate('/admin/commodity/manage')
+                onClick: () => navigate(toAdminPath('/commodity/manage'))
             },{
                 label: '下一步',
                 key: 'next',

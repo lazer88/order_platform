@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
@@ -142,7 +143,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					// 清空菜单
 					// dispatch(setMenus([]))
 					// 回到主页
-					window.location.href = '/'
+					window.location.href = toPath('/')
 					resolve()
 				})
 				.catch(() => {
@@ -270,7 +271,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 			<TimeoutLogout></TimeoutLogout>
 			<div className="contenter">
 				<span style={{ display: 'flex', alignItems: 'center' }}>
-					<Link to="/" target="home">
+					<Link to={toPath('/')} target="home">
 						<span className="logo">
 							<span className={'dropbg'}>
 								<svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor">
@@ -343,7 +344,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 						<FileAssistant />
 					</Template>
 					<Template open={!props.hidePurchase}>
-						<Link to="/purchase-list" target="purchase-list">
+						<Link to={toPath('/purchase-list')} target="purchase-list">
 							<Button type="link" size="small" icon={<PurchaseOutlined />}>
 								常购清单
 							</Button>
@@ -351,7 +352,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					</Template>
 					<Template open={!props.hideCart}>
 						<Badge className="operate-item" count={shoppingCartNum} size="small">
-							<Link to="/shopping-cart" target="shopping-cart">
+							<Link to={toPath('/shopping-cart')} target="shopping-cart">
 								<Button type="link" size="small" icon={<ShoppingCartOutlined />}>
 									购物车
 								</Button>

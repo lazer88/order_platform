@@ -1,4 +1,5 @@
 import React, { useEffect } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Schema } from '@/components/form-render'
 import { Typography, Button, Table, Space, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -255,7 +256,7 @@ const Index = () => {
 	}
 
 	const add = () => {
-		navigate('/admin/finance/wallet/add')
+		navigate(toAdminPath('/finance/wallet/add'))
 	}
 
 	return (

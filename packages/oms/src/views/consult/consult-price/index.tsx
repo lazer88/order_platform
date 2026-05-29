@@ -1,4 +1,5 @@
 import { useDebounceFn, useSetState } from '@shared/deps/ahooks'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Checkbox, Dropdown, Form, message, Space, Typography } from '@shared/deps/antd'
 import { useMemo, useRef, useState , useContext, useCallback} from '@shared/deps/react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -61,7 +62,7 @@ export default () => {
 	const [selectedRowKeys, setSelectedRowKeys] = useSetState<Record<string, React.Key[]>>({device: [], coded: [], uncoded: []})
 	
     const navigateToView =useCallback( (tabType: TabType, record: Partial<IConsultTableItem>, type: string) => {
-		navigate(`/admin/consult/consult-price/${tabType}/view`, { state: { id: record.id, type: type, status: record.status ,tabName: tabType} })
+		navigate(toAdminPath(`/consult/consult-price/${tabType}/view`), { state: { id: record.id, type: type, status: record.status ,tabName: tabType} })
 	}, [navigate])
 
 	const items = (key: string) => [
@@ -82,7 +83,7 @@ export default () => {
 		return [
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/export`,
+				src: `${stripAdminPath(location.pathname)}/${key}/export`,
 				children: (
 					<Dropdown menu={{items: items(key) }}>
 						<Button type="primary" loading={exportLoading[key]?? false}>
@@ -93,7 +94,7 @@ export default () => {
             },
             {
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/import`,
+				src: `${stripAdminPath(location.pathname)}/${key}/import`,
 				children: (
 					<Button type="primary" loading={exportLoading[key]?? false} onClick={()=> setImportState({open: true, type: key})}>
 						导入审批
@@ -175,7 +176,7 @@ export default () => {
 		}
 	)
 	const navigateToApprove = (tabType: TabType , record: IConsultTableItem) => {
-        navigate(`/admin/consult/consult-price/${tabType}/approval`, {
+        navigate(toAdminPath(`/consult/consult-price/${tabType}/approval`), {
 			state: { businessKey: record.id, processInstanceId: record?.processInstanceId ,tabName: tabType, status: record.status}
 		})
 	}

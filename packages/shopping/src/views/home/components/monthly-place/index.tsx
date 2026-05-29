@@ -1,4 +1,5 @@
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Button, DatePicker, Form, Table } from '@shared/deps/antd'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
@@ -385,7 +386,7 @@ export default ({ params }: { params: object | null }) => {
 				const { code, data } = res
 				if (code === '00000') {
 					setLoading(false)
-					navigate(`/monthly/create-plan`, { state: { key: data } })
+					navigate(toPath('/monthly/create-plan'), { state: { key: data } })
 				}
 			})
 			.catch(() => {

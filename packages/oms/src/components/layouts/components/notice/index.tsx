@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { State } from './interface'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -35,7 +36,7 @@ const Index: React.FC = () => {
 
 	const onView = useMemoizedFn(() => {
 		const { id = 0 } = record
-		navigate('/admin/notice/view', { state: { id } })
+		navigate(toAdminPath('/notice/view'), { state: { id } })
 		setState({ open: false })
 	})
 
@@ -50,14 +51,14 @@ const Index: React.FC = () => {
 	})
 
 	const onAllView = useMemoizedFn(() => {
-		navigate('/admin/notice', { state: { activeKey: 'notice' } })
+		navigate(toAdminPath('/notice'), { state: { activeKey: 'notice' } })
 		setState({ open: false })
 	})
 
 	const init = useMemoizedFn(() => {
 		const [firstChild] = routes ?? []
-		console.log(pathname, `/admin${firstChild.path}`)
-		if (pathname === `/admin${firstChild.path}`) {
+		console.log(pathname, `${ADMIN_BASE_PATH}${firstChild.path}`)
+		if (pathname === `${ADMIN_BASE_PATH}${firstChild.path}`) {
 			const params = {
 				platform: 2,
 				page: 1,

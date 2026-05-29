@@ -1,4 +1,5 @@
 import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TitleBar from '@/components/title-bar'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
@@ -114,7 +115,7 @@ const Index: React.FC<Props> = props => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate('/admin/finance/price-list/policy-price/approve', {
+							navigate(toAdminPath('/finance/price-list/policy-price/approve'), {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

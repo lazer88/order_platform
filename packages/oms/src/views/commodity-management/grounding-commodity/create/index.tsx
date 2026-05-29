@@ -1,4 +1,5 @@
 import { Button, Col, Row, Steps, Space, message, Table } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from '../components/create.module.scss'
 import ModelSelectCommodity from '../components/model-select-commodity'
@@ -65,7 +66,7 @@ export default function index(props: State) {
 						type="primary"
 						ghost
 						onClick={() => {
-							navigate(`/admin/commodity-management/grounding-commodity`)
+							navigate(toAdminPath('/commodity-management/grounding-commodity'))
 						}}
 					>
 						取消
@@ -127,7 +128,7 @@ export default function index(props: State) {
 					<>
 						<Button
 							onClick={() => {
-								navigate(`/admin/commodity-management/grounding-commodity`)
+								navigate(toAdminPath('/commodity-management/grounding-commodity'))
 							}}
 						>
 							关闭

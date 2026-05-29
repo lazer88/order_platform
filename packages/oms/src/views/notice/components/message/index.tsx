@@ -4,7 +4,7 @@ import { Space, Typography, Pagination, Spin, App } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { getMessagePage, setMessageReadById, setAllMessageRead } from '@/api/notice/message'
 import { ACTION, CleanUpIcon } from '../../config'
-import { pagination as defaultPagination } from '@/const'
+import { pagination as defaultPagination, ADMIN_BASE_PATH } from '@/const'
 import { Location } from '../../interface'
 import { Columns, State } from './interface'
 import Template from '@/components/template'
@@ -53,11 +53,11 @@ const Index: React.FC<Partial<{ onCountChange: () => void }>> = props => {
 								tabs: myCreated === 'true' ? 'create' : 'approval'
 							}
 						}
-						navigate(`/admin${url}`, { state })
+						navigate(`${ADMIN_BASE_PATH}${url}`, { state })
 					} else {
 						const state = JSON.parse(paramValue)
 						if (state instanceof Object) {
-							navigate(`/admin${url}`, { state })
+							navigate(`${ADMIN_BASE_PATH}${url}`, { state })
 						}
 					}
 				})

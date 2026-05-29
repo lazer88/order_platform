@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Columns, tabColumns } from './config'
 import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
@@ -370,7 +371,7 @@ export default function index({ params }: { params: object }) {
 			let res = await submitOrder(pa)
 			setLoading(false)
 			if (res.data.flag === null) {
-				navigate('/order-center/order/create', {
+				navigate(toPath('/order-center/order/create'), {
 					state: {
 						key: res.data.orderSettleKey,
 						placeOrderType: 1,

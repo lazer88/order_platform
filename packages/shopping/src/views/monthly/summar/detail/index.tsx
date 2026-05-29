@@ -1,4 +1,5 @@
 import { useEffect } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Tooltip, Row, Col } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../plan/detail/index.module.scss'
@@ -121,11 +122,11 @@ export default function index() {
 	]
 	const goOrderDetail = (record: any) => {
 		console.log(record)
-		navigate('/order-center/order/detail', { state: { id: record.id } })
+		navigate(toPath('/order-center/order/detail'), { state: { id: record.id } })
 	}
 	const goPlanDetail = (planId: number) => {
 		console.log(planId)
-		navigate('/monthly/plan/detail', { state: { id: planId } })
+		navigate(toPath('/monthly/plan/detail'), { state: { id: planId } })
 	}
 
 	const columns: ColumnsType<any> = [

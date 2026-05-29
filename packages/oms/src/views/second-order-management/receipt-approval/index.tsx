@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -31,12 +32,12 @@ const Index = (props: { listType?: 'order' }) => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate(`/admin/${baseUrl}/receipt-approval/look`, {
+		navigate(toAdminPath(`/${baseUrl}/receipt-approval/look`), {
 			state: {
 				listType,
 				id: record.id,
 				businessKey: record.id,
-				path: `/admin/${baseUrl}/receipt-approval`,
+				path: toAdminPath(`/${baseUrl}/receipt-approval`),
 				processKey: 'order_delivery_info_receipt_file_approval',
 				processInstanceId: record.processInstanceId
 			}
@@ -50,7 +51,7 @@ const Index = (props: { listType?: 'order' }) => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(`/admin/${baseUrl}/receipt-approval/approval`, {
+							navigate(toAdminPath(`/${baseUrl}/receipt-approval/approval`), {
 								state: {
 									listType,
 									businessKey: record.id,

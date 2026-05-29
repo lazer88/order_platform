@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Space, Button, Form, Input, Popconfirm, Typography, message, Spin } from '@shared/deps/antd'
 import modules from '../create-plan/index.module.scss'
 import { deepCopy, getDictDetails } from '@/utils/common'
@@ -102,7 +103,7 @@ export default function index() {
 	const manageData = (data: any) => {
 		const { submitResult, failType, failReason, failList, successInfo } = data
 		if (submitResult) {
-			navigate('/monthly/submit-adjust-submit', {
+			navigate(toPath('/monthly/submit-adjust-submit'), {
 				state: {
 					result: successInfo
 				}
@@ -139,7 +140,7 @@ export default function index() {
 							type: 'primary',
 							onClick: () => {
 								onShowModal.off()
-								navigate('/monthly', { state: { activeKey: 'adjust' } })
+								navigate(toPath('/monthly'), { state: { activeKey: 'adjust' } })
 							},
 							btnText: '确定'
 						}
@@ -490,7 +491,7 @@ export default function index() {
 					变动量 <span> {amountNumber} </span>件
 				</div>
 				<Space>
-					<Button style={{ width: '120px' }} onClick={() => navigate(`/monthly/create-adjust`)}>
+					<Button style={{ width: '120px' }} onClick={() => navigate(toPath('/monthly/create-adjust'))}>
 						重新调整
 					</Button>
 					<Button type="primary" style={{ width: '120px' }} onClick={submit}>

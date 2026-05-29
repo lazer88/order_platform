@@ -1,4 +1,5 @@
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Button, Divider, Dropdown, Space } from '@shared/deps/antd'
@@ -122,7 +123,7 @@ const Index: React.FC = () => {
 	})
 
 	const onCreateBtnClick: MenuClickEventHandler = ({ key }) => {
-		navigate('/send-out-goods/redelivery-application/create', {
+		navigate(toPath('/send-out-goods/redelivery-application/create'), {
 			state: { targetPath: pathname, deliveryType: key }
 		})
 	}

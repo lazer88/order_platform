@@ -1,4 +1,5 @@
 import { useEffect } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { CounterState } from '@/store/features/counter'
@@ -306,7 +307,7 @@ export default () => {
 							type="primary"
 							shape="round"
 							onClick={() =>
-								navigate(`/admin${routes[0]?.path || '/login'}`, { state: { toHome: true } })
+								navigate(`${ADMIN_BASE_PATH}${routes[0]?.path || '/login'}`, { state: { toHome: true } })
 							}
 						>
 							返回首页

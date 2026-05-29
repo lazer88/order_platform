@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { Modal, Steps, Button, Row, Col, message, Popover } from '@shared/deps/antd'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
@@ -78,7 +79,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 						})
 					})
 				}).finally(() => {
-					navigate('/finance/price-apply/add', { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
+					navigate(toPath('/finance/price-apply/add'), { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
 					localStorage.setItem(`price_apply_import_cachesData`, JSON.stringify(priceListData))
 				})
 			} finally {

@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from "@/components/table-render"
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
@@ -26,7 +27,7 @@ const Index: React.FC = () => {
     const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ id: '', open: false, type: 'see' })
 
     const handleMenuClick: MenuProps['onClick'] = e => {
-        navigate('/consult/consult-commercial-tools/add', { state: { type: e?.key } })
+        navigate(toPath('/consult/consult-commercial-tools/add'), { state: { type: e?.key } })
     }
 
     // 重置

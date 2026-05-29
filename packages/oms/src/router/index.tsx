@@ -17,6 +17,7 @@ import drawWatermark from '@/utils/watermark'
 import '@/assets/style/common.scss'
 import Template from '@/components/template'
 import { App } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath } from '@/const'
 
 const Index: React.FC = () => {
 	const { modal } = App.useApp()
@@ -60,11 +61,11 @@ const Index: React.FC = () => {
 			)
 		},
 		{
-			path: '/admin/login',
+			path: toAdminPath('/login'),
 			element: <Login setRoutes={setRoutes} />
 		},
 		{
-			path: '/admin/url-handler', // url重定向、将search参数转state'
+			path: toAdminPath('/url-handler'), // url重定向、将search参数转state'
 			element: (
 				<Suspenses>
 					<UrlHandler />
@@ -79,7 +80,7 @@ const Index: React.FC = () => {
 			...(state?.routes?.map(e => {
 				return {
 					...e,
-					path: `/admin${e.path}`
+					path: toAdminPath(e.path)
 				}
 			}) ?? [])
 		])
@@ -116,8 +117,10 @@ const Index: React.FC = () => {
 					setRoutes(routes)
 					setState({ loading: false })
 					// 顶层页面时跳转菜单树下第一个菜单
-					if (pathname === '/admin' || pathname === '/admin/') {
-						routes[0].path ? (location.href = `/admin${routes[0].path}`) : (location.href = `/admin/login`)
+					if (pathname === ADMIN_BASE_PATH || pathname === `${ADMIN_BASE_PATH}/`) {
+						routes[0].path
+							? (location.href = toAdminPath(routes[0].path))
+							: (location.href = toAdminPath('/login'))
 						dispatch(setLayoutsLoading(true))
 						setTimeout(() => {
 							dispatch(setLayoutsLoading(false))
@@ -144,7 +147,7 @@ const Index: React.FC = () => {
 									dispatch(setToken(null))
 									setTokenState(null)
 
-									location.href = `/admin/login`
+									location.href = toAdminPath('/login')
 								})
 							}
 						})
@@ -171,8 +174,8 @@ const Index: React.FC = () => {
 				})
 		} else {
 			const { pathname } = location
-			if (pathname !== '/admin/login') {
-				location.href = `/admin/login${location.search}`
+			if (pathname !== toAdminPath('/login')) {
+				location.href = `${toAdminPath('/login')}${location.search}`
 			}
 		}
 	}
@@ -188,25 +191,24 @@ const Index: React.FC = () => {
 			setChangeValue(value)
 			setTarget(value?.target)
 			if (value?.target?.path === '/') {
-				location.href = `/admin/`
+				location.href = `${ADMIN_BASE_PATH}/`
 			}
 		}
 		if (token) {
-			// location.href = `/admin/`
-			// getMenus().then((res) => console.log(res))
 			isLoginHandle()
 		} else {
 			const { pathname } = location
-			if (pathname !== '/admin/login') {
-				currentObj ? (location.href = `/admin/login`) : (location.href = `/admin/login${location.search}`)
+			if (pathname !== toAdminPath('/login')) {
+				currentObj
+					? (location.href = toAdminPath('/login'))
+					: (location.href = `${toAdminPath('/login')}${location.search}`)
 			}
 			dispatch(setLayoutsLoading(false))
 		}
-		// dispatch(setLayoutsLoading(false))
 	}, [])
 
 	useEffect(() => {
-		const originPath = ['/admin', '/admin/', '/']
+		const originPath = [ADMIN_BASE_PATH, `${ADMIN_BASE_PATH}/`, '/']
 		if (token && changeValue) {
 			if (!originPath.includes(target?.path) && user?.id === changeValue?.user?.userId) {
 				const p = btoa(
@@ -217,8 +219,7 @@ const Index: React.FC = () => {
 						})
 					)
 				)
-				window.location.href = `/admin/url-handler?p=${p}`
-				// window.open(`url-handler?p=${p}`)
+				window.location.href = `${toAdminPath('/url-handler')}?p=${p}`
 			}
 		}
 	}, [target])

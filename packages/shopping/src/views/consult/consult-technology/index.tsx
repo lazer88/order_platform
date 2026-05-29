@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { Columns, dict, properties, tabColumns } from './config'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -77,7 +78,7 @@ const Index: React.FC = () => {
 	}
 
 	const handleMenuClick: MenuProps['onClick'] = e => {
-		navigate('/consult/consult-technology/add', { state: { type: e?.key } })
+		navigate(toPath('/consult/consult-technology/add'), { state: { type: e?.key } })
 	}
 
 	useEffect(() => {

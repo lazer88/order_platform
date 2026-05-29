@@ -1,4 +1,5 @@
 import modules from '../index.module.scss'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { PriceListProps } from "../interface"
 import HeadForm from '@/components/header-form'
 import { getSubmitFilter, getTabColumns, priceListFormHead } from '../config'
@@ -40,7 +41,7 @@ export default (props: PriceListProps) => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate('/consult/consult-price/device/view', {
+            navigate(toPath('/consult/consult-price/device/view'), {
                 state: {
                     id: val.id,
                     status: 90,
@@ -49,7 +50,7 @@ export default (props: PriceListProps) => {
                 }
             })
         } else {
-            navigate('/consult/consult-second-order', {
+            navigate(toPath('/consult/consult-second-order'), {
                 state: {
                     id: val.id,
                     sysCRM: true,

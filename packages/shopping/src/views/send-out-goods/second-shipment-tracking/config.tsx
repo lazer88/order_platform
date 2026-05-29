@@ -6,7 +6,7 @@ import DictHandler, { ObjectMapStructure } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, BASE_PATH, toPath, stripPath } from '@/const'
 import { Columns } from './interface'
 import { Link } from 'react-router-dom'
 import { BaseType } from '@shared/deps/antd'
@@ -340,8 +340,7 @@ export const getTableColumns = () => {
 				return (
 					<Template type="link" src="/monthly/plan/detail" fillers={value || '--'}>
 						<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-							<Link
-								to="/monthly/plan/detail"
+							<Link to={toPath('/monthly/plan/detail')}
 								state={{ businessKey: orderMonthPlanId }}
 							>
 								{value || '--'}

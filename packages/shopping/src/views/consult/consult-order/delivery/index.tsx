@@ -1,4 +1,5 @@
 import { Button, Divider, Dropdown, Modal, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
@@ -286,7 +287,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	// 申请成品码
 	const { run: handleApplyCode } = useDebounceFn(
 		async (record: IConsultFobListItem) => {
-			navigate('/consult/consult-sku-apply/apply', {
+			navigate(toPath('/consult/consult-sku-apply/apply'), {
 				state: {
 					id: record.id,
 					consultProjectId: record?.opptyProjectId,
@@ -613,7 +614,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			projectId: flatGoods[0].opptyProjectId // 项目id
 		}
 		orderSettleDeliveryConsult(params).then(res => {
-			navigate('/order-center/order/create', {
+			navigate(toPath('/order-center/order/create'), {
 				state: {
 					key: res.data.orderSettleKey,
 					placeOrderType: 1,

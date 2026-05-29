@@ -9,9 +9,10 @@ const APP_ENV = process.env.VITE_APP_ENV
 
 dotenv.config({ path: `../../.env.${APP_ENV}` })
 
-const orderUrl = process.env.VITE_SYSTEM_URL_ORDER
+const { VITE_CONTEXT_PATH = '', VITE_SYSTEM_URL_ORDER = '' } = process.env
 
 export default defineConfig({
+	base: `${VITE_CONTEXT_PATH}/`,
 	plugins: [
 		codeInspectorPlugin({
 			bundler: 'vite'
@@ -50,7 +51,7 @@ export default defineConfig({
 		proxy: {
 			'/gateway': {
 				// target: APP_HOST[APP_ENV || ''],
-				target: orderUrl,
+				target: VITE_SYSTEM_URL_ORDER,
 				changeOrigin: true
 				// rewrite: (path) => path.replace(/^\/gateway/, '')
 			}

@@ -1,4 +1,5 @@
 import { closeLogin } from '@/api/login'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { setLayoutsLoading } from '@/store/features/counter'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Modal } from '@shared/deps/antd'
@@ -48,7 +49,7 @@ export default function Index() {
 					// dispatch(setMenus([]))
 					// 回到主页
 					// window.location.reload()
-					window.location.href = '/admin/login'
+					window.location.href = toAdminPath('/login')
 					// dispatch(setLayoutsLoading(false))
 					resolve()
 				})

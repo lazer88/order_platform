@@ -1,4 +1,5 @@
 import { ReactNode, Key } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Row, Col, Tooltip, Typography, Space } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { ColumnsType } from '@shared/deps/antd'
@@ -162,7 +163,7 @@ export const tabColumns = (
 				text ? (
 					<a
 						onClick={() =>
-							navigate(`/admin${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']}`, { state: { businessKey: record?.orderInfoId ?? '' } })
+							navigate(`${ADMIN_BASE_PATH}${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']}`, { state: { businessKey: record?.orderInfoId ?? '' } })
 						}
 					>
 						{text}

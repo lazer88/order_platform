@@ -1,4 +1,5 @@
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
@@ -205,13 +206,13 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 						// const p = searchParams.get('p')
 						// const history = JSON.parse(decodeURIComponent(atob(p ?? '')) || '{}')
 						// if (history?.path) {
-						// 	navigate(`/admin${history.path}`, history.options)
+						// 	navigate(`${ADMIN_BASE_PATH}${history.path}`, history.options)
 						// } else {
 						// 	const firstPath = routes[0]?.path
-						// 	navigate(`/admin${firstPath}`)
+						// 	navigate(`${ADMIN_BASE_PATH}${firstPath}`)
 						// }
 					} else if (targetUrl?.path !== '') {
-						navigate(`/admin/${targetUrl?.path}`, targetUrl?.options)
+						navigate(toAdminPath(`/${targetUrl?.path}`), targetUrl?.options)
 					}
 				})
 				.catch(e => {
@@ -520,17 +521,17 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						navigate(`/admin${routes[0]?.path}`)
+						navigate(`${ADMIN_BASE_PATH}${routes[0]?.path}`)
 						setLoading(false)
 					}, 1000);
 				}else{
-					navigate(`/admin${endpath.replaceAll('_', '-')}`, history.options)
+					navigate(`${ADMIN_BASE_PATH}${endpath.replaceAll('_', '-')}`, history.options)
 				}
 				
 			} else {
 				const firstPath = routes[0]?.path
 				if (firstPath) {
-					navigate(`/admin${firstPath}`)
+					navigate(`${ADMIN_BASE_PATH}${firstPath}`)
 				}
 			}
 		} else {

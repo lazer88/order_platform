@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { Button, message, Space, Form, Input, Typography } from 'antd'
@@ -31,20 +32,20 @@ const Index = (props: Props) => {
 		view: {
 			title: '查看',
 			per: '/monthly/plan/detail',
-			func: (record: DataType) => navigate(`/monthly/plan/detail`, { state: { id: record.id } })
+			func: (record: DataType) => navigate(toPath('/monthly/plan/detail'), { state: { id: record.id } })
 		},
 		approve: {
 			title: '审批',
 			per: '/monthly/plan/approve',
 			func: (record: DataType) =>
-				navigate(`/monthly/plan/approve`, {
+				navigate(toPath('/monthly/plan/approve'), {
 					state: { businessKey: record.id, processInstanceId: record?.processInstanceId }
 				})
 		},
 		edit: {
 			title: '修改',
 			per: '/monthly/plan/edit',
-			func: (record: DataType) => navigate(`/monthly/create-plan`, { state: { id: record.id } })
+			func: (record: DataType) => navigate(toPath('/monthly/create-plan'), { state: { id: record.id } })
 		},
 		cancel: {
 			title: '取消计划',

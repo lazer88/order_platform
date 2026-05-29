@@ -1,4 +1,5 @@
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Form, Input, message } from '@shared/deps/antd'
 import TableRender, { TableContext, TableRefProps, TabsProps } from '@/components/table-render'
 import { useContext, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
@@ -52,13 +53,13 @@ export default () => {
     
 	const [resultData, setResultData] = useState<Omit<IProps, 'visible' | 'onOk'> | null>(null)
     const navigateToView = (tab: string, record: IConsultTableItem, type: string) => {
-		navigate(`/consult/consult-price/${tab}/view`, { state: { id: record.id, type: type, status: record.status, tabName: tab } })
+		navigate(toPath(`/consult/consult-price/${tab}/view`), { state: { id: record.id, type: type, status: record.status, tabName: tab } })
 	}
 	const navigateToEdit = (tab: string, record: IConsultTableItem) => {
-		navigate(`/consult/consult-price/${tab}/edit`, { state: { id: record.id, type: 'inquiry', status: record.status, tabName: tab  } })
+		navigate(toPath(`/consult/consult-price/${tab}/edit`), { state: { id: record.id, type: 'inquiry', status: record.status, tabName: tab  } })
 	}
 	const navigateToApprove = (tab: string,record: IConsultTableItem) => {
-		navigate(`/consult/consult-price/${tab}/approval`, {
+		navigate(toPath(`/consult/consult-price/${tab}/approval`), {
 			state: { businessKey: record.id, processInstanceId: record?.processInstanceId, tabName: tab,status: record.status }
 		})
 	}

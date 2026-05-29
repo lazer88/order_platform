@@ -14,7 +14,7 @@ import dayjs from '@shared/deps/dayjs'
 import { getBtnJurisdiction } from '@/utils/common'
 import useCountDown from '@/hooks/use-count-down'
 import { message, Spin } from '@shared/deps/antd'
-import { pagination } from '@/const'
+import { pagination, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 
 // 定时器
 let downTimer: NodeJS.Timeout
@@ -230,7 +230,7 @@ export default () => {
 		const actions = [
 			{
 				type: 'primary',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				loading: loading || state?.export?.loading,
 				disabled: disabled,
 				children: `导出

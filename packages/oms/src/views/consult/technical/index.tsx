@@ -25,7 +25,7 @@ import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from '@shared/src/views/consult-technology/product-selection/config'
 import { eventBus, getBtnJurisdiction, ReactBus } from '@/utils/common'
-import { pagination } from '@/const'
+import { pagination, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
 import dayjs from '@shared/deps/dayjs'
@@ -197,7 +197,7 @@ const Index: React.FC = () => {
 	const approval = (e: Columns) => {
 		console.log(e)
 
-		navigate('/admin/consult/technical', {
+		navigate(toAdminPath('/consult/technical'), {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
 		if (e.consultType == 1) {
@@ -439,12 +439,12 @@ const Index: React.FC = () => {
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: getExportContent(key)
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/approval-export`,
+				src: `${stripAdminPath(location.pathname)}/approval-export`,
 				children: getExportApprovalContent(key)
 			}
 		]

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { Button, Dropdown, Space, Table, Typography, message } from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
@@ -250,7 +251,7 @@ export default function index() {
 					onOk: () => {
 						setModal_obj({ open: false })
 						reactBus.$emit('closeCurrentPage')
-						navigate('/order-center/order/detail', { state: { id: orderId } })
+						navigate(toPath('/order-center/order/detail'), { state: { id: orderId } })
 					}
 				})
 			})
@@ -259,7 +260,7 @@ export default function index() {
 	const goDetail = (record: TOrder) => {
 		reactBus.$emit('closeCurrentPage')
 
-		navigate('/order-center/order/detail', {
+		navigate(toPath('/order-center/order/detail'), {
 			state: {
 				id: record.id
 			}
@@ -274,7 +275,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate('/send-out-goods/send-order/detail',{state:{id:state?.id}})
+			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
 			setPayTime('00:00:00')
 
 			return
@@ -296,7 +297,7 @@ export default function index() {
 	}
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate('/order-center/order')
+		navigate(toPath('/order-center/order'))
 	}
 	return (
 		<div>
@@ -317,7 +318,7 @@ export default function index() {
 						pagination={false}
 					></Table>
 					{/* <div style={{ marginBottom: '28px' }}>订单已提交，请等待商家处理</div> */}
-					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate('/')}>
+					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate(toPath('/'))}>
 						返回商城
 					</Button>
 					{/* <div className={modules.order}>

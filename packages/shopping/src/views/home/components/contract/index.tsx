@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, message, Spin, Tabs } from '@shared/deps/antd'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -452,7 +453,7 @@ export default () => {
 				})
 				return
 			}
-			navigate('/order-center/order/create', {
+			navigate(toPath('/order-center/order/create'), {
 				state: {
 					key: res.data.orderSettleKey,
 					placeOrderType: 2,

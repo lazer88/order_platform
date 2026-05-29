@@ -1,4 +1,5 @@
 import AuthWrapper from '@/components/auth-wrapper'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Schema } from '@/components/form-render/interface'
 import OverLine from '@/components/overLine'
 import themeConfigToken from '@/const/theme-config-token'
@@ -222,7 +223,7 @@ export const tabColumns = (
 
 	const goOrderDetail = (record: any) => {
 		console.log(record)
-		navigate('/order-center/order/detail', { state: { id: record.id } })
+		navigate(toPath('/order-center/order/detail'), { state: { id: record.id } })
 	}
 	// const getBtn = (record: orderColumns) => {
 	// 	const btnMap: Record<number, ReactElement[]> = {
@@ -277,11 +278,11 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/send-out-goods/send-order/approve', {
+							navigate(toPath('/send-out-goods/send-order/approve'), {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/send-out-goods/send-order',
+									path: toPath('/send-out-goods/send-order'),
 									processKey: 'order_delivery_info_commercial_receive'
 								}
 							})
@@ -333,7 +334,7 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={async () => {
-							navigate('/send-out-goods/send-order/edit', {
+							navigate(toPath('/send-out-goods/send-order/edit'), {
 								state: { deliveryId: record.id }
 							})
 						}}

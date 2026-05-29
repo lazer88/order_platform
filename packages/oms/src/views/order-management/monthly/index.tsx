@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tabs } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
@@ -55,10 +56,10 @@ export default function Index() {
 	// }
 
 	const goAction = (id: number, activePane: string) => {
-		navigate(`/admin/order-management/monthly/${itemsConf[activePane]?.key}/detail`, { state: { businessKey: id } })
+		navigate(toAdminPath(`/order-management/monthly/${itemsConf[activePane]?.key}/detail`), { state: { businessKey: id } })
 	}
 	const goApprove = (record: any, activePane: string) => {
-		navigate(`/admin/order-management/monthly/${itemsConf[activePane]?.key}/approve`, {
+		navigate(toAdminPath(`/order-management/monthly/${itemsConf[activePane]?.key}/approve`), {
 			state: { businessKey: record.id, processInstanceId: record.processInstanceId }
 		})
 	}

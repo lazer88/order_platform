@@ -3,6 +3,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import { Modal } from '@shared/deps/antd';
 import { ReactNode, useEffect, useState } from '@shared/deps/react';
 import { myChannel } from "..";
+import { toPath } from '@/const';
 
 interface IModalData {
     open?: boolean
@@ -41,7 +42,7 @@ export default function Index() {
                     // 清空菜单
                     // dispatch(setMenus([]))
                     // 回到主页
-                    window.location.href = '/'
+                    window.location.href = toPath('/')
                     resolve()
                 })
                 .catch(() => {

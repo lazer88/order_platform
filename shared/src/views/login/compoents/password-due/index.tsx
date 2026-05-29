@@ -2,7 +2,8 @@
 import { useLocalStorageState, useSetState } from 'ahooks';
 import { Button } from 'antd';
 // import ReactBus from '@/utils/react-bus'
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
+import { toAdminPath } from '@shared/src/utils/path';
 import { isWithinThreeDaysBefore } from '../../config';
 import { useEffect } from 'react';
 import ConfirmModal from '../../../../components/confirm-modal';
@@ -61,7 +62,7 @@ export default (props: IProps) => {
                 setPasswordOpen?.()
             }}>
                 {
-                    loginType === 'shopping' ? '修改密码' : <Link to="/admin/personal" state={{ setPassword: true }}>
+                    loginType === 'shopping' ? '修改密码' : <Link to={toAdminPath('/personal')} state={{ setPassword: true }}>
                         修改密码
                     </Link>
                 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Badge } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { useMemoizedFn } from 'ahooks'
@@ -29,7 +30,7 @@ const Index: React.FC = () => {
 
 	return (
 		<Badge size="small" count={count}>
-			<Link to="/notice" target="notice">
+			<Link to={toPath('/notice')} target="notice">
 				<Button type="link" size="small" icon={<BellOutlined />}>
 					消息/公告
 				</Button>

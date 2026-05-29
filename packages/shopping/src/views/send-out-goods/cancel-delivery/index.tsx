@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -37,7 +38,7 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate('/send-out-goods/cancel-delivery/detail', {
+		navigate(toPath('/send-out-goods/cancel-delivery/detail'), {
 			state: { id: record.id, processInstanceId: record.processInstanceId }
 		})
 	})
@@ -49,11 +50,11 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/send-out-goods/cancel-delivery/approve', {
+							navigate(toPath('/send-out-goods/cancel-delivery/approve'), {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/send-out-goods/cancel-delivery',
+									path: toPath('/send-out-goods/cancel-delivery'),
 									processKey: 'order_delivery_cancel_apply'
 								}
 							})
@@ -118,7 +119,7 @@ const Index: FC = () => {
 	})
 
 	const seeDeliveryDetail = useMemoizedFn((record: IDeliveryCancelApplyListItem) => {
-		navigate('/send-out-goods/send-order/detail', { state: { id: record.orderDeliveryInfoId } })
+		navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: record.orderDeliveryInfoId } })
 	})
 
 	return (

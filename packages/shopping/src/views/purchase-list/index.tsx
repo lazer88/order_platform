@@ -1,4 +1,5 @@
 import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useState, useRef, ElementRef, useMemo, useLayoutEffect } from '@shared/deps/react'
 import { getDictDetails, showStringByLength, toPrice } from '@/utils/common'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -435,7 +436,7 @@ export default () => {
 		}).then((res: any) => {
 			if (res.code == '00000') {
 				// message.success('订单创建成功')
-				navigate('/order-center/order/create', {
+				navigate(toPath('/order-center/order/create'), {
 					state: {
 						key: res.data.orderSettleKey,
 						placeOrderType: 1,

@@ -1,4 +1,5 @@
 import modules from '../const.module.scss'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import HeadForm from '@/components/header-form'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
@@ -60,7 +61,7 @@ export default (props: PriceListProps) => {
 
 	const toNavigate = useMemoizedFn((val) => {
 		if (val.type === 5) {
-			navigate('/admin/consult/consult-price/device/view', {
+			navigate(toAdminPath('/consult/consult-price/device/view'), {
 				state: {
 					id: val.id,
 					status: 90,
@@ -69,7 +70,7 @@ export default (props: PriceListProps) => {
 				}
 			})
 		} else {
-			navigate('/admin/consult/erlei-order', {
+			navigate(toAdminPath('/consult/erlei-order'), {
 				state: {
 					id: val.id,
 					sysCRM: true,

@@ -1,4 +1,5 @@
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema, POSTAGE_RESULT } from './config'
 import TitleBar from '@/components/title-bar'
@@ -708,7 +709,7 @@ const Index = () => {
 					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
 
 					if (success) {
-						navigate('/send-out-goods/send-order/success', {
+						navigate(toPath('/send-out-goods/send-order/success'), {
 							state: {
 								oddNum: data.orderDeliveryInfoCode,
 								deliveryStatus: data.deliveryStatus,
@@ -767,7 +768,7 @@ const Index = () => {
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
+						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state.deliveryId } })
 					} else {
 						if (errorDeliveryTypeList?.length > 0) {
 							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')

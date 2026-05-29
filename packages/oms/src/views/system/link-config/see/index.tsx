@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { Button, Spin } from '@shared/deps/antd'
 import { useSetState } from '@shared/deps/ahooks'
@@ -27,7 +28,7 @@ const Index: React.FC<FCP> = props => {
 
 	const onUpdateClick = () => {
 		ReactBus.$emit('closeCurrentPage')
-		navigate('/admin/system/link-config/update', { state: { ...props, type: 'update' } })
+		navigate(toAdminPath('/system/link-config/update'), { state: { ...props, type: 'update' } })
 	}
 
 	const onDblClickHandler = (graph: Graph) => {

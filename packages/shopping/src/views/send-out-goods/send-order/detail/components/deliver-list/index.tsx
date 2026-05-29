@@ -1,4 +1,5 @@
 import { useEffect } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -45,7 +46,7 @@ export default function index() {
 		// 	})
 	}
 	const addDeliver = () => {
-		navigate('/my-order/my-delivery/add')
+		navigate(toPath('/my-order/my-delivery/add'))
 	}
 
 	const goAction = (type: number, id: number) => {}

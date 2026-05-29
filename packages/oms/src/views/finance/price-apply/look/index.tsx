@@ -1,4 +1,5 @@
 import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { getOrderStatusColor, lodashToFixed, pricePathNameList } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
@@ -429,7 +430,7 @@ export default () => {
 						key={index}
 						style={{ color: '#503FA6' }}
 						onClick={() => {
-							navigate(`/admin/finance/price-apply/prices/${to}`, {
+							navigate(toAdminPath(`/finance/price-apply/prices/${to}`), {
 								state: {
 									id,
 									type,

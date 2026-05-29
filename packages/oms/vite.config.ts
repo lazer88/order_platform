@@ -9,10 +9,10 @@ const APP_ENV = process.env.VITE_APP_ENV
 
 dotenv.config({ path: `../../.env.${APP_ENV}` })
 
-const orderUrl = process.env.VITE_SYSTEM_URL_ORDER
+const { VITE_CONTEXT_PATH = '', VITE_SYSTEM_URL_ORDER = '' } = process.env
 
 export default defineConfig({
-	base: '/admin/',
+	base: `${VITE_CONTEXT_PATH}/admin/`,
 	plugins: [
 		codeInspectorPlugin({
 			bundler: 'vite'
@@ -22,8 +22,8 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@': join(__dirname, './src'),
-            '@shopping': join(__dirname, '../shopping/src'),
-            '@oms': join(__dirname, '../oms/src'),
+			'@shopping': join(__dirname, '../shopping/src'),
+			'@oms': join(__dirname, '../oms/src'),
 			'@shared': join(__dirname, '../../shared')
 		}
 	},
@@ -46,7 +46,7 @@ export default defineConfig({
 		open: true,
 		proxy: {
 			'/gateway': {
-				target: orderUrl,
+				target: VITE_SYSTEM_URL_ORDER,
 				changeOrigin: true
 			}
 		}

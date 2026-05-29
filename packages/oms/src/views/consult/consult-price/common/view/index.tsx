@@ -1,4 +1,5 @@
 import HeaderForm from '@/components/header-form'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Tooltip, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
@@ -109,7 +110,7 @@ export default () => {
 		state?.id && getConsultInfo(state?.id)
 		// if (searchParams.get('openRouterState')) {
 		// 	const { id } = JSON.parse(searchParams.get('openRouterState') ?? '')
-		// 	navigate('/admin/consult/consult-price/detail', { state: { id: id, type: 'inquiry' } })
+		// 	navigate(toAdminPath('/consult/consult-price/detail'), { state: { id: id, type: 'inquiry' } })
 		// }
 	}, [state])
 
@@ -135,7 +136,7 @@ export default () => {
 	}, [param])
 
 	const toApprove = () => {
-		navigate(`/admin/consult/consult-price/${tabName}/approval`, {
+		navigate(toAdminPath(`/consult/consult-price/${tabName}/approval`), {
 			state: { businessKey: state.id, processInstanceId: data?.processInstanceId, tabName: tabName }
 		})
 	}

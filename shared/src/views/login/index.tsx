@@ -14,6 +14,7 @@ import SmsLogin from './compoents/sms-login'
 import FailModal from './compoents/fail-modal'
 import ExpiryModal from './compoents/expiry-modal'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { toAdminPath, toPath } from '@shared/src/utils/path'
 import lodash from 'lodash'
 import SliderCaptcha, { ISliderCaptcha } from './compoents/slider-captcha'
 
@@ -334,13 +335,18 @@ export default (props: IProps) => {
 					setUserValue(user)
 					setLoginRoutes?.(routes)
 					if (target?.path !== '/') {
-						// 路径前有'/'则去除'/'
 						loginType === 'shopping'
-							? navigate(target?.path, target?.options)
+							? navigate(toPath(target?.path), target?.options)
 							: navigate(
-									`/admin/${target?.path?.startsWith('/') ? target?.path?.slice(1) : target?.path}`,
+									toAdminPath(
+										target?.path?.startsWith('/') ? target.path : `/${target?.path}`
+									),
 									target?.options
-							  )
+								)
+					} else if (routes[0]?.path) {
+						loginType === 'shopping'
+							? navigate(toPath(routes[0].path))
+							: navigate(toAdminPath(routes[0].path))
 					}
 				})
 				.catch(loginError)
@@ -582,24 +588,26 @@ export default (props: IProps) => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						loginType === 'shopping' ? navigate(`/`) : navigate(`/admin${routes[0]?.path}`)
+						loginType === 'shopping'
+							? navigate(toPath('/'))
+							: navigate(toAdminPath(routes[0]?.path))
 
 						setLoading(false)
 					}, 1000)
 				} else {
 					loginType === 'shopping'
-						? navigate(`${endpath.replaceAll('_', '-')}`, history.options)
-						: navigate(`/admin${endpath.replaceAll('_', '-')}`, history.options)
+						? navigate(toPath(endpath.replaceAll('_', '-')), history.options)
+						: navigate(toAdminPath(endpath.replaceAll('_', '-')), history.options)
 				}
 			} else {
 				const navHome = {
 					shopping: () => {
-						navigate('/')
+						navigate(toPath('/'))
 					},
 					oms: () => {
 						const firstPath = routes[0]?.path
 						if (firstPath) {
-							navigate(`/admin${firstPath}`)
+							navigate(toAdminPath(firstPath))
 						}
 					}
 				}

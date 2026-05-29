@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from "@/components/table-render"
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { useEffect, useMemo, useRef } from "@shared/deps/react"
 import { Columns, CONSULT_COMMERCIAL_TOOLS_PERMISSION, dict, EXPORT_TYPE, EXPORT_TYPE_MAP, properties, State, tabColumns } from "./config"
@@ -319,7 +320,7 @@ const Index: React.FC = () => {
 			...list,
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: EXPORT_CONTENT
 			}
 		]

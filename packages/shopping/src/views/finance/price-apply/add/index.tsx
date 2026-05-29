@@ -1,6 +1,6 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { CN_RULES_BOOLEAN } from '@/const'
+import { CN_RULES_BOOLEAN, BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOptionsValue, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
@@ -994,7 +994,7 @@ export default () => {
 
 	const setStateToMenu = useMemoizedFn((val?: boolean) => {
 		if (val) {
-			navigate('/finance/price-apply')
+			navigate(toPath('/finance/price-apply'))
 		} else {
 			localStorage.removeItem(`price_apply_${state?.type}_cachesData`)
 			reactBus.$emit('closeCurrentPage')

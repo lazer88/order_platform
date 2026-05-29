@@ -1,4 +1,5 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, ProduceTaskColumns } from './interface'
@@ -216,7 +217,7 @@ export default function index(props: Props) {
 		}
 	}
 	const see = (e: ProduceTaskColumns) => {
-		navigate(`/admin/produce-center/produce-plan/detail`, {
+		navigate(toAdminPath('/produce-center/produce-plan/detail'), {
 			state: { id: e.id, orderType: e.orderType }
 		})
 	}

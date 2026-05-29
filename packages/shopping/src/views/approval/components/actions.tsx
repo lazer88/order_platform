@@ -1,4 +1,5 @@
 import React, { useContext } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { StateContext, TABS_CODE } from '../config'
 import { Columns } from '../interface'
@@ -29,12 +30,12 @@ const Index: React.FC<Partial<Columns>> = props => {
 			setStateContext?.({ drawer: { open: true, businessSector, ...props, VIEW_TEXT } })
 		} else {
 			const params = business === 'finance-price-application' ? { type: 'approve' } : {}
-			navigate(`/approval/${business}/view`, { state: { ...props, ...params } })
+			navigate(toPath(`/approval/${business}/view`), { state: { ...props, ...params } })
 		}
 	}
 
 	const onUpdate = () => {
-		navigate(`/approval/${business}/update`, { state: props })
+		navigate(toPath(`/approval/${business}/update`), { state: props })
 	}
 
 	return (

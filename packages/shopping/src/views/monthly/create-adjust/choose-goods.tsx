@@ -1,4 +1,5 @@
 import { Row, Col, Space, Steps, Button, Table, Form, Input } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -123,7 +124,7 @@ export default function Index(props: props) {
 					type="primary"
 					ghost
 					onClick={() => {
-						navigate(`/monthly`, { state: { tab: 3 } })
+						navigate(toPath('/monthly'), { state: { tab: 3 } })
 					}}
 				>
 					取消

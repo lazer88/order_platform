@@ -1,4 +1,5 @@
 import React, { ChangeEvent, useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { EyeInvisibleOutlined, EyeTwoTone, PayCircleOutlined } from '@ant-design/icons'
 import { Button, Input, Radio, RadioChangeEvent, Space, message } from '@shared/deps/antd'
@@ -52,7 +53,7 @@ export default function index() {
 	// 发货单支付
 	const goResult = async () => {
 		if (!pwd) return message.error('请输入支付密码')
-		// navigate('/finance/cash-desk/pay-result')
+		// navigate(toPath('/finance/cash-desk/pay-result'))
 		setLoading(true)
 
 		try {
@@ -70,12 +71,12 @@ export default function index() {
 				message.success('支付成功！')
 				let myState = deepCopy(state)
 				closePage()
-				navigate('/finance/cash-desk/pay-result', { state: myState, money: payData?.payableAmount })
+				navigate(toPath('/finance/cash-desk/pay-result'), { state: myState, money: payData?.payableAmount })
 			}
 		} catch (error: any) {
 			setLoading(false)
 			console.log(error)
-			navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error?.response?.data } })
+			navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error?.response?.data } })
 		}
 	}
 	// 订单支付
@@ -98,15 +99,15 @@ export default function index() {
 				message.success('支付成功！')
 				let myState = deepCopy(state)
 				closePage()
-				navigate('/finance/cash-desk/pay-result', { state: { ...myState, money: payData?.payableAmount } })
+				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...myState, money: payData?.payableAmount } })
 			}
 		} catch (error: any) {
 			setLoading(false)
 			console.log(error)
 			if (!error.response) {
-				navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error } })
+				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error } })
 			} else {
-				navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error?.response?.data } })
+				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error?.response?.data } })
 			}
 		}
 	}
@@ -180,9 +181,9 @@ export default function index() {
 		clearInterval(time)
 
 		if (state?.type == 1) {
-			navigate('/order-center/order/detail', { state: { id: state?.id } })
+			navigate(toPath('/order-center/order/detail'), { state: { id: state?.id } })
 		} else {
-			navigate('/send-out-goods/send-order/detail', { state: { id: state?.id } })
+			navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state?.id } })
 		}
 	}
 	const fixTime = (mytime: string, nowTime: number) => {
@@ -192,7 +193,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate('/send-out-goods/send-order/detail',{state:{id:state?.id}})
+			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
 			setPayTime('00:00:00')
 			return
 		}

@@ -1,4 +1,5 @@
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/antd'
 import { getColumns, getSchema } from './config'
 import { CloseOutlined } from '@ant-design/icons'
@@ -451,7 +452,7 @@ const Index: React.FC<IProps> = ({
 
 	//  跳转至订单详情
 	const toOrderDetails = (id: number) => {
-		navigate('/order-center/order/detail', { state: { id: id } })
+		navigate(toPath('/order-center/order/detail'), { state: { id: id } })
 	}
 
 	const columns = useMemo(() => {

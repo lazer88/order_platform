@@ -1,4 +1,5 @@
 import { ModalTypeEnum, formInputList, getColumns } from './components/const'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
 import { useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -263,10 +264,10 @@ export default () => {
 
 	const recordBntFun = {
 		[ACTION.VIEW]: (record: DataType) => {
-			navigate('/finance/price-apply/look', { state: { id: record.id, type: 'look' } })
+			navigate(toPath('/finance/price-apply/look'), { state: { id: record.id, type: 'look' } })
 		},
 		[ACTION.APPROVE]: (record: DataType) => {
-			navigate('/finance/price-apply/approve', {
+			navigate(toPath('/finance/price-apply/approve'), {
 				state: { id: record.id, processInstanceId: record.processInstanceId, type: 'approve' }
 			})
 		},
@@ -289,7 +290,7 @@ export default () => {
 		[ACTION.EDIT]: (record: DataType) => {
 			getSummary(record?.id)
 				.then(res => {
-					navigate('/finance/price-apply/edit', { state: { id: record.id, type: 'edit', newOpen: true } })
+					navigate(toPath('/finance/price-apply/edit'), { state: { id: record.id, type: 'edit', newOpen: true } })
 					localStorage.removeItem(`price_apply_edit_cachesData`)
 				})
 				.catch(({ msg, code, data }) => {
@@ -317,12 +318,12 @@ export default () => {
 			setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.DELETE })
 		},
 		[ACTION.LOOK_ESTIMATED_PRICE]: (record: DataType) => {
-			navigate('/finance/price-apply/look-estimated-price', {
+			navigate(toPath('/finance/price-apply/look-estimated-price'), {
 				state: { id: record.naturePriceApplicationId, type: 'lookEstimatedPrice' }
 			})
 		},
 		[ACTION.LOOK_OFFICIAL_PRICE]: (record: DataType) => {
-			navigate('/finance/price-apply/official-price', {
+			navigate(toPath('/finance/price-apply/official-price'), {
 				state: { id: record.naturePriceApplicationId, type: 'officialPrice' }
 			})
 		},
@@ -499,7 +500,7 @@ export default () => {
 							onClick={() => {
 								getReceiverCompanyName().then(({ data }) => {
 									if (data.id) {
-										navigate('/finance/price-apply/add', {
+										navigate(toPath('/finance/price-apply/add'), {
 											state: { type: 'add', name: data.name, receiverOutletsId: data.id }
 										})
 										localStorage.removeItem(`price_apply_add_cachesData`)

@@ -1,5 +1,5 @@
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Space, Tag, Typography } from '@shared/deps/antd'
@@ -229,7 +229,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
 			const linkContent = list?.map((key, index) => {
 				return (
-					<Link to={'/admin' + url} state={{ id: value[key] }} key={index}>
+					<Link to={ADMIN_BASE_PATH + url} state={{ id: value[key] }} key={index}>
 						{key}
 					</Link>
 				)
@@ -256,7 +256,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 				const { orderInfoCode, orderInfoId } = item
 				return (
 					<Link
-						to={`/admin${url}`}
+						to={`${ADMIN_BASE_PATH}${url}`}
 						state={{ businessKey: orderInfoId, status: 2 }}
 						style={{ display: 'block' }}
 						key={index}

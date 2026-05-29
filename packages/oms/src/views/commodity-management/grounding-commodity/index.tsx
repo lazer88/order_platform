@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import {
 	Button,
@@ -361,7 +362,7 @@ export default function index() {
 
 	// 新增
 	const onApply = () => {
-		navigate(`/admin/commodity-management/grounding-commodity/create`)
+		navigate(toAdminPath('/commodity-management/grounding-commodity/create'))
 		setState({ type: 3 })
 	}
 	// 获取类目
@@ -517,7 +518,7 @@ export default function index() {
 		return [
 			{
 				type: 'primary',
-				src: `${location.pathname.replaceAll('/admin', '')}/create`,
+				src: `${stripAdminPath(location.pathname)}/create`,
 				text: '新增',
 				onClick: () => onApply()
 			},
@@ -525,7 +526,7 @@ export default function index() {
 				? [
 						{
 							type: 'html',
-							src: `${location.pathname.replaceAll('/admin', '')}/edit`,
+							src: `${stripAdminPath(location.pathname)}/edit`,
 							children: (
 								<Dropdown
 									menu={{
@@ -544,7 +545,7 @@ export default function index() {
 						},
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/set-stock`,
+							src: `${stripAdminPath(location.pathname)}/set-stock`,
 							text: '批量设置库存',
 							onClick: () => {
 								setInventoryState({
@@ -556,7 +557,7 @@ export default function index() {
 						...(multiBtn
 							? multiBtn.map(i => ({
 									type: 'primary',
-									src: `${location.pathname.replaceAll('/admin', '')}/${ActionListType[i]}`,
+									src: `${stripAdminPath(location.pathname)}/${ActionListType[i]}`,
 									text: '批量' + i,
 									onClick: () => {
 										setStateModal({
@@ -571,7 +572,7 @@ export default function index() {
 				: []),
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: (
 					<Dropdown menu={{ items: items }}>
 						<Button type="primary" loading={exportLoading}>

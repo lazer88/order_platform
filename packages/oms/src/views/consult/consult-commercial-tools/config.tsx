@@ -1,4 +1,5 @@
 import AuthWrapper from '@/components/auth-wrapper'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
 import { toPrice } from '@/utils/common'
@@ -313,7 +314,7 @@ const tabColumns = ({
 								)
 							})}
 						</Space>
-						{/* <Link to="/admin/consult/technical" 
+						{/* <Link to={toAdminPath('/consult/technical')} 
                         state={{ id: 532, processInstanceId: '4b8df710-1d57-11ef-a628-2ac5eb975d0b', type: 'productSelection'}} 
                         style={{ marginRight: '8px'}}
                         onClick={() => {

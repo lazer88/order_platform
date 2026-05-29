@@ -7,7 +7,7 @@ import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import ScrollBar from 'react-custom-scrollbars'
 import { useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import {
@@ -694,7 +694,7 @@ const Index = () => {
 								})
 							} else {
 								message.success('编辑保存政策价格表成功')
-								navigate('/admin/finance/price-list', { state: { tabKey: '2' } })
+								navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })
 							}
 						})
 						.catch(res => {
@@ -731,7 +731,7 @@ const Index = () => {
 								})
 							} else {
 								message.success('新增政策价格表成功')
-								navigate('/admin/finance/price-list', { state: { tabKey: '2' } })
+								navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })
 							}
 						})
 						.finally(() => {
@@ -1099,7 +1099,7 @@ const Index = () => {
 			<div className={modules['bottom-bth']}>
 				<Space>
 					<Button
-						onClick={() => navigate('/admin/finance/price-list', { state: { tabKey: '2' } })}
+						onClick={() => navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })}
 						type="primary"
 						ghost
 					>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Typography, Button, Table, message, Space, Switch, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
@@ -50,17 +51,17 @@ const Index: React.FC<Props> = props => {
 
 	//  新增
 	const add = useMemoizedFn(() => {
-		navigate('/admin/finance/price-list/policy-price/add')
+		navigate(toAdminPath('/finance/price-list/policy-price/add'))
 	})
 
 	//  操作方法
 	const operateFun = (record: ITableItem, name: string) => {
 		switch (name) {
 			case '查看':
-				navigate('/admin/finance/price-list/policy-price/view', { state: { id: record.id } })
+				navigate(toAdminPath('/finance/price-list/policy-price/view'), { state: { id: record.id } })
 				break
 			case '编辑':
-				navigate('/admin/finance/price-list/policy-price/edit', { state: { id: record.id } })
+				navigate(toAdminPath('/finance/price-list/policy-price/edit'), { state: { id: record.id } })
 				break
 			case '提交':
 				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.SUBMIT })
@@ -81,7 +82,7 @@ const Index: React.FC<Props> = props => {
 				setAdjustDrawer({ open: true, id: record.id })
 				break
 			case '审批单':
-				navigate('/admin/finance/price-list/policy-price/approve', {
+				navigate(toAdminPath('/finance/price-list/policy-price/approve'), {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,

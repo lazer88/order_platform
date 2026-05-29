@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space, Dropdown, Spin } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import modules from './adjust-record.module.scss'
@@ -313,7 +314,7 @@ const adjustRecord = (props: Props) => {
 												getBtnJurisdiction(`/finance/price-list/basc-price/approve`) && (
 													<Typography.Link
 														onClick={() => {
-															navigate('/admin/finance/price-list/basc-price/approve', {
+															navigate(toAdminPath('/finance/price-list/basc-price/approve'), {
 																state: {
 																	businessKey: i.id, // 调整单id
 																	processInstanceId: i.processInstanceId,

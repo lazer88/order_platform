@@ -6,7 +6,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils/common'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import { Columns } from './interface'
 import { Link } from 'react-router-dom'
@@ -216,7 +216,7 @@ export const getTableColumns = () => {
 				return (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`/admin${url}`}
+							to={`${ADMIN_BASE_PATH}${url}`}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}

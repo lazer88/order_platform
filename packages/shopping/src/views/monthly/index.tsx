@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Space, Table, Tabs, message, Typography } from '@shared/deps/antd'
 import { DictHandler, getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
@@ -100,16 +101,16 @@ export default function Index() {
 		view: {
 			title: '查看',
 			per: '/monthly/adjust/detail',
-			func: (record: DataType) => navigate(`/monthly/adjust/detail`, { state: { id: record.id } })
+			func: (record: DataType) => navigate(toPath('/monthly/adjust/detail'), { state: { id: record.id } })
 		},
 		approve: {
 			title: '审批',
 			per: '/monthly/adjust/approve',
-			func: (record: DataType) => navigate(`/monthly/adjust/approve`, { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
+			func: (record: DataType) => navigate(toPath('/monthly/adjust/approve'), { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
 		},
 		edit: {
 			title: '修改',
-			func: (record: DataType) => navigate(`/monthly/submit-adjust`, { state: { id: record.id } })
+			func: (record: DataType) => navigate(toPath('/monthly/submit-adjust'), { state: { id: record.id } })
 		},
 		cancel: {
 			title: '取消',
@@ -117,10 +118,10 @@ export default function Index() {
 		}
 	}
 	const goCreate = (activePane: string) => {
-		; +activePane < 3 ? onShowTable.on() : navigate(`/monthly/create-adjust`)
+		; +activePane < 3 ? onShowTable.on() : navigate(toPath('/monthly/create-adjust'))
 	}
 	const goChooseCommodity = () => {
-		navigate('/send-out-goods/send-order/add')
+		navigate(toPath('/send-out-goods/send-order/add'))
 	}
 	const onSuccess  =()=>{
 		tableRef?.current?.tableInit?.()
@@ -132,7 +133,7 @@ export default function Index() {
 		setId(id)
 	}
 	const goSummaryAction = (record: any) => {
-		navigate(`/monthly/summar/detail`, {
+		navigate(toPath('/monthly/summar/detail'), {
 			state: { commodityId: record.commodityId, productLine: record.productLine }
 		})
 	}
@@ -218,7 +219,7 @@ export default function Index() {
 		planMonth: number,
 		commodityIdList: { commodityId: number; productLine: number; selectedQty: string }[]
 	) => {
-		navigate('/send-out-goods/send-order/add', {
+		navigate(toPath('/send-out-goods/send-order/add'), {
 			state: {
 				source: 'monthlyPlan',
 				planMonth: planMonth ? dayjs(planMonth).startOf('month').valueOf() : null,

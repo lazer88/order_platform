@@ -1,4 +1,5 @@
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import modules from './index.module.scss'
 import { useState, useEffect, useContext } from '@shared/deps/react'
 import { Form, Tabs, message } from '@shared/deps/antd'
@@ -392,7 +393,7 @@ export default (props: { onUpdateConfig: Function }) => {
 						<a
 							style={{ color: '#503FA6' }}
 							onClick={() => {
-								navigate(`/admin/finance/price-apply/prices/look`, {
+								navigate(toAdminPath('/finance/price-apply/prices/look'), {
 									state: {
 										id: detailState?.priceApplicationId ?? 0,
 										type: 'look',
@@ -410,7 +411,7 @@ export default (props: { onUpdateConfig: Function }) => {
 							style={{ color: '#503FA6' }}
 							onClick={() => {
 								getApprovalSummary(detailState?.priceApplicationId ?? 0)?.then(({ data }) => {
-									navigate(`/admin/finance/price-apply/prices/approve`, {
+									navigate(toAdminPath('/finance/price-apply/prices/approve'), {
 										state: {
 											id: detailState?.priceApplicationId ?? 0,
 											type: 'approve',

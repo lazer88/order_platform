@@ -1,4 +1,4 @@
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { WAREHOUSE_INFO } from '..'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
@@ -92,7 +92,7 @@ const columns: ColumnsType<Columns> = [
 					return (
 						<div key={index}>
 							<Template type="link" src={url} fillers={col?.code}>
-								<Link to={`/admin${url}`} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
+								<Link to={`${ADMIN_BASE_PATH}${url}`} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
 									{col?.code}
 								</Link>
 							</Template>

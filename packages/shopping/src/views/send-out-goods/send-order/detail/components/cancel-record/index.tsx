@@ -1,4 +1,5 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Spin } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './index.module.scss'
@@ -85,7 +86,7 @@ export default function CancelRecord(props: Props) {
 
 	const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
 		if (item?.applyId && !isCancelDirectly) {
-			navigate(`/send-out-goods/cancel-delivery/detail`, {
+			navigate(toPath('/send-out-goods/cancel-delivery/detail'), {
 				state: {
 					id: item.applyId,
                     processInstanceId: item.processInstanceId

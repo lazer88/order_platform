@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { Badge, Button } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -45,7 +46,7 @@ const Index: React.FC = () => {
 				size="small"
 				icon={<FolderOpenTwoTone />}
 				style={{ color: 'white' }}
-				onClick={() => navigate('/admin/file-assistant')}
+				onClick={() => navigate(toAdminPath('/file-assistant'))}
 			>
 				文件助手
 			</Button>

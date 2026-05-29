@@ -1,5 +1,5 @@
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, BASE_PATH, toPath, stripPath } from '@/const'
 import { dict, WAREHOUSE_INFO, WAREHOUSE_INFO_MAP } from '../index'
 import { rootOrgTree } from '@/const/async-resources'
 import { ColumnsType } from '@shared/deps/antd'
@@ -347,7 +347,7 @@ const columns: ColumnsType<Partial<Columns>> = [
 			return (
 				<Template type="link" src="/monthly/plan/detail" fillers={value || '--'}>
 					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-						<Link to="/monthly/plan/detail" state={{ id: orderMonthPlanId }}>
+						<Link to={toPath('/monthly/plan/detail')} state={{ id: orderMonthPlanId }}>
 							{value || '--'}
 						</Link>
 					</Template>

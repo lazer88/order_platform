@@ -1,4 +1,5 @@
 import { Button, Cascader, Form, Input, InputNumber, Space, Table, Typography, message } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TitleBar from '@/components/title-bar'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useBoolean } from '@/hooks'
@@ -73,7 +74,7 @@ export default ({ id, detail }: { id: number; detail: NonStandardDetail }) => {
 					.then(res => {
 						if (res.data.resultFlag) {
 							message.success('新增商品非标点成功')
-							navigate('/admin/commodity/non-standard')
+							navigate(toAdminPath('/commodity/non-standard'))
 						} else {
 							setModalData({
 								title: '新增失败',
@@ -195,7 +196,7 @@ export default ({ id, detail }: { id: number; detail: NonStandardDetail }) => {
 				type="create"
 				list={(detail?.itemList as NonStandardJustifyItem[]) || []}
 				submit={submit}
-				cancel={() => navigate('/admin/commodity/non-standard')}
+				cancel={() => navigate(toAdminPath('/commodity/non-standard'))}
 			/>
 
 			{confirmModalVisible && <CompConfirmModal visible={confirmModalVisible} {...modalData} />}

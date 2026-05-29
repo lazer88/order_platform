@@ -1,4 +1,5 @@
 import modules from '../index.module.scss'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
 import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
@@ -40,7 +41,7 @@ export default (props: BriefProps) => {
                 <a
                     style={{ color: '#503FA6', lineHeight: '26px' }}
                     onClick={() => {
-                        navigate(`/admin/finance/pre-apply-management/pre-apply/approval`, {
+                        navigate(toAdminPath('/finance/pre-apply-management/pre-apply/approval'), {
                             state: {
                                 id: briefInfo.id,
                                 type: briefInfo.sceneType,

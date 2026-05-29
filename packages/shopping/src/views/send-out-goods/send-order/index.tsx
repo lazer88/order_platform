@@ -1,4 +1,5 @@
 import { useEffect, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { Button, message } from '@shared/deps/antd'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
@@ -85,12 +86,12 @@ export default function index() {
 	//新增发货单
 	const addSendOrder = () => {
 		// console.log('新增发货单')
-		navigate('/send-out-goods/send-order/add')
+		navigate(toPath('/send-out-goods/send-order/add'))
 	}
 	// 查看详情
 	const seeDetail = (e: orderColumns) => {
 		// console.log(e)
-		navigate('/send-out-goods/send-order/detail', { state: { id: e.id } })
+		navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: e.id } })
 	}
 
 	//  取消发货单
@@ -98,7 +99,7 @@ export default function index() {
 		// 待付款和已驳回则进行整单取消，其他情况均进行取消申请
 		const cancelWholeStatus = [23, 77]
 		if (!cancelWholeStatus.includes(record?.deliveryStatus as number)) {
-			navigate('/send-out-goods/cancel-delivery/add', { state: { id: record?.id } })
+			navigate(toPath('/send-out-goods/cancel-delivery/add'), { state: { id: record?.id } })
 		} else {
 			setModalData({
 				visible: true,
@@ -180,7 +181,7 @@ export default function index() {
 
 	// 取消审批单
 	const cancelApprove = useMemoizedFn((record: orderColumns) => {
-		navigate('/send-out-goods/send-order/cancel-approve', {
+		navigate(toPath('/send-out-goods/send-order/cancel-approve'), {
 			state: { deliveryId: record?.id, processInstanceId: record?.cancelProcessInstanceId }
 		})
 	})
@@ -248,7 +249,7 @@ export default function index() {
 						warn: '操作失败，请检查！'
 					},
 					onOk: () => {
-						navigate('/send-out-goods/send-order/detail', { state: { id: deliveryId } })
+						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: deliveryId } })
 					}
 				})
 			})

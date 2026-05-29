@@ -1,4 +1,5 @@
 import AuthWrapper from "@/components/auth-wrapper";
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Schema } from "@/components/form-render";
 import { DictHandler, getBtnJurisdiction, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
@@ -207,7 +208,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '修改后提交',
             show: getBtnJurisdiction('/consult/consult-commercial-tools/edit'),
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/edit`, { state: { id: record?.id, isRejected: true, type: record?.consultType, code: record?.code } })
+                navigate(toPath('/consult/consult-commercial-tools/edit'), { state: { id: record?.id, isRejected: true, type: record?.consultType, code: record?.code } })
             }
         },
         // 已完结
@@ -215,7 +216,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '再次咨询',
             show: getBtnJurisdiction('/consult/consult-commercial-tools/add'),
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/add`, { state: { id: record?.id, isReConsult: true, type: record?.consultType } })
+                navigate(toPath('/consult/consult-commercial-tools/add'), { state: { id: record?.id, isReConsult: true, type: record?.consultType } })
             }
         },
         // 待提交 进入编辑草稿
@@ -224,7 +225,7 @@ const Operations: React.FC<OperationsProps> = props => {
             show: getBtnJurisdiction('/consult/consult-commercial-tools/edit'),
             // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/edit`, { state: { id: record?.id, isRejected: +record?.status === 192 ? true : undefined, type: record?.consultType } })
+                navigate(toPath('/consult/consult-commercial-tools/edit'), { state: { id: record?.id, isRejected: +record?.status === 192 ? true : undefined, type: record?.consultType } })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据
@@ -243,7 +244,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '申请成品码',
             show: getBtnJurisdiction('/consult/consult-commercial-tools/apply'),
             onClick: () => {
-                navigate('/consult/consult-sku-apply/apply', {
+                navigate(toPath('/consult/consult-sku-apply/apply'), {
                     state: {
                         id: record.id,
                         consultProjectId: record?.opptyProjectId,

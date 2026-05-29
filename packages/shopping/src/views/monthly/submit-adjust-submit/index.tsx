@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Space, Table, Typography } from '@shared/deps/antd'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ColumnsType } from '@shared/deps/antd'
@@ -29,7 +30,7 @@ export default function index() {
 	}, [])
 
 	const goDetail = (id: number) => {
-		navigate('/monthly/adjust/detail', {
+		navigate(toPath('/monthly/adjust/detail'), {
 			state: { id }
 		})
 	}
@@ -107,7 +108,7 @@ export default function index() {
 						rowKey={record => record?.id}
 						pagination={false}
 					></Table>
-					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate('/')}>
+					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate(toPath('/'))}>
 						返回商城
 					</Button>
 				</Space>

@@ -1,4 +1,5 @@
 import { ChangeEvent, useContext, useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
@@ -536,14 +537,14 @@ export default () => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						navigate(`/`)
+						navigate(toPath('/'))
 						setLoading(false)
 					}, 1000)
 				} else {
 					navigate(`${endpath.replaceAll('_', '-')}`, history.options)
 				}
 			} else {
-				navigate('/')
+				navigate(toPath('/'))
 			}
 		} else {
 			for (let i in countType) {

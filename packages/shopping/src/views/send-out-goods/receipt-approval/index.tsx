@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -32,17 +33,17 @@ const Index: FC = () => {
 
 	const seeDetail = useMemoizedFn((record) => {
 		// if (record.processInstanceId) {
-		// 	navigate('/send-out-goods/receipt-approval/approval', {
+		// 	navigate(toPath('/send-out-goods/receipt-approval/approval'), {
 		// 		state: {
 		// 			businessKey: record.id,
 		// 			processInstanceId: record.processInstanceId,
-		// 			path: '/send-out-goods/receipt-approval',
+		// 			path: toPath('/send-out-goods/receipt-approval'),
 		// 			processKey: 'order_delivery_cancel_apply'
 		// 		}
 		// 	})
 		// 	return
 		// }
-		navigate('/send-out-goods/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
+		navigate(toPath('/send-out-goods/receipt-approval/look'), { state: { id: record.id, processInstanceId: record.processInstanceId } })
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
@@ -52,11 +53,11 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/send-out-goods/receipt-approval/approval', {
+							navigate(toPath('/send-out-goods/receipt-approval/approval'), {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/send-out-goods/receipt-approval',
+									path: toPath('/send-out-goods/receipt-approval'),
 									processKey: 'order_delivery_cancel_apply'
 								}
 							})

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Tooltip,
 	Row,
@@ -202,7 +203,7 @@ export default function index({
 		// 待付款和已驳回则进行整单取消，其他情况均进行取消申请
 		const cancelWholeStatus = [23, 77]
 		if (!cancelWholeStatus.includes(detail?.deliveryStatus as number)) {
-			navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
+			navigate(toPath('/send-out-goods/cancel-delivery/add'), { state: { id: detail?.id } })
 		} else {
 			setModalData({
 				visible: true,
@@ -362,14 +363,14 @@ export default function index({
 	const onDropdownClick: MenuProps['onClick'] = e => {
 		if (DELIVERY_CHANGE_OPTIONS.find(i => i.key === e.key).label === LESS_THAN_NAME) {
 			//  零担申请
-			navigate('/send-out-goods/less-than-truckload/create', {
+			navigate(toPath('/send-out-goods/less-than-truckload/create'), {
 				state: {
 					warehouseCode: detail?.warehouseCodeList?.[0],
 					orderDeliveryInfoCode: detail?.code
 				}
 			})
 		} else {
-			navigate('/send-out-goods/redelivery-application/create', {
+			navigate(toPath('/send-out-goods/redelivery-application/create'), {
 				state: {
 					targetPath: pathname,
 					deliveryType: e.key,
@@ -423,7 +424,7 @@ export default function index({
 			<Template type="btn" src="/send-out-goods/send-order/edit">
 				<Button
 					onClick={() => {
-						navigate('/send-out-goods/send-order/edit', {
+						navigate(toPath('/send-out-goods/send-order/edit'), {
 							state: { deliveryId: detail?.id }
 						})
 					}}

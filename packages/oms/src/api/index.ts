@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from '@shared/deps/axios'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { setToken } from '@/store/features/counter'
 import { OAUTH } from './request'
 import store from '@/store'
@@ -36,13 +37,13 @@ const onResetUserInfo = () => {
 	if (ChangeValue) {
 		localStorage.setItem('oms-change-Value', ChangeValue)
 	}
-	if (location.pathname === '/admin/login') {
+	if (location.pathname === toAdminPath('/login')) {
 		window.location.reload()
 	} else {
 		setError('登录超时、请重新登录')
 		setTimeout(() => {
-			if (location.pathname === '/admin/url-handler') {
-				location.href = `/admin/login/url-handler${location.search}`
+			if (location.pathname === toAdminPath('/url-handler')) {
+				location.href = `${toAdminPath('/login/url-handler')}${location.search}`
 			} else {
 				window.location.reload()
 			}

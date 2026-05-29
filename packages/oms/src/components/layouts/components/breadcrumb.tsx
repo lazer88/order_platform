@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
@@ -18,7 +19,7 @@ const Index: React.FC = () => {
 	const [items, setList] = useState<Partial<BreadcrumbItem>[]>([])
 	const onUpdate = useMemoizedFn(() => {
 		return new Promise<Partial<BreadcrumbItem>[]>(resolve => {
-			const breadcrumb = routes.find(({ path }) => `/admin${path}` === pathname)?.label.split('-') ?? []
+			const breadcrumb = routes.find(({ path }) => `${ADMIN_BASE_PATH}${path}` === pathname)?.label.split('-') ?? []
 			const paths = pathname.split('/').filter(Boolean)
 			const list = breadcrumb.map((label, index) => {
 				const cureentPath = `/${paths.slice(0, index + 1).join('/')}`

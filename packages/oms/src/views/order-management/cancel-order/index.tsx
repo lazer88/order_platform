@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'
@@ -131,7 +132,7 @@ export default function index() {
             key: 'check',
             permissionId: getBtnJurisdiction(CANCEL_ORDER_PERMISSION.DETAIL),
             fn: (e: Columns) => {
-                navigate('/admin/order-management/cancel-order/detail', {
+                navigate(toAdminPath('/order-management/cancel-order/detail'), {
                     state: { id: e.id, processInstanceId: e?.processInstanceId }
                 })
             }
@@ -140,7 +141,7 @@ export default function index() {
             key: 'approve',
             permissionId: getBtnJurisdiction(CANCEL_ORDER_PERMISSION.APPROVE),
             fn: (e: Columns) => {
-                navigate('/admin/order-management/cancel-order/approve', {
+                navigate(toAdminPath('/order-management/cancel-order/approve'), {
                     state: { id: e.id, processInstanceId: e?.processInstanceId }
                 })
             }
