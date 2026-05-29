@@ -7,7 +7,7 @@ export interface GoodsNum {
 }
 export interface CommodityList {
 	priceApplicationNature: number //性质 1-正式 2-预估
-	commodityId: number // 商品id
+	commodityId: number|string // 商品id
 	commodityTotalQty: number // 商品总数
 	deliveryPeriod: number // 供货期
 	isCustomize: boolean // 是否定制
@@ -32,7 +32,7 @@ export interface GoodsList {
 	attribute: number // 属性（是否标品），数据字典dict_code为commodity_attribute的枚举值
 	canOrderNum: number // 可下单数量
 	commodityCode: string // 商品编码
-	commodityId: number //商品ID
+	commodityId: number|string //商品ID
 	commodityModel: string //商品型号
 	deliveryPeriod: number //供货期
 	isCustom: number // 是否定制，0-否，1-是

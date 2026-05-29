@@ -57,7 +57,7 @@ export const orderSettleContract = (data: {
 	contractNo: string // 合同编号(合同下单用)
 	commodityList: {
 		priceApplicationNature: number //性质 1-正式 2-预估
-		commodityId: number // 商品id
+		commodityId: number|string // 商品id
 		commodityTotalQty: number // 商品总数
 		deliveryPeriod: number // 供货期
 		isCustomize: boolean // 是否定制
