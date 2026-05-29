@@ -79,11 +79,12 @@ const Index = (props: Props) => {
 			commodityPriceName // null
 		} = thisRecord ?? {}
 		const config: Record<string, boolean> = {
-			1: !!priceApplicationPriceListId,
+			1: !!priceApplicationPriceListId || !!priceApplicationPriceCode,
 			2: commodityPriceType === 1,
 			3: commodityPriceType === 3,
 			4: commodityPriceType === 4,
 			5: !!priceApplicationPriceType
+			// 6: !!priceApplicationPriceCode
 		}
 		const getValue = (allName?: boolean) => {
 			const values: Record<string, ReactNode> = {
@@ -102,6 +103,9 @@ const Index = (props: Props) => {
 					  }${allName ? '' : '...'})`
 					: '',
 				5: priceApplicationPriceType ? priceApplicationPriceType : ''
+				// 6:`${dict?.finance_price_application_scene_type[sceneType || priceApplicationSceneType!]}申请单(${
+				// 	allName ? priceApplicationPriceCode : priceApplicationPriceCode?.slice(0, 6)
+				// }${allName ? '' : '...'})`
 			}
 			return values
 		}
@@ -116,7 +120,9 @@ const Index = (props: Props) => {
 
 		let obj: any =
 			thisRecord?.commodityPrice === null ||
-			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceType && thisRecord?.businessClassification!==5)
+			(!thisRecord?.commodityPriceType &&
+				!thisRecord?.priceApplicationPriceCode &&
+				thisRecord?.businessClassification !== 5)
 				? null
 				: {
 						...thisRecord,
