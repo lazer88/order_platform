@@ -254,7 +254,8 @@ export default (props: Partial<PContextProps>) => {
 	})
 	const info = useMemoizedFn(async () => {
 		toggle?.()
-		setChangeRow({ list: false, todoTask: false, detail: false, project: false })
+		// todoTask 由 getTodoTask 维护，不在此处重置，避免与权限接口竞态导致提交按钮一直 loading
+		setChangeRow({ list: false, detail: false, project: false })
 		setProjectDetailState({})
 		// 简要信息
 		let isNoPermission = false // 数据权限
@@ -275,12 +276,16 @@ export default (props: Partial<PContextProps>) => {
 					})
 					if (res.data.projectId) {
 						// 项目信息
-						const { data: projectData } = await getProjectInfoByParam({ id: res.data.projectId })
-						const { data: associationsData } = await associationsFn(Number(HisPriceId))
-						setProjectDetailState({
-							...projectData,
-							...associationsData
-						})
+						try {
+							const { data: projectData } = await getProjectInfoByParam({ id: res.data.projectId })
+							const { data: associationsData } = await associationsFn(Number(HisPriceId))
+							setProjectDetailState({
+								...projectData,
+								...associationsData
+							})
+						} catch {
+							// 项目信息加载失败时不阻塞提交
+						}
 						setTimeout(() => {
 							setChangeRow({ project: true })
 						}, 200)
@@ -617,7 +622,6 @@ export default (props: Partial<PContextProps>) => {
 
 	const isSubmitDataReady = useMemo(() => {
 		if (!taskKey) return true
-		if (processInstanceId && !todoTask?.editableFieldTags?.length) return false
 		if (Number(HisPriceId) > 0) {
 			if (!detailState?.id || !changeRow.detail || !changeRow.list) return false
 			if (processInstanceId && !changeRow.todoTask) return false
@@ -629,7 +633,6 @@ export default (props: Partial<PContextProps>) => {
 	}, [
 		taskKey,
 		processInstanceId,
-		todoTask?.editableFieldTags,
 		HisPriceId,
 		detailState?.id,
 		detailState?.sceneType,
@@ -668,20 +671,25 @@ export default (props: Partial<PContextProps>) => {
 			queryTaskFormFieldPermission({
 				processInstanceId,
 				taskKey
-			}).then(({ data }) => {
-				const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
-				setTodoTask({
-					taskId,
-					taskKey,
-					invisibleFieldTags,
-					uneditableFieldTags,
-					visibleFieldTags,
-					editableFieldTags
-				})
-				setTimeout(() => {
-					setChangeRow({ todoTask: true })
-				}, 200)
 			})
+				.then(({ data }) => {
+					const { invisibleFieldTags, uneditableFieldTags, visibleFieldTags, editableFieldTags } = data
+					setTodoTask({
+						taskId,
+						taskKey,
+						invisibleFieldTags,
+						uneditableFieldTags,
+						visibleFieldTags,
+						editableFieldTags
+					})
+					setTimeout(() => {
+						setChangeRow({ todoTask: true })
+					}, 200)
+				})
+				.catch(() => {
+					// 权限接口失败时仍标记就绪，避免提交按钮一直 loading
+					setChangeRow({ todoTask: true })
+				})
 		}
 	})
 
