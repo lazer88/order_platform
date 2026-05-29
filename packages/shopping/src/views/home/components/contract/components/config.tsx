@@ -194,7 +194,7 @@ const getColumns = ({
 			title: '价格类型',
 			width: 240,
 			dataIndex: 'priceType',
-			render: text => text ?? '--'
+			render: text => (text ? text : text === null ? '暂无' : '--')
 		},
 		{
 			title: '价格(元)',
