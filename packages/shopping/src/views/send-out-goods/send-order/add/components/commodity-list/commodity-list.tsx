@@ -237,17 +237,18 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 						: j.key === i.code
 				)
 				if (updateData.length > 0) {
-					return {
+					const obj = {
 						...i,
 						//  更新已申请数量和可申请数量
-						requestedShipmentQty: updateData[0]?.requestedShipmentQty,
-						notShippedQtySum: updateData[0]?.notShippedQtySum,
+						requestedShipmentQty: updateData[0]?.requestedShipmentQty ? updateData[0]?.requestedShipmentQty : i.requestedShipmentQty,
+						notShippedQtySum: updateData[0]?.notShippedQtySum ? updateData[0]?.notShippedQtySum : i.notShippedQtySum,
 						// 更新返利价可用数量
 						availableQty: updateData[0]?.availableQuantity ? updateData[0]?.availableQuantity : i.availableQty,
 						...(updateData[0]?.commodityPrice ? { commodityPrice: updateData[0]?.commodityPrice } : {}),
 						// 更新关联报价单未发货数量
-						relatedQuotationUnshippedQty: updateData[0]?.relatedQuotationUnshippedQty
+						relatedQuotationUnshippedQty: updateData[0]?.relatedQuotationUnshippedQty ? updateData[0]?.relatedQuotationUnshippedQty : i.relatedQuotationUnshippedQty
 					}
+					return obj
 				} else {
 					return i
 				}
@@ -391,7 +392,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 			channelOutletsId,
 			isMechanicalElectricalCompany: isMechanicalElectricalCompany(channelOutletsId)
 		})
-		
+
 		if (newData.length > 0) {
 			getDeliveryTypeConfig({
 				customerArchivesId,
