@@ -431,7 +431,7 @@ const Index = () => {
 					orderInfoLineId: i.id,
 					priceApplicationPriceListId: i.priceApplicationPriceListId,
 					orderInfoId: i.orderInfoId,
-					commodityQty: 43,
+					commodityQty: i.commodityQty,
 					commodityPrice: i.commodityPrice,
 					nodeId: i.nodeId,
 					priceApplicationId: i.priceApplicationId,
