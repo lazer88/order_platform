@@ -23,7 +23,8 @@ import {
 	batchUpdateBatchNum,
 	completeTask,
 	deliveryApproval,
-	deliveryApprovalStock
+	deliveryApprovalStock,
+	isCancelWpOrderLink
 } from '@/api/order-mangement/delivery'
 import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -455,6 +456,19 @@ export default function index() {
 						message.error('商品的发货基地不能为空，请核对')
 						return
 					}
+				}
+			}
+			if (params?.actionType !== 2) {
+				const approvalItemDTOList = approvalConfig.approvalItemDTOList ?? []
+				const wpOrderCodeList = Array.from(
+					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderCode).filter(Boolean))
+				) as string[]
+				if (wpOrderCodeList.length > 0) {
+					// 调用网批接口即可，不需要管结果，除了网络异常，都需要往后走
+					await isCancelWpOrderLink({
+						deliveryType: approvalConfig.deliveryType,
+						wpOrderCodeList
+					})
 				}
 			}
 			onSubmit(params, businessDataJson)

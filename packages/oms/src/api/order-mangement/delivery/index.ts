@@ -1,4 +1,4 @@
-import { get, post, ACTIVITI_API, ORDER_API, STOCK_API, put } from '@/api/request'
+import { get, post, ACTIVITI_API, ORDER_API, STOCK_API, put, ORDER_API_V2 } from '@/api/request'
 import { AxiosRequestConfig } from 'axios'
 
 // 列表分页
@@ -137,3 +137,6 @@ export const downloadDeliveryLetterToZip = (data: number[]) => post(`${ORDER_API
 // 推送SCC
 export const pushSccData = (id: number) => post(`${ORDER_API}/deliveryInfo/${id}`)
 
+// 验证网批
+export const isCancelWpOrderLink = (data: { deliveryType: string | number; wpOrderCodeList: string[] }) =>
+	post(`${ORDER_API_V2}/wp/orderInfo/isCancelWpOrderLink`, { data })
