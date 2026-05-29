@@ -72,6 +72,7 @@ const Index = (props: Props) => {
 			numConfig,
 			commodityPriceType, // null
 			quotationBomId, // Y202410-012
+			quotationPriceListId,
 			businessClassification,
 			priceApplicationPriceCode,
 			priceApplicationPriceType,
@@ -82,7 +83,7 @@ const Index = (props: Props) => {
 			2: commodityPriceType === 1,
 			3: commodityPriceType === 3,
 			4: commodityPriceType === 4,
-			5: businessClassification === 5
+			5: !!priceApplicationPriceType
 		}
 		const getValue = (allName?: boolean) => {
 			const values: Record<string, ReactNode> = {
@@ -115,7 +116,7 @@ const Index = (props: Props) => {
 
 		let obj: any =
 			thisRecord?.commodityPrice === null ||
-			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceListId && thisRecord?.businessClassification!==5)
+			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceType && thisRecord?.businessClassification!==5)
 				? null
 				: {
 						...thisRecord,
