@@ -807,7 +807,7 @@ const Index = () => {
 			const codeMapArr: IFailTableItem[] = Object.values(codeMap || deliveryDetailCodeMap)
 			const tooltipArr = codeMapArr.map((i: { tooltip: string }) => i.tooltip)
 			const isUpDate =
-				tooltipArr.includes('申请数量不能超过商品总数') || tooltipArr.includes('部分商品价格已更新')
+				tooltipArr.includes('申请数量不能超过商品总数') || tooltipArr.includes('部分商品价格已更新') || tooltipArr.includes('部分报价单未发数量已更新，无法满足使用')
 			const failData = codeMapArr.map((i: IFailTableItem) => {
 				return {
 					orderInfoCode: i.orderInfoCode,
@@ -815,7 +815,7 @@ const Index = () => {
 					tooltip: i.tooltip,
 					commoditySpecifications: i.commoditySpecifications,
 					displayName: i.displayName,
-					commodityCode: i.commodityCode
+					commodityCode: i.commodityCode,
 				}
 			})
 			const codeMapData: { key: string; requestedShipmentQty: number; notShippedQtySum: number }[] = []
@@ -835,12 +835,11 @@ const Index = () => {
 			}
 			if (
 				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
-				tooltip === '部分价格申请单可用数量已更新，无法满足使用' ||
-				tooltip === '部分报价单未发数量已更新，无法满足使用'
+				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
 			) {
 				const list = sendData?.orderDeliveryInfoDetailDTOList
 				const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
-				const tips = tooltip === '部分报价单未发数量已更新，无法满足使用' ? '部分报价单未发数量已更新，无法满足使用' : isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
+				const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
 				setModalData({
 					title: '操作失败',
 					visible: true,
