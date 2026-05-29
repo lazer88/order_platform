@@ -106,6 +106,9 @@ const Index = React.forwardRef((props: Props, ref) => {
 
 	const rowSelection = {
 		selectedRowKeys,
+		getCheckboxProps: (record: GoodsList) => ({
+			disabled: record.canOrderNum <= 0
+		}),
 		onChange: (selectedRowKeys: React.Key[], selectedRows: GoodsList[]) => {
 			console.log('selectedRows', selectedRows, selectedRowKeys)
 

@@ -388,7 +388,7 @@ const Index = (props: Props) => {
 		onChange(list)
 		addons.setErrorFields([{ name: `goodsList.${index}.commodityTotalQty`, error: [] }])
 	}
-	// console.log('defalutPriceTypeObj', defalutPriceTypeObj)
+	console.log('defalutPriceTypeObj', defalutPriceTypeObj)
 	console.log('state', state)
 
 	return (

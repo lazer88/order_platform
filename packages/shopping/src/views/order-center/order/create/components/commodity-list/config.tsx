@@ -593,9 +593,11 @@ export const getTabColumns = ({
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && isFromConsult) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 													!record?.displayName &&
-													!record?.isCustomize) ||
+													!record?.isCustomize &&
+													record?.businessClassification !== 5) ||
 												(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
-													record?.isCustomize) ||
+													record?.isCustomize &&
+													record?.businessClassification !== 5) ||
 												(state?.orderType == ORDER_TYPE.SECOND_ORDER &&
 													(isFromContract || isFromConsult)),
 											message: '请选择选型报告/参数表文件'
