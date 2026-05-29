@@ -12,7 +12,7 @@ dotenv.config({ path: `../../.env.${APP_ENV}` })
 const { VITE_CONTEXT_PATH = '', VITE_SYSTEM_URL_ORDER = '' } = process.env
 
 export default defineConfig({
-	base: `${VITE_CONTEXT_PATH}/admin/`,
+	base: VITE_CONTEXT_PATH + '/admin/',
 	plugins: [
 		codeInspectorPlugin({
 			bundler: 'vite'

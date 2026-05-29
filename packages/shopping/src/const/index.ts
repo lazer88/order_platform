@@ -92,6 +92,7 @@ const SYSTEM_URL_MAP = {
 }
 
 export { BASE_PATH, ADMIN_BASE_PATH, toPath, toAdminPath, stripPath, stripAdminPath } from '@shared/src/utils/path'
+export { storageKey, clearShoppingStorage } from '@shared/src/utils/storage'
 
 export {
 	REG_EXP,

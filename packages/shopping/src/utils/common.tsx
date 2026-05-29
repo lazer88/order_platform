@@ -5,7 +5,7 @@ import { round } from '@shared/deps/lodash'
 import DictHandler, { getDictDetails } from './dict.handler'
 import store from '@/store'
 import { encryptData, secretKey } from '@/views/login/components/cross-system/config'
-import { REG_EXP, SYSTEM_URL_MAP } from '@/const'
+import { REG_EXP, SYSTEM_URL_MAP, storageKey, stripPath } from '@/const'
 import loginClose from './login.close'
 import _ from '@shared/deps/lodash'
 import { NavigateOptions, To } from 'react-router-dom'
@@ -34,10 +34,11 @@ export const formateObjToParamStr = (paramObj: any) => {
 	return sdata.join('&')
 }
 
-// 按钮权限校验
+// 按钮权限校验（权限 key 为菜单相对路径，需剥离 BASE_PATH）
 export const getBtnJurisdiction = (key: string) => {
 	const { counter } = store.getState()
-	return key in counter.btnGatherer
+	const permissionKey = key.startsWith('/') ? stripPath(key) : key
+	return permissionKey in counter.btnGatherer
 }
 
 // 检索框(过滤全角字符+全角空格+首尾半角空格+最大字节限制)
@@ -425,11 +426,11 @@ export const crossSystem = (
 
 // setSession
 export const setSession = (name: string, value: any) => {
-	localStorage.setItem(name, JSON.stringify(value))
+	localStorage.setItem(storageKey(name), JSON.stringify(value))
 }
 // getSession
 export const getSession = (name: string) => {
-	const value = localStorage.getItem(name)
+	const value = localStorage.getItem(storageKey(name))
 	return value && value != 'undefined' ? JSON.parse(value) : value
 }
 

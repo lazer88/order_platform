@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, clearShoppingStorage } from '@/const'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
@@ -109,12 +109,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					.then(() => {
 						notification.success({ message: '提示', description: '修改密码成功、3秒后自动退出系统' })
 						setTimeout(() => {
-							Object.keys(localStorage)
-								.filter(key => /(shopping)/.test(key) && key !== 'shopping-device-key')
-								.map(key => {
-									localStorage.removeItem(key)
-									// sessionStorage.removeItem(key)
-								})
+							clearShoppingStorage()
 							location.reload()
 						}, 3000)
 						// getUserInfo()
@@ -132,11 +127,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 			closeLogin()
 				.then(() => {
 					myChannel.postMessage('退出登录')
-					Object.keys(localStorage).map(key => {
-						if (/(shopping)/.test(key) && key !== 'shopping-device-key') {
-							localStorage.removeItem(key)
-						}
-					})
+					clearShoppingStorage()
 					location.reload()
 					// 清空用户路由权限
 					// setRoutes([])

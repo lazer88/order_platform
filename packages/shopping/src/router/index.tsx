@@ -1,5 +1,5 @@
 import React, { createContext, useEffect } from '@shared/deps/react'
-import { BASE_PATH, toPath, stripPath, ADMIN_BASE_PATH } from '@/const'
+import { BASE_PATH, toPath, stripPath, ADMIN_BASE_PATH, storageKey } from '@/const'
 import { useRoutes, BrowserRouter } from 'react-router-dom'
 import { useDispatch } from 'react-redux'
 import { setToken, setUser, setAddress, User } from '@/store/features/counter'
@@ -29,15 +29,15 @@ const WHITE_LIST = [toPath('/login')]
 const Index: React.FC = () => {
 	const { modal } = App.useApp()
 	const [target, setTarget] = useSetState({ path: toPath('/'), options: {} })
-	const [, setTokenState] = useLocalStorageState('shopping-token')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
+	const [, setTokenState] = useLocalStorageState(storageKey('shopping-token'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('shopping-change-Value'))
 	const searchParams = new URLSearchParams(location.search)
 	useFavicon(favicon)
 	const dispatch = useDispatch()
 	const [state, setState] = useSetState<State>({ loading: false, routes: [{ path: toPath('/*'), element: <Errors /> }] })
-	const [user] = useLocalStorageState<User>('shopping-user')
-	const [token] = useLocalStorageState('shopping-token')
-	const [address] = useLocalStorageState('shopping-address')
+	const [user] = useLocalStorageState<User>(storageKey('shopping-user'))
+	const [token] = useLocalStorageState(storageKey('shopping-token'))
+	const [address] = useLocalStorageState(storageKey('shopping-address'))
 
 	// 设置动态路由
 	const setRoutes = (menus: Partial<RoutesProps>[]) => {

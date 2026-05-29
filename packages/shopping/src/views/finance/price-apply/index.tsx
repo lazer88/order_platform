@@ -1,5 +1,5 @@
 import { ModalTypeEnum, formInputList, getColumns } from './components/const'
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
 import { useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -291,7 +291,7 @@ export default () => {
 			getSummary(record?.id)
 				.then(res => {
 					navigate(toPath('/finance/price-apply/edit'), { state: { id: record.id, type: 'edit', newOpen: true } })
-					localStorage.removeItem(`price_apply_edit_cachesData`)
+					localStorage.removeItem(storageKey('price_apply_edit_cachesData'))
 				})
 				.catch(({ msg, code, data }) => {
 					if (msg) {
@@ -503,7 +503,7 @@ export default () => {
 										navigate(toPath('/finance/price-apply/add'), {
 											state: { type: 'add', name: data.name, receiverOutletsId: data.id }
 										})
-										localStorage.removeItem(`price_apply_add_cachesData`)
+										localStorage.removeItem(storageKey('price_apply_add_cachesData'))
 									} else {
 										message.error('不存在受理方，无法新增！')
 									}

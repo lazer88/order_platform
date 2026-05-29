@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from '@shared/deps/react'
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Button, Menu, MenuProps } from '@shared/deps/antd'
@@ -22,7 +22,7 @@ const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const { menus } = useSelector((store: { counter: CounterState }) => store.counter)
 	const { submenu } = useContext(MainContext)
-	const [foldMenu, setFoldMenu] = useLocalStorageState<boolean>('shopping-fold-menu', {
+	const [foldMenu, setFoldMenu] = useLocalStorageState<boolean>(storageKey('shopping-fold-menu'), {
 		defaultValue: false
 	})
 	const [state, setState] = useSetState<State>({

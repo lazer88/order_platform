@@ -1,5 +1,6 @@
 import HeaderForm from '@/components/header-form'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { storageKey } from '@/const'
 import { useResetState, useMount, useUnmount, useLocalStorageState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { Table, Modal, Button, Space, Badge } from '@shared/deps/antd'
@@ -41,7 +42,7 @@ interface Item {
 }
 
 const ChooseTable: React.FC<IProps> = props => {
-    const [pageSize, setPageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
+    const [pageSize, setPageSize] = useLocalStorageState<number | undefined>(storageKey('CustomePageSize'))
 	const [state, setState, resetState] = useResetState<Param>({
 		size: pageSize || 10,
 		page: 1,

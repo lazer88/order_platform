@@ -2,6 +2,7 @@ import { Button, Form, Input, FormInstance, message } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
 import { ChangeEvent } from '@shared/deps/react'
 import { customRegExp } from "@/utils/common"
+import { clearShoppingStorage } from '@/const'
 
 import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"
@@ -48,12 +49,7 @@ export default (props: props) => {
                             setTimeout(() => {
                                 setIsFirstLogin(false)
                                 setIsNotAllowPass(false)
-                                Object.keys(localStorage)
-                                    .filter(key =>  /(shopping)/.test(key) && key !== 'shopping-device-key')
-                                    .map(key => {
-                                        localStorage.removeItem(key)
-                                        // sessionStorage.removeItem(key)
-                                    })
+                                clearShoppingStorage()
                                 
                                 forgotPasswordForm.resetFields()
                                 nameAndPasswordForm.resetFields()

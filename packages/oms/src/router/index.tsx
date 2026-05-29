@@ -17,7 +17,7 @@ import drawWatermark from '@/utils/watermark'
 import '@/assets/style/common.scss'
 import Template from '@/components/template'
 import { App } from '@shared/deps/antd'
-import { ADMIN_BASE_PATH, toAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, storageKey, clearOmsStorage } from '@/const'
 
 const Index: React.FC = () => {
 	const { modal } = App.useApp()
@@ -31,10 +31,10 @@ const Index: React.FC = () => {
 	const timeRef = useRef<HTMLSpanElement>(null)
 	const { hashId } = theme.useToken()
 	const [state, setState] = useSetState<Partial<State>>({ loading: false, open: false, routes: [] })
-	const [user] = useLocalStorageState<User>('oms-user')
-	const [token, setTokenState] = useLocalStorageState('oms-token')
-	const [address] = useLocalStorageState('oms-address')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('oms-change-Value')
+	const [user] = useLocalStorageState<User>(storageKey('oms-user'))
+	const [token, setTokenState] = useLocalStorageState(storageKey('oms-token'))
+	const [address] = useLocalStorageState(storageKey('oms-address'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('oms-change-Value'))
 	const Error = lazy(() => import('@/views/error'))
 
 	// 设置动态路由
@@ -87,11 +87,7 @@ const Index: React.FC = () => {
 
 	// 清除本地缓存
 	const resetLogin = () => {
-		Object.keys(localStorage).map(key => {
-			if (/oms/.test(key) && key !== 'oms-device-key') {
-				localStorage.removeItem(key)
-			}
-		})
+		clearOmsStorage()
 		location.href = location.pathname
 	}
 
@@ -130,7 +126,7 @@ const Index: React.FC = () => {
 					if (changeValue && user?.id !== changeValue?.user?.userId) {
 						const tipsModal = modal.info({
 							title: '提示',
-							icon: <ExclamationCircleFilled color='red'/>,
+							icon: <ExclamationCircleFilled color="red" />,
 							content: (
 								<>
 									<div>已经切换登录账号，请刷新页面！</div>

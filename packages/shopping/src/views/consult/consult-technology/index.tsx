@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { Columns, dict, properties, tabColumns } from './config'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -35,7 +35,7 @@ type cationList = {
 const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
 	const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ open: false, detailValue: null, type: 'see' })

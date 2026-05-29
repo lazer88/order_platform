@@ -2,6 +2,7 @@ import React, { useState, useEffect, lazy, useRef } from '@shared/deps/react'
 import { useLocation } from 'react-router-dom'
 import { FCP } from './interface'
 import { Error, modules } from './config'
+import { stripPath } from '@/const'
 import ScrollBar from '@/components/scroll-bar'
 import Suspense from '@/components/suspense'
 import style from './style.module.scss'
@@ -13,15 +14,17 @@ const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>((props, ref) => {
 	const [views, setViews] = useState(<Error />)
 
 	const setAnimation = () => {
-        const view = scrollRef?.current
-        const pathlist: string[] = Array.from({ length: path?.split('/').length ?? 0 }, (_, index) => {
-			const paths = path
-				?.split('/')
+		const view = scrollRef?.current
+		const relativePath = stripPath(path ?? '')
+		const pathlist: string[] = Array.from({ length: relativePath.split('/').length ?? 0 }, (_, index) => {
+			const paths = relativePath
+				.split('/')
 				.filter(Boolean)
 				.map((str, i) => (i && index === i ? '$$$' : str))
 				.join('/')
 			return `/src/views/${paths}/index.tsx`
 		})
+
 		const matchedKey = pathlist.find(key => key in modules) as string
 		const views = modules[matchedKey]
 		const Components = views ? lazy(views as any) : Error

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from '@shared/deps/react'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { useSelector } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
@@ -15,7 +15,7 @@ interface BreadcrumbItem {
 const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const { routes } = useSelector((store: StoreState) => store.counter)
-	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>('oms-sub-menu')
+	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>(storageKey('oms-sub-menu'))
 	const [items, setList] = useState<Partial<BreadcrumbItem>[]>([])
 	const onUpdate = useMemoizedFn(() => {
 		return new Promise<Partial<BreadcrumbItem>[]>(resolve => {

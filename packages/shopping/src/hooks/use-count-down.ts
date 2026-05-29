@@ -1,3 +1,4 @@
+import { storageKey } from '@shared/src/utils/storage'
 import { useLocalStorageState, useCountDown, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useMemo } from '@shared/deps/react'
 
@@ -16,11 +17,14 @@ const Index = (options?: Partial<Options>) => {
 	const key = useMemo(() => {
 		const { pathname } = location
 		const name = `${pathname}/count-down-time/${options?.key ?? ''}`
-		const str = name
-			.split('')
-			.map(s => s.charCodeAt(0))
-			.join('')
-		return BigInt(str).toString(36)
+		return storageKey(
+			BigInt(
+				name
+					.split('')
+					.map(s => s.charCodeAt(0))
+					.join('')
+			).toString(36)
+		)
 	}, [])
 	const [targetDate = 0, setTargetDate] = useLocalStorageState<number>(key)
 	const [state, setState] = useSetState({

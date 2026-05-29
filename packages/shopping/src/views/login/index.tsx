@@ -20,6 +20,7 @@ import DynamicRoutes from '@/router/dynamic-routes'
 import { RouterContext } from '@/router'
 import drawWatermark from '@/utils/watermark'
 import { getCurrentTime } from '@/api/utils'
+import { storageKey, clearShoppingStorage } from '@/const'
 import { getSession } from '@/utils/common'
 import Loginn from '@shared/src/views/login'
 import { RoutesProps } from '@/router/interface'
@@ -35,21 +36,21 @@ const { VITE_APP_ENV } = import.meta.env
 export default () => {
 	const { routes } = useSelector((store: { counter: CounterState }) => store.counter)
 	const dispatch = useDispatch()
-	const [tokenState, setTokenState] = useLocalStorageState('shopping-token')
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
-	const [, setAddressState] = useLocalStorageState('shopping-address')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
-	const { deviceKey, setDeviceKey } = useDeviceKey('shopping-device-key')
+	const [tokenState, setTokenState] = useLocalStorageState(storageKey('shopping-token'))
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
+	const [, setAddressState] = useLocalStorageState(storageKey('shopping-address'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('shopping-change-Value'))
+	const { deviceKey, setDeviceKey } = useDeviceKey(storageKey('shopping-device-key'))
 	const { setRoutes } = useContext(RouterContext) ?? {}
-	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('shopping-phone-code-verify-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('shopping-phone-code-verify-countdown'))
 	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-forget-countdown'
+		storageKey('shopping-phone-code-forget-countdown')
 	)
 	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-bind-countdown'
+		storageKey('shopping-phone-code-bind-countdown')
 	)
 	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-double-countdown'
+		storageKey('shopping-phone-code-double-countdown')
 	)
 
 	const [windowSize, setWindowSize] = useState({
@@ -108,11 +109,7 @@ export default () => {
 	// 退出登录
 	const closeLoginState = async () => {
 		await closeLogin().then(() => {
-			Object.keys(localStorage).map(key => {
-				if (/shopping/.test(key) && key !== 'shopping-device-key') {
-					localStorage.removeItem(key)
-				}
-			})
+			clearShoppingStorage()
 			dispatch(setToken(null))
 		})
 	}

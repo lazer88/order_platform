@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey, clearOmsStorage } from '@/const'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState } from '@shared/deps/ahooks'
@@ -23,7 +23,9 @@ type FCP = {
 const Index: React.FC<Partial<FCP>> = props => {
 	const [modalApi, modalContext] = Modal.useModal()
 	const { user, routes, token } = useSelector((store: StoreState) => store.counter)
-	const [submenu] = useLocalStorageState<{ path: string; state: object }[]>('oms-sub-menu', { defaultValue: [] })
+	const [submenu] = useLocalStorageState<{ path: string; state: object }[]>(storageKey('oms-sub-menu'), {
+		defaultValue: []
+	})
 	const [dropShow, setDropShow] = useState(false)
 	const [systemList, setSystemList] = useState<DropdownProps['menu']>({ items: [] })
 
@@ -50,11 +52,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			closeLogin()
 				.then(() => {
 					APP_CHANNEL.postMessage('退出登录')
-					Object.keys(localStorage).map(key => {
-						if (/oms/.test(key) && key !== 'oms-device-key') {
-							localStorage.removeItem(key)
-						}
-					})
+					clearOmsStorage()
 					location.reload()
 					// 清除本地缓存
 					// localStorage.clear()
@@ -64,7 +62,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 					// dispatch(setMenus([]))
 					// 回到主页
 					// window.location.reload()
-					window.location.href = toAdminPath('/login')
 					// dispatch(setLayoutsLoading(false))
 					resolve()
 				})

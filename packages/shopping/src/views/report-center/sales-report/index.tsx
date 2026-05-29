@@ -43,14 +43,15 @@ export default function Index() {
 	}
 
 	const transformParams = (params: any) => {
-		const { categoryList, erpTime, orderCreateTime, deliverCreateTime, payTime, actualDeliveryTime, ...rest } = params
+		const { categoryList, erpTime, orderCreateTime, deliverCreateTime, payTime, actualDeliveryTime, ...rest } =
+			params
 
 		const processRange = (timeRange: any[] | undefined, startField: string, endField: string) => {
 			if (!timeRange) return {}
 			const [start, end] = timeRange
 
 			return {
-				...(start && { [startField]: dayjs(start).startOf('day').valueOf() }), 
+				...(start && { [startField]: dayjs(start).startOf('day').valueOf() }),
 				...(end && { [endField]: dayjs(end).endOf('day').valueOf() })
 			}
 		}

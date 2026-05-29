@@ -162,7 +162,7 @@ const Index: React.FC<FCP> = props => {
 					!!priceApplicationNature &&
 					priceApplicationNature === 2 &&
 					!!deliveryRefundSupplementStatus &&
-					deliveryRefundSupplementStatus !== 137
+					deliveryRefundSupplementStatus !== 37
 				return {
 					disabled:
 						appliedInvoicesQty === releaseQty ||

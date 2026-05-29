@@ -1,5 +1,6 @@
 // import InlineUpload from "@/components/form-render/widgets/inline-upload-second";
 
+import { storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Dropdown, Form, MenuProps, message, Modal, Steps } from '@shared/deps/antd'
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from '@shared/deps/react'
@@ -56,7 +57,7 @@ const Index = forwardRef(
 			return listType === 'secondDelivery' ? listType : 'normalDelivery'
 		}, [listType])
 		const [form] = Form.useForm()
-		const [countdown, setCountdown] = useLocalStorageState<number | undefined>('oms-erp-derive-countdown')
+		const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-erp-derive-countdown'))
 		const [resultModalConfig, setResultModalConfig] = useSetState<ModuleProps>({})
 		const [btnState, setBtnState] = useSetState<BtnState>({
 			// 导入按钮数据状态

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import {
 	Button,
@@ -95,7 +95,7 @@ export default function index() {
 	const form = useRef<TableRefProps>(null)
 	// 商品管理，应用维度过来数据
 	const [dimensionValue, setDimensionValue] = useLocalStorageState<{ groundingId?: number; commodityId?: number }>(
-		DIMENSION_TO_GROUNDING_KEY
+		storageKey(DIMENSION_TO_GROUNDING_KEY)
 	)
 	const [exportLoading, setExportLoading] = useState<boolean>(false)
 	const [multiBtn, setMultiBtn] = useState<string[]>() //批量上架/批量下架

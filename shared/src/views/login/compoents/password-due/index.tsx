@@ -3,7 +3,8 @@ import { useLocalStorageState, useSetState } from 'ahooks';
 import { Button } from 'antd';
 // import ReactBus from '@/utils/react-bus'
 import { Link } from 'react-router-dom'
-import { toAdminPath } from '@shared/src/utils/path';
+import { storageKey } from '@shared/src/utils/storage'
+import { toAdminPath } from '@shared/src/utils/path'
 import { isWithinThreeDaysBefore } from '../../config';
 import { useEffect } from 'react';
 import ConfirmModal from '../../../../components/confirm-modal';
@@ -17,12 +18,12 @@ interface IProps {
 
 export default (props: IProps) => {
     const { getPasswordExpiry, setPasswordOpen, loginType } = props
-    const [user] = useLocalStorageState<User>(`${loginType}-user`)
+    const [user] = useLocalStorageState<User>(storageKey(`${loginType}-user`))
     const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string }>({
         open: false
     })
 
-    const [expiry, setExpiry] = useLocalStorageState<boolean>(`${loginType}-expiry`)
+    const [expiry, setExpiry] = useLocalStorageState<boolean>(storageKey(`${loginType}-expiry`))
 
     const init = () => {
         getPasswordExpiry().then(({ data }) => {

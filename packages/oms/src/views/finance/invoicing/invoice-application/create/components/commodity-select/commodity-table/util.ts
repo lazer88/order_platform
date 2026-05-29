@@ -18,7 +18,7 @@ const getCheckboxProps = (record: Partial<Columns>, rows: Partial<Columns>[] = [
 		!!priceApplicationNature &&
 		priceApplicationNature === 2 &&
 		!!deliveryRefundSupplementStatus &&
-		deliveryRefundSupplementStatus !== 137
+		deliveryRefundSupplementStatus !== 37
 	return {
 		disabled: appliedInvoicesQty === releaseQty || commodityQty === appliedInvoicesQty || different || attention
 	}

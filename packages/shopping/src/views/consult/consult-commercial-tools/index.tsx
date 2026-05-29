@@ -1,5 +1,5 @@
 import TableRender, { TableRefProps } from "@/components/table-render"
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
@@ -19,7 +19,7 @@ import ReactBus from '@/utils/react-bus'
 const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
 	const { state: HistoryState } = useLocation() as { state: any }
 
     const form = useRef<TableRefProps>(null)

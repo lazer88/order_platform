@@ -1,5 +1,6 @@
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Space, Tabs } from '@shared/deps/antd'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, ReactBus } from '@/utils/common'
@@ -31,7 +32,7 @@ import dayjs from '@shared/deps/dayjs'
 
 export default function index() {
 	const tableRef = useRef<TableRefProps>(null)
-	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
+	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>(storageKey('CustomePageSize'))
 
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 

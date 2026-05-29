@@ -1,5 +1,5 @@
 import { ModalTypeEnum } from './components/const'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -41,7 +41,7 @@ export default () => {
 	const navigate = useNavigate()
 	const tableRef = useRef<TableRefProps>(null)
 	const { state: HistoryState } = useLocation()
-	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
+	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>(storageKey('CustomePageSize'))
 
 	const [exportLoading, setExportLoading] = useState(false)
 

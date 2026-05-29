@@ -1,5 +1,5 @@
 import axios, { AxiosError, AxiosRequestHeaders } from '@shared/deps/axios'
-import { BASE_PATH, toPath, stripPath } from '@/const'
+import { BASE_PATH, toPath, stripPath, storageKey, clearShoppingStorage } from '@/const'
 import { notification } from '@shared/deps/antd'
 import { setToken } from '@/store/features/counter'
 import store from '@/store'
@@ -31,16 +31,13 @@ const reconnection: { [key: string]: number } = {}
 const closeLogin = (time: number = 3000) => {
 	// 处理从其他系统过来 token已经过期后，存一下ChangeValue，清缓存后赋值(不清楚为什么有时候判断ChangeValue有没有值再退出这个逻辑会有问题所以暂时改成这样)
 	let ChangeValue = null
-	if (localStorage.getItem('shopping-change-Value')) {
-		ChangeValue = localStorage.getItem('shopping-change-Value')
+	const changeKey = storageKey('shopping-change-Value')
+	if (localStorage.getItem(changeKey)) {
+		ChangeValue = localStorage.getItem(changeKey)
 	}
-	Object.keys(localStorage).map(key => {
-		if (/(shopping)/.test(key) && key !== 'shopping-device-key') {
-			localStorage.removeItem(key)
-		}
-	})
+	clearShoppingStorage()
 	if (ChangeValue) {
-		localStorage.setItem('shopping-change-Value', ChangeValue)
+		localStorage.setItem(changeKey, ChangeValue)
 	}
 	if (location.pathname === toPath('/login')) {
 		window.location.reload()
@@ -155,7 +152,7 @@ service.interceptors.response.use<{}>(
 								// 获取token
 								let token: { refresh: string; type: string } | undefined
 								try {
-									token = JSON.parse(localStorage.getItem('shopping-token') || '')
+									token = JSON.parse(localStorage.getItem(storageKey('shopping-token')) || '')
 								} catch {}
 								// const time = await getCurrentTime() || new Date().getTime()
 								if (token) {
@@ -189,7 +186,7 @@ service.interceptors.response.use<{}>(
 											}
 											// 缓存新的token
 											store.dispatch(setToken(token))
-											localStorage.setItem('shopping-token', JSON.stringify(token))
+											localStorage.setItem(storageKey('shopping-token'), JSON.stringify(token))
 											// 刷新页面重新加载请求
 											// window.location.reload()
 											for (let key of requests) {

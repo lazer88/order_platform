@@ -11,6 +11,7 @@ import Content from './components/content'
 import Notice from './components/notice'
 import style from './style.module.scss'
 import { cx } from '@shared/deps'
+import { storageKey } from '@/const'
 import _ from '@shared/deps/lodash'
 
 type FCP = {
@@ -23,10 +24,10 @@ const MainContext = createContext<Partial<MainContextProps>>({})
 const Index: React.FC<Partial<FCP>> = props => {
 	const scrollRef = useRef<HTMLDivElement>(null)
 	const RouterContextValue = useContext(RouterContext) ?? {}
-	const [inlineCollapsed, setInlineCollapsed] = useLocalStorageState<boolean>('oms-inline-collapsed', {
+	const [inlineCollapsed, setInlineCollapsed] = useLocalStorageState<boolean>(storageKey('oms-inline-collapsed'), {
 		defaultValue: false
 	})
-	const [submenu, setSubmenu] = useLocalStorageState<SubmenuProps[]>('oms-sub-menu', { defaultValue: [] })
+	const [submenu, setSubmenu] = useLocalStorageState<SubmenuProps[]>(storageKey('oms-sub-menu'), { defaultValue: [] })
 
 	const scrollSize = useSize(scrollRef.current?.firstChild as HTMLElement | null)
 

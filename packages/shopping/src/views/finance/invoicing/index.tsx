@@ -23,6 +23,7 @@ const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
 	const { pathname } = useLocation()
 	const navigate = useNavigate()
+	const currentPath = useMemo(() => stripPath(pathname), [pathname])
 	const [state, setState] = useSetState<Partial<State>>({ loading: false })
 
 	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
@@ -81,14 +82,14 @@ const Index: React.FC = () => {
 					</Button>
 				</Dropdown>
 			),
-			src: pathname + '/export'
+			src: currentPath + '/export'
 		},
 		{
 			type: 'primary',
 			loading: state.loading,
 			icon: <PlusOutlined />,
 			text: '新增',
-			src: pathname + '/create',
+			src: currentPath + '/create',
 			onClick: () => navigate(pathname + '/create')
 		},
 		{
@@ -97,7 +98,7 @@ const Index: React.FC = () => {
 			disabled: exportInvoicableDetail.disabled,
 			icon: <CloudDownloadOutlined />,
 			text: <>导出可开票明细{exportInvoicableDetail.timeRemain}</>,
-			src: pathname + '/export-invoicable-details',
+			src: currentPath + '/export-invoicable-details',
 			onClick: exportInvoicableDetail.onStart
 		}
 	]
@@ -170,7 +171,7 @@ const Index: React.FC = () => {
 		},
 		{
 			title: ACTION.PROGRESS,
-			key: pathname + '/progress',
+			key: currentPath + '/progress',
 			onClick: (record: Partial<Columns>) => {
 				setState({ progress: { open: true, id: record.processInstanceId } })
 			}

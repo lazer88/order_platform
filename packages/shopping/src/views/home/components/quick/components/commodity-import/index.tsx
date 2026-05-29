@@ -18,6 +18,7 @@ import { getAppointPrice, setImportText, setUploadFile } from '@/api/home/quick'
 import { failCommodityColumns } from './config'
 import { QuickContext } from '../..'
 import { ADD_INDEX } from '@/utils'
+import { storageKey } from '@/const'
 import Template from '@/components/template'
 import style from './style.module.scss'
 import _ from '@shared/deps/lodash'
@@ -38,7 +39,7 @@ const Index: React.FC = () => {
 		}
 	})
 	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>(
-		'shopping-download-commodity-tamplate-countdown'
+		storageKey('shopping-download-commodity-tamplate-countdown')
 	)
 
 	// 下载模版

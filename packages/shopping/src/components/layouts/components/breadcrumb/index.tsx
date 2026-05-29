@@ -5,6 +5,7 @@ import { Breadcrumb } from '@shared/deps/antd'
 import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
 import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
+import { storageKey } from '@/const'
 import style from './style.module.scss'
 
 interface BreadcrumbItem {
@@ -16,7 +17,7 @@ const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const { routes } = useSelector((store: StoreState) => store.counter)
 	const [items, setList] = useState<Partial<BreadcrumbItem>[]>([])
-	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>('shopping-sub-menu')
+	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>(storageKey('shopping-sub-menu'))
 
 	const onUpdate = useMemoizedFn(() => {
 		return new Promise<Partial<BreadcrumbItem>[]>(resolve => {

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -87,7 +87,7 @@ export default () => {
 
 	const [inputDrawerOpen, setInputDrawerOpen] = useBoolean()
 	const [inputDrawerData, setInputDrawerData] = useState<any>()
-	const [, setLocalValue] = useLocalStorageState(DIMENSION_TO_GROUNDING_KEY)
+	const [, setLocalValue] = useLocalStorageState(storageKey(DIMENSION_TO_GROUNDING_KEY))
 
 	const onChangeStatus = (id: number, type: boolean, record: any) => {
 		// 启用报错时候用

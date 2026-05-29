@@ -1,5 +1,5 @@
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
-import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey, clearOmsStorage } from '@/const'
 import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
@@ -50,11 +50,11 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
 	const { routes } = useSelector((store: { counter: CounterState }) => store.counter)
-	const [tokenState, setTokenState] = useLocalStorageState('oms-token')
-	const [userState, setUserState] = useLocalStorageState<User>('oms-user')
-	const [address, setLocalAddress] = useLocalStorageState('oms-address')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('oms-change-Value')
-	const [deviceKey, setDeviceKey] = useLocalStorageState<string>('oms-device-key')
+	const [tokenState, setTokenState] = useLocalStorageState(storageKey('oms-token'))
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('oms-user'))
+	const [address, setLocalAddress] = useLocalStorageState(storageKey('oms-address'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('oms-change-Value'))
+	const [deviceKey, setDeviceKey] = useLocalStorageState<string>(storageKey('oms-device-key'))
 	const [state, setState] = useSetState<CodeObject>({
 		forgotPassword: false,
 		forgotPasswordBtnLoading: false,
@@ -70,10 +70,10 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 		bindCodeVerifyDisabled: false,
 		doubleCodeVerifyDisabled: false,
 	})
-	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-verify-countdown')
-	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-forget-countdown')
-	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-bind-countdown')
-	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-double-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-verify-countdown'))
+	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-forget-countdown'))
+	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-bind-countdown'))
+	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-double-countdown'))
 
 	const countType: Record<string, {
 		count: number | undefined,
@@ -340,11 +340,7 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 	// 退出登录
 	const closeLoginState = async () => {
 		await closeLogin().then(() => {
-			Object.keys(localStorage).map(key => {
-				if (/oms/.test(key) && key !== 'oms-device-key') {
-					localStorage.removeItem(key)
-				}
-			})
+			clearOmsStorage()
 			// location.reload()
 			// sessionStorage.clear()
 			// localStorage.clear()

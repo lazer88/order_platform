@@ -193,9 +193,9 @@ const Index: React.FC = () => {
 					}}
 					scroll={{
 						x: 3000,
-						y: (scrollSize?.height ?? 0) - (state.foldSize?.height ?? 0) - 137 + 48,
-                    }}
-                    onScroll={onScrollHandler}
+						y: (scrollSize?.height ?? 0) - (state.foldSize?.height ?? 0) - 137 + 48
+					}}
+					onScroll={onScrollHandler}
 				/>
 			</TableContext.Provider>
 		</div>
