@@ -56,7 +56,8 @@ export const handleOrderData = async (
 		// v.linkInfo.isNeedPayForOrder = true //调试使用
 		// v.linkInfo.isDeliveryOnOrder = true //调试使用
 		v.commodityList?.map((item, index) => {
-			// item.commodityPrice = 450.33
+			// item.actualPaymentPrice = 450.33
+			// item.priceApplicationPriceListId = 666
 			item.commodityPrice = item.actualPaymentPrice
 			item?.commodityId && commodityIds.push(item?.commodityId)
 			item.originalPrice = item.commodityPrice // 记录原始价格
@@ -70,6 +71,7 @@ export const handleOrderData = async (
 			// item.businessClassification = 5
 			// item.consultOrderDeliveryId = 1627
 			// item.specialInquiryNumber = '特殊咨询单测试666'
+
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
