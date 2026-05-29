@@ -71,15 +71,18 @@ const Index = (props: Props) => {
 			availableRebateNum,
 			numConfig,
 			commodityPriceType, // null
-			priceApplicationCode, // Y202410-012
+			quotationBomId, // Y202410-012
+			businessClassification,
 			priceApplicationPriceCode,
+			priceApplicationPriceType,
 			commodityPriceName // null
 		} = thisRecord ?? {}
 		const config: Record<string, boolean> = {
 			1: !!priceApplicationPriceListId,
 			2: commodityPriceType === 1,
 			3: commodityPriceType === 3,
-			4: commodityPriceType === 4
+			4: commodityPriceType === 4,
+			5: businessClassification === 5
 		}
 		const getValue = (allName?: boolean) => {
 			const values: Record<string, ReactNode> = {
@@ -96,7 +99,8 @@ const Index = (props: Props) => {
 					? `${dict?.commodity_price_type[commodityPriceType?.toString()]}(${
 							allName ? commodityPriceName : commodityPriceName?.slice(0, 6)
 					  }${allName ? '' : '...'})`
-					: ''
+					: '',
+				5: priceApplicationPriceType ? priceApplicationPriceType : ''
 			}
 			return values
 		}
@@ -107,11 +111,11 @@ const Index = (props: Props) => {
 		let allName = Object.keys(config)
 			.map(key => config[key] && getValue(true)[key])
 			.find(e => e)
-		// console.log('name', name, 'allName', allName);
+		console.log('name', name, 'allName', allName)
 
 		let obj: any =
 			thisRecord?.commodityPrice === null ||
-			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceListId)
+			(!thisRecord?.commodityPriceType && !thisRecord?.priceApplicationPriceListId && thisRecord?.businessClassification!==5)
 				? null
 				: {
 						...thisRecord,
