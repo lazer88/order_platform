@@ -191,6 +191,7 @@ const RelatedContract: FC<IProps> = ({ record, index, deliveryId }) => {
 		<Form.Item name={[index, 'relatedContractInfoId']} rules={[{ required: true, message: '请选择关联合同' }]}>
 			<Spin spinning={loading}>
 				<Select
+					disabled={false}
 					allowClear
 					showSearch
 					value={relatedContractInfoId}
