@@ -42,7 +42,7 @@ export interface GoodsList {
 	productLineValue: number // 产品线value，数据字典dict_code为commodity_product_line_value的枚举值
 	quotationId: number // 报价单ID
 	quotationPriceListId: number //价格清单id
-	actualPaymentPrice: string | null // 实付价格
+	actualPaymentPrice: number | null // 实付价格
 	commodityTotalQty: number // 商品总数
 	quotationPriceCode?: string  // 报价单
 	quotationVersion?: string  // 报价单版本号

@@ -117,9 +117,9 @@ const Index = React.forwardRef((props: Props, ref) => {
 			setSelectedRows(
 				selectedRows.map(item => {
 					if (item.commodityTotalQty === 1) {
-						item.actualPaymentPrice = item.price
+						item.actualPaymentPrice = Number(item.price)
 					} else if (item.price) {
-						item.actualPaymentPrice = toPrice(Number(item.price) * item.commodityTotalQty)
+						item.actualPaymentPrice = (Number(item.price) * item.commodityTotalQty)
 					}
 					if (item.quotationBomId) {
 						item.commodityTotalQty = item.canOrderNum
