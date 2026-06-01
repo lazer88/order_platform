@@ -371,7 +371,7 @@ export default function index() {
 			if (params?.actionType !== 2) {
 				const approvalItemDTOList = approvalConfig.approvalItemDTOList ?? []
 				const wpOrderCodeList = Array.from(
-					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderCode).filter(Boolean))
+					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderLineCode).filter(Boolean))
 				) as string[]
 				if (wpOrderCodeList.length > 0) {
 					// 调用网批接口即可，不需要管结果，除了网络异常，都需要往后走
