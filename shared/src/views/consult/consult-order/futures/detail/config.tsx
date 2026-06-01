@@ -464,6 +464,7 @@ const productModelColumns = (
 							console.log(arr)
 							return (
 								<Table
+									className={modeles['out-material-table']}
 									dataSource={arr?.map((v, index) => ({
 										...v,
 										key: (index + 1).toString(),
@@ -488,7 +489,6 @@ const productModelColumns = (
 															<div className={modeles['material-table']}>
 																<Table
 																	size="small"
-																	bordered
 																	dataSource={outRecord.replyMaterialVOList?.map(
 																		(v, index) => ({
 																			...v,

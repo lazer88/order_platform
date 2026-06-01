@@ -82,6 +82,15 @@
 	align-items: center;
 	border-top: 1px solid $color-border-secondary;
 }
+.out-material-table{
+	:global{
+		.ant-table-expanded-row >.ant-table-cell{
+			background-color: #fefefe;
+			border-left:1px solid #f0f0f0;
+			border-right:1px solid #f0f0f0;
+		}
+	}
+}
 .material-table {
 	background-color: #ffffff;
 	.add-btn {
