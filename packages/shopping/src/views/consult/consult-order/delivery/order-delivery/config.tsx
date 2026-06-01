@@ -567,7 +567,7 @@ export const commonConsultFormConfig: (
 							options: (v: any) => {
 								return v ? nonStandardPointMap?.[v.value] ?? [] : []
 							},
-							placeholder: '请选择',
+							placeholder: '请选择非标点',
 							mode: 'multiple',
 							maxTagCount: 'responsive'
 						},
@@ -585,7 +585,7 @@ export const commonConsultFormConfig: (
 						rules: [{ required: true, message: '请选择咨询机型市场情况' }],
 						props: {
 							options: dict?.map?.consult_market_conditions,
-							placeholder: '请选择'
+							placeholder: '请选择咨询机型市场情况'
 						},
 						render: v => {
 							return v ? dict?.consult_market_conditions[v?.marketConditions] : '--'
@@ -1558,6 +1558,7 @@ export const orderFobTableColumns: (
 			title: '预计金额(万元)',
 			width: 100,
 			dataIndex: 'estimatedAmount',
+			align:'right',
 			render: (v, record, index) => {
 				return record?.estimatedAmount ? toPrice(record?.estimatedAmount / 10000) : '--'
 			}

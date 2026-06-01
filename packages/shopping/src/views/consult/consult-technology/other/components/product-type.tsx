@@ -9,12 +9,13 @@ interface Props {
 	path?: string | (string | number)[]
 	category?: string
 	value?: string
+	placeholder?: string
 	onChange?: (e: any) => void
-    disabled?: boolean
+	disabled?: boolean
 }
 
 const ProductType = (props: Props) => {
-	const { path, category: categoryId, disabled } = props
+	const { path, category: categoryId, disabled, placeholder } = props
 	const form = Form.useFormInstance()
 	let timeout: ReturnType<typeof setTimeout> | null
 	let currentValue: string
@@ -25,7 +26,7 @@ const ProductType = (props: Props) => {
 	const textRef = useRef('')
 
 	useEffect(() => {
-        // 类目变更时清除选项
+		// 类目变更时清除选项
 		setData([])
 	}, [form.getFieldValue(path ?? [])?.category, categoryId])
 
@@ -83,11 +84,11 @@ const ProductType = (props: Props) => {
 	return (
 		<div style={{ width: '100%' }}>
 			<Select
-                disabled={disabled}
+				disabled={disabled}
 				showSearch
 				ref={selectRef}
 				value={props.value}
-				placeholder={'请选择'}
+				placeholder={placeholder || '请选择'}
 				loading={loading}
 				defaultActiveFirstOption={false}
 				suffixIcon={null}

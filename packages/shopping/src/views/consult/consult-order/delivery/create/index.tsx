@@ -719,13 +719,13 @@ const CreateConsult = () => {
 					<ScrollBar>
 						<TitleBar label={'申请信息'}></TitleBar>
 						<div style={{ padding: '0 16px', marginLeft: 12, marginBottom: 64 }}>
-							<Descriptions column={3} colon={false}>
+							<Descriptions column={3} colon={false}  contentStyle={{marginBottom:'8px'}}>
 								<Descriptions.Item
 									styles={{
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -738,7 +738,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -753,7 +753,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -766,7 +766,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -781,7 +781,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
