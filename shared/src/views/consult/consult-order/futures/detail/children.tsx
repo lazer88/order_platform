@@ -473,7 +473,7 @@ export default function index(props: Partial<PContextProps>) {
 					satisfyReceiveCondition:
 						technicalReply?.satisfyReceiveCondition === null ? 1 : technicalReply?.satisfyReceiveCondition,
 					dissatisfyConditionDescription: technicalReply?.dissatisfyConditionDescription,
-					sparePartsCommodityList: parseSparePartsForForm(partsCommodityVOList, dict)
+					sparePartsCommodityList: parseSparePartsForForm(partsCommodityVOList, dict,res.data.status===90)
 				})
 
 				// 回填答复信息

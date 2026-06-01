@@ -199,36 +199,39 @@ export function parseDeliveryReplyForForm(deliveryReply: any) {
 }
 
 /**
- * 解析备品备件列表数据为表单格式
+ * 解析备品备件列表数据为表单格式 , 如果是已完结状态，展示物料列表只跟replyMaterialVOList是否有数据关联
  */
-export function parseSparePartsForForm(partsCommodityVOList: any[], dictMap: any): any[] {
+export function parseSparePartsForForm(partsCommodityVOList: any[], dictMap: any, isCompleted: boolean): any[] {
 	if (!partsCommodityVOList?.length) return []
 
-	return partsCommodityVOList.map((v: any, index: number) => ({
-		...v,
-		key: (index + 1).toString(),
-		hasMaterial: v?.isMaterialLink === 2,
-		commodityModel: v?.commodityModel,
-		commodityId: v?.commodityId,
-		unit: dictMap?.map?.consult_commodity_unit?.find((item: any) => item?.label == v?.unit)?.value || '',
-		qty: v.quantity,
-		materialList:
-			v?.isMaterialLink === 2
-				? v?.replyMaterialVOList?.map((item: any) => ({
-						...item,
-						consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
-						hangingQty: item?.quantity ?? 0
-				  }))
-				: [],
-		materials:
-			v?.isMaterialLink === 2
-				? v?.replyMaterialVOList?.map((item: any) => ({
-						...item,
-						consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
-						hangingQty: item?.quantity ?? 0
-				  }))
-				: []
-	}))
+	return partsCommodityVOList.map((v: any, index: number) => {
+		let replyMaterialVOList = v?.replyMaterialVOList?.map((item: any) => ({
+			...item,
+			consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
+			hangingQty: item?.quantity ?? 0
+		}))
+		return {
+			...v,
+			key: (index + 1).toString(),
+			hasMaterial: isCompleted ? Boolean(v?.replyMaterialVOList?.length ?? 0 > 0) : v?.isMaterialLink === 2,
+			commodityModel: v?.commodityModel,
+			commodityId: v?.commodityId,
+			unit: dictMap?.map?.consult_commodity_unit?.find((item: any) => item?.label == v?.unit)?.value || '',
+			qty: v.quantity,
+			materialList:
+				isCompleted && v?.replyMaterialVOList?.length > 0
+					? replyMaterialVOList
+					: v?.isMaterialLink === 2
+					? replyMaterialVOList
+					: [],
+			materials:
+				isCompleted && v?.replyMaterialVOList?.length > 0
+					? replyMaterialVOList
+					: v?.isMaterialLink === 2
+					? replyMaterialVOList
+					: []
+		}
+	})
 }
 
 // ==================== 提交数据构建 ====================
@@ -363,11 +366,13 @@ export function buildSparePartsCommodityList(
 		quantity: item?.qty,
 		unit: item?.unit ? dictUnitMap?.[item?.unit] : '',
 		isMaterialLink: item?.hasMaterial ? 2 : 1,
-		materialList:item?.hasMaterial ? item?.materials?.map((v: AllMaterialItem) => ({
-			...v,
-			consultOrderDeliveryId: consultDetailId,
-			quantity: v?.hangingQty
-		})):[]
+		materialList: item?.hasMaterial
+			? item?.materials?.map((v: AllMaterialItem) => ({
+					...v,
+					consultOrderDeliveryId: consultDetailId,
+					quantity: v?.hangingQty
+			  }))
+			: []
 	}))
 }
 
