@@ -101,12 +101,13 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
         )
     }
     return (
-        <DrawerView width={1200} title={'查看'} open={open} onClose={() => onClose()}
+        <DrawerView width={1500} title={'查看'} open={open} onClose={() => onClose()}
             footer={
                 status == 124 ?
                     [{
                         label: '取消',
-                        type: 'default',
+                        type: 'primary',
+                        ghost: true,
                         onClick: onClose,
                     },{
                         label: '驳回',
@@ -124,7 +125,7 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
             }>
             <FormRender
                 ref={formRef}
-                schema={schema(true)}
+                schema={schema(false)}
                 readOnly
                 widgets={{optionView, evaluationForm:evaluationForm, rateReadOnly}}
             />
