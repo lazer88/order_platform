@@ -73,6 +73,8 @@ export default function Index() {
 		tableData: [],
 		addressList: []
 	})
+	console.log('pageHandle', pageHandle)
+
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '订单提交失败',
 		open: false,
@@ -756,7 +758,9 @@ export default function Index() {
 												orderType: state?.orderType,
 												chooseBtnShow: Boolean(
 													!pageHandle.isFromConsult &&
-														((state?.placeOrderType && !state?.contractId) ||
+														((state?.placeOrderType &&
+															!state?.contractId &&
+															!state?.isEdit) ||
 															(state?.id && !detail?.contractInfoId))
 													// (state?.placeOrderType &&
 													//     !state?.contractId &&
