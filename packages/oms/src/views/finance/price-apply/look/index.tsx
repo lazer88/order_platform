@@ -400,7 +400,7 @@ export default () => {
 		if (summary.contractId || summary.contractOption) {
 			list.push(list_D)
 		}
-		if (getBtnJurisdiction(`/finance/price-apply/prices/look`) && getBtnJurisdiction(`/finance/price-apply/prices/adjust-price-records`)) {
+		if (summary.nature === 1 && getBtnJurisdiction(`/finance/price-apply/prices/look`) && getBtnJurisdiction(`/finance/price-apply/prices/adjust-price-records`)) {
 			list.push(list_E)
 		}
 		if (summary.nature === 1 && summary.sceneType == 4 && summary.approvalPass) {
