@@ -582,7 +582,8 @@ export const getTabColumns = ({
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 									isFromContract &&
-									record?.businessClassification != 5) ? (
+									record?.businessClassification != 5 &&
+									!record?.quotationBomId) ? (
 								'--'
 							) : (
 								<Form.Item
@@ -644,7 +645,8 @@ export const getTabColumns = ({
 								// (state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER && !isFromConsult && record?.customizedItemList?.length == 1) ||
 								(state?.orderType == ORDER_TYPE.NONSTANDARD_ORDER &&
 									isFromContract &&
-									record?.businessClassification != 5) ? (
+									record?.businessClassification != 5 &&
+									!record?.quotationBomId) ? (
 								'--'
 							) : (
 								<Form.Item
