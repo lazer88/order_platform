@@ -1406,7 +1406,7 @@ const productFormConfig = (
 				widget: 'select',
 				placeholder: '请选择',
 				disabled: !checkEditPermission[type].isCompressorStock.edit,
-				hidden: !checkEditPermission[type].isCompressorStock.check || consultDetail?.templateType === 2,
+				hidden: !checkEditPermission[type].isCompressorStock.check || [2,4].includes(consultDetail?.templateType),
 				rules: [{ required: true, message: '请选择' }],
 				props: {
 					options: selectOptions
@@ -1419,7 +1419,7 @@ const productFormConfig = (
 				placeholder: '请输入',
 				rules: comRule(),
 				hidden: `{{ formData.isCompressorStock === 1 || ${!checkEditPermission[type].compressorProductionDays
-					.check} || ${consultDetail?.templateType === 2} }}`,
+					.check} || ${[2,4].includes(consultDetail?.templateType)} }}`,
 				max: 100,
 				min: 1
 			},
@@ -1429,7 +1429,7 @@ const productFormConfig = (
 				placeholder: '请输入',
 				disabled: !checkEditPermission[type].wholeMachineProductionCycle.edit,
 				hidden: !checkEditPermission[type].wholeMachineProductionCycle.check,
-				rules: comRule(consultDetail?.templateType === 2),
+				rules: comRule([2,4].includes(consultDetail?.templateType) ),
 				min: 1,
 				max: 100
 			}
