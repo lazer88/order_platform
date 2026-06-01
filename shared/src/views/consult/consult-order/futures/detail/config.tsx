@@ -471,7 +471,7 @@ const productModelColumns = (
 										qty: v.quantity
 									}))}
 									columns={getOutMaterialColumns({
-										hasMaterial: arr?.[0]?.isMaterialLink === 2,
+										hasMaterial: Boolean(arr?.[0]?.replyMaterialVOList?.length ?? 0 > 0),
 										expandedRowKeys: expandedRowKeys ?? [],
 										del: () => {},
 										toggleExpand,
@@ -481,7 +481,7 @@ const productModelColumns = (
 									pagination={false}
 									rowKey={r => r.key || ''}
 									expandable={
-										arr?.[0]?.isMaterialLink === 2
+										Boolean(arr?.[0]?.replyMaterialVOList?.length ?? 0 > 0)
 											? {
 													expandedRowRender: (outRecord: CommodityItem, idx: number) => {
 														console.log(outRecord)
