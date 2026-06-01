@@ -9,7 +9,6 @@ export const formInputList = (treeData: any) => ({
 		type: 'array',
 		placeholder: '请选择类目',
 		span: 12,
-		cellSpan: 2,
 		props: {
 			multiple: true,
 			showSearch: true,
