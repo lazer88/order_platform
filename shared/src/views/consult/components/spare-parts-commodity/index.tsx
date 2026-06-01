@@ -311,7 +311,6 @@ export default function index(props: Props) {
 									<div className={modeles['material-table']}>
 										<Table
 											size="small"
-											bordered
 											dataSource={outRecord.materials}
 											columns={getInMaterialColumns(
 												updateMaterial,

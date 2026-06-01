@@ -319,14 +319,15 @@ const skuStatusColor: Record<number, string> = {
 const projectStatusColor: Record<number, string> = {
 	4: '#503FA6', //跟进中
 	22: '#503FA6', //审批中
-	90: '#B0AEB9', //已完结
+	90: '#45AF2E', //已完结
 	44: '#B0AEB9', //已暂停
 	1: '#B0AEB9', //已关闭
 	92: '#B0AEB9', //草稿
 	93: '#45AF2E', //已中标
 	23: '#F03C3C', //已驳回
 	131: '#F03C3C', //已丢标
-	132: '#F03C3C' //已流标
+	132: '#F03C3C', //已流标
+	193: '#45AF2E' //已签单
 }
 
 const getPageColumns = ({
