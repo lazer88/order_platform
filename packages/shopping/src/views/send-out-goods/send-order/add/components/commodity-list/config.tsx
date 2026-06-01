@@ -337,14 +337,22 @@ export const getCommodityColumns = (
 			required: true
 		},
 		{
-			title: '关联合同',
+			title: (
+				<>
+					<span style={{ color: 'red' }}>*</span>关联合同
+				</>
+			),
 			dataIndex: 'relatedContractInfoId',
 			width: 220,
 			required: true,
 			hidden: !showRelatedColumns
 		},
 		{
-			title: '关联报价单',
+			title: (
+				<>
+					<span style={{ color: 'red' }}>*</span>关联报价单
+				</>
+			),
 			dataIndex: 'relatedFinanceQuotationPriceListId',
 			width: 260,
 			required: true,
