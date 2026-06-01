@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useContext, useMemo, useRef } from '@shared/deps/react'
 import { headerSchema, schemaFactory } from './config'
 import { FCP, Locations, State } from './interface'
@@ -12,7 +13,7 @@ import ltlInfo from './components/ltl-info'
 import readOnlyLtlInfo from './components/read-only-ltl-info'
 import progress from '../../redelivery-application/view/components/progress'
 import style from './style.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { getRedeliveryApplicationInfoValues } from './utils'
 import { AContext } from '@/components/approval'
 import ReactBus from '@/utils/react-bus'

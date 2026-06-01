@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { Columns, dict, properties, tabColumns } from './config'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -7,7 +9,7 @@ import { IApprovalView, ISelectData } from './interface'
 import { batchEvaluation, consultTechnologyPage, getConstultUserDetail, singleEvaluation } from '@/api/consult/technical'
 import { Button, Dropdown, MenuProps } from '@shared/deps/antd'
 import { DownOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+
 import ProdectSelectDraw from './product-selection/see'
 import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
@@ -34,7 +36,7 @@ type cationList = {
 const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
 	const navigate: any = useNavigate()
 	const form = useRef<TableRefProps>(null)
 	const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ open: false, detailValue: null, type: 'see' })

@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Space, Tabs } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
 import { developmentStatusColor, getBusTabs } from './config'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { TECHNOLOGY_DEVELOP_PERMISSION, productionScheduleStatusColor, MATERIA_BUY_PERMISSION } from '../config'
 import { DetailInfo, MainData, StockInfo, TechnologyInfo } from './interface'

@@ -444,7 +444,10 @@ const totalColumns = (props: constColumnsType) => {
             title: '关联咨询单',
             width: 180,
             dataIndex: 'materialConsultCode',
-            render: (text: string, record: any) => text ?? '--'
+            render: (text: string, record: any) => {
+                const val = record.relConsultItemCode || record.consultItemCode || record.materialConsultCode || '--'
+                return getColSpan(record, val)
+            }
         },
     }
 }
@@ -476,7 +479,7 @@ export const getTabColumns = (
         columns.col_8, // 是否标品
         // 是否定制
         ...(['defalut', 'spareParts'].includes(type) ? [columns.col_9] : []),
-        columns.col_10, // 询价单号
+        ...(['defalut','classII','tools','auxiliary'].includes(type) ? [columns.col_10] : []), // 询价单号
         columns.col_11, // 原批复数量
         columns.col_12, // 已使用数量
         columns.col_13, // 原批复单价

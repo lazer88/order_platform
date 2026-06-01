@@ -1,4 +1,5 @@
 import { getBtnJurisdiction, toPrice } from '@/utils/common'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { getDictInfo, STRUCTURE } from '@/utils/dict.handler'
 import { ColumnsType, Space, Tooltip } from '@shared/deps/antd'
 import { DELIVERY_PERMISSION_URL, ORDER_PERMISSION_URL } from './components/const'
@@ -123,7 +124,7 @@ const getColumns = ({
 															})
 															break
 														case '取消审批单':
-															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+															navigate(ActionListRoute?.[i]?.link, {
 																state: {
 																	deliveryId: record.id,
 																	processInstanceId: record?.cancelProcessInstanceId,
@@ -144,7 +145,7 @@ const getColumns = ({
 															handlePushScc(record)
 															break
 														default:
-															navigate(`/admin${ActionListRoute?.[i]?.link}`, {
+															navigate(ActionListRoute?.[i]?.link, {
 																state: {
 																	id: record.id,
 																	// id: 422,
@@ -184,7 +185,7 @@ const getColumns = ({
 					style={{ color: '#333333' }}
 					onClick={() => {
 						if (getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/look`)) {
-							navigate(`/admin${DELIVERY_PERMISSION_URL?.[endListType]}/look`, {
+							navigate(`${DELIVERY_PERMISSION_URL?.[endListType]}/look`, {
 								state: { id: record.id, path: `${DELIVERY_PERMISSION_URL?.[endListType]}` }
 							})
 						}
@@ -217,11 +218,9 @@ const getColumns = ({
 															)
 														) {
 															navigate(
-																`/admin${
-																	ORDER_PERMISSION_URL?.[
-																		listType ? listType : 'normalDelivery'
-																	]
-																}`,
+																ORDER_PERMISSION_URL?.[
+																	listType ? listType : 'normalDelivery'
+																],
 																{
 																	state: {
 																		id: v.id,
@@ -264,9 +263,7 @@ const getColumns = ({
 												)
 											) {
 												navigate(
-													`/admin${
-														ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
-													}`,
+													ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery'],
 													{
 														state: {
 															id: v.id,

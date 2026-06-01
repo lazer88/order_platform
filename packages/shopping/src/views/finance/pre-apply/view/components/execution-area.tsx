@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Descriptions, Divider, Space, Table, Tooltip } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import HeadForm from '@/components/header-form'
 import { useMemoizedFn } from 'ahooks'
 import { PriceListType } from '../interface'

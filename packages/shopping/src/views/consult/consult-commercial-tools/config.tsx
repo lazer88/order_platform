@@ -1,11 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
 import AuthWrapper from "@/components/auth-wrapper";
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Schema } from "@/components/form-render";
 import { DictHandler, getBtnJurisdiction, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Checkbox, ColumnsType, message, Popconfirm, Popover, Typography } from "@shared/deps/antd";
 import dayjs from "@shared/deps/dayjs";
 import OverLine from "@shared/src/components/overLine";
-import { useNavigate } from "react-router-dom";
+;
 import { CONSULT_PROJECT_STATUS_COLOR } from "../consult-order/delivery/order-delivery/config";
 import { SetState } from "@shared/deps/ahooks";
 import { IProjectOpen, IReplyDTO } from "./interface";
@@ -207,7 +209,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '修改后提交',
             show: getBtnJurisdiction('/consult/consult-commercial-tools/edit'),
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/edit`, { state: { id: record?.id, isRejected: true, type: record?.consultType, code: record?.code } })
+                navigate('/consult/consult-commercial-tools/edit', { state: { id: record?.id, isRejected: true, type: record?.consultType, code: record?.code } })
             }
         },
         // 已完结
@@ -215,7 +217,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '再次咨询',
             show: getBtnJurisdiction('/consult/consult-commercial-tools/add'),
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/add`, { state: { id: record?.id, isReConsult: true, type: record?.consultType } })
+                navigate('/consult/consult-commercial-tools/add', { state: { id: record?.id, isReConsult: true, type: record?.consultType } })
             }
         },
         // 待提交 进入编辑草稿
@@ -224,7 +226,7 @@ const Operations: React.FC<OperationsProps> = props => {
             show: getBtnJurisdiction('/consult/consult-commercial-tools/edit'),
             // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-commercial-tools/edit`, { state: { id: record?.id, isRejected: +record?.status === 192 ? true : undefined, type: record?.consultType } })
+                navigate('/consult/consult-commercial-tools/edit', { state: { id: record?.id, isRejected: +record?.status === 192 ? true : undefined, type: record?.consultType } })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据

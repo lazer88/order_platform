@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { createRef, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import ScrollBar from 'react-custom-scrollbars'
 import modules from './index.module.scss'
 import { getBaseColumns, getOrderType, getSchema } from './newConfig'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { productColumns, TDeliveryType, TPageHandle, TProduct, TState, TSubmitData } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails } from '@/utils/common'
@@ -73,6 +76,8 @@ export default function Index() {
 		tableData: [],
 		addressList: []
 	})
+	console.log('pageHandle', pageHandle)
+
 	const [modal_obj, setModal_obj] = useSetState<ModalState>({
 		title: '订单提交失败',
 		open: false,
@@ -756,7 +761,9 @@ export default function Index() {
 												orderType: state?.orderType,
 												chooseBtnShow: Boolean(
 													!pageHandle.isFromConsult &&
-														((state?.placeOrderType && !state?.contractId) ||
+														((state?.placeOrderType &&
+															!state?.contractId &&
+															!state?.isEdit) ||
 															(state?.id && !detail?.contractInfoId))
 													// (state?.placeOrderType &&
 													//     !state?.contractId &&

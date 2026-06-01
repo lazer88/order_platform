@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Tooltip,
 	Row,
@@ -35,7 +38,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import ComModal from '@/components/confirm-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	cancleDelivery,
 	checkDeliveryNode,

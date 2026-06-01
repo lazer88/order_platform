@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Descriptions, Dropdown, message, Tabs } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import lodash from '@shared/deps/lodash'
 import { useBoolean } from '@/hooks'
@@ -34,7 +37,7 @@ import {
 	batchMoveOut
 } from '@/api/commodity-management/monthly-plan-commodity'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
-import { useLocation } from 'react-router-dom'
+
 import MonthlyImport from './components/monthly-import'
 import ResultModal from '@/components/result-modal'
 
@@ -434,27 +437,27 @@ export default function Index() {
 	const actions = (key: string, activePane: string) => {
 		return [
 			{
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/create`,
+				src: `${stripAdminPath(location.pathname)}/${key}/create`,
 				type: 'primary',
 				onClick: () => onShowTable.on(),
 				icon: <PlusOutlined />,
 				children: '新增'
 			},
 			{
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/import-increase`,
+				src: `${stripAdminPath(location.pathname)}/${key}/import-increase`,
 				type: 'primary',
 				onClick: () => setImportModal({ showImportModal: true, type: 'increase' }),
 				children: '导入添加'
 			},
 			{
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/import-decrease`,
+				src: `${stripAdminPath(location.pathname)}/${key}/import-decrease`,
 				type: 'primary',
 				onClick: () => setImportModal({ showImportModal: true, type: 'decrease' }),
 				children: '导入移出'
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/export`,
+				src: `${stripAdminPath(location.pathname)}/${key}/export`,
 				children: (
 					<Dropdown
 						menu={{
@@ -486,7 +489,7 @@ export default function Index() {
 				)
 			},
 			{
-				src: `${location.pathname.replaceAll('/admin', '')}/${key}/batch-decrease`,
+				src: `${stripAdminPath(location.pathname)}/${key}/batch-decrease`,
 				type: 'primary',
 				loading: exportLoading.decrease,
 				onClick: () =>
@@ -513,8 +516,8 @@ export default function Index() {
 					columns: getColumns(dict, actionConf(item.key, item.activePane), showColumn),
 					onRequest: values => onRequest(item.activePane, values),
 					rowSelection:
-						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/export`) ||
-						getBtnJurisdiction(`${location.pathname.replaceAll('/admin', '')}/${item.key}/batch-decrease`)
+						getBtnJurisdiction(`${stripAdminPath(location.pathname)}/${item.key}/export`) ||
+						getBtnJurisdiction(`${stripAdminPath(location.pathname)}/${item.key}/batch-decrease`)
 							? {
 									type: 'checkbox',
 									selectedRowKeys,

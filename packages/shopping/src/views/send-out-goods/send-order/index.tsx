@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useRef } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+import { BASE_PATH, toPath, stripPath } from '@/const'
+
 import { Button, message } from '@shared/deps/antd'
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'

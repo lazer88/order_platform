@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { PlusOutlined } from '@/assets/images/icons'
 import TitleBar from '@/components/title-bar'
 import { IConfirmModalData } from '@/views/finance/price-list/interface'
@@ -10,7 +11,7 @@ import { IBasicCommodityItem } from '../../../interface'
 import OperateModal from '@/views/finance/price-list/components/operate-modal'
 import { PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
 import ViewCoefficientPrice from './components/view-coefficient-price'
-import { useLocation } from 'react-router-dom'
+
 import { getCommodityPriceRegionPriceCoeff } from '@/api/finance/price-list'
 import { IPriceCoefficient } from './interface'
 

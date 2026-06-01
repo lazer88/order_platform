@@ -1,6 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Space, Table, Typography } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { ColumnsType } from '@shared/deps/antd'
 import { getDictDetails } from '@/utils/common'
 import { showStringByLength } from '@/utils/common'

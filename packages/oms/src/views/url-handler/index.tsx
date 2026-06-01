@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import { CounterState } from '@/store/features/counter'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { message } from '@shared/deps/antd'
 import React, { useEffect } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 const Index: React.FC = () => {
 	const navigate = useNavigate()
@@ -21,10 +23,10 @@ const Index: React.FC = () => {
 		if(!hasRouter && routes?.length > 0){
 			message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 			setTimeout(() => {
-				navigate(`/admin${routes[0]?.path}`)
+				navigate(routes[0]?.path ?? '/')
 			}, 1000);
 		}else{
-			navigate(`/admin${url.startsWith('/') ? '' : '/'}${url.replaceAll('_', '-')}`, options)
+			navigate(`${url.startsWith('/') ? '' : '/'}${url.replaceAll('_', '-')}`, options)
 		}
 		
 	}, [])

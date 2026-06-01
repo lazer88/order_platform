@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import ProdectSelection from '../add'
     // type: 'productSelection' | 'otherTechnologies'
 

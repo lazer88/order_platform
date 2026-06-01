@@ -1,16 +1,18 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Drawer, Form, message, Space, Spin, Table } from '@shared/deps/antd'
 import { getColumns, getSchema } from './config'
 import { CloseOutlined } from '@ant-design/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	checkBusinessLinkVerify,
 	getChannelOutletsList,
 	ordinaryDeliveryChooseOrder,
-	ordinaryDeliveryModifyChooseOrder,
-	checkOrderInfoLineForWp
+	ordinaryDeliveryModifyChooseOrder
 } from '@/api/send-out-goods/send-order/add'
 import { dict } from '../../config'
 import styles from './styles.module.scss'
@@ -357,7 +359,8 @@ const Index: React.FC<IProps> = ({
 					deliveryType,
 					setResultModalData,
 					() => setResultModalData({ visible: false }),
-					orderSourceVal as string | number
+					orderSourceVal as string | number,
+					deliveryId
 				)
 				if (!isWpValid) return
 

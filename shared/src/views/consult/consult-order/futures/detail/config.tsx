@@ -135,7 +135,8 @@ const materialVOListColumns: ColumnsType<IPackingMaterialItem> = [
 	{
 		title: '物料编码',
 		width: 120,
-		dataIndex: 'materialCode'
+		dataIndex: 'materialCode',
+		render: (text: string) => (text ? text : '--')
 	},
 	{
 		title: '单位',
@@ -286,6 +287,13 @@ const getConsultColumns = (consultDetail?: ConsultData) => {
 		},
 		...(templateType == 4
 			? [
+					{
+						value: 'financeQuotaCode',
+						label: '关联报价单号:',
+						highlight: Boolean(diffMap?.financeQuotaCode),
+						span: span,
+						render: (text: string) => (text ? text : '--')
+					},
 					{
 						value: 'materialVOList',
 						label: '待打包物料清单:',
@@ -456,6 +464,7 @@ const productModelColumns = (
 							console.log(arr)
 							return (
 								<Table
+									className={modeles['out-material-table']}
 									dataSource={arr?.map((v, index) => ({
 										...v,
 										key: (index + 1).toString(),
@@ -480,7 +489,6 @@ const productModelColumns = (
 															<div className={modeles['material-table']}>
 																<Table
 																	size="small"
-																	bordered
 																	dataSource={outRecord.replyMaterialVOList?.map(
 																		(v, index) => ({
 																			...v,

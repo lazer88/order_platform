@@ -1,6 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { createContext } from '@shared/deps/react'
 import Create from '../create/index'
-import { useLocation } from 'react-router-dom'
 
 const Index: React.FC<any> = (props) => {
     const { state }: any = useLocation()

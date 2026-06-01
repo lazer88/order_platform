@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useState, useRef } from '@shared/deps/react'
 import ListTable from './components/list-table'
 import { getCartDetail, getCateNum, submitCheck, getSpecifiedPricesList } from '@/api/shopping-cart'
 import { DictHandler, getDictDetails, showStringByLength, toPrice } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ResultModal, { IProps } from '@/components/result-modal'
 import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'

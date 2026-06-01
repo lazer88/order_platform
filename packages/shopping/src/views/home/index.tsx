@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useRef, useEffect, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import Header from '@/components/layouts/components/header'
@@ -5,7 +7,7 @@ import MenuSearch from './components/menu-search'
 import Content from './components/content'
 import Notice from './components/notice'
 import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { StateProps } from './config'
 
 export default () => {

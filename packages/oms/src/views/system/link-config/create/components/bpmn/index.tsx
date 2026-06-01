@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useEffect, useImperativeHandle, useRef, useState } from '@shared/deps/react'
 import { Graph, Cell, Edge } from '@antv/x6'
 import { Attr } from '@antv/x6/es/registry'
@@ -11,7 +12,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import { useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import Stencil from './stencil'
 import { CreateLinkContext } from '../..'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../../interface'
 import { dict } from '../../config'
 

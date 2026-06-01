@@ -109,7 +109,9 @@
 				// alert(e.target.outerHTML)
 				// 类似manifest.js和app.js等静态资源报错
 				if (e.target.outerHTML?.includes('/static/js/')) {
-					let errorTime = sessionStorage.getItem('adminMainAppErrorTime')
+					const storagePrefix = '%VITE_CONTEXT_PATH%'.replace(/^\/+|\/+$/g, '')
+					const errorTimeKey = storagePrefix ? `${storagePrefix}:adminMainAppErrorTime` : 'adminMainAppErrorTime'
+					let errorTime = sessionStorage.getItem(errorTimeKey)
 					if (errorTime && errorTime > 0) {
 						errorTime++
 					} else {
@@ -117,11 +119,11 @@
 					}
 					let timer = setTimeout(() => {
 						// 错误次数存在缓存，刷新超过3次不会继续刷新。退出页面重进后，次数重置
-						sessionStorage.setItem('adminMainAppErrorTime', errorTime)
+						sessionStorage.setItem(errorTimeKey, errorTime)
 						window.location.reload()
 					}, 1000)
 					if (errorTime && errorTime > 3) {
-						sessionStorage.removeItem('adminMainAppErrorTime')
+						sessionStorage.removeItem(errorTimeKey)
 						clearTimeout(timer) // 清空定时器
 					}
 				}

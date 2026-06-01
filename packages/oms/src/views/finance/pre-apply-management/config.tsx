@@ -7,6 +7,7 @@ import { isNumber } from '@shared/deps/lodash'
 import { lodashToFixed } from '../price-apply/components/const'
 import { RowListType } from '../price-apply/components/change-apply-record/interface'
 import * as applyApi from '@/api/finance/forecast/pre-apply'
+import { toAdminPath } from '@/const'
 
 export const dict = await DictHandler('finance_forecast_quotation_scene_type,finance_forecast_quotation_extension_application_status,finance_forecast_quotation_extension_application_extension_mode,finance_forecast_quotation_scene_type', {valueToNumber: true})
 const changeTypeColor: Record<number, string> = {
@@ -295,9 +296,9 @@ const changeApplyTableColumns: (dict: any, navigateToView: any) => ColumnsType< 
                                 sysCRM: true
                             }
                             if (record.commodityClassification === 2) { // 货期咨询id
-                                navigateToView?.('/admin/consult/consult-order', params)
+                                navigateToView?.(toAdminPath('/consult/consult-order'), params)
                             } else { // 价格咨询id
-                                navigateToView?.('/admin/consult/consult-price/device/view', params)
+                                navigateToView?.(toAdminPath('/consult/consult-price/device/view'), params)
                             }
                         }}>{record.consultCode ?? 'consultCode'}
                         </Typography.Link> :

@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Typography } from 'antd'
-import { useNavigate } from 'react-router-dom'
+
 import Progress from '@/views/approval/components/progress'
 import { notSecondCategoryOrderPage, receiptApprovalPage } from '@/api/order-management/receipt-approval'
 
@@ -31,12 +33,12 @@ const Index = (props: { listType?: 'order' }) => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate(`/admin/${baseUrl}/receipt-approval/look`, {
+		navigate(`/${baseUrl}/receipt-approval/look`, {
 			state: {
 				listType,
 				id: record.id,
 				businessKey: record.id,
-				path: `/admin/${baseUrl}/receipt-approval`,
+				path: toAdminPath(`/${baseUrl}/receipt-approval`),
 				processKey: 'order_delivery_info_receipt_file_approval',
 				processInstanceId: record.processInstanceId
 			}
@@ -50,7 +52,7 @@ const Index = (props: { listType?: 'order' }) => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(`/admin/${baseUrl}/receipt-approval/approval`, {
+							navigate(`/${baseUrl}/receipt-approval/approval`, {
 								state: {
 									listType,
 									businessKey: record.id,

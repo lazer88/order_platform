@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import { Modal, Button, Table, Space } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -11,7 +12,7 @@ import {
 import store from '@/store'
 import { FilterByName, getDictInfo, showStringByLength } from '@/utils/common'
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
-import { useLocation } from 'react-router-dom'
+
 import TitleBar from '@/components/title-bar'
 import { CommodityItem, IConfirmModalData, ISspecificationItem } from '../../../interface'
 import { ModalTypeEnum } from '../../../modal-type.enum'

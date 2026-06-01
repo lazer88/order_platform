@@ -1,9 +1,12 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns, TableContextProps } from './interface'
 import { message, Popconfirm, Space, Tag, Typography } from '@shared/deps/antd'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	CREATE_BTN_LIST,
 	DELIVERY_CONFIG,

@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
 import { Descriptions, Table, Button, message, Modal, Tooltip, Spin } from '@shared/deps/antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { AContext } from '@/components/approval'
@@ -118,20 +120,16 @@ export default function index() {
 		showContractInfo: []
 	})
 	const [isSecondOrderType, setIsSecondOrderType] = useState(false)
-	const wpCancelLinkColumns: ColumnsType<any> = [
-		{
-			title: '网批订单行号',
-			dataIndex: 'orderRowCode'
-		},
-		{
-			title: '校验结果',
-			dataIndex: 'result'
-		},
-		{
-			title: '原因说明',
-			dataIndex: 'msg'
-		}
-	]
+	// const wpCancelLinkColumns: ColumnsType<any> = [
+	// 	{
+	// 		title: '网批订单行号',
+	// 		dataIndex: 'orderRowCode'
+	// 	},
+	// 	{
+	// 		title: '原因说明',
+	// 		dataIndex: 'msg'
+	// 	}
+	// ]
 
 	useEffect(() => {
 		console.log(open, isSecondOrderType);
@@ -378,28 +376,31 @@ export default function index() {
 					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderCode).filter(Boolean))
 				) as string[]
 				if (wpOrderCodeList.length > 0) {
-					try {
-						const res: any = await isCancelWpOrderLink({
-							deliveryType: approvalConfig.deliveryType,
-							wpOrderCodeList
-						})
-						const failData = res.data
-						if (failData.length > 0) {
-							setResultData({
-								title: '操作失败',
-								width: 960,
-								single: true,
-								warnMsg: '以下商品的所属的网批订单状态不允许提交发货，请核对',
-								tableColumns: wpCancelLinkColumns,
-								failList: failData,
-								visible: true,
-								onOk: () => setResultData(null)
-							})
-							return
-						}
-					} catch (err) {
-						return
-					}
+					// 调用网批接口即可，不需要管结果，除了网络异常，都需要往后走
+					await isCancelWpOrderLink({
+						deliveryType: approvalConfig.deliveryType,
+						wpOrderCodeList
+					})
+					// try {
+					
+
+					// const failData = res.data
+					// if (failData.length > 0) {
+					// 	setResultData({
+					// 		title: '操作失败',
+					// 		width: 960,
+					// 		single: true,
+					// 		warnMsg: '以下商品的所属的网批订单状态不允许提交发货，请核对',
+					// 		tableColumns: wpCancelLinkColumns,
+					// 		failList: failData,
+					// 		visible: true,
+					// 		onOk: () => setResultData(null)
+					// 	})
+					// 	return
+					// }
+					// } catch (err) {
+					// 	return
+					// }
 				}
 			}
 			setApprovalState?.({ submit: true })
@@ -511,7 +512,8 @@ export default function index() {
 					title: '关联合同',
 					width: 160,
 					dataIndex: 'contractCode',
-					render: (value: string) => value || '--'
+					render: (value: string, record: any) =>
+						value ? `${value}${record.contractName ? `(${record.contractName})` : ''}` : '--'
 				},
 				{
 					title: '关联报价单',

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from 'react'
 import Create from '../create'
 import { useBoolean, useMemoizedFn } from 'ahooks'
@@ -6,7 +7,7 @@ import {
 	getApplicationInvoiceInfoUpdateById,
 	getApplicationInvoiceUpdateOfCommodityInfoById
 } from '@/api/finance/invoicing'
-import { useLocation } from 'react-router-dom'
+
 import { eventBus } from '@/utils/common'
 import { Spin } from 'antd'
 import Template from '@/components/template'

@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useContext, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { AContext } from '@/components/approval'
 import Detail from '../detail/index'
 import { PContextProps } from './interface'

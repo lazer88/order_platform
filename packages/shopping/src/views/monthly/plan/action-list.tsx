@@ -1,11 +1,14 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useState } from 'react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { Button, message, Space, Form, Input, Typography } from 'antd'
 import { adjustCancel, adjustPage, monthPlanCancel, monthPlanDelete, planPage, summaryPage } from '@/api/monthly'
 import AuthWrapper from '@/components/auth-wrapper'
 import { DataType } from '../const'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import CancelModal from '../components/cancel-modal'
 import DeleteModal from '../components/delete-modal'
 
@@ -31,20 +34,20 @@ const Index = (props: Props) => {
 		view: {
 			title: '查看',
 			per: '/monthly/plan/detail',
-			func: (record: DataType) => navigate(`/monthly/plan/detail`, { state: { id: record.id } })
+			func: (record: DataType) => navigate('/monthly/plan/detail', { state: { id: record.id } })
 		},
 		approve: {
 			title: '审批',
 			per: '/monthly/plan/approve',
 			func: (record: DataType) =>
-				navigate(`/monthly/plan/approve`, {
+				navigate('/monthly/plan/approve', {
 					state: { businessKey: record.id, processInstanceId: record?.processInstanceId }
 				})
 		},
 		edit: {
 			title: '修改',
 			per: '/monthly/plan/edit',
-			func: (record: DataType) => navigate(`/monthly/create-plan`, { state: { id: record.id } })
+			func: (record: DataType) => navigate('/monthly/create-plan', { state: { id: record.id } })
 		},
 		cancel: {
 			title: '取消计划',

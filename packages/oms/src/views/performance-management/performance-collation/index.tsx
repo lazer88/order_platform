@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Dropdown, message, Space, Typography } from '@shared/deps/antd'
 import { downloadFileFromStream, getDictInfo } from '@/utils/common'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -187,7 +188,7 @@ export default function Index() {
 		return [
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/set-lookup`,
+				src: `${stripAdminPath(location.pathname)}/set-lookup`,
 				children: (
 					<Button type="primary" onClick={() => batchSetting('批量设置')}>
 						批量设置查阅情况
@@ -196,7 +197,7 @@ export default function Index() {
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/remarks`,
+				src: `${stripAdminPath(location.pathname)}/remarks`,
 				children: (
 					<Button type="primary" onClick={() => batchSetting('批量备注')}>
 						批量备注
@@ -205,7 +206,7 @@ export default function Index() {
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/download-contract`,
+				src: `${stripAdminPath(location.pathname)}/download-contract`,
 				children: (
 					<Button type="primary" onClick={() => batchSetting('批量下载合同')}>
 						批量下载合同信息
@@ -214,7 +215,7 @@ export default function Index() {
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: (
 					<Dropdown menu={{ items: items() }}>
 						<Button type="primary" loading={exportLoading ?? false}>
@@ -269,7 +270,7 @@ export default function Index() {
 						return ''
 					}}
 					dependencies={dependencies}
-					scroll={{ x: 2400 }}
+					scroll={{ x: 2600 }}
 					columns={getColumns(dict, tableForm)}
 					rowKey={record => record.id}
 					onRequest={onRequest}

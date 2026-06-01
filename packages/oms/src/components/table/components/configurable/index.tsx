@@ -1,7 +1,8 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SettingOutlined } from '@ant-design/icons'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTextHash } from '@/utils/common'
@@ -44,7 +45,7 @@ const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 	const tableConfigPathName = useMemo(() => {
 		const breadcrumb =
 			routes
-				.find(({ path }) => (pathname.startsWith('/admin') ? `/admin${path}` : path === pathname))
+				.find(({ path }) => path === pathname)
 				?.label.split('-') ?? []
 		return breadcrumb.join('-')
 	}, [pathname])

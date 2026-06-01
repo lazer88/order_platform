@@ -1,11 +1,14 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, MaterialColumns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils/common'
 import { Button, Divider } from "@shared/deps/antd"
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { TECHNOLOGY_DEVELOP_PERMISSION } from '../config'
 import TableConfig from '@/components/table-config'
 import { nonstandardCustomizedMaterialProcurementPageList } from '@/api/produce-center/customized'
@@ -148,7 +151,7 @@ export default function index() {
         }
     }
     const see = (e: MaterialColumns) => {
-        navigate(`/admin/produce-center/customized/detail`, {
+        navigate('/produce-center/customized/detail', {
             state: { id: e.orderProductionTaskId, tabType: 2 }
         })
     }

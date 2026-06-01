@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useState } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Badge } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { useMemoizedFn } from 'ahooks'
 import { getNoticeUnreadCount } from '@/api/notice'
 import { getMessageUnreadCount } from '@/api/notice/message'
-import { useNavigate } from 'react-router-dom'
+
 import { eventBus } from '@/utils/common'
 
 const Index: React.FC = () => {
@@ -35,7 +37,7 @@ const Index: React.FC = () => {
 				size="small"
 				icon={<BellOutlined />}
 				style={{ color: 'white' }}
-				onClick={() => navigate('/admin/notice')}
+				onClick={() => navigate('/notice')}
 			>
 				消息/公告
 			</Button>

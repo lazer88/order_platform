@@ -1,6 +1,9 @@
+import Link from '@/components/link'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { useSelector } from 'react-redux'
-import { Link, useLocation } from 'react-router-dom'
+
 import { useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 import { Breadcrumb } from '@shared/deps/antd'
 import { StoreState } from '@/store'
@@ -14,20 +17,21 @@ interface BreadcrumbItem {
 const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const { routes } = useSelector((store: StoreState) => store.counter)
-	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>('oms-sub-menu')
+	const [subMenu] = useLocalStorageState<Partial<{ path: string; state: any }>[]>(storageKey('oms-sub-menu'))
 	const [items, setList] = useState<Partial<BreadcrumbItem>[]>([])
 	const onUpdate = useMemoizedFn(() => {
 		return new Promise<Partial<BreadcrumbItem>[]>(resolve => {
-			const breadcrumb = routes.find(({ path }) => `/admin${path}` === pathname)?.label.split('-') ?? []
+			const breadcrumb = routes.find(({ path }) => path === pathname)?.label.split('-') ?? []
 			const paths = pathname.split('/').filter(Boolean)
 			const list = breadcrumb.map((label, index) => {
 				const cureentPath = `/${paths.slice(0, index + 1).join('/')}`
+				const isCurrent = cureentPath === pathname
 				const isRoutes = routes.some(item => {
 					return item.path === cureentPath
 				})
 				const { state: cureentState } = subMenu?.find(item => item.path === cureentPath) ?? {}
 				return {
-					title: isRoutes ? (
+					title: isRoutes && !isCurrent ? (
 						<Link to={cureentPath} state={cureentState}>
 							{label}
 						</Link>

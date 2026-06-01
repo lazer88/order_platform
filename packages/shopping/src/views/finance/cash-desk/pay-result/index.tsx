@@ -1,8 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Space } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import React, { useEffect, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import themeConfigToken from '@/const/theme-config-token'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { toPrice } from '@/utils/common'
 
 const ICON_KEYS = Object.keys(import.meta.glob('./images/*.png'))

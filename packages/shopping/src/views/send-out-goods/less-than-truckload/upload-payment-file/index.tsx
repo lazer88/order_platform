@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import ScrollBar from '@/components/scroll-bar'
@@ -9,7 +10,6 @@ import { getTextToNode, getTopDifference } from '../../redelivery-application/up
 import ReactBus from '@/utils/react-bus'
 import { setUploadPaymentProof } from '@/api/send-out-goods/redelivery-application'
 import { Locations } from '../view/interface'
-import { useLocation } from 'react-router-dom'
 
 const Index: React.FC = () => {
 	const form = useRef<FormInstance>(null)

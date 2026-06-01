@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Tabs, Form, Button, Space, Table, message, Dropdown } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
@@ -7,7 +8,7 @@ import { TableRefProps } from '@/components/table-render'
 import HeaderForm from '@/components/header-form'
 import { FormInstance as FormRenderInstance } from '@/components/form-render'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import Template from '@/components/template'
 import columnRender from '@/views/finance/price-apply/components/column-render'
 import { excelRoundType, ModalData } from '@/views/finance/price-apply/components/interface'
@@ -144,7 +145,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
                         return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
                     })}
 
-
                 </Table.Summary.Row>
             </Table.Summary>
         );
@@ -200,7 +200,6 @@ const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
             })
             return newColumns
     }, [hasExecutorUnitPrice, sceneType, todoTask])
-
 
     const rowSelection: any = {
         selectedRowKeys: selectedRowKey,

@@ -1,8 +1,9 @@
 // import NoPermission from '@/components/no-permission'
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import { Descriptions, Divider, Space, Table, Tabs, Tag, Image } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import React, { useEffect, useState } from '@shared/deps/react'
 import {
 	getCommodityDetail,

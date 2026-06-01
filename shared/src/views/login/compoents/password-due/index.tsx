@@ -2,7 +2,9 @@
 import { useLocalStorageState, useSetState } from 'ahooks';
 import { Button } from 'antd';
 // import ReactBus from '@/utils/react-bus'
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom'
+import { storageKey } from '@shared/src/utils/storage'
+import { toAdminPath } from '@shared/src/utils/path'
 import { isWithinThreeDaysBefore } from '../../config';
 import { useEffect } from 'react';
 import ConfirmModal from '../../../../components/confirm-modal';
@@ -16,12 +18,12 @@ interface IProps {
 
 export default (props: IProps) => {
     const { getPasswordExpiry, setPasswordOpen, loginType } = props
-    const [user] = useLocalStorageState<User>(`${loginType}-user`)
+    const [user] = useLocalStorageState<User>(storageKey(`${loginType}-user`))
     const [updateModal, setUpdateModal] = useSetState<{ open: boolean; username?: string; id?: number | string }>({
         open: false
     })
 
-    const [expiry, setExpiry] = useLocalStorageState<boolean>(`${loginType}-expiry`)
+    const [expiry, setExpiry] = useLocalStorageState<boolean>(storageKey(`${loginType}-expiry`))
 
     const init = () => {
         getPasswordExpiry().then(({ data }) => {
@@ -61,7 +63,7 @@ export default (props: IProps) => {
                 setPasswordOpen?.()
             }}>
                 {
-                    loginType === 'shopping' ? '修改密码' : <Link to="/admin/personal" state={{ setPassword: true }}>
+                    loginType === 'shopping' ? '修改密码' : <Link to={toAdminPath('/personal')} state={{ setPassword: true }}>
                         修改密码
                     </Link>
                 }

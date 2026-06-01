@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { headerSchema, schemaFactory, ViewContext } from './config'
 import { FCP, Locations, State, ViewRefProps } from './interface'
@@ -7,7 +8,7 @@ import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import widgets from './widgets'
 import style from './style.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { getRedeliveryApplicationInfoValues } from './utils'
 import _ from '@shared/deps/lodash'
 import { AContext } from '@/components/approval'

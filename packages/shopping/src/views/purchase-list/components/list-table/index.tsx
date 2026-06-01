@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import {
 	Button,
 	Dropdown,
@@ -27,7 +28,7 @@ import { useMemoizedFn, useSetState, useVirtualList } from '@shared/deps/ahooks'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { TableRowSelection } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
+
 import NoSrc from '@/assets/images/no-src.svg'
 import OverLine from '@/components/overLine'
 import {

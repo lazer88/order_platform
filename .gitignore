@@ -38,6 +38,9 @@ packages/*/pnpm-lock.yaml  # 防止误生成
 **/.vite/
 **/coverage/
 
+# shared 本地 TypeScript 配置（路径别名，仅 IDE/本地校验）
+shared/tsconfig.json
+
 # 编辑器/IDE
 .idea/
 .vscode/

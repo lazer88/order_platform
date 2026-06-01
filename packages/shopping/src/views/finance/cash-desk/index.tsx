@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { ChangeEvent, useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { EyeInvisibleOutlined, EyeTwoTone, PayCircleOutlined } from '@ant-design/icons'
 import { Button, Input, Radio, RadioChangeEvent, Space, message } from '@shared/deps/antd'
 import ScrollBar from 'react-custom-scrollbars'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getAccountList, getToPayResponse, orderPay, paymentSendOrder } from '@/api/finance'
 import { useSetState } from '@shared/deps/ahooks'
 import { deepCopy, getDictDetails, toPrice } from '@/utils/common'
@@ -192,7 +195,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate('/send-out-goods/send-order/detail',{state:{id:state?.id}})
+			// navigate('/send-out-goods/send-order/detail', {state:{id:state?.id}})
 			setPayTime('00:00:00')
 			return
 		}

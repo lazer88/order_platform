@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useImperativeHandle, useMemo, useRef } from '@shared/deps/react'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ApproveTaskProps, FCP, Locations, ParamsProps, State, ACP, TaskInfo } from './interface'
 import { Button, Spin, Table, message } from '@shared/deps/antd'
 import { AContext, columns } from './config'
-import { useLocation } from 'react-router-dom'
+
 import { getUserTaskState, getTaskListPage as getDefaultTaskListPage, setUserTaskComplete } from '@/api/approval'
 import { FormInstance } from '@/components/form-render'
 import { isArray } from '@shared/deps/lodash'

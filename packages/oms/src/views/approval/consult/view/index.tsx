@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useImperativeHandle } from '@shared/deps/react'
 import { Columns, Locations } from '../../interface'
-import { useLocation } from 'react-router-dom'
+
 import ConsultOrderPriceChannelSubmit from '../consult-order-price-channel-submit'
 import ConsultTechnology from '../consult-technology'
 import CunsultOrderPriceSubmit from '@/views/consult/consult-price/common/approval'

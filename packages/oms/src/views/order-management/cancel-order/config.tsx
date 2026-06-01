@@ -1,4 +1,5 @@
 import { Schema } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Space, Typography } from '@shared/deps/antd'
@@ -132,7 +133,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate('/admin/order-management/cancel-order/detail', {
+							navigate('/order-management/cancel-order/detail', {
 								state: { id: record.id, processInstanceId: record?.processInstanceId }
 							})
 						}
@@ -151,7 +152,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate('/admin/order-management/order/detail', {
+							navigate('/order-management/order/detail', {
 								state: { businessKey: record.orderInfoId }
 							})
 						}

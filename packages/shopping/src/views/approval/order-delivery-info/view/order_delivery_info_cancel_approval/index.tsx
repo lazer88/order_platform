@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import Approval from "@/components/approval";
 import { useSetState } from "ahooks";
-import { useLocation } from "react-router-dom";
+;
 import CancelChildren from '@/views/send-out-goods/cancel-delivery/detail/children'
 import { PContextProps } from "@/views/send-out-goods/cancel-delivery/detail/interface";
 

@@ -1,11 +1,14 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, ProduceTaskColumns } from './interface'
 import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils/common'
 import { Button, Divider, Drawer, Form, Table } from "@shared/deps/antd"
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { TECHNOLOGY_DEVELOP_PERMISSION } from '../config'
 import TableConfig from '@/components/table-config'
 // import BatchIssueProduce from '../components/batch-issue-produce'
@@ -209,7 +212,7 @@ export default function index() {
         //     open: true,
         //     id: e.id
         // })
-        navigate(`/admin/produce-center/customized/detail`, {
+        navigate('/produce-center/customized/detail', {
             state: { id: e.orderProductionTaskId, tabType: 1 }
         })
     }
@@ -251,7 +254,6 @@ export default function index() {
             <DrawingFile updataPage={getPageList} openData={drawingOpen} setOpenData={setDrawingOpen}></DrawingFile>
             <LongTerm updataPage={getPageList} openData={longTermOpen} setOpenData={setLongTermOpen}></LongTerm>
             <TechnologyShow openData={technologyOpen} setOpenData={setTechnologyOpen}></TechnologyShow>
-
 
         </div>
     )

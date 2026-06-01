@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, ProduceTaskColumns } from './interface'
@@ -6,7 +9,7 @@ import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils/common'
 import { Button, Divider, Drawer, Form, Space, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { ASSIGNBASE_PERMISSION, PRODUCE_TASK_PERMISSION } from '../config'
 import RejectDrawer from '../components/reject-drawer'
 import AssignBaseDrawer from '../components/assign-base-drawer'
@@ -216,7 +219,7 @@ export default function index(props: Props) {
 		}
 	}
 	const see = (e: ProduceTaskColumns) => {
-		navigate(`/admin/produce-center/produce-plan/detail`, {
+		navigate('/produce-center/produce-plan/detail', {
 			state: { id: e.id, orderType: e.orderType }
 		})
 	}

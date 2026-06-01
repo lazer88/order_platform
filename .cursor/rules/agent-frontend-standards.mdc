@@ -126,7 +126,228 @@ ESLint（根 `.eslintrc.js`）：`eslint:recommended`、`@typescript-eslint/reco
 -   **参考路由（菜单 path，实际访问带布局前缀 `/admin`）**：
     -   **单表**：`/admin/sales-task/manage` → `views/sales-task/manage/index.tsx`，**`import TableRender, { TableReference } from '@/components/table'`**，组合 `properties`、`actions`、`table`、`onRequest`。
     -   **Tab + 多表**：`/admin/interface-compensation/oms-push-records` → `views/interface-compensation/oms-push-records/index.tsx`，**`import TabTable, { Tab, TableReference } from '@/components/tab-table'`**，为每个 Tab 维护独立 **`useRef<TableReference>`** 与 `items` 配置（含行选择、批量操作等与 `table` 配置的配合）。
--   **例外**：**仅维护既有历史页**且任务范围明确为局部修补时，可保留页面内裸 **`Table`**；**新需求、新列表页**一律优先 **`@/components/table`** 或 **`@/components/tab-table`**。
+-   **列顺序（强约束）：序号 → 操作 → 业务列**：所有 Table（含 `TableRender` / `TabTable` 子表 / `Table` 嵌套子表）的 `columns` **必须**遵循以下顺序：
+    1.  **第一列：`序号`**——`fixed: 'left'`，`align: 'center'`，`width: 70`，`render: (_text, _record, index) => index + 1`；无 `dataIndex`。**默认所有 Table 都加序号列**（包括无操作的纯展示表、`Modal` 内的子表、`expandable.expandedRowRender` 的展开子表）。
+    2.  **第二列：`操作`**（**仅当该表存在行级操作时**）——`fixed: 'left'`（**不是 `'right'`**），**默认不写 `width`**（见下方"列宽（强约束）"），`render` 内**必须**渲染 `<Space>` + `<Typography.Link>`（见下方"操作列样式"约束）；若该表没有任何行级操作（如纯查看的明细矩阵、版本对比表），**不**插入操作列。
+    3.  **第三列及以后**：业务字段，按业务优先级排列。
+-   **参考写法**（与本仓库参考页 `/admin/sales-task/manage` 完全一致）：
+
+    ```tsx
+    // ✅ 序号 + 操作 + 业务列；序号永远在首位，操作紧随其后，两者均 fixed: 'left'
+    const columnsMerge: ColumnsMergeProps<Partial<Columns>> = config => [
+        {
+            fixed: 'left',
+            width: 70,
+            align: 'center',
+            title: '序号',
+            render: (_text, _record, index) => index + 1
+        },
+        {
+            fixed: 'left',
+            title: '操作',
+            render: (_v, record) => {
+                const Actions = config.actions
+                if (Actions) return <Actions {...record} />
+            }
+        },
+        { title: '任务单号', dataIndex: 'code' },
+        // ... 其余业务列
+    ]
+
+    // ❌ 反例 1：没有序号列
+    [
+        { title: '任务单号', dataIndex: 'code' },
+        { title: '操作', fixed: 'right', render: ... }
+    ]
+
+    // ❌ 反例 2：操作列 fixed: 'right' 或散落在中间
+    [
+        { fixed: 'left', title: '序号', render: (_, __, i) => i + 1 },
+        { title: '任务单号', dataIndex: 'code' },
+        { fixed: 'right', title: '操作', render: ... }   // 应改为 fixed: 'left' 并紧邻序号
+    ]
+    ```
+
+-   **嵌套子表 / 展开行子表 / 弹窗内子表**：同样适用——**首列加序号**。子表无行操作时不需要插入操作列；有行操作时操作列同样紧跟在序号后、`fixed: 'left'`。
+-   **例外（确属业务硬需求）**：仅当业务上**明确不需要序号**（如树形表 `Tree` / 真正的统计汇总报表，没有"行"的概念）时可豁免；这类豁免须在该 `columns` 上方加注释说明业务原因，**禁止**默认省略。
+-   **列宽（强约束）：默认不写 `width`，按需才加**：列宽与第 10.3 节「尊重组件默认样式」一脉相承——**Agent 不得为了"看起来整齐"而给所有列预设宽度**，否则会强行把列宽锁死、破坏 antd 的自适应布局，并与 `scroll: { x: 'max-content' }` 的默认策略冲突。
+    -   **唯一硬编码：`序号` 列固定 `width: 70`**（配合 `fixed: 'left'` / `align: 'center'`）。这是序号列的统一宽度，**禁止**改成其它值，也**禁止**给序号列省略 `width`。
+    -   **其余所有列默认不写 `width`**（包括 `操作` 列、`fixed: 'left'` / `fixed: 'right'` 的业务列、普通业务列、嵌套/展开子表的全部列）。让 antd Table 在 `tableLayout` + `scroll.x` 下按内容自适应分配。
+    -   **仅以下情况允许且必须显式写 `width`**：
+        -   列设置了 **`ellipsis: true`** 或 **`ellipsis: { showTitle: false }`**——需要 `width` 才能让省略号真正生效（无 `width` 时 antd 会回退到换行而非裁剪）。
+        -   该列内容**业务上明确需要锁定显示宽度**（如富交互组件、自定义图形渲染、明确不允许换行的全角时间戳并列展示等）；这类列须在上方加注释说明业务原因，**禁止**默认锁宽。
+    -   **`scroll.x` 用 `'max-content'`，不要硬编码总宽**：Table 的 `scroll` 配置一律 `scroll: { x: 'max-content' }`，与参考页 `/admin/sales-task/manage` 一致；**禁止**写 `scroll: { x: 1180 }` 等魔法数（会和上面"按需才写 width"互相强耦合，新增/删除列时容易遗漏维护）。
+    -   **参考写法**：
+
+        ```tsx
+        // ✅ 正确：序号 70，其余列均不写 width；scroll 用 'max-content'；ellipsis 列必须写 width
+        const columns = [
+            { fixed: 'left', width: 70, align: 'center', title: '序号', render: (_, __, i) => i + 1 },
+            { fixed: 'left', title: '操作', render: (_, r) => <Actions {...r} /> },
+            { title: '计划单号', dataIndex: 'code' },
+            { title: '计划周期', dataIndex: 'planPeriod' },
+            { title: '审批意见', dataIndex: 'comment', width: 220, ellipsis: { showTitle: false } } // 必须写 width
+        ]
+        // <Table columns={columns} scroll={{ x: 'max-content' }} />
+
+        // ❌ 反例 1：业务列预设魔法宽度，锁死列宽
+        const bad1 = [
+            { fixed: 'left', width: 70, align: 'center', title: '序号', ... },
+            { title: '计划单号', dataIndex: 'code', width: 160 },       // 多余
+            { title: '计划周期', dataIndex: 'planPeriod', width: 100 }, // 多余
+            { title: '当前全局版本', dataIndex: 'globalVersion', width: 120 }, // 多余
+        ]
+
+        // ❌ 反例 2：序号列省略 width / 改成其它值
+        const bad2 = [
+            { fixed: 'left', align: 'center', title: '序号', render: (_, __, i) => i + 1 },          // 必须 width: 70
+            { fixed: 'left', width: 50, align: 'center', title: '序号', render: (_, __, i) => i + 1 } // 不允许改成其它值
+        ]
+
+        // ❌ 反例 3：ellipsis 不配 width（省略号失效，会变成换行）
+        const bad3 = [
+            { title: '审批意见', dataIndex: 'comment', ellipsis: true } // 缺 width
+        ]
+
+        // ❌ 反例 4：scroll.x 写死数字
+        // <Table columns={columns} scroll={{ x: 1180 }} />  →  应改为 scroll={{ x: 'max-content' }}
+        ```
+
+-   **操作列样式（强约束）**：列表「操作」列以及行内（如「计划单号」列的跳转链接）所有可点击动作 **必须** 使用 **`<Typography.Link>`**（禁用态可用 `<Typography.Text disabled>`），多个动作用 antd **`<Space size={...}>`** 组合。
+    -   **状态/语义**通过 `Typography.Link` 的 **`type` prop** 表达（`success` / `warning` / `danger` / `secondary`），**不要**用自写 className 重新调色。
+    -   **禁止**在操作列出现 **`<Button>`**（含 `type="link"` / `ghost` / `size="small"`）：按钮自带边框、背景与固定高度，会与同列的纯文字链接形成「半按钮半链接」的混搭，**直接破坏行高与列宽**（参见反例「`approveAdjustBtn`」）。
+    -   **禁止**自写一套"类按钮链接"（如给 `Typography.Link` 加边框/背景/`!important` 改色/固定 `height`），属于第 7.4 节「不重复造轮子」与第 10.3 节「不擅改默认样式」的复合违规。
+    -   **二次确认**仍走 **`<Popconfirm>`** 包裹 `Typography.Link`，或调 `App.useApp()` 的 `modal.confirm`（见第 7.3 节），**不要**为了「视觉提醒」把高风险动作改成红色边框按钮。
+    -   **参考写法**：`/admin/sales-task/manage` 的 actions 渲染（`<Space>` + 多个 `<Typography.Link type={...}>`），新页与重构页对齐该写法。
+
+```tsx
+// ✅ 正确：操作列一律 Typography.Link + Space，差异通过 type 表达
+<Space size={12}>
+    {canView && <Typography.Link onClick={onView}>查看详情</Typography.Link>}
+    {canViewAdjust && (
+        <Typography.Link type="secondary" onClick={onViewAdjust}>
+            查看调整单
+        </Typography.Link>
+    )}
+    {canApprove && (
+        <Typography.Link type="warning" onClick={onApprove}>
+            审批调整单
+        </Typography.Link>
+    )}
+</Space>
+
+// ❌ 反例：操作列里混入 Button，破坏行高与样式一致性
+<Space>
+    <Typography.Link onClick={onView}>查看详情</Typography.Link>
+    <Button size="small" ghost className={style.approveAdjustBtn} onClick={onApprove}>
+        审批调整单
+    </Button>
+</Space>
+```
+
+-   **例外**：**仅维护既有历史页**且任务范围明确为局部修补时，可保留页面内裸 **`Table`** 与既有操作列写法；**新需求、新列表页**一律优先 **`@/components/table`** 或 **`@/components/tab-table`**，且操作列严格遵循上述 `Typography.Link` 约束。
+
+### 7.3 全局反馈组件（message / notification / Modal 等）
+
+-   **统一方案**：`message`、`notification`、`Modal.confirm / .info / .success / .error / .warning` 等需要 React 上下文的反馈组件，**必须通过 `App.useApp()` 解构出 hook 实例使用**（如 `const { message, notification, modal } = App.useApp()`），以保证主题 token、`ConfigProvider`（locale、`prefixCls`、`theme` 等）能够正确生效。
+-   **顶层容器已就位**：应用入口已在最顶层挂载 antd `<App>`（见 `packages/oms/src/App.tsx`、`packages/shopping/src/App.tsx`），业务组件**无需再次嵌套** `<App>`，直接在组件内调用 `App.useApp()` 即可。
+-   **禁止直接使用静态方法**：**禁止**在组件中 `import { message, notification, Modal } from '@shared/deps/antd'`（或 `'antd'`）后**直接调用** `message.success(...)`、`notification.open(...)`、`Modal.confirm(...)` 等静态 API；这类调用脱离 React 树，无法读取 `ConfigProvider` 与主题上下文，与设计 token 不一致。
+-   **正确用法示例**：
+
+```tsx
+import { App } from '@shared/deps/antd'
+
+const Index: React.FC = () => {
+    const { message, notification, modal } = App.useApp()
+
+    const onConfirm = () => {
+        modal.confirm({
+            title: '确认删除？',
+            onOk: async () => {
+                await doDelete()
+                message.success('删除成功')
+            }
+        })
+    }
+
+    return <Button onClick={onConfirm}>删除</Button>
+}
+```
+
+-   **非组件场景（工具函数 / Redux thunk / axios 拦截器等）**：若调用点位于无法使用 hook 的位置，应由调用方组件用 `App.useApp()` 拿到实例后**显式传入**（参数注入），或封装一个挂载于树内的「桥接组件」把实例暴露给外部（见现网既有写法），**不要回退**到静态 `message.xxx`。
+-   **例外**：**仅维护既有历史代码**且任务范围明确为局部修补时，可暂保留原有静态调用；**新需求、新组件**一律走 `App.useApp()`。
+
+### 7.4 组件选型：优先 antd 内置组件，不重复造轮子
+
+-   **统一方案**：UI 选型一律 **「antd 优先」**——在动笔写新组件前，先核对 [Ant Design 5 组件库](https://ant.design/components/overview-cn/) 是否已有同语义实现（`Badge` / `Tag` / `Statistic` / `Steps` / `Descriptions` / `Result` / `Empty` / `Segmented` / `Skeleton` / `Tooltip` / `Popover` / `Popconfirm` / `Drawer` / `Modal` / `Tabs` / `Collapse` / `Tree` / `Transfer` / `Upload` 等）。能用 antd 内置组件覆盖的场景，**禁止**用裸 `div` / `span` + 自写样式 + 自写动画的方式重新实现。
+-   **典型反例**：
+    -   状态点 + 文本（如「生产中 / 待生产 / 已完成」） → 用 **`<Badge status="processing" text="..." />`** 或 **`<Badge color="..." text="..." />`**，**不要**自写 `dot` + `@keyframes pulse` + 硬编码 `rgba(...)`（同时违反第 10 节 token 规则）。
+    -   彩色文字标签 → 用 **`<Tag color="...">...</Tag>`**，**不要**自写 `span` + 背景色。
+    -   分步流程 → 用 **`<Steps>`**；信息陈列 → 用 **`<Descriptions>`**；空状态 → 用 **`<Empty>`**；二次确认 → 用 **`<Popconfirm>`** / **`<Modal.confirm>`**（后者走第 7.3 节）。
+-   **当 antd 不满足时**：允许做**业务封装**，但**必须基于 antd primitives + design token** 组合，而不是从零写一套 DOM。例如：状态语义需要扩展 antd `Badge` 默认 5 色之外的颜色，**应**封装 `<Badge color={token值} ... />` 的薄壳组件，并把颜色挂到 `var.scss` token；**不应**新起一个手写 `span` 体系。
+-   **公共封装的边界**：
+    -   仅当**多处复用**且**与 antd 用法存在系统性差异**时，才将封装放到 `src/components/`；一次性、单页使用的视觉差异，优先就地用 antd props（`size` / `bordered` / `style` / `className`）+ token 调整。
+    -   表单 / 列表已有专用封装（见 7.1、7.2），属于这一原则的具体落地：先 antd，再 form-render / `@/components/table`。
+-   **引入方式**：antd 组件统一通过 **`@shared/deps/antd`** 引入（见第 3 节）；图标用 `@ant-design/icons`。
+-   **例外**：**仅维护既有历史页**且任务范围明确为局部修补时，可保留已有自造组件；**新需求、新组件**一律先查 antd 是否覆盖，覆盖即用、不覆盖则薄封装而非重写。
+
+### 7.5 antd 版本感知与弃用 API（含 Dropdown / 弹出层组件）
+
+-   **先看版本，再写 API**：本仓库根 `package.json` 锁定 antd 版本（当前 `5.26.x`）。下笔前**必须**确认你打算用的 prop 在该版本里是否仍为推荐写法；**禁止**凭印象使用早期版本的 API。
+-   **遇到弃用 API：先用对 API，不要换组件**：这是本节最重要的一条。**Agent 不得**为了"绕开 deprecated 警告"就把组件换成另一个组件。处理顺序固定如下：
+    1.  **第一步——查组件的当前正确 API**：打开 [Ant Design 组件文档](https://ant.design/components/overview-cn/)、跑一遍 IDE 弃用提示给的 quick fix、看 antd changelog 找新 prop 名。绝大多数 deprecated 仅是 **prop 改名**（`dropdownRender → popupRender`、`visible → open`、`overlay → menu` 等），换名即可。
+    2.  **第二步——用同一个组件的"完整 API"**：很多看似"antd 不支持"的需求，其实是当前组件**已有但你不知道**的高级配置。例如 `Dropdown` 的菜单支持多选（`menu.selectable + menu.multiple + menu.selectedKeys + menu.onSelect/onDeselect`），不必自渲染 `Checkbox.Group`；`Select.optionRender / labelRender` 支持高度自定义；`Table.expandable.expandedRowRender` 支持任意自定义子表等。**先把当前组件的 API 看完**。
+    3.  **第三步——确实语义不匹配，才换组件**：只有当目标 UI 在当前组件的 props 里**无法表达**，且与另一个组件的语义**真正匹配**时，才允许更换；此时也要按第 7.4 节"组件选型"评估。
+    -   **反面教材**：把 `<Dropdown dropdownRender={()=><Checkbox.Group .../>}>` 替换为 `<Popover>` 是错的——这里语义本就是「下拉菜单（列显示开关）」，应该用 `Dropdown` 自身的多选 menu API；换 `Popover` 既丢失了菜单语义，也违反了"不要随意调整组件"。
+-   **Dropdown 在 antd 5 的正确写法**：`<Dropdown menu={{ items, selectable?, multiple?, selectedKeys?, onSelect?, onDeselect? }}>`。**禁止**继续使用 `overlay` / `dropdownRender` 这类老/弃用 API；**禁止**为了塞自定义内容把 `Dropdown` 当 `Popover` 用——但反过来也成立：**本来就是菜单语义**（动作列表、列显示开关、过滤多选等），就**坚持用 `Dropdown.menu`**，**不要**因为 `dropdownRender` 弃用就换成 `Popover` + 自渲染。
+-   **典型反例 / 正例（本仓库出现过的写法）**：
+
+    ```tsx
+    // ❌ 反例 1：用 dropdownRender + 自渲染 Checkbox.Group（dropdownRender 已弃用，且没用上 Dropdown 自带多选 API）
+    <Dropdown dropdownRender={() => <Checkbox.Group ... />} trigger={['click']}>
+        <Button>工厂列显示</Button>
+    </Dropdown>
+
+    // ❌ 反例 2：发现 dropdownRender 弃用，于是"随手"换成 Popover——丢失了"菜单"语义
+    <Popover content={<Checkbox.Group ... />} trigger="click">
+        <Button>工厂列显示</Button>
+    </Popover>
+
+    // ✅ 正确：用 Dropdown 的 menu 多选 API（selectable + multiple + selectedKeys + onSelect/onDeselect）
+    <Dropdown
+        menu={{
+            items: FACTORY_COLUMNS.map(col => ({ key: col.key, label: col.label })),
+            selectable: true,
+            multiple: true,
+            selectedKeys: visibleFactories,
+            onSelect: ({ key }) => setVisibleFactories(prev => Array.from(new Set([...prev, key]))),
+            onDeselect: ({ key }) => setVisibleFactories(prev => prev.filter(k => k !== key))
+        }}
+        trigger={['click']}
+    >
+        <Button>工厂列显示</Button>
+    </Dropdown>
+
+    // ✅ 真正的"任意自定义内容"场景（如信息卡、表单片段）才用 Popover
+    <Popover content={<SomeCustomFormPanel />} trigger="click">
+        <Button>更多设置</Button>
+    </Popover>
+    ```
+
+-   **遇到「已弃用 / deprecated」提示的统一处理**：
+    1.  不要 `@ts-ignore` 或忽略 IDE 提示；
+    2.  先查根 `package.json` 的 antd 版本，对照 antd 官方 changelog / 组件文档确认推荐 API；
+    3.  **优先在原组件上换名 / 用完整 API**（见上文三步法），**禁止**为了绕开 deprecated 就换组件；
+    4.  **禁止**为了"少改"而保留弃用 API；弃用 API 在未来版本会被删除，越早替换风险越小（与第 11 节"最小改动"不冲突）。
+-   **常见弃用速查（antd 5.x，随版本更新）**：
+    -   `Dropdown / Select / Cascader / TreeSelect / DatePicker.dropdownRender` → **`popupRender`**
+    -   `Dropdown.overlay` / `Dropdown.Button.overlay` → **`menu`**
+    -   `Tabs.TabPane` 子组件 → **`<Tabs items={[{ key, label, children }]}>`**
+    -   `Menu` 子组件 → **`<Menu items={[...]}>`**
+    -   `Tooltip / Popover / Popconfirm.visible` → **`open`**；`onVisibleChange` → **`onOpenChange`**
+    -   `Modal.visible` → **`open`**；`Drawer.visible` → **`open`**
+    -   `Form.Item` 函数式 children 与 `getFieldDecorator` 已移除
+        > 上表只列高频项，实际以 antd 当前版本的 IDE 弃用提示与 [Ant Design changelog](https://ant.design/changelog-cn) 为准。
 
 ---
 
@@ -161,6 +382,112 @@ ESLint（根 `.eslintrc.js`）：`eslint:recommended`、`@typescript-eslint/reco
 -   组件局部类名使用 **CSS Modules**（`*.module.scss`），通过 `style.xxx` 引用，避免全局污染。
 -   在 TSX 中拼接 `className`（含 Modules 类名、全局类名、`props.className`、条件类名）时，**必须使用 classnames（`cx`）**，写法见第 3 节示例。
 
+### 10.3 尊重组件默认样式（默认即设计语言）
+
+> 同一张表里出现 13px / 14px 两种字号、按钮高度忽大忽小、行高跳动等问题，**根因几乎都是 agent「顺手」改了 antd 组件的默认排版**。组件库的默认值就是项目的设计语言，**不要在用户没明确要求时去动它**。
+
+-   **默认即基线**：antd / `@/components/*` 等已有组件的**字号、字体、字重、行高、内边距、外边距、高度、圆角、边框、阴影、动画、间距、密度**等属于组件库默认值的属性，**用户未明确要求修改时一律保持原样**。Agent **不得**为了「视觉好看」「更紧凑」「与某处对齐」等主观理由自行改写默认值。
+-   **禁止通过 size/density 类 prop 偷偷改默认**：组件层的"密度类 prop"和 SCSS 覆盖等价，同样受本节约束。下列 prop **用户未明确要求时一律不写**，让组件走默认：
+    -   `<Table size="small" | "large">`（默认 `middle`；**本仓库参考页 `/admin/sales-task/manage`、`/admin/interface-compensation/oms-push-records` 的 Table 均不传 `size`，走默认**）
+    -   `<Form size="small" | "large">` / `<Input size>` / `<Select size>` / `<DatePicker size>` / `<Button size>` / `<Space size>` / `<Card size="small">` / `<Tabs size>` / `<Pagination size="small">` / `<Steps size="small">` 等所有 antd "组件级 size" prop（默认基本都是 `middle`/未设置）；
+    -   `<ConfigProvider componentSize="small" | "large">` —— 这是一次性影响**整树**密度的"上帝 prop"，**禁止**在业务页/视图层使用；如确实要调整全局密度，须在 `App.tsx` 顶层与设计/产品确认后再做。
+    -   **判断准则**：若你写下这个 prop 的理由是「这页/这个组件想更紧凑/更宽松」而**用户没要求**，就**删掉它**。
+-   **禁止穿透改默认**：业务样式文件**禁止**出现下列模式，除非用户明确要求或本规则文件另有约定（如第 7.2 节列表封装内的统一配置）：
+    -   `:global(.ant-xxx) { ... }`、`.xxx :global(.ant-yyy) { font-size: ...; padding: ...; height: ...; ... }`——用全局选择器穿透改写 antd 内部样式；
+    -   局部类直接覆盖 antd 组件的 `font-size` / `font-family` / `line-height` / `padding` / `height`（例如给表格列加一个改字号或字体的 className）；
+    -   `!important` 用于**压过 antd 默认值**（仅在「无法通过组件 props 表达、且确属业务硬需求」时使用，需在评论中写明业务原因）。
+-   **禁止给页面根节点自加"兜底"留白**：业务页面的外层留白由 **`@/components/layouts/components/content.tsx`** 渲染的 `.content` **统一以 `padding: 16px` 管理**（参见 `packages/oms/src/components/layouts/style.module.scss` 中 `.content { padding: 16px }`）；这是项目全局的安全留白基线。**业务页根节点禁止**再自行追加 `padding` / `padding-top` / `padding-bottom` / `padding-left` / `padding-right` / `margin` 等"看起来更宽松一点"的兜底——这样做会让四边内边距不对称（如四边只有上左右 16，底部却变成 16+24=40），并与本项目所有参考页（`/admin/sales-task/manage` 等）的视觉基线脱节。
+    -   **反例（本仓库出现过的写法，不要重复）**：
+
+        ```scss
+        /* ❌ 业务页根节点自加无业务必要的底部留白，叠加在 layout 的 16px 之上 */
+        .detail {
+            padding-bottom: 24px;
+        }
+        .approve {
+            padding-bottom: 24px;
+        }
+        ```
+
+    -   **真正"需要给页面根节点加留白"的场景只有一个**：**该页存在 `position: fixed` 的底栏/顶栏**（例如审批页底部固定的提交栏），需要给滚动内容留出"让位空间"，否则最后一段内容会被固定条遮挡。这种情况**必须**用条件类（如 `withFooter`）开关，且只在该模式生效；**禁止**作为默认值。
+
+        ```scss
+        /* ✅ 仅审批模式有固定底栏时才补足让位空间；非审批模式不加 */
+        .approve {
+            &.withFooter {
+                padding-bottom: 88px;
+            }
+        }
+        ```
+
+        ```tsx
+        // ✅ 业务页只在有 fixed 底栏时挂上 withFooter
+        <div className={cx(style.approve, { [style.withFooter]: isApprove })}>...</div>
+        ```
+
+    -   **判断准则**：若页面根节点上的 `padding` / `margin` 不能用一句业务话讲明白为什么（"避开固定底栏 88px" / "需求文档明确要求"），就**直接删除**，让 layout 的 16px 作为唯一基线。
+-   **典型反例（本仓库出现过的写法，不要重复）**：
+
+    ```scss
+    /* ❌ 列加 .mono 改字号 / 字体，导致同一行字号不一致 */
+    .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+    }
+
+    /* ❌ 穿透改 antd 表格内边距 */
+    .tableWrap {
+        :global(.ant-table-cell) {
+            padding: 6px 8px !important;
+        }
+    }
+
+    /* ❌ 穿透改 Typography 字号 */
+    .actionGroup {
+        :global(.ant-typography) {
+            font-size: 13px;
+        }
+    }
+
+    /* ❌ 自造一个"更紧凑"的按钮：高度 / 内边距 / 颜色 / 字号全改 */
+    .approveAdjustBtn {
+        height: 24px;
+        padding: 0 10px;
+        font-size: 12px;
+        color: #d46b08 !important;
+        border-color: #ffe58f !important;
+    }
+    ```
+
+    ```tsx
+    // ❌ 用户没要求紧凑，却给整模块所有 Table 都加 size="small"
+    //    （antd Table 默认 middle，参考页 /admin/sales-task/manage 也走默认）
+    <Table size="small" rowKey="id" columns={cols} ... />
+    <Card size="small" title="子卡片" />
+    <Button size="small">取消</Button>
+    <Input size="small" placeholder="..." />
+
+    // ✅ 不传 size，让组件走默认密度；同一模块内所有同类组件保持一致
+    <Table rowKey="id" columns={cols} ... />
+    <Card title="子卡片" />
+    <Button>取消</Button>
+    <Input placeholder="..." />
+    ```
+
+-   **正确做法（按需求层级递进）**：
+    1.  **优先用组件 props**：尺寸用 `size="small" | "middle" | "large"`、`type="primary" | "link"`、`bordered={false}` 等；颜色用 `Badge`/`Tag` 的 `color`、`status`（见第 7.4 节）；间距用 antd `Space` 而不是手写 `gap` / `margin`。
+    2.  **真的需要换字体**（如"编号、SKU、时间戳一律用等宽字体"）：这是**全局设计决策**，不应散落在业务文件里。要么在 `src/assets/style/var.scss` 增加 `$font-family-mono` token 并在 antd 主题（Less 变量 / `theme.token`）层面统一注入，要么**先与用户确认**再实施；**禁止**在某个页面悄悄加一个 `.mono` 类去改单元格字号。
+    3.  **真的需要全局调整组件密度**（如「整体表格更紧凑」）：通过 antd `ConfigProvider` 的 `componentSize` / `theme.token` 与 `var.scss` token 统一控制，**不要**在某一页用 `:global(.ant-table-cell) { padding: ... !important; }` 局部破坏。
+    4.  **只是局部强调**（某个单元格高亮某个值）：用 antd 内置语义组件（`Tag` / `Badge` / `Typography.Text type="success|warning|danger"`）+ token 颜色，而不是自写背景色 + 边框 + 字号的「类按钮 span」。
+-   **如何判断是否越界**：写完样式后扫一眼自己加的 SCSS，**若出现「`:global(.ant-*)`」「`!important`」「直接写 `font-size / font-family / line-height / height / padding` 覆盖 antd 组件」三者之一，先问自己**：
+    1.  用户在需求里明确要求改这个属性了吗？
+    2.  能否通过 antd props / `ConfigProvider` / 设计 token 表达？
+    3.  这是「全局设计决定」还是「我个人审美」？
+        若答案不肯定，**回退**到 antd 默认样式，**不要落地**这段覆盖。
+-   **例外**：
+    -   `src/components/*` 中的**项目级封装**（如 `@/components/table`、`@/components/tab-table`、`@/components/form-render` 的内部样式）可以集中调整 antd 默认值，**但其结果即"本仓库的默认设计语言"**；业务页**继续以该封装的输出为基线**，不得二次穿透改写。
+    -   既有历史代码中已有的穿透样式，在**任务范围明确为局部修补**时可保留原状；**新代码**与**新增样式**严格遵守本节。
+
 ---
 
 ## 11. Agent 执行约束（与本仓库协作）
@@ -171,9 +498,13 @@ ESLint（根 `.eslintrc.js`）：`eslint:recommended`、`@typescript-eslint/reco
 4. **样式与类名**：样式值须来自 `src/assets/style/var.scss` 的 token，缺则补 token、禁止硬编码；`className` 拼接须用 **classnames（`cx`）**。
 5. **路由/菜单**：新增页面需满足 `views/**/index.tsx` 路径约定，并确认菜单 `path` 与 `$$$` 规则能解析到该文件。
 6. **表单**：新表单须使用 **`@/components/form-render`（form-render + schema + widgets）**，**禁止**以 **`antd` 的 `Form` / `Form.Item`** 为主方案；**禁止**在业务页面从 **`@shared/deps/form-render`** 直接挂载根表单（须走封装以注入默认 widgets 及本包 API）；公共 widget 放在 `src/components/form-render/widgets/` 并在 `widgets/index.ts` 注册。
-7. **列表**：OMS 新建或重构标准列表页须优先 **`@/components/table`**；同一路由多 Tab 多表须优先 **`@/components/tab-table`**；`onRequest` 须返回 **`{ records, total }`**；刷新列表优先 **`ref.current?.init()`**；参考 **`/admin/sales-task/manage`**、**`/admin/interface-compensation/oms-push-records`**（见第 7.2 节）。
-8. **类型安全**：在 `strict` 下补齐类型；避免滥用 `any`，必要时与现有代码同样使用 `as unknown as` 等应有注释说明业务原因。
-9. **不擅自新增文档**：除非任务要求，不向仓库提交与本需求无关的 Markdown 或大范围 README 变更。
+7. **列表**：OMS 新建或重构标准列表页须优先 **`@/components/table`**；同一路由多 Tab 多表须优先 **`@/components/tab-table`**；`onRequest` 须返回 **`{ records, total }`**；刷新列表优先 **`ref.current?.init()`**；**列顺序固定为「序号 → 操作 → 业务列」**，序号 + 操作均 `fixed: 'left'`，所有 Table 默认带序号列（含嵌套 / 子表 / 弹窗子表）；**列宽**：仅 `序号` 列固定 `width: 70`，其余列**默认不写 `width`**，仅 `ellipsis` 列与明确业务硬需求列允许显式宽度，`scroll.x` 一律 `'max-content'`；**操作列一律 `<Space>` + `<Typography.Link type={...}>`**，**禁止**出现 `<Button>` 或自写"类按钮链接"（参考 `/admin/sales-task/manage`，见第 7.2 节）。
+8. **全局反馈**：`message` / `notification` / `Modal.confirm` 等须由 **`App.useApp()`** 解构使用（顶层 `<App>` 已在 `App.tsx` 挂载）；**禁止**直接调用 antd 的 `message.xxx` / `notification.xxx` / `Modal.confirm` 等静态方法（见第 7.3 节）。
+9. **组件选型**：UI 一律 **「antd 优先」**——能用 antd 内置组件（`Badge` / `Tag` / `Steps` / `Descriptions` / `Empty` / `Popconfirm` 等）覆盖的场景，**禁止**裸写 `div` / `span` + 自写样式 + 自写动画重造；确需业务封装时须基于 antd primitives + design token，而非从零写 DOM（见第 7.4 节）。
+10. **antd 版本与弃用 API**：动笔前先确认根 `package.json` 的 antd 版本；遇到 deprecated prop **先在原组件上换名 / 用完整 API**（如 `Dropdown.menu` 的 `selectable + multiple + selectedKeys + onSelect/onDeselect` 即可承载多选菜单），**禁止**为了绕开 deprecated 就更换组件（见第 7.5 节）。
+11. **不擅改默认样式**：用户**未明确要求**时，**禁止**改写 antd / `@/components/*` 等组件库的**字号、字体、字重、行高、内边距、高度、圆角、颜色、密度**等默认值——既包括 SCSS 层面的 `:global(.ant-*)` / `!important` 穿透，**也包括组件层的 `size="small" | "large"`、`<ConfigProvider componentSize>` 等"density 类 prop"**（Table / Form / Card / Button / Input / Select / Space / Tabs 等同理）。需要调整时按「props（且确属用户要求）→ ConfigProvider/token → 与用户确认」的顺序处理，**不要**在业务页面悄悄加 `.mono` / `:global(.ant-table-cell)` 或 `<Table size="small">` 一类的局部覆盖；**页面根节点也禁止自加 `padding` / `margin` 兜底留白**（外层留白由 `layouts/.content` 的 `padding: 16px` 统一管理，仅"避开 `fixed` 底栏"等明确业务原因允许通过条件类追加，详见第 10.3 节）。
+12. **类型安全**：在 `strict` 下补齐类型；避免滥用 `any`，必要时与现有代码同样使用 `as unknown as` 等应有注释说明业务原因。
+13. **不擅自新增文档**：除非任务要求，不向仓库提交与本需求无关的 Markdown 或大范围 README 变更。
 
 ---
 

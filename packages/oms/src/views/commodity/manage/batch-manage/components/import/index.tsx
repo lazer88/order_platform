@@ -2,6 +2,7 @@ import React, { ChangeEvent, useEffect } from '@shared/deps/react'
 import style from './style.module.scss'
 import { Button, Input, Modal, Popover, Space, Table, Typography, message } from '@shared/deps/antd'
 import { cx } from '@shared/deps'
+import { storageKey } from '@/const'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import Template from '@/components/template'
 import { CloseOutlined, DownloadOutlined, UploadOutlined } from '@ant-design/icons'
@@ -42,7 +43,7 @@ const Index: React.FC<Props> = ({onImportResults, ids}) => {
 			loading: false
 		},
 	})
-	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>('shopping-download-commodity-tamplate-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<Countdown | undefined>(storageKey('shopping-download-commodity-tamplate-countdown'))
     const ADD_INDEX = <T extends object>(list?: readonly Partial<T>[]) => {
         return list?.map((item, index) => _.assign(item, { index }))
     }

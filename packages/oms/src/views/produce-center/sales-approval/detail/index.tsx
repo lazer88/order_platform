@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
 import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import { getBusTabs } from './config'
 import Submit from '../components/submit'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import {
 	getDetailMainInfo,

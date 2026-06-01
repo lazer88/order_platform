@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View from '../view'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'

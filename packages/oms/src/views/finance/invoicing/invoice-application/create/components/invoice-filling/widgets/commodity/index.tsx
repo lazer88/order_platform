@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo, useState } from 'react'
 import { columnsMerge, summary } from './config'
 import TableConfig from '@/components/table-config'
@@ -7,7 +8,7 @@ import { TableRowSelection } from 'antd/lib/table/interface'
 import { Columns, FCP } from './interface'
 import Template from '@/components/template'
 import style from './style.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { CommoditySelect, Location } from '../../../../interface'
 import { eventBus } from '@/utils/common'
 

@@ -1,10 +1,9 @@
+import { clearShoppingStorage, clearAppSessionStorage } from '@/const'
+
 // 清理登录状态
 const loginClose = () => {
-	const keys = Object.keys(localStorage).filter(key => /(shopping)/.test(key) && key !== 'shopping-device-key')
-	for (let key of keys) {
-		localStorage.removeItem(key)
-		sessionStorage.removeItem(key)
-	}
+	clearShoppingStorage()
+	clearAppSessionStorage()
 	location.reload()
 }
 

@@ -1,5 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useContext } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+
 import { Button } from '@shared/deps/antd'
 import { RouterContext } from '@/router'
 import Template from '@/components/template'

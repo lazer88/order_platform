@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import {
 	Button,
 	Col,
@@ -16,7 +17,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { WidgetProps } from '@shared/deps/form-render'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import ChooseCommodity from './choose-commodity'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Decimal } from '@shared/deps'
 import { ModalTypeEnum } from '../../../modal-type.enum'

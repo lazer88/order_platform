@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useState } from 'react'
 import Detail from '@shared/src/views/consult-sku/approval/components/children'
-import { useLocation } from 'react-router-dom'
+
 import { Button } from '@shared/deps/antd'
 import style from './index.module.scss'
 import { TSkuDetail } from '@shared/src/views/consult-sku/approval/components/interface'

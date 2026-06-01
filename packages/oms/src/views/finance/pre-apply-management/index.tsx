@@ -1,11 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
 import { getHvacList } from "@/api/consult/hvac"
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TableRender, { TableRefProps, TabsProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
 import { Alert, Button, Checkbox, Dropdown, Form, Space, Typography } from "@shared/deps/antd"
 import { useCallback, useMemo, useRef, useState } from "@shared/deps/react"
 import { preApplyTableColumn, formInputList, dalayApplyTableColumn } from '@shared/src/views/pre-apply/config'
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
-import { useNavigate } from "react-router-dom"
+
 import { message } from "antd/lib"
 import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
@@ -278,7 +280,6 @@ export default () => {
 		})
 	}
 
-
     const items = (key: string) => [
         {
             label: EXPORT_TYPE_MAP[EXPORT_TYPE.APPROVAL],
@@ -316,7 +317,7 @@ export default () => {
 			'pre-apply': [
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/finance-export`,
 					children: (
 						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
                             arrow={{ pointAtCenter: true }}>
@@ -328,7 +329,7 @@ export default () => {
 				},
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/able`,
 					children: (
                         <Dropdown
                             placement="bottom"
@@ -357,19 +358,19 @@ export default () => {
 				},
 				{
 					type: 'primary',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/able`,
 					text: '批量启用整单',
 					onClick: () => setImportModal({ showImportModal: true, type: 'enableList' })
 				},
 				{
 					type: 'primary',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/batch-delay`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/batch-delay`,
 					text: '批量延期设置',
 					onClick: () => setImportModal({ showImportModal: true, type: 'batchDelay' })
 				},
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/able`,
 					children: (
                         <Dropdown
                             placement="bottom"
@@ -399,7 +400,7 @@ export default () => {
 				{
 					type: 'default',
 					danger: true,
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/able`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/able`,
 					text: '批量禁用整单',
 					onClick: () => setImportModal({ showImportModal: true, type: 'disableList' })
 				}
@@ -407,7 +408,7 @@ export default () => {
 			'delay-apply': [
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/export`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/export`,
 					children: (
 						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
                             arrow={{ pointAtCenter: true }}>
@@ -419,7 +420,7 @@ export default () => {
 				},
 				{
 					type: 'primary',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/import`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/import`,
 					children: '导入审批',
 					onClick: () => setImportModal({ showImportModal: true, type: 'delayApproval' })
 				}
@@ -427,7 +428,7 @@ export default () => {
 			'change-apply': [
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/${activeTab}/finance-export`,
+					src: `${stripAdminPath(location.pathname)}/${activeTab}/finance-export`,
 					children: (
 						<Dropdown menu={{ items: items(activeTab) }} placement="bottom"
                             arrow={{ pointAtCenter: true }}>
@@ -586,7 +587,6 @@ export default () => {
             })
         }
     }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
-
 
     return (
         <>

@@ -14,7 +14,7 @@ import { drawerStateType, modalDataType, todoTaskType } from '@/views/finance/pr
 import { getFileCustomName, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import { crossSystem, downloadFileFromStream, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
-import { REG_EXP } from '@/const'
+import { REG_EXP, BASE_PATH, toPath, stripPath } from '@/const'
 import { getDictInfo } from '@/utils'
 import { ObjectMapStructure } from '@/utils/dict.handler'
 import { RangePickerProps } from '@shared/deps/antd'
@@ -410,7 +410,7 @@ const drawerFormRender = (props: props) => {
 												try {
 													const systemToken = await getSystemToken(2)
 													crossSystem('crm', systemToken.data, {
-														path: '/contract/contract-manage/contract-detail',
+														path: toPath('/contract/contract-manage/contract-detail'),
 														options: { state: { id: contractId ?? 0 } }
 													})
 												} catch (error) {

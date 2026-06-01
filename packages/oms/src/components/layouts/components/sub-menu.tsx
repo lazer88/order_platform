@@ -1,6 +1,9 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useCallback, useRef, useContext } from '@shared/deps/react'
+import { stripAdminPath } from '@/const'
 import { useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useUpdateEffect, useBoolean } from '@shared/deps/ahooks'
 import { DndProvider, useDrag, useDrop } from '@shared/deps/react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
@@ -81,24 +84,20 @@ const Index: React.FC = () => {
 
 	// 注册关闭当前页面事件
 	ReactBus.$on('closeCurrentPage', (e?: { close?: string; to?: string }) => {
-		// navigate(`/admin${e.to}`)
-		onClose(e?.close || pathname.replace(/\/admin/, ''), e?.to)
+		onClose(e?.close || pathname, e?.to)
 	})
 
 	// 关闭子菜单
 	const onClose = (path: string, to?: string) => {
 		const i = submenu?.findIndex(e => e.path === path)
 		if (i !== void 0 && i > -1) {
-			// 先从页签中移除
 			setSubmenu?.(submenu?.filter(e => e.path !== path))
 			if (to) {
 				const { state } = submenu?.find(e => e.path === to) ?? {}
-				navigate(`/admin${to}`, { state })
-			}
-			// 关闭当前打开页跳转前一页
-			else if (path === pathname.replaceAll('/admin', '')) {
-				const { path, state } = submenu?.[i + (i === 0 ? 1 : -1)] ?? {}
-				navigate(`/admin${path}`, { state })
+				navigate(to, { state })
+			} else if (path === pathname) {
+				const { path: prevPath, state } = submenu?.[i + (i === 0 ? 1 : -1)] ?? {}
+				if (prevPath) navigate(prevPath, { state })
 			}
 		}
 	}
@@ -107,9 +106,9 @@ const Index: React.FC = () => {
 	const AllMenu: MenuProps['items'] = submenu?.map(e => {
 		return {
 			key: e.path,
-			className: e.path === pathname.replaceAll('/admin', '') ? 'is-active' : '',
+			className: e.path === pathname ? 'is-active' : '',
 			label: (
-				<Link to={`/admin${e.path}`} state={e.state}>
+				<Link to={e.path} state={e.state}>
 					{e.label}
 				</Link>
 			)
@@ -175,19 +174,19 @@ const Index: React.FC = () => {
 
 	useEffect(() => {
 		let menulist = lodash.cloneDeep(submenu)
-		const current = routes?.find(e => e.path === pathname.replaceAll('/admin', ''))
+		const current = routes?.find(e => stripAdminPath(e.path) === pathname)
 		// 首次加载过滤路由不存在的菜单（权限可能发生变化）
 		if (forTheFirstTime) {
 			menulist = menulist?.filter(e => {
-				const exist = routes?.some(_e => _e.path === e.path)
+				const exist = routes?.some(_e => stripAdminPath(_e.path) === e.path)
 				!exist && onClose(e.path)
 				return exist
 			})
 			setForTheFirstTime.setFalse()
 		}
-		if (menulist && current && !menulist.find(e => e.path === pathname.replaceAll('/admin', ''))) {
-			console.log(current)
-			const { label = '', path } = current
+		if (menulist && current && !menulist.find(e => e.path === pathname)) {
+			const { label = '', path: routePath } = current
+			const path = stripAdminPath(routePath)
 			const obj = { label: label.replace(/.*-(.*)-(.*)/, '$1-$2'), path, state }
 			if (menulist.length === 0) {
 				setSubmenu?.([obj])
@@ -209,7 +208,7 @@ const Index: React.FC = () => {
 			}
 		} else {
 			const list = menulist?.map(e => {
-				if (e.path === pathname.replaceAll('/admin', '')) {
+				if (e.path === pathname) {
 					e.state = state
 				}
 				return e
@@ -228,10 +227,9 @@ const Index: React.FC = () => {
 		const submenuCopy = submenu?.map(e => {
 			let { path, ...state } = props ?? {}
 			if (!path) {
-				path = pathname.replaceAll('/admin', '')
+				path = pathname
 			}
 			if (e.path === path) {
-				// 缓存当前页面数据时存储到location、避免刷新后状态丢失
 				navigate('', { state })
 				e = { ...e, state }
 			}
@@ -256,7 +254,7 @@ const Index: React.FC = () => {
 									.join('_')
 								return (
 									<li
-										className={item.path === pathname.replaceAll('/admin', '') ? 'is-active' : ''}
+										className={item.path === pathname ? 'is-active' : ''}
 										data-draggable-id={key}
 										key={key}
 									>
@@ -264,8 +262,7 @@ const Index: React.FC = () => {
 											<span
 												className="name"
 												onClick={() =>
-													item.path !== pathname.replaceAll('/admin', '') &&
-													navigate(`/admin${item.path}`, { state: item.state })
+													item.path !== pathname && navigate(item.path, { state: item.state })
 												}
 											>
 												{item.label}

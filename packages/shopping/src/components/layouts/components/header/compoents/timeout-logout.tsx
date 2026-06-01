@@ -3,6 +3,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks';
 import { Modal } from '@shared/deps/antd';
 import { ReactNode, useEffect, useState } from '@shared/deps/react';
 import { myChannel } from "..";
+import { toPath, clearShoppingStorage } from '@/const';
 
 interface IModalData {
     open?: boolean
@@ -30,18 +31,14 @@ export default function Index() {
             closeLogin()
                 .then(() => {
                     myChannel.postMessage('退出登录')
-                    Object.keys(localStorage).map(key => {
-                        if (/(shopping)/.test(key) && key !== 'shopping-device-key') {
-                            localStorage.removeItem(key)
-                        }
-                    })
+                    clearShoppingStorage()
                     location.reload()
                     // 清空用户路由权限
                     // setRoutes([])
                     // 清空菜单
                     // dispatch(setMenus([]))
                     // 回到主页
-                    window.location.href = '/'
+                    window.location.href = toPath('/')
                     resolve()
                 })
                 .catch(() => {

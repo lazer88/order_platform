@@ -1,5 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useState, useEffect, lazy, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
+import { stripAdminPath } from '@/const'
 import Suspense from '@/components/suspense'
 import ScrollBar from '@/components/scroll-bar'
 import style from '@/components/layouts/style.module.scss'
@@ -20,9 +22,10 @@ const Index = React.forwardRef<HTMLDivElement, Partial<FCP>>(({ path }, ref) => 
 
 	const setAnimation = () => {
 		const view = scrollRef?.current
-		const pathlist: string[] = Array.from({ length: path?.split('/').length ?? 0 }, (_, index) => {
-			const paths = path
-				?.split('/')
+		const relativePath = stripAdminPath(path ?? '')
+		const pathlist: string[] = Array.from({ length: relativePath.split('/').length ?? 0 }, (_, index) => {
+			const paths = relativePath
+				.split('/')
 				.filter(Boolean)
 				.map((str, i) => (i && index === i ? '$$$' : str))
 				.join('/')

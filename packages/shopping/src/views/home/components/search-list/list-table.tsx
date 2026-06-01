@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useMemo, useState, useEffect } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Form, InputNumber, Input, Typography, Button, message, Space } from '@shared/deps/antd'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import NumberControl from '@/components/number-control'
-import { useNavigate } from 'react-router-dom'
+
 import OverLine from '@/components/overLine'
 import { useBoolean } from '@/hooks'
 import ResultModal, { IProps } from '@/components/result-modal'

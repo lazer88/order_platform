@@ -1,7 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useImperativeHandle } from '@shared/deps/react'
 import { DFCP } from '../../components/drawer-map/interface'
 import { useMemoizedFn, useMount, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 // import ConsultDetail from '@/views/consult/consult-order/futures/detail'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 // import Detail from '@/views/consult/consult-order/futures/detail'

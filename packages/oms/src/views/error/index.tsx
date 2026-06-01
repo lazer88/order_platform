@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+
 import { useSelector } from 'react-redux'
 import type { CounterState } from '@/store/features/counter'
 import { Button, Spin } from '@shared/deps/antd'
@@ -305,9 +307,7 @@ export default () => {
 							className={modules.ant_btn}
 							type="primary"
 							shape="round"
-							onClick={() =>
-								navigate(`/admin${routes[0]?.path || '/login'}`, { state: { toHome: true } })
-							}
+							onClick={() => navigate(routes[0]?.path || '/login', { state: { toHome: true } })}
 						>
 							返回首页
 						</Button>

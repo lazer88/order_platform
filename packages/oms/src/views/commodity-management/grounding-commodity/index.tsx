@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import {
 	Button,
@@ -16,7 +19,7 @@ import modules from './components/create.module.scss'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictInfo, getBtnJurisdiction, downloadFileFromStream } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ResultModal, { IProps } from '@/components/result-modal'
 import {
 	getAuthorizationCategoryTree,
@@ -94,7 +97,7 @@ export default function index() {
 	const form = useRef<TableRefProps>(null)
 	// 商品管理，应用维度过来数据
 	const [dimensionValue, setDimensionValue] = useLocalStorageState<{ groundingId?: number; commodityId?: number }>(
-		DIMENSION_TO_GROUNDING_KEY
+		storageKey(DIMENSION_TO_GROUNDING_KEY)
 	)
 	const [exportLoading, setExportLoading] = useState<boolean>(false)
 	const [multiBtn, setMultiBtn] = useState<string[]>() //批量上架/批量下架
@@ -361,7 +364,7 @@ export default function index() {
 
 	// 新增
 	const onApply = () => {
-		navigate(`/admin/commodity-management/grounding-commodity/create`)
+		navigate('/commodity-management/grounding-commodity/create')
 		setState({ type: 3 })
 	}
 	// 获取类目
@@ -517,7 +520,7 @@ export default function index() {
 		return [
 			{
 				type: 'primary',
-				src: `${location.pathname.replaceAll('/admin', '')}/create`,
+				src: `${stripAdminPath(location.pathname)}/create`,
 				text: '新增',
 				onClick: () => onApply()
 			},
@@ -525,7 +528,7 @@ export default function index() {
 				? [
 						{
 							type: 'html',
-							src: `${location.pathname.replaceAll('/admin', '')}/edit`,
+							src: `${stripAdminPath(location.pathname)}/edit`,
 							children: (
 								<Dropdown
 									menu={{
@@ -544,7 +547,7 @@ export default function index() {
 						},
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/set-stock`,
+							src: `${stripAdminPath(location.pathname)}/set-stock`,
 							text: '批量设置库存',
 							onClick: () => {
 								setInventoryState({
@@ -556,7 +559,7 @@ export default function index() {
 						...(multiBtn
 							? multiBtn.map(i => ({
 									type: 'primary',
-									src: `${location.pathname.replaceAll('/admin', '')}/${ActionListType[i]}`,
+									src: `${stripAdminPath(location.pathname)}/${ActionListType[i]}`,
 									text: '批量' + i,
 									onClick: () => {
 										setStateModal({
@@ -571,7 +574,7 @@ export default function index() {
 				: []),
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: (
 					<Dropdown menu={{ items: items }}>
 						<Button type="primary" loading={exportLoading}>

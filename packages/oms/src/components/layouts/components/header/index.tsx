@@ -1,5 +1,7 @@
+import Link from '@/components/link'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
-import { Link } from 'react-router-dom'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey, clearOmsStorage } from '@/const'
+
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState } from '@shared/deps/ahooks'
 import { Dropdown, DropdownProps, Modal, Space, Typography } from '@shared/deps/antd'
@@ -22,7 +24,9 @@ type FCP = {
 const Index: React.FC<Partial<FCP>> = props => {
 	const [modalApi, modalContext] = Modal.useModal()
 	const { user, routes, token } = useSelector((store: StoreState) => store.counter)
-	const [submenu] = useLocalStorageState<{ path: string; state: object }[]>('oms-sub-menu', { defaultValue: [] })
+	const [submenu] = useLocalStorageState<{ path: string; state: object }[]>(storageKey('oms-sub-menu'), {
+		defaultValue: []
+	})
 	const [dropShow, setDropShow] = useState(false)
 	const [systemList, setSystemList] = useState<DropdownProps['menu']>({ items: [] })
 
@@ -49,11 +53,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			closeLogin()
 				.then(() => {
 					APP_CHANNEL.postMessage('退出登录')
-					Object.keys(localStorage).map(key => {
-						if (/oms/.test(key) && key !== 'oms-device-key') {
-							localStorage.removeItem(key)
-						}
-					})
+					clearOmsStorage()
 					location.reload()
 					// 清除本地缓存
 					// localStorage.clear()
@@ -63,7 +63,6 @@ const Index: React.FC<Partial<FCP>> = props => {
 					// dispatch(setMenus([]))
 					// 回到主页
 					// window.location.reload()
-					window.location.href = '/admin/login'
 					// dispatch(setLayoutsLoading(false))
 					resolve()
 				})
@@ -111,14 +110,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 		items: [
 			{
 				label: (
-					<Link to="/admin/personal" state={{ setPassword: true }}>
+					<Link to={'/personal'} state={{ setPassword: true }}>
 						修改密码
 					</Link>
 				),
 				key: '1'
 			},
 			{
-				label: <Link to="/admin/personal">个人中心</Link>,
+				label: <Link to={'/personal'}>个人中心</Link>,
 				key: '2'
 			},
 			{
@@ -174,7 +173,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<div className="logo" style={{ display: 'flex', alignItems: 'center', height: '100%', color: 'white' }}>
 				<TimeoutLogout></TimeoutLogout>
 				<Link
-					to={`/admin${routes?.[0]?.path}`}
+					to={routes?.[0]?.path ?? '/'}
 					state={submenu?.find(e => e.path === routes?.[0]?.path)?.state}
 					style={{ display: 'flex', alignItems: 'center', color: 'white' }}
 				>

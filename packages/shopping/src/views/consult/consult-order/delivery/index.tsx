@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Divider, Dropdown, Modal, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { FC, MouseEvent, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
@@ -13,7 +16,7 @@ import {
 } from './order-delivery/config'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { IDeliveryOrderSubmitFlatGoodsItem, TabState } from './order-delivery/interface'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ReactBus from '@/utils/react-bus'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import CheckDrawer from './order-delivery/components/check-drawer'
@@ -133,7 +136,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 		if (HistoryState?.sysCRM) {
 			setCheckState({
 				open: true,
-				data: { id: HistoryState?.id ?? 0, consultType: 7 },
+				data: { id: HistoryState?.id ?? 0, consultType: HistoryState?.consultType ?? 7 },
 				subType: undefined
 			})
 			ReactBus.$emit('update-sub-menu', { ...HistoryState, sysCRM: false })

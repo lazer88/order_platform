@@ -1,8 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from '../index.module.scss'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
 import { getBtnJurisdiction } from '@/utils'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { showStringByLength } from '@/utils/common'
 
 export default (props: BriefProps) => {
@@ -41,7 +44,7 @@ export default (props: BriefProps) => {
                 <a
                     style={{ color: '#503FA6' , lineHeight: '26px' }}
                     onClick={() => {
-                        navigate(`/finance/pre-apply/approval`, {
+                        navigate('/finance/pre-apply/approval', {
                             state: {
                                 id: briefInfo.id,
                                 type: briefInfo.sceneType,

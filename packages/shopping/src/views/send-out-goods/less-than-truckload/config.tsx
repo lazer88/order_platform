@@ -1,9 +1,11 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns, ProgressOptions } from './interface'
 import { message, Popconfirm, Popover, Space, Typography } from '@shared/deps/antd'
-import { Link, useNavigate } from 'react-router-dom'
+
 import { getBtnJurisdiction } from '@/utils/common'
 import { dict, map, ORDER_WAREHOUSE_INFO } from './create/config'
 import { useSetState } from '@shared/deps/ahooks'

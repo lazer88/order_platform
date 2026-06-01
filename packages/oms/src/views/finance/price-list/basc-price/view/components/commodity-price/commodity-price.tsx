@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Form, Table } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
 import HeaderForm from '@/components/header-form'
 import { getListCommodityPriceRelationVersions, getRelationList } from '@/api/finance/price-list'
-import { useLocation } from 'react-router-dom'
+
 import { IBasicCommodityItem } from '../../../interface'
 import { PRICE_TYPE_ENUM } from '../../../../config'
 import { toPrice } from '@/utils/common'

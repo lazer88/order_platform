@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TableConfig from "@/components/table-config";
 import { useCallback, useEffect, useMemo, useState } from "@shared/deps/react"
 import { commodityListColumns } from "../../config";
@@ -5,7 +6,7 @@ import ChooseCommodity from "./choose-commodity";
 import { Button, Form, Space, Table } from "@shared/deps/antd";
 import useConfirmModal from "@/hooks/use-confirm-modal"
 import HeaderForm from "@/components/header-form";
-import { useLocation } from "react-router-dom";
+;
 import { useBoolean, useResetState } from "@shared/deps/ahooks";
 import PreApplyListUploadModal from "../../components/pre-apply-import-modal";
 import UploadModal from "@/components/import-modal";
@@ -148,7 +149,6 @@ export default (({ value = [], status, onChange, dict, projectId, sceneType, pro
                         }
                         return <Table.Summary.Cell key={field.dataIndex} index={index - 2} ></Table.Summary.Cell>;
                     })}
-
 
                 </Table.Summary.Row>
             </Table.Summary>

@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { Divider, Alert, AlertProps } from '@shared/deps/antd'
 import { Location, FCP, State, TableReference } from './interface'
 import { useSetState, useMemoizedFn } from 'ahooks'

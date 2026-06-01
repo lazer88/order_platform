@@ -1,6 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useContext, useMemo } from '@shared/deps/react'
 import { Columns } from './interface'
-import { useNavigate } from 'react-router-dom'
+
 import { ACTION_STATUS } from './view/config'
 import { BaseType, Form, Input, message, Modal, Space, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
@@ -113,7 +114,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				const key = `/order-management/redelivery-application/${code}`
 				return (
 					<Template path={key} key={index}>
-						<Typography.Link type={type} onClick={() => onClick?.(`/admin${key}`)}>
+						<Typography.Link type={type} onClick={() => onClick?.(key)}>
 							{name}
 						</Typography.Link>
 					</Template>

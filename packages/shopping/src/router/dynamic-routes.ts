@@ -1,4 +1,5 @@
 import { getMenus } from '@/api/login'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { RoutesProps, StandardMenu } from './interface'
 import { dispatch } from '@/store'
 import { setMenus, setBtnGatherer, setRoutes, setShoppingCartNum } from '@/store/features/counter'
@@ -23,7 +24,7 @@ const menuHandle = (list?: Partial<OriginalMenus>[]) => {
 			// 路由
 			if ((type === 1 && !children?.find(e => e.type === 1)) || (type === 3 && newPage)) {
 				allRoutes.push({
-					path,
+					path: toPath(path),
 					label,
 					type
 				})
@@ -59,9 +60,9 @@ const menuHandle = (list?: Partial<OriginalMenus>[]) => {
 	return {
 		allRoutes: [
 			...allRoutes,
-			{ path: '/file-assistant', label: '文件助手', type: 1 },
-			{ path: '/notice', label: '消息/公告', type: 1 },
-			{ path: '/notice/view', label: '公告详情', type: 1 }
+			{ path: toPath('/file-assistant'), label: '文件助手', type: 1 },
+			{ path: toPath('/notice'), label: '消息/公告', type: 1 },
+			{ path: toPath('/notice/view'), label: '公告详情', type: 1 }
 		],
 		menu,
 		btnGatherer

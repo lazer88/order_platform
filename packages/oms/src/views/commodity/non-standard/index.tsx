@@ -1,7 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
-import { useNavigate } from 'react-router-dom'
+
 import { PlusOutlined } from '@/assets/images/icons'
 import { message, Space, Typography } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
@@ -88,12 +90,12 @@ export default () => {
 		view: {
 			title: '查看',
 			per: '/commodity/non-standard/detail',
-			func: (id: number) => navigate('/admin/commodity/non-standard/detail', { state: { id: id } })
+			func: (id: number) => navigate('/commodity/non-standard/detail', { state: { id: id } })
 		},
 		edit: {
 			title: '编辑',
 			per: '/commodity/non-standard/edit',
-			func: (id: number) => navigate('/admin/commodity/non-standard/edit', { state: { id: id } })
+			func: (id: number) => navigate('/commodity/non-standard/edit', { state: { id: id } })
 		},
 		delete: {
 			title: '删除',
@@ -103,7 +105,7 @@ export default () => {
 		justify: {
 			title: '调整',
 			per: '/commodity/non-standard/justify',
-			func: (id: number) => navigate('/admin/commodity/non-standard/justify', { state: { id: id } })
+			func: (id: number) => navigate('/commodity/non-standard/justify', { state: { id: id } })
 		},
 		submit: {
 			title: '提交',
@@ -435,7 +437,7 @@ export default () => {
 								{
 									src: '/commodity/non-standard/create',
 									type: 'primary',
-									onClick: () => navigate('/admin/commodity/non-standard/create'),
+									onClick: () => navigate('/commodity/non-standard/create'),
 									icon: <PlusOutlined />,
 									text: '新增'
 								}

@@ -1,4 +1,5 @@
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { optionView } from '@shared/src/views/consult-hvac/config'
 import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
@@ -335,7 +336,7 @@ export default ({ id, onUpdateConfig, onClose }: any) => {
 								})
 							)
 						)
-						window.open(`/admin/url-handler?p=${p}`)
+						window.open(`${toAdminPath('')}/url-handler?p=${p}`)
 					}}
 				>
 					{value}

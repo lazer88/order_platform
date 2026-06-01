@@ -1,7 +1,8 @@
+import useLocation from '@/hooks/use-location'
 import React, { createContext, useEffect } from '@shared/deps/react'
 import ForecastQuotation from '@/views/finance/pre-apply-management/pre-apply/approval/index'
 import ChangeApply from '@/views/finance/pre-apply-management/change-apply/approval'
-import { useLocation } from 'react-router-dom'
+
 import NoPer from '@/components/no-permission';
 import DelayApplyApproval from '../delay-apply-approval';
 

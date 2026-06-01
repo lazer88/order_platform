@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useAntdTable, useMemoizedFn, useMount, useResetState, useSetState } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import {
@@ -376,7 +377,7 @@ export default () => {
 			return [
 				{
 					type: 'html',
-					src: `${location.pathname.replaceAll('/admin', '')}/edit`,
+					src: `${stripAdminPath(location.pathname)}/edit`,
 					children: (
 						<Dropdown
 							arrow

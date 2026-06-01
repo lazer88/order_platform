@@ -1,8 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useMemo } from '@shared/deps/react'
 import { properties, columns, CREATE_BTN_HIDDEN } from './config'
 import { Columns } from './interface'
 import { getApplicationPage } from '@/api/send-out-goods/less-than-truckload'
-import { useNavigate } from 'react-router-dom'
+
 import TableRender from '@/components/table-render'
 
 const Index: React.FC = () => {

@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { Locations, State } from './interface'
 import { FormInstance } from '@/components/form-render'
 import Cerate from '../create'

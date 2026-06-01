@@ -1,5 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { BASE_PATH, toPath, stripPath } from '@/const'
+
 import { State } from './interface'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Modal, Popover, Typography } from 'antd'
@@ -32,7 +35,7 @@ const Index: React.FC = () => {
 
 	const onView = useMemoizedFn(() => {
 		const { id = 0 } = record
-		const params = { path: '/notice/view', options: { state: { id } } }
+		const params = { path: toPath('/notice/view'), options: { state: { id } } }
 		const p = btoa(encodeURIComponent(JSON.stringify(params)))
 		window.open(`/url-handler?p=${p}`, '_blank')
 	})
@@ -48,7 +51,7 @@ const Index: React.FC = () => {
 	})
 
 	const onAllView = useMemoizedFn(() => {
-		const params = { path: '/notice', options: { state: { activeKey: 'notice' } } }
+		const params = { path: toPath('/notice'), options: { state: { activeKey: 'notice' } } }
 		const p = btoa(encodeURIComponent(JSON.stringify(params)))
 		window.open(`/url-handler?p=${p}`, '_blank')
 	})

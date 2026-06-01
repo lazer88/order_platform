@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Tooltip, Row, Col, Space, Button } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../plan/detail/index.module.scss'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { adjustCancel, adjustDetail, downloadFile } from '@/api/monthly'
 import { getAdjustStatusColor } from '../../const'
@@ -209,7 +212,7 @@ export default function index({ type }: { type?: string }) {
 							<>
 								<Button
 									danger
-									onClick={() => navigate(`/monthly/submit-adjust`, { state: { id: monthlyId } })}
+									onClick={() => navigate('/monthly/submit-adjust', { state: { id: monthlyId } })}
 								>
 									编辑
 								</Button>

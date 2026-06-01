@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Typography, Button, Space } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import { getDictDetails } from '@/utils/common'
 import TitleBar from '@/components/title-bar'
 import { PlusOutlined } from '@/assets/images/icons'

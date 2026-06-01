@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Divider, Dropdown, Form, FormInstance, Space, Table, message } from '@shared/deps/antd'
 import { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import {
@@ -12,7 +13,7 @@ import {
 } from './const'
 import { exportFlie, getSubmitFilter, priceListFormHead, tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 import { useBoolean, useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import OperateModal from './operate-modal'
 import _, { isNumber } from '@shared/deps/lodash'
 import HeadForm from '@/components/header-form'

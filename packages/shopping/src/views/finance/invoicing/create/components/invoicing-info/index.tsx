@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import React, { Key, useContext, useRef } from '@shared/deps/react'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { Space, Spin, TableRowSelection } from '@shared/deps/antd'
 import { schema } from './config'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 import { FCP } from './interface'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../../interface'
 import { Columns as InvoiceColumns } from './invoice-select/interface'
 import { Columns } from './interface'

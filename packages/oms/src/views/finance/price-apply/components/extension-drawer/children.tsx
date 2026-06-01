@@ -22,7 +22,7 @@ import { getUserTaskState } from '@/api/approval'
 import _, { isNumber } from '@shared/deps/lodash'
 import { crossSystem, downloadFileFromStream, getDictInfo, showStringByLength } from '@/utils/common'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
-import { REG_EXP } from '@/const'
+import { REG_EXP, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { STRUCTURE } from '@/utils/dict.handler'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { getSystemToken } from '@/api/login'
@@ -125,7 +125,7 @@ const drawerFormRender = (props: props) => {
 										})
 									)
 								)
-								window.open(`/admin/url-handler?p=${p}`)
+								window.open(`${toAdminPath('')}/url-handler?p=${p}`)
 							}}
 						>
 							{extensionState?.priceCode ?? ''}

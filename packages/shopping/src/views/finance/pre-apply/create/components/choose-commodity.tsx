@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { getCurrentOrgProductLine, getLineValue, getProductLineDeliveryCategoryTree } from "@/api/finance/price-apply"
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
 import { deepCopy } from "@/utils/common"
@@ -7,7 +8,7 @@ import { useMemoizedFn, useSetState } from "@shared/deps/ahooks"
 import { Button, Checkbox, CheckboxChangeEvent, Modal, Space, Table, TableColumnsType, TableRowSelection } from "@shared/deps/antd"
 import { useContext, useEffect, useRef, useState, useMemo } from "@shared/deps/react"
 import OverLine from "@shared/src/components/overLine"
-import { useLocation } from "react-router-dom"
+
 import { MainContext } from '@/components/layouts'
 import { getConsultCommodity, getProductLineCategoryTree, mallCommoditySearch } from "@/api/finance/pre-apply"
 import { StoreState } from "@/store"
@@ -382,7 +383,6 @@ export default (({ dict, open, close, onSubmit, productLineValue, projectId, val
     expandedRowKeys,
     handleExpand
   } = useSelectionManager(tableData.data, disabledIds);
-
 
     const handleExpandedRowsChange = useMemoizedFn((id: number, num: number) => {
         let list: number[] = deepCopy(expandedRows)

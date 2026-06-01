@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
@@ -14,7 +15,7 @@ import {
 	pageOrderInfoPriceApplication,
 	pageOrderItem
 } from '@/api/finance/price-apply'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import modules from './const.module.scss'

@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import modules from '../index.module.scss'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { PriceListProps } from "../interface"
 import HeadForm from '@/components/header-form'
 import { getSubmitFilter, getTabColumns, priceListFormHead } from '../config'
@@ -11,8 +13,6 @@ import { useSetState } from 'ahooks'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { getSummary } from '../const'
-import { useNavigate } from "react-router-dom"
-
 
 export default (props: PriceListProps) => {
     const { dict, detail, rowSelect, querySelect, setQuerySelect, loading } = props

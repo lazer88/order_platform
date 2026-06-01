@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 import { Checkbox, Descriptions, Form, message, Radio, Tooltip } from '@shared/deps/antd'
@@ -8,12 +9,12 @@ import {
 	getOrderTrackingTableInfo,
 	getTrackDownProgressByKey
 } from '@/api/order-management/order-tracking'
-import _ from '@shared/deps/lodash'
+import { storageKey } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { deepCopy, ReactBus } from '@/utils/common'
-import { useLocation } from 'react-router-dom'
+
 import type { HistoryState } from './interface'
 const EFFECTIVE_STATUS = ['128', '127', '129', '80', '81', '82', '83', '17', '163', '121', '122', '130'] //有效订单
 const INVALID_STATUS = ['77', '124', '125', '126', '84'] //无效订单
@@ -21,7 +22,7 @@ const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [messageApi, contextHolder] = message.useMessage()
-	const [targetDate, setTargetDate] = useLocalStorageState<number>('oms-order-tracking-export')
+	const [targetDate, setTargetDate] = useLocalStorageState<number>(storageKey('oms-order-tracking-export'))
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 	const filterOptions = [
 		{ value: '1', label: '全部' },

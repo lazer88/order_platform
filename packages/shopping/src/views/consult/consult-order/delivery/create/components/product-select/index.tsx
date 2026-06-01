@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Divider, Form, Input, Modal, Select, Space, Table } from '@shared/deps/antd'
 import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { BaseSelectRef } from 'rc-select'
@@ -8,7 +9,7 @@ import FormItemProductRadio from './components/product-radio'
 import FormProductSeries from './components/product-series'
 import { SearchOutlined } from '@ant-design/icons'
 import Style from './index.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { CREATE_CONSULT_STATUS } from '../../../order-delivery/config'
 import { SPARE_PARTS_NAME } from '../../config'
 interface IProps {

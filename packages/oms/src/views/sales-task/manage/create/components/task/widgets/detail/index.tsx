@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo } from '@shared/deps/react'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { WidgetProps } from '@shared/deps/form-render'
 import { Button, Table, Tabs } from '@shared/deps/antd'
 import { indicators, periodicity, TASK_TEMPLATE_TYPE, TASK_TYPE } from './config'
 import { Location } from '../../../../interface'
-import { useLocation } from 'react-router-dom'
+
 import { STEP } from '../../../../config'
 import { CATEGORY_MAP } from '@/views/sales-task/category/config'
 import Export from './export'

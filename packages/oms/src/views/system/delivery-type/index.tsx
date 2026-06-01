@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Key, useEffect, useRef, useState } from '@shared/deps/react'
 import { Columns, LocationState, detailSchema, dict, tabColumns, useConditionList } from './config'
 import modules from './index.module.scss'
@@ -19,7 +20,7 @@ import {
 } from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { PlusOutlined } from '@/assets/images/icons'
 import DrawerView from '@/components/drawer-view'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'

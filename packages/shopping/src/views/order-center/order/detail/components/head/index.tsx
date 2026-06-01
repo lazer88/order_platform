@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState, useRef, memo } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Tooltip,
 	Row,
@@ -26,7 +28,7 @@ import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import reactBus from '@/utils/react-bus'
-import { useNavigate } from 'react-router-dom'
+
 import store from '@/store'
 import { checkCancelDirectly, getOrderPaymentAccountTypeList } from '@/api/order'
 import { checkOrderCancelDirectly } from '@/api/cancel-order'

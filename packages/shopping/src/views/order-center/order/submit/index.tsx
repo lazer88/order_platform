@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { Button, Dropdown, Space, Table, Typography, message } from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { ColumnsType } from '@shared/deps/antd'
 import { deepCopy, getDictDetails } from '@/utils/common'
 import { getFailType, getOrderStatusColor } from '../detail/const'
@@ -37,7 +40,6 @@ type TOrder = {
 	productLine?: number
 	customerName?: string
 }
-
 
 export default function index() {
 	console.log('dict33333', dict)
@@ -274,7 +276,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate('/send-out-goods/send-order/detail',{state:{id:state?.id}})
+			// navigate('/send-out-goods/send-order/detail', {state:{id:state?.id}})
 			setPayTime('00:00:00')
 
 			return

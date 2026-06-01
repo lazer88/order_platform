@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useState } from '@shared/deps/react'
 import { Button, Divider, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 // import { getTableInfo } from '@/api/order-management/shipment-tracking'
 import { getBtnJurisdiction } from '@/utils/common'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'

@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Schema } from '@/components/form-render'
 import { Typography, Button, Table, Space, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import HeaderForm from '@/components/header-form'
 import View from './components/view-drawer'
 import ConfigModal from './components/config-drawer'
@@ -255,7 +257,7 @@ const Index = () => {
 	}
 
 	const add = () => {
-		navigate('/admin/finance/wallet/add')
+		navigate('/finance/wallet/add')
 	}
 
 	return (

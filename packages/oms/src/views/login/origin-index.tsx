@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey, clearOmsStorage } from '@/const'
+
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { Form, FormInstance, Modal, Spin, Tabs, TabsProps, message } from '@shared/deps/antd'
@@ -49,11 +51,11 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
 	const { routes } = useSelector((store: { counter: CounterState }) => store.counter)
-	const [tokenState, setTokenState] = useLocalStorageState('oms-token')
-	const [userState, setUserState] = useLocalStorageState<User>('oms-user')
-	const [address, setLocalAddress] = useLocalStorageState('oms-address')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('oms-change-Value')
-	const [deviceKey, setDeviceKey] = useLocalStorageState<string>('oms-device-key')
+	const [tokenState, setTokenState] = useLocalStorageState(storageKey('oms-token'))
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('oms-user'))
+	const [address, setLocalAddress] = useLocalStorageState(storageKey('oms-address'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('oms-change-Value'))
+	const [deviceKey, setDeviceKey] = useLocalStorageState<string>(storageKey('oms-device-key'))
 	const [state, setState] = useSetState<CodeObject>({
 		forgotPassword: false,
 		forgotPasswordBtnLoading: false,
@@ -69,10 +71,10 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 		bindCodeVerifyDisabled: false,
 		doubleCodeVerifyDisabled: false,
 	})
-	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-verify-countdown')
-	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-forget-countdown')
-	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-bind-countdown')
-	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-double-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-verify-countdown'))
+	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-forget-countdown'))
+	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-bind-countdown'))
+	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-double-countdown'))
 
 	const countType: Record<string, {
 		count: number | undefined,
@@ -205,13 +207,13 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 						// const p = searchParams.get('p')
 						// const history = JSON.parse(decodeURIComponent(atob(p ?? '')) || '{}')
 						// if (history?.path) {
-						// 	navigate(`/admin${history.path}`, history.options)
+						// 	navigate(`history.path`, history.options)
 						// } else {
 						// 	const firstPath = routes[0]?.path
-						// 	navigate(`/admin${firstPath}`)
+						// 	navigate(`firstPath`)
 						// }
 					} else if (targetUrl?.path !== '') {
-						navigate(`/admin/${targetUrl?.path}`, targetUrl?.options)
+						navigate(`/${targetUrl?.path}`, targetUrl?.options)
 					}
 				})
 				.catch(e => {
@@ -339,11 +341,7 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 	// 退出登录
 	const closeLoginState = async () => {
 		await closeLogin().then(() => {
-			Object.keys(localStorage).map(key => {
-				if (/oms/.test(key) && key !== 'oms-device-key') {
-					localStorage.removeItem(key)
-				}
-			})
+			clearOmsStorage()
 			// location.reload()
 			// sessionStorage.clear()
 			// localStorage.clear()
@@ -520,17 +518,17 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						navigate(`/admin${routes[0]?.path}`)
+						navigate(routes[0]?.path ?? '/')
 						setLoading(false)
 					}, 1000);
 				}else{
-					navigate(`/admin${endpath.replaceAll('_', '-')}`, history.options)
+					navigate(endpath.replaceAll('_', '-'), history.options)
 				}
 				
 			} else {
 				const firstPath = routes[0]?.path
 				if (firstPath) {
-					navigate(`/admin${firstPath}`)
+					navigate(firstPath)
 				}
 			}
 		} else {

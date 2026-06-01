@@ -56,7 +56,8 @@ export const handleOrderData = async (
 		// v.linkInfo.isNeedPayForOrder = true //调试使用
 		// v.linkInfo.isDeliveryOnOrder = true //调试使用
 		v.commodityList?.map((item, index) => {
-			// item.commodityPrice = 450.33
+			// item.actualPaymentPrice = 450.33
+			// item.priceApplicationPriceListId = 666
 			item.commodityPrice = item.actualPaymentPrice
 			item?.commodityId && commodityIds.push(item?.commodityId)
 			item.originalPrice = item.commodityPrice // 记录原始价格
@@ -70,12 +71,13 @@ export const handleOrderData = async (
 			// item.businessClassification = 5
 			// item.consultOrderDeliveryId = 1627
 			// item.specialInquiryNumber = '特殊咨询单测试666'
+
 			// 如果是定制，收集commodityKey去进行获取订单定制信息列表
 			if (item.isCustomize) {
 				item?.commodityKey && keyList.push(item.commodityKey)
 				if (item.quotationPriceListId) quotationPriceListIdList.push(item.quotationPriceListId)
 			}
-			if (item.specialInquiryNumber && item.businessClassification != 5) {
+			if (item.specialInquiryNumber && item.businessClassification != 5 &&state?.placeOrderType !== 2) {
 				isConsultOrder = true
 				item.selectionReport = item?.fileList ?? []
 			}
@@ -100,6 +102,7 @@ export const handleOrderData = async (
 	// 如果是合同下单，查询合同报价单关联项目的商机信息
 	if (state?.placeOrderType == 2 && toGetOppty) {
 		let opptyObj = await getOpptyData(state, tabData)
+		
 		tabData = opptyObj.orginData
 		addressConfig = opptyObj?.address
 	}
@@ -421,7 +424,7 @@ const toSetOppty = async (
 /* 通过合同id获取关联商机信息 */
 const getOpptyData = async (state: TOrderState, orginData: productColumns[]) => {
 	let { data }: any = await getOpptyDataByContractId(state?.contractId!)
-	orginData?.map(v => {
+	orginData=orginData?.map(v => {
 		if (v.productLine == 1) {
 			v.oppty = {
 				opptyInfo: data,
@@ -443,6 +446,7 @@ const getOpptyData = async (state: TOrderState, orginData: productColumns[]) => 
 			label: v.provinceName + v.cityName + v.downtownName + v.detailAdress
 		}))
 	}
+
 	return { orginData, address }
 }
 

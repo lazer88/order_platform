@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import FormRender from '@/components/form-render'
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
 import {
@@ -24,7 +25,7 @@ import {
 	getSelfList
 } from '@/api/send-out-goods/send-order/add'
 import modules from './manage-receive.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { useBoolean } from '@/hooks'
 import { EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
 

@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useEffect, useRef } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { Button, Menu, MenuProps } from '@shared/deps/antd'
 import { MenuUnfoldOutlined, MenuFoldOutlined } from '@ant-design/icons'
@@ -34,8 +36,9 @@ const Index: React.FC<FCP> = props => {
 
 	// 监听菜单点击
 	const onMenuClick: MenuProps['onClick'] = ({ key, keyPath }) => {
-		navigate(`/admin${key}`, { state: submenu?.find(e => e.path === key)?.state })
-		setState({ openKeys: [keyPath.reverse()[0]], selectedKeys: keyPath })
+		navigate(key, { state: submenu?.find(e => e.path === key)?.state })
+		// keyPath: [当前项, 父级 submenu, ...]，openKeys 需保留全部父级以避免嵌套菜单折叠再展开
+		setState({ openKeys: keyPath.slice(1), selectedKeys: keyPath })
 	}
 
 	// 监听菜单展开关闭
@@ -67,7 +70,10 @@ const Index: React.FC<FCP> = props => {
 				if (path.split('/').length > 2) {
 					getSelectedKeys(path.replace(/\/[a-z-]+$/, ''))
 				} else {
-					setState({ openKeys: props.inlineCollapsed ? [] : selectedKeys, selectedKeys })
+					setState({
+						openKeys: props.inlineCollapsed ? [] : selectedKeys.slice(1),
+						selectedKeys
+					})
 				}
 			}
 			getSelectedKeys(path)
@@ -102,7 +108,7 @@ const Index: React.FC<FCP> = props => {
 
 	// 等待菜单数据处理完成后执行
 	useEffect(() => {
-		getDefaultSelectedKeys(pathname.replaceAll('/admin', ''))
+		getDefaultSelectedKeys(pathname)
 		// 等待耳机菜单打开后动画结束再计算（否则可能存在误差）
 		setTimeout(() => {
 			setSelectCenter()

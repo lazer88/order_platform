@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../interface'
 import Template from '@/components/template'
 import { dict, STATUS_FONT_TEXT, TABS_CODE } from '../config'

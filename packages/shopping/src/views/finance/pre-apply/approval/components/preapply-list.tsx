@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from '../const.module.scss'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { PreapplyListProps, PreApplyListType } from "../interface"
 import HeadForm from '@/components/header-form'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation } from 'react-router-dom'
+
 import { getBtnJurisdiction } from '@/utils'
 import { Button, Dropdown, Form, message, Space, Table } from 'antd'
 import { useRequest, useSetState } from 'ahooks'
@@ -19,9 +22,8 @@ import { excelRoundType, ModalData } from '@/views/finance/price-apply/component
 import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import _ from 'lodash'
-import { useNavigate } from "react-router-dom"
-import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
+import { tabColumnsResultToShoose } from '@shared/src/views/price-apply/config'
 
 export default (props: PreapplyListProps) => {
 	const { dict, detail, todoTask, rowSelect, setRowSelect, querySelect, setQuerySelect, loading, form } = props
@@ -92,7 +94,6 @@ export default (props: PreapplyListProps) => {
 
 		return columns ?? []
 	}, [detail, todoTask, dict,])
-
 
 	const [selectedRowKey, setSelectedRowKey] = useState<React.Key[]>([])
 

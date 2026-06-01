@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 // import type { FormInstance, Schema } from '@shared/deps/form-render'
@@ -10,7 +13,7 @@ import { useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
 import { getDictInfo } from '@/utils/common'
 import { createAuth, doPutEditAuth, getDeliveryDetail } from '@/api/auth-management'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import AuthModal, { ModalState } from '../../common-components/result-modal'
 import reactBus from '@/utils/react-bus'
 import OverLine from '@/components/overLine'
@@ -294,7 +297,7 @@ export default function index() {
 	}
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate('/admin/auth-management/launch-management')
+		navigate('/auth-management/launch-management')
 	}
 	return (
 		<div style={{ position: 'relative' }}>

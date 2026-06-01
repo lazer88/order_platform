@@ -1,6 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Button, Divider, Dropdown, Space } from '@shared/deps/antd'
 import { EllipsisOutlined } from '@ant-design/icons'
 import { getApplicationPage } from '@/api/send-out-goods/redelivery-application'
@@ -192,9 +195,9 @@ const Index: React.FC = () => {
 					}}
 					scroll={{
 						x: 3000,
-						y: (scrollSize?.height ?? 0) - (state.foldSize?.height ?? 0) - 137 + 48,
-                    }}
-                    onScroll={onScrollHandler}
+						y: (scrollSize?.height ?? 0) - (state.foldSize?.height ?? 0) - 137 + 48
+					}}
+					onScroll={onScrollHandler}
 				/>
 			</TableContext.Provider>
 		</div>

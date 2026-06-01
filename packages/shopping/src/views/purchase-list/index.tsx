@@ -1,7 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Spin, Tabs } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useState, useRef, ElementRef, useMemo, useLayoutEffect } from '@shared/deps/react'
 import { getDictDetails, showStringByLength, toPrice } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ResultModal, { IProps } from '@/components/result-modal'
 import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'

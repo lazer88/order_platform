@@ -1,8 +1,9 @@
+import Link from '@/components/link'
 import { Schema } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import type { ColumnsType } from '@shared/deps/antd'
 import { formatTime, getDictInfo } from '@/utils/common'
-import { Link } from 'react-router-dom'
+
 import AuthWrapper from '@/components/auth-wrapper'
 import { Popover } from '@shared/deps/antd'
 import { STRUCTURE } from '@/utils/dict.handler'
@@ -70,12 +71,12 @@ const columns: (
 			return (
 				<div className="table-operate-content">
 					<AuthWrapper permissionId="/system/link-config/see">
-						<Link to="/admin/system/link-config/see" state={{ type: 'see', id: reaord.id }}>
+						<Link to={'/system/link-config/see'} state={{ type: 'see', id: reaord.id }}>
 							查看
 						</Link>
 					</AuthWrapper>
 					<AuthWrapper permissionId="/system/link-config/update">
-						<Link to="/admin/system/link-config/update" state={{ type: 'update', id: reaord.id }}>
+						<Link to={'/system/link-config/update'} state={{ type: 'update', id: reaord.id }}>
 							编辑
 						</Link>
 					</AuthWrapper>
@@ -134,8 +135,7 @@ const versionColumns: ColumnsType<{ id: number; version: number }> = [
 		dataIndex: 'btn',
 		render: (_, reaord) => {
 			return (
-				<Link
-					to="/admin/system/link-config/see"
+				<Link to={'/system/link-config/see'}
 					state={{ type: 'see', id: reaord.id, version: reaord.version }}
 				>
 					查看

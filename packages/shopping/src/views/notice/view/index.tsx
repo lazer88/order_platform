@@ -1,7 +1,8 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useEffect, useMemo } from 'react'
 import { getUserNoticeInfo, setNoticeRead } from '@/api/notice'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { Location, State } from './interface'
 import { App, Button, Divider, Popover, Space, Spin, Tag } from 'antd'
 import { DownloadOutlined, EyeOutlined } from '@ant-design/icons'

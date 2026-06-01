@@ -1,4 +1,5 @@
 import { ComponentType, lazy } from '@shared/deps/react'
+import { toPath } from '@/const'
 import { modules } from '@/components/layouts/components/content'
 import Suspense from '@/components/suspense'
 import Layouts from '@/components/layouts'
@@ -35,7 +36,7 @@ const basicsRoutes: Partial<{ path: string; element: JSX.Element }>[] = list.map
 	const views = modules[`/src/views/${src}/index.tsx`]
 	const Components = views ? lazy(views as () => Promise<{ default: ComponentType<any> }>) : Errors
 	return {
-		path: `/${path}`,
+		path: toPath(`/${path}`),
 		element: (
 			<Suspense>
 				<Components path={path} />
@@ -46,9 +47,9 @@ const basicsRoutes: Partial<{ path: string; element: JSX.Element }>[] = list.map
 
 //  crm项目详情跳转咨询单路径  1 - 技术咨询，2 - 货期咨询，3 - 价格咨询，4 - 暖通设计方案咨询
 const toConsultUrl: Record<string, string> = {
-	'1': '/consult/consult-technology',
-	'2': '/consult/consult-order',
-	'3': '/consult/consult-order'
+	'1': toPath('/consult/consult-technology'),
+	'2': toPath('/consult/consult-order'),
+	'3': toPath('/consult/consult-order')
 }
 
 export { favicon, basicsRoutes, toConsultUrl }

@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Form, message, Rate, Table } from '@shared/deps/antd';
 import { useEffect, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import modules from './index.module.scss'
 import TitleBar from '@/components/title-bar';
 import ApplyInfo from './components/apply-info';
@@ -243,7 +244,6 @@ export default function Index() {
             } else {
                 handleSubmit()
             }
-
 
         } catch (e) {
             console.log(e);

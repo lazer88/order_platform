@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
@@ -15,7 +17,7 @@ import {
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
@@ -25,7 +27,7 @@ import Approval from './other-technology/approval'
 import ResultModal, { ModuleProps } from '@/views/auth-management/common-components/result-modal'
 import { dict } from '@shared/src/views/consult-technology/product-selection/config'
 import { eventBus, getBtnJurisdiction, ReactBus } from '@/utils/common'
-import { pagination } from '@/const'
+import { pagination, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import productRange from './components/product-range'
 import dayjs from '@shared/deps/dayjs'
@@ -197,7 +199,7 @@ const Index: React.FC = () => {
 	const approval = (e: Columns) => {
 		console.log(e)
 
-		navigate('/admin/consult/technical', {
+		navigate('/consult/technical', {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
 		if (e.consultType == 1) {
@@ -439,12 +441,12 @@ const Index: React.FC = () => {
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: getExportContent(key)
 			},
 			{
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/approval-export`,
+				src: `${stripAdminPath(location.pathname)}/approval-export`,
 				children: getExportApprovalContent(key)
 			}
 		]

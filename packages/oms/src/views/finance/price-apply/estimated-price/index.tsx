@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ModalTypeEnum, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import ShooseCommodity from '../components/shoose-commodity'
 import { useState, useEffect } from '@shared/deps/react'
 import { Button, Form, Space, Tabs, message } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	associations,
 	editEstimateAward,
@@ -250,7 +253,7 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space>
-					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>
+					<Button type="primary" ghost onClick={() => navigate('/finance/price-apply')}>
 						取消
 					</Button>
 					<Button
@@ -275,7 +278,7 @@ export default () => {
 										}
 										const fnSun = () => {
 											message.success('预估价格申请单提交成功')
-											navigate('/admin/finance/price-apply')
+											navigate('/finance/price-apply')
 										}
 										const fnErr = (err: any) => {
 											if (err.response?.data?.popupType == 2 || err.popupType == 2) {

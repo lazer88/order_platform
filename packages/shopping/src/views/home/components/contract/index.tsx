@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, message, Spin, Tabs } from '@shared/deps/antd'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
@@ -12,7 +14,7 @@ import './index.scss'
 import Template from '@/components/template'
 import NoPermission from '@/components/no-permission'
 import ScrollBar from '@/components/scroll-bar'
-import { useNavigate } from 'react-router-dom'
+
 import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
@@ -152,36 +154,55 @@ export default () => {
 		setTableLoading(false)
 		setTabsType('1')
 		const handleNonstandardList =
-			res?.data.nonstandardList?.map(item => {
+			res?.data.nonstandardList?.map((item, index) => {
 				// item.quotationBomId = 666
 				// item.businessClassification = 5
 				return {
 					...item,
+					commodityId: item?.commodityId + '_' + index,
 					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					num: item?.quotationBomId ? item.canOrderNum : 1,
 					actualPaymentPrice: null
 				}
 			}) ?? []
 		const handleStandardList =
-			res?.data?.standardList?.map(item => {
+			res?.data?.standardList?.map((item, index) => {
 				// item.quotationBomId = 666
 				// item.businessClassification = 2
 				return {
 					...item,
+					commodityId: item?.commodityId + '_' + index,
 					commodityTotalQty: item?.quotationBomId ? item.canOrderNum : 1,
+					num: item?.quotationBomId ? item.canOrderNum : 1,
 					actualPaymentPrice: null
 				}
 			}) ?? []
 		const handleSecondClassList =
-			res?.data?.secondClassList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			res?.data?.secondClassList?.map((item, index) => {
+				return {
+					...item,
+					commodityId: item?.commodityId + '_' + index,
+					commodityTotalQty: 1,
+					actualPaymentPrice: null
+				}
 			}) ?? []
 		const handleSpecializedToolList =
-			res?.data?.specializedToolList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			res?.data?.specializedToolList?.map((item, index) => {
+				return {
+					...item,
+					commodityId: item?.commodityId + '_' + index,
+					commodityTotalQty: 1,
+					actualPaymentPrice: null
+				}
 			}) ?? []
 		const handleAuxiliaryMaterialsList =
-			res?.data?.auxiliaryMaterialsList?.map(item => {
-				return { ...item, commodityTotalQty: 1, actualPaymentPrice: null }
+			res?.data?.auxiliaryMaterialsList?.map((item, index) => {
+				return {
+					...item,
+					commodityId: item?.commodityId + '_' + index,
+					commodityTotalQty: 1,
+					actualPaymentPrice: null
+				}
 			}) ?? []
 		setIsOrder({
 			canOrder:
@@ -193,6 +214,8 @@ export default () => {
 				0,
 			tips: '该合同【报价单】为【变更中、已变更】或 已被替换，无法下单'
 		})
+		console.log('handleNonstandardList', handleNonstandardList)
+
 		setTableList({
 			nonstandardList: handleNonstandardList,
 			standardList: handleStandardList,
@@ -378,7 +401,10 @@ export default () => {
 					businessClassification: item?.businessClassification,
 					quotationBomId: item?.quotationBomId,
 					priceApplicationNature: item.nature,
-					commodityId: item.commodityId,
+					commodityId:
+						typeof item.commodityId === 'string'
+							? Number(item.commodityId.split('_')[0])
+							: item.commodityId,
 					commodityTotalQty: item.commodityTotalQty,
 					deliveryPeriod: item.deliveryPeriod,
 					isCustomize: Boolean(item.isCustom),
@@ -537,10 +563,19 @@ export default () => {
 							总金额：
 						</div>
 						<div style={{ display: 'flex', alignItems: 'baseline' }}>
-							<div style={{ color: '#F1761C', fontSize: '20px' }}>
-								￥{tabData?.totalPrice === '--.--' ? '--.--' : toPrice(Number(tabData?.totalPrice))}
-							</div>
-							<div>元</div>
+							{tabData?.totalPrice === '暂无' ? (
+								<span>暂无</span>
+							) : (
+								<>
+									<div style={{ color: '#F1761C', fontSize: '20px' }}>
+										￥
+										{tabData?.totalPrice === '--.--'
+											? '--.--'
+											: toPrice(Number(tabData?.totalPrice))}
+									</div>
+									<div>元</div>
+								</>
+							)}
 						</div>
 					</div>
 					<Button

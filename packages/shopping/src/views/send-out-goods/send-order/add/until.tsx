@@ -616,9 +616,10 @@ export const validateWpCommodityDeliveryType = async (
 	deliveryType: string | number,
 	openModal: (modalConfig: any) => void,
 	closeModal: () => void,
-	orderSourceVal?: string | number
+	orderSourceVal?: string | number,
+	deliveryId?: string | number
 ): Promise<boolean> => {
-	const wpCommodityData = selectedData.filter(item => item.orderSource == 2)
+	const wpCommodityData = selectedData?.filter(item => item.orderSource == 2) ?? []
 	if (wpCommodityData.length > 0) {
 		const orderInfoLineCodeList = wpCommodityData.map(item => item.code)
 		const currentOrderSource = orderSourceVal ?? wpCommodityData[0]?.orderSource
@@ -626,7 +627,8 @@ export const validateWpCommodityDeliveryType = async (
 			const checkWpRes = await checkOrderInfoLineForWp({
 				deliveryType: deliveryType,
 				orderInfoLineCodeList: orderInfoLineCodeList,
-				orderSource: currentOrderSource as string | number
+				orderSource: currentOrderSource as string | number,
+				...(deliveryId ? { excludeDeliveryId: deliveryId } : {})
 			})
 			if (checkWpRes.code === '00000' && checkWpRes.data && checkWpRes.data.length > 0) {
 				const columns = [

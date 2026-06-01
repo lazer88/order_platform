@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Schema } from '@/components/form-render'
 import { Typography, Button, Table, message, Space, Switch, Popover, Dropdown } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import AdjustPrice from './components/adjust-price/adjust-price'
 import OperateModal from '../components/operate-modal'
 import { ModalTypeEnum } from './../modal-type.enum'
@@ -66,7 +68,7 @@ const Index: React.FC<Props> = props => {
 
 	//  新增
 	const add = (businessClassification?: number) => {
-		navigate('/admin/finance/price-list/basc-price/add', {
+		navigate('/finance/price-list/basc-price/add', {
 			state: { businessClassification: businessClassification }
 		})
 	}
@@ -75,10 +77,10 @@ const Index: React.FC<Props> = props => {
 	const operateFun = (record: ITableItem, name: string) => {
 		switch (name) {
 			case '查看':
-				navigate('/admin/finance/price-list/basc-price/view', { state: { id: record.id } })
+				navigate('/finance/price-list/basc-price/view', { state: { id: record.id } })
 				break
 			case '编辑':
-				navigate('/admin/finance/price-list/basc-price/edit', {
+				navigate('/finance/price-list/basc-price/edit', {
 					state: { id: record.id, businessClassification: record?.businessClassification }
 				})
 				break
@@ -101,7 +103,7 @@ const Index: React.FC<Props> = props => {
 			// 	setOpenDrawer({ open: true, id: record.id })
 			// 	break
 			case '审批单':
-				navigate('/admin/finance/price-list/basc-price/approve', {
+				navigate('/finance/price-list/basc-price/approve', {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,

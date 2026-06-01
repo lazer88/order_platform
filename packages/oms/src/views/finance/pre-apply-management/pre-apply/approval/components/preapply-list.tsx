@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from '../const.module.scss'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import HeadForm from '@/components/header-form'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Button, Dropdown, Form, message, Space, Table } from 'antd'
 import { useRequest, useSetState } from 'ahooks'
 import { getSummary, getTabColumns, todoTaskTest } from '../const'
@@ -18,7 +21,6 @@ import { excelRoundType, ModalData } from '@/views/finance/price-apply/component
 import { getAdjustRowPrice, ModalTypeEnum } from '@/views/finance/price-apply/components/const'
 import _ from 'lodash'
 import ResultModal, { IProps } from '@/components/result-modal'
-
 
 export default (props: PriceListProps) => {
 	const { dict, detail, rowSelect, querySelect, todoTask, form, setRowSelect, setQuerySelect, loading } = props
@@ -60,7 +62,7 @@ export default (props: PriceListProps) => {
 
 	const toNavigate = useMemoizedFn((val) => {
 		if (val.type === 5) {
-			navigate('/admin/consult/consult-price/device/view', {
+			navigate('/consult/consult-price/device/view', {
 				state: {
 					id: val.id,
 					status: 90,
@@ -69,7 +71,7 @@ export default (props: PriceListProps) => {
 				}
 			})
 		} else {
-			navigate('/admin/consult/erlei-order', {
+			navigate('/consult/erlei-order', {
 				state: {
 					id: val.id,
 					sysCRM: true,
@@ -176,7 +178,6 @@ export default (props: PriceListProps) => {
 		setModalData({ visible: false, operateType: '' })
 	})
 
-
 	// 批量调整
 	const batchDel = useMemoizedFn((val: excelRoundType, title: string, type: string) => {
 		setModalData({ loading: true })
@@ -236,7 +237,6 @@ export default (props: PriceListProps) => {
 			type
 		})
 	})
-
 
 	return <>
 		<div className={modules.headForm}>

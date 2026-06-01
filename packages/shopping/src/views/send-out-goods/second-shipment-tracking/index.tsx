@@ -1,11 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useMemo, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Alert, Form, Input, message, Modal, Space } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
-import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 
+import { storageKey } from '@/const'
+import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 
 import dayjs from '@shared/deps/dayjs'
 import { State } from './interface'
@@ -16,7 +17,7 @@ const Index: FC = () => {
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 
 	// const [messageApi, contextHolder] = message.useMessage()
-	const [targetDate, setTargetDate] = useLocalStorageState<number>('shopping-second-shipment-tracking-export')
+	const [targetDate, setTargetDate] = useLocalStorageState<number>(storageKey('shopping-second-shipment-tracking-export'))
 
 	const [countdown] = useCountDown({
 		targetDate,

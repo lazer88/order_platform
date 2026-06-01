@@ -2,6 +2,7 @@ import { batchDisable, batchDisableContract, batchEnable, batchEnableContract, g
 import FormRender, { FormInstance, Schema } from "@/components/form-render"
 import ResultModal, { IProps } from "@/components/result-modal"
 import { IResponseData } from "@/interface/api"
+import { storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Divider, Modal, Space, Table } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
@@ -18,7 +19,7 @@ interface ItemColumn {
 export default (props: props) => {
 	const { onClose, visible, type } = props
 	const formRef = useRef<FormInstance>(null)
-	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
+	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>(storageKey('CustomePageSize'))
 
 	const [tableData, setTableData] = useSetState<{
 		data: any[]

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Table, Descriptions, Button, Modal, Form, Select, DatePicker, message } from '@shared/deps/antd'
 import { useEffect, useMemo, useState, useImperativeHandle, forwardRef } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
@@ -16,7 +17,7 @@ import {
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
-import { useLocation } from 'react-router-dom'
+
 import { getCustomizedByOrderLineId } from '@/api/order/detail'
 import { customizedObj } from '../create/interface'
 import CustomizedModal from '../components/customized-modal'

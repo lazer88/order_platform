@@ -2,6 +2,7 @@ import { isBoolean, isNumber } from "lodash"
 import { constColumnsType, RowListType, TotalType } from "./interface"
 import { lodashToFixed } from "../const"
 import { Tag, Tooltip, Typography } from "antd"
+import { toAdminPath } from '@/const'
 
 const changeTypeColor: Record<number, string> = {
     1: 'processing',
@@ -167,9 +168,9 @@ const totalColumns = (props: constColumnsType) => {
                                 sysCRM: true
                             }
                             if (record.commodityClassification === 2) { // 货期咨询id
-                                navigateToView?.('/admin/consult/consult-order', params)
+                                navigateToView?.(toAdminPath('/consult/consult-order'), params)
                             } else { // 价格咨询id
-                                navigateToView?.('/admin/consult/consult-price/device/view', params)
+                                navigateToView?.(toAdminPath('/consult/consult-price/device/view'), params)
                             }
                         }}>{record.consultCode ?? ''}
                         </Typography.Link> :

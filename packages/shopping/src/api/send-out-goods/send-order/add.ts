@@ -233,7 +233,8 @@ export const listRefundPriceForOrderDelivery = (data: any) =>
 export const checkOrderInfoLineForWp = (data: {
 	deliveryType: string | number,
 	orderInfoLineCodeList: string[],
-	orderSource: string | number
+	orderSource: string | number,
+	excludeDeliveryId?: string | number
 }) =>
 	post<ICheckOrderInfoLineForWpResItem[]>(`${ORDER_CLIENT_API}/deliveryInfo/checkOrderInfoLineForWp`, { data })
 

@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import AuthWrapper from '@/components/auth-wrapper'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Schema } from '@/components/form-render/interface'
 import OverLine from '@/components/overLine'
 import themeConfigToken from '@/const/theme-config-token'
@@ -7,7 +9,7 @@ import { Button, Dropdown, Popover, Space, Tooltip, Typography } from '@shared/d
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { ChangeEvent, ReactElement, useState } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import { RangePickerProps } from '@shared/deps/antd'
 import { FormDatasColumns } from '@/views/order-center/order/detail/components/common'
@@ -281,7 +283,7 @@ export const tabColumns = (
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
-									path: '/send-out-goods/send-order',
+									path: toPath('/send-out-goods/send-order'),
 									processKey: 'order_delivery_info_commercial_receive'
 								}
 							})

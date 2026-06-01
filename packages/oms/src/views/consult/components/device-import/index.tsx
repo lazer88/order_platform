@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Modal, Steps, Button, Row, Col, message, Popover, Typography } from '@shared/deps/antd'
@@ -15,7 +17,7 @@ import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/ico
 // 	financeQuotationPriceListTemplate,
 // 	getCurrentOrgProductLine
 // } from '@/api/finance/quotation'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import store, { StoreState } from '@/store'
 import { useSelector } from 'react-redux'
 import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'

@@ -1,5 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, ChangeEvent, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Select, Table } from '@shared/deps/antd'
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
@@ -231,7 +234,7 @@ const Index: React.FC = () => {
 					disabled={state.loading}
 					icon={<PlusOutlined />}
 					style={{ marginBottom: 16 }}
-					onClick={() => navigate('/admin/system/link-config/create', { state: { type: 'create' } })}
+					onClick={() => navigate('/system/link-config/create', { state: { type: 'create' } })}
 				>
 					新增
 				</Button>

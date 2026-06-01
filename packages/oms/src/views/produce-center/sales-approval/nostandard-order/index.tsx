@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { Pagination, State, TFormData, HistoryState, Columns } from './interface'
@@ -6,7 +9,7 @@ import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils/common'
 import { Button, Checkbox, Divider, Form, message, Space, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { NO_STANDARD_SALES_APPROVAL_PERMISSION } from '../config'
 import {
 	getDetailForUpdate,
@@ -269,7 +272,7 @@ export default function index() {
 		}
 	}
 	const see = (e: Columns) => {
-		navigate(`/admin/produce-center/sales-approval/detail`, {
+		navigate('/produce-center/sales-approval/detail', {
 			state: { id: e.id, orderType: 2, productionScheduleType: e.productionScheduleType }
 		})
 	}

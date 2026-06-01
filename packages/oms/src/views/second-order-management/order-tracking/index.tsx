@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useMemo, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { message } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
+
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 
 import {
@@ -13,11 +14,12 @@ import {
 	getTrackDownProgressByKey
 } from '@/api/order-management/order-tracking'
 import dayjs from '@shared/deps/dayjs'
+import { storageKey } from '@/const'
 
 const Index: FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
-	const [targetDate, setTargetDate] = useLocalStorageState<number>('oms-second-order-tracking-export')
+	const [targetDate, setTargetDate] = useLocalStorageState<number>(storageKey('oms-second-order-tracking-export'))
 	const [messageApi, contextHolder] = message.useMessage()
 
 	const navigate: any = useNavigate()

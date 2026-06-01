@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { getOtherExternalWarehouseCommodityList } from '@/api/send-out-goods/send-order/add'
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Form, Input, Modal, Space, Table, message } from '@shared/deps/antd'
@@ -5,7 +6,7 @@ import { Rule } from '@shared/deps/antd'
 import { ColumnsType } from '@/components/table-config/interface'
 import { useEffect, useState } from '@shared/deps/react'
 import { ICommodityTableItem } from '../interface'
-import { useLocation } from 'react-router-dom'
+
 import { checkBasicPrice, getStock } from '../until'
 
 interface Props {

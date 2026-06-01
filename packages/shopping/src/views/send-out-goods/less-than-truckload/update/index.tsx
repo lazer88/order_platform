@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { Locations, State } from '../../redelivery-application/update/interface'
 import { FormInstance } from '@/components/form-render'
 import { message, Space, Spin } from '@shared/deps/antd'

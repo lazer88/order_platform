@@ -125,7 +125,7 @@ export default (props: Props) => {
 			title: '签约状态',
 			dataIndex: 'contractStatus',
 			render: (text: number) => (
-				<div style={{ color: String(text) === '42' ? '#B0AEB9' : '#503FA6' }}>
+				<div style={{ color: String(text) === '42' ? '#B0AEB9' : '#503FA6',fontWeight:'600' }}>
 					{dict?.contract_status[text]}
 				</div>
 			)
@@ -197,15 +197,17 @@ export default (props: Props) => {
 					</Col>
 				</Row>
 			</Form>
-			<Table
-				style={{ marginTop: '20px' }}
-				loading={loading.tableLoading}
-				rowKey={record => record.id}
-				rowSelection={{ type: 'radio', ...rowSelection }}
-				dataSource={tableData?.records}
-				columns={columns}
-				pagination={pagination}
-			/>
+			<div className="contract-modal-table">
+				<Table
+					loading={loading.tableLoading}
+					rowKey={record => record.id}
+					rowSelection={{ type: 'radio', ...rowSelection }}
+					dataSource={tableData?.records}
+					columns={columns}
+					pagination={pagination}
+					scroll={{ y:  'calc(100vh - 440px)' }}
+				/>
+			</div>
 		</Modal>
 	)
 }

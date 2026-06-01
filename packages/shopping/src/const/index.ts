@@ -84,12 +84,15 @@ const space = {
 	size: 16
 }
 
-const { VITE_SYSTEM_URL_CRM, VITE_SYSTEM_URL_ORDER } = import.meta.env
+const { VITE_SYSTEM_URL_CRM, VITE_SYSTEM_URL_ORDER, VITE_CONTEXT_PATH = '' } = import.meta.env
 const SYSTEM_URL_MAP = {
-	crm: VITE_SYSTEM_URL_CRM,
-	orderMall: VITE_SYSTEM_URL_ORDER,
-	oms: `${VITE_SYSTEM_URL_ORDER}/admin`
+	crm: `${VITE_SYSTEM_URL_CRM}${VITE_CONTEXT_PATH}`,
+	orderMall: `${VITE_SYSTEM_URL_ORDER}${VITE_CONTEXT_PATH}`,
+	oms: `${VITE_SYSTEM_URL_ORDER}${VITE_CONTEXT_PATH}/admin`
 }
+
+export { BASE_PATH, ADMIN_BASE_PATH, toPath, toAdminPath, stripPath, stripAdminPath } from '@shared/src/utils/path'
+export { storageKey, clearShoppingStorage, clearAppLocalStorage, clearAppSessionStorage, useAppLocalStorageState } from '@shared/src/utils/storage'
 
 export {
 	REG_EXP,

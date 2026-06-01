@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useImperativeHandle, useMemo, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { App, Button, Divider, Modal, Space, Steps, Tag, Typography } from 'antd'
 import { actions, ACTIONS, STEP } from './config'

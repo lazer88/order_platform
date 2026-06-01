@@ -1,11 +1,13 @@
+import Link from '@/components/link'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath, clearShoppingStorage } from '@/const'
 import { useDispatch, useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Badge, Modal, MenuProps, Dropdown, Input, notification, Button, DropdownProps } from '@shared/deps/antd'
 import { DownOutlined, ExclamationCircleFilled, FolderOpenTwoTone } from '@ant-design/icons'
 import { PurchaseOutlined, ShoppingCartOutlined } from '@/assets/images/icons'
 import { closeLogin, getPasswordExpiry, getSystemToken, updatePassword } from '@/api/login'
-import { Link } from 'react-router-dom'
+
 import style from './style.module.scss'
 import { useSetState } from '@shared/deps/ahooks'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -108,12 +110,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					.then(() => {
 						notification.success({ message: '提示', description: '修改密码成功、3秒后自动退出系统' })
 						setTimeout(() => {
-							Object.keys(localStorage)
-								.filter(key => /(shopping)/.test(key) && key !== 'shopping-device-key')
-								.map(key => {
-									localStorage.removeItem(key)
-									// sessionStorage.removeItem(key)
-								})
+							clearShoppingStorage()
 							location.reload()
 						}, 3000)
 						// getUserInfo()
@@ -131,18 +128,14 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 			closeLogin()
 				.then(() => {
 					myChannel.postMessage('退出登录')
-					Object.keys(localStorage).map(key => {
-						if (/(shopping)/.test(key) && key !== 'shopping-device-key') {
-							localStorage.removeItem(key)
-						}
-					})
+					clearShoppingStorage()
 					location.reload()
 					// 清空用户路由权限
 					// setRoutes([])
 					// 清空菜单
 					// dispatch(setMenus([]))
 					// 回到主页
-					window.location.href = '/'
+					window.location.href = toPath('/')
 					resolve()
 				})
 				.catch(() => {
@@ -270,7 +263,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 			<TimeoutLogout></TimeoutLogout>
 			<div className="contenter">
 				<span style={{ display: 'flex', alignItems: 'center' }}>
-					<Link to="/" target="home">
+					<Link to={'/'} target="home">
 						<span className="logo">
 							<span className={'dropbg'}>
 								<svg width="24" height="20" viewBox="0 0 24 20" fill="currentColor">
@@ -343,7 +336,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 						<FileAssistant />
 					</Template>
 					<Template open={!props.hidePurchase}>
-						<Link to="/purchase-list" target="purchase-list">
+						<Link to={'/purchase-list'} target="purchase-list">
 							<Button type="link" size="small" icon={<PurchaseOutlined />}>
 								常购清单
 							</Button>
@@ -351,7 +344,7 @@ const Index: React.FC<Partial<FCP>> = (props = { hideCart: true }) => {
 					</Template>
 					<Template open={!props.hideCart}>
 						<Badge className="operate-item" count={shoppingCartNum} size="small">
-							<Link to="/shopping-cart" target="shopping-cart">
+							<Link to={'/shopping-cart'} target="shopping-cart">
 								<Button type="link" size="small" icon={<ShoppingCartOutlined />}>
 									购物车
 								</Button>

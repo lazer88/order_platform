@@ -1,11 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import { PaginationProps, Table, TableColumnsType } from '@shared/deps/antd'
 import { tabColumns, tabColumnsExpanded } from "./config"
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
 import modules from '../index.module.scss'
 import { listAdjustPriceContractInfos, listAdjustPriceInfos, listAdjustPriceInfosApproval, listAdjustPriceInfosApprovalCenter, listAdjustPriceInfosContractEstimate, listAdjustPriceInfosEstimate } from "@/api/finance/price-apply"
-import { useLocation } from 'react-router-dom'
-
 
 export default function Index(props: { type: number, HisPriceId: number }) {
     const { type: adjustType, HisPriceId } = props
@@ -44,7 +43,6 @@ export default function Index(props: { type: number, HisPriceId: number }) {
         })
         setExpandedRows(list)
     })
-
 
     const getInfo = useMemoizedFn(() => {
 		const isContractTab = state?.tabKey === 'contract'

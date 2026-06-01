@@ -1,9 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps } from "@/components/table-render"
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
 import { DownOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from "react-router-dom"
+
 import { useLocalStorageState, useSetState } from "@shared/deps/ahooks"
 import { IProjectOpen } from "./interface"
 import ProdectSelectDraw from './see'
@@ -18,7 +21,7 @@ import ReactBus from '@/utils/react-bus'
 const Index: React.FC = () => {
 	const { user } = useSelector((store: StoreState) => store.counter)
 	const dispatch = useDispatch()
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
 	const { state: HistoryState } = useLocation() as { state: any }
 
     const form = useRef<TableRefProps>(null)

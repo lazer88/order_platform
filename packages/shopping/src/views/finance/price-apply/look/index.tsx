@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Form, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { getOrderStatusColor } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
 import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from "react-router-dom"
+
 import DetailConf from '../components/detailConf'
 import ShooseCommodity from '../components/shoose-commodity'
 import ModifyRecord from '../components/modify-record'

@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
 import { FormInstance, WatchProperties } from '@/components/form-render'
 import Approval, { ACP } from '@/components/approval'
 import View, { ViewRefProps } from '../view'
 import { setTaskHandler } from '@/api/order-management/less-than-truckload'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import { State, TaskCompletedResult } from '../../redelivery-application/approval/interface'

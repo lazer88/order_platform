@@ -1,7 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Typography, Button, InputNumber, message, Form, Space } from '@shared/deps/antd'
 import { PlusOutlined, MinusOutlined, EditOutlined, PayCircleOutlined, ShoppingCartOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+
 import modules from './header.module.scss'
 import { toPrice } from '@/utils/common'
 import { buyNowCheck, customCheck, orderSettle } from '@/api/detail'

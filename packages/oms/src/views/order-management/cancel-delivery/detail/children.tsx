@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import TableConfig from '@/components/table-config'
 import TitleBar from '@/components/title-bar'
 import { Button, Descriptions, Divider, message, Space, Timeline, Typography } from 'antd'
 import { FC, useContext, useEffect, useMemo, useState } from 'react'
 import { getDetailColumns, getFailReasonColumns, headerSchema } from './config'
 import { PContextProps } from '../../delivery/approve/interface'
-import { useLocation } from 'react-router-dom'
+
 import { AContext } from '@/components/approval'
 import {
 	applyCancelDeliveryCompleteTask,

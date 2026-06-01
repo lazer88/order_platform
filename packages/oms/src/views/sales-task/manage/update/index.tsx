@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
 import { useBoolean, useMemoizedFn } from '@shared/deps/ahooks'
 import { Spin } from '@shared/deps/antd'
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { eventBus } from '@/utils/common'
 import { STEP } from '../create/config'
 import { TASK_TYPE } from '../create/components/task/widgets/detail/config'

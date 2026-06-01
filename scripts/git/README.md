@@ -199,7 +199,38 @@ dev -> qa
 - `dev-xxx -> dev` 的标题取 `dev-xxx` 分支最新一条 commit 的 subject
 - `dev -> qa` 的标题保持 `dev -> qa`
 
-### 3. 当前分支直接到指定目标分支
+### 3. 当前分支 -> dev -> qa -> uat
+
+```bash
+npm run ps-mr -- uat
+```
+
+例如当前分支是 `dev-xxx`，则创建：
+
+```text
+dev-xxx -> dev
+dev -> qa
+qa -> uat
+```
+
+### 4. 当前分支 -> dev -> qa -> uat -> prod
+
+```bash
+npm run ps-mr -- prod
+```
+
+例如当前分支是 `dev-xxx`，则创建：
+
+```text
+dev-xxx -> dev
+dev -> qa
+qa -> uat
+uat -> prod
+```
+
+`qa`、`uat`、`prod` 会按上述发布链路自动补齐；其他目标分支仍然是 `当前分支 -> dev -> 目标分支`。
+
+### 5. 当前分支直接到指定目标分支
 
 如果你不希望经过 `dev`，只想让当前分支直接提到某个目标分支，可以使用：
 
@@ -225,7 +256,7 @@ dev-xxx -> uat
 dev-xxx -> uat
 ```
 
-### 4. 指定链式分支
+### 6. 指定链式分支
 
 ```bash
 npm run ps-mr -- dev qa uat

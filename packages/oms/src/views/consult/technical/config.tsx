@@ -1,4 +1,6 @@
+import Link from '@/components/link'
 import { getCompanyOrgTreeList } from '@/api/consult/technical'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import AuthWrapper from '@/components/auth-wrapper'
 import { Schema, SchemaBase } from '@/components/form-render'
 import OverLine from '@/components/overLine'
@@ -10,7 +12,6 @@ import { Button, Checkbox, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { showEvaluationDom } from '@shared/src/views/consult-technology/config'
-import { Link } from 'react-router-dom'
 
 const rootOrgTreeHandler = () => {
 	return new Promise<ITreeItem[]>(resolve => {
@@ -86,7 +87,6 @@ const dict = await DictHandler(keys, {
 const changeSendTime = (time?: string) => {
 	return time ? new Date(time)?.getTime() : null
 }
-
 
 const statusColor: Record<number, string> = {
 	21: '#F3B617', //待提交
@@ -348,7 +348,6 @@ export const properties = (ref: React.RefObject<TableRefProps>): SchemaBase['pro
 }
 )
 
-
 // 搜索表单
 const searchSchema: Schema = {
 	type: 'object',
@@ -463,7 +462,7 @@ const tabColumns = ({
 								)
 							})}
 						</Space>
-						{/* <Link to="/admin/consult/technical" 
+						{/* <Link to={'/consult/technical'} 
                         state={{ id: 532, processInstanceId: '4b8df710-1d57-11ef-a628-2ac5eb975d0b', type: 'productSelection'}} 
                         style={{ marginRight: '8px'}}
                         onClick={() => {

@@ -115,5 +115,7 @@ export const useStateWithResize = <T>(callback: () => T) => {
 }
 
 export { useHistoryState, useAsyncState }
+export { default as useNavigate } from './use-navigate'
+export { default as useLocation } from './use-location'
 
 export default useStateWithCall

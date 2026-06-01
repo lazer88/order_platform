@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef, useCallback } from '@shared/deps/react'
-import { useLocation as useLocations, Location } from 'react-router-dom'
 import useCountDown from './use-count-down'
 import useHistoryState from './use-history-state'
 import useAsyncState from './use-async-state'
+import useLocation from './use-location'
 
 type Callbeck<T> = (prev?: T) => void
 
@@ -102,8 +102,7 @@ const useStateWithCall = (initValue: any) => {
 	return [state, setFuncRef.current]
 }
 
-export const useLocation = <T = Location>() => useLocations() as T
-
-export { useCountDown, useHistoryState, useAsyncState }
+export { useCountDown, useHistoryState, useAsyncState, useLocation }
+export { default as useNavigate } from './use-navigate'
 
 export default useStateWithCall

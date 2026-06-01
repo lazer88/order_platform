@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useContext } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+import { BASE_PATH, toPath, stripPath } from '@/const'
+
 import { StateContext, TABS_CODE } from '../config'
 import { Columns } from '../interface'
 import { Typography } from '@shared/deps/antd'

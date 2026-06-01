@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import {
 	Button,
 	Checkbox,
@@ -30,7 +31,8 @@ import useCategoryOptions from '@/views/consult/consult-order/delivery/order-del
 import lodash from '@shared/deps/lodash'
 import { delByIdAndItemId, getConvertDeliveryData } from '@/api/consult/technical'
 import reactBus from '@/utils/react-bus'
-import { useNavigate } from 'react-router-dom'
+
+import { toPath } from '@/const'
 import { ICategoryListItem } from '@/interface/consult-order'
 import { CONSULT_SECOND_SPECIAL_NAME } from '@/views/consult/consult-order/delivery/order-delivery/config'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'

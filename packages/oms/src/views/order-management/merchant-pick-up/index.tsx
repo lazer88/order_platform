@@ -13,7 +13,7 @@ import TableRender, { TableRefProps } from '@/components/table-render'
 import { columns, formInputList } from './config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Columns, PageState, Params } from './interface'
-import { pagination } from '@/const'
+import { pagination, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import useCountDown from '@/hooks/use-count-down'
 import { cloneDeep } from '@shared/deps/lodash'
@@ -198,7 +198,7 @@ const Index: React.FC = () => {
         const actions = [
             {
                 type: 'primary',
-                src: `${location.pathname.replaceAll('/admin', '')}/export`,
+                src: `${stripAdminPath(location.pathname)}/export`,
                 loading: loading || state?.export?.loading,
                 disabled: disabled,
                 text: `导出${timeRemain}`,

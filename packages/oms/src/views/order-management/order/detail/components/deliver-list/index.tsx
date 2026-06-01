@@ -1,7 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState } from '@shared/deps/react'
 import { Table, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import { getDictInfo } from '@/utils/common'
 import TitleBar from '@/components/title-bar'
 import { deliverList } from '@/api/order-management/order/order-detail'
@@ -9,6 +10,7 @@ import dayjs from '@shared/deps/dayjs'
 import { ColumnsType } from '@shared/deps/antd'
 import { STRUCTURE } from '@/utils/dict.handler'
 import TableConfig from '@/components/table-config'
+import { toAdminPath } from '@/const'
 
 type Data = {
 	loading: boolean
@@ -86,8 +88,8 @@ export default function index(props: props) {
 	}
 	const goDetail = (id: number) => {
 		const url = isSecondOrder
-			? '/admin/second-order-management/second-delivery/look'
-			: '/admin/order-management/delivery/look'
+			? toAdminPath('/second-order-management/second-delivery/look')
+			: toAdminPath('/order-management/delivery/look')
 		navigate(url, { state: { id } })
 	}
 	const columns: ColumnsType<any> = [

@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import React from 'react'
 import { Space, Tag, Typography } from 'antd'
 import { info, SALES_TASK_STATUS, SALES_TASK_STATUS_TYPE } from './config'
 import { dict } from '../../config'
-import { useLocation } from 'react-router-dom'
+
 import { Columns } from '../../../interface'
 import style from './style.module.scss'
 

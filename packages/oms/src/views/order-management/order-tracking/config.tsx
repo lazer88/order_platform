@@ -1,12 +1,13 @@
+import Link from '@/components/link'
 import { Schema, SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import type { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Popover, Typography } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import dayjs from '@shared/deps/dayjs'
-import { Link } from 'react-router-dom'
+
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import _ from '@shared/deps/lodash'
 import Template from '@/components/template'
@@ -286,7 +287,7 @@ const wareHousesHandler = () => {
 				return (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`/admin${url}`}
+							to={url}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}

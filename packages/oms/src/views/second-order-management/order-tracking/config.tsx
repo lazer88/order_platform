@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
@@ -6,10 +7,10 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import dayjs from 'dayjs'
 import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils/common'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import { Columns } from './interface'
-import { Link } from 'react-router-dom'
+
 import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined, InfoCircleOutlined } from '@ant-design/icons'
 import { getOrderStatusColor } from '@/views/order-management/order/const'
@@ -216,7 +217,7 @@ export const getTableColumns = () => {
 				return (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`/admin${url}`}
+							to={url}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import HeaderForm from '@/components/header-form'
 import TitleBar from '@/components/title-bar'
 import { dict, PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
@@ -12,7 +13,7 @@ import { ICustomerTable } from '@/views/finance/price-list/components/choose-cus
 import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
 import { CUSTOMER_ADJUST_ENUM, IConfirmModalData } from '@/views/finance/price-list/interface'
 import OperateModal from '@/views/finance/price-list/components/operate-modal'
-import { useLocation } from 'react-router-dom'
+
 import { getListApplicationScopeWithPriceConfigs } from '@/api/finance/price-list'
 import { IBasicCommodityItem } from '../../../interface'
 

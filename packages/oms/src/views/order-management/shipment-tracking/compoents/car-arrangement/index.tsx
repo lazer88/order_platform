@@ -1,11 +1,12 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { DictHandler } from '@/utils/common'
 import { Popover } from '@shared/deps/antd'
 import { isNumber } from '@shared/deps/lodash'
-import { Link } from 'react-router-dom'
+
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 
@@ -97,7 +98,7 @@ const columns: ColumnsType<Columns> = [
 					return (
 						<div key={index}>
 							<Template path={url} fillers={col?.code}>
-								<Link to={`/admin${url}`} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
+								<Link to={url} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
 									{col?.code}
 								</Link>
 							</Template>

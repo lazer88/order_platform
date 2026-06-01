@@ -1,10 +1,12 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useCallback, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TabTable, { Tab, TableReference } from '@/components/tab-table'
 import { EVENT_TYPE_OPTIONS, getColumns, getProperties, REQUEST, TAB_KEY } from './config'
 import { Columns, State } from './interface'
 import { setRePush } from '@/api/interface-compensation/oms-push-records'
 import { App } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 
 const Index: React.FC = () => {
@@ -14,7 +16,7 @@ const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const [state, setState] = useSetState<Partial<State>>({})
 
-	const PATH_BASE = useMemo(() => pathname.replaceAll('/admin', ''), [pathname])
+	const PATH_BASE = useMemo(() => pathname, [pathname])
 
 	const onErrorLogView = useCallback(content => {
 		modal.info({

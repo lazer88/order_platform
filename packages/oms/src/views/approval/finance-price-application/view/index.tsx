@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { createContext, useEffect } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
 import { PContextProps } from './interface'
@@ -5,7 +6,7 @@ import Approval from '@/components/approval'
 import Children from './children'
 import CommercialRequestEstimate from '@/views/finance/price-apply/advanceshipment/approve/childrens'
 import modules from './index.module.scss';
-import { useLocation } from 'react-router-dom'
+
 import ReactBus from '@/utils/react-bus'
 
 const Index: React.FC = () => {

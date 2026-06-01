@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from 'react'
 import { useMemoizedFn } from 'ahooks'
 import { Divider, Form, Typography } from 'antd'
@@ -5,7 +6,7 @@ import { TableRowSelection } from 'antd/lib/table/interface'
 import { Columns } from './interface'
 import { eventBus } from '@/utils/common'
 import { Location, CommoditySelect } from '../../../interface'
-import { useLocation } from 'react-router-dom'
+
 import { getCheckboxProps } from './util'
 import { columns } from './config'
 import TableConfig from '@/components/table-config'

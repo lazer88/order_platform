@@ -1,9 +1,9 @@
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, toAdminPath } from '@/const'
 import { WAREHOUSE_INFO } from '..'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import Template from '@/components/template'
-import { Link } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 
 const properties = {
@@ -92,9 +92,9 @@ const columns: ColumnsType<Columns> = [
 					return (
 						<div key={index}>
 							<Template type="link" src={url} fillers={col?.code}>
-								<Link to={`/admin${url}`} state={{ id: col?.id, path: url.replace(/\/[^\/]*$/, '') }}>
+								<a href={toAdminPath(url)} onClick={e => { e.preventDefault(); window.location.href = toAdminPath(url) }}>
 									{col?.code}
-								</Link>
+								</a>
 							</Template>
 						</div>
 					)

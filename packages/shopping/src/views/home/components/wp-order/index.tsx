@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps, TableRest } from '@/components/table-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { Columns, tabColumns } from './config'
 import { useMemoizedFn, useSetState, useUpdateEffect } from '@shared/deps/ahooks'
@@ -12,7 +14,7 @@ import { getOrderInfoWpPageData } from '@/api/home'
 import CustomerAdd from '@/components/customer-add'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { submitOrder } from '@/api/order'
-import { useNavigate } from 'react-router-dom'
+
 import { Specification } from '@/views/detail/header'
 import { FilterByName } from '@/utils/common'
 const iconCustom = () => (

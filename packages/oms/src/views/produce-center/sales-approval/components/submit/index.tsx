@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import DrawerView from '@/components/drawer'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
@@ -8,7 +9,7 @@ import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { getSchema } from './config'
 import CommonForm from '../commonForm'
 import { getDetailForUpdate, getTabDetailInfo, produceSubmit, updateOrderProductionTask } from '@/api/produce-center/sales-approval'
-import { useLocation } from 'react-router-dom'
+
 import { DetailInfo } from '../../detail/interface'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { SetState } from '@shared/deps/ahooks'
@@ -33,7 +34,6 @@ export default function submit(props: Props) {
 
     // const { state }: { state: { id: number, orderType: number } } = useLocation()
 
-
     const ref = useRef<FormInstance>(null)
 
     const [loading, setLoading] = useBoolean(false)
@@ -56,7 +56,6 @@ export default function submit(props: Props) {
             setSubmitOpen({ open: false })
             updataPage()
             message.success(`${submitOpen?.isEdit ? '修订' : '提交'}成功`)
-
 
         })
     }

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import React, { useMemo, useRef } from '@shared/deps/react'
 import * as standard from './config'
@@ -8,7 +9,7 @@ import { getBtnJurisdiction, ReactBus } from '@/utils/common'
 import { NO_STANDARD_SALES_APPROVAL_PERMISSION, STANDARD_SALES_APPROVAL_PERMISSION } from './config'
 import StandardOrder from './standard-order'
 import NostandardOrder from './nostandard-order'
-import { useLocation } from 'react-router-dom'
+
 import NoPermission from '@/components/no-permission'
 import styles from './index.module.scss'
 

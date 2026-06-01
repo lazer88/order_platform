@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space, Dropdown, Spin } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import modules from '@/views/finance/price-list/basc-price/view/components/adjust-record/adjust-record.module.scss'
@@ -8,13 +10,12 @@ import { getPriceAdjustApprovalDetailForRebatePrice, listForRebatePrice } from '
 import { getBtnJurisdiction, toPrice } from '@/utils/common'
 import AdjustPrice from '../../../components/adjust-price/adjust-price'
 import AdjustCustomer from '../../../components/adjust-customer/index'
-import { useNavigate } from 'react-router-dom'
+
 import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
 import { IAdjustCustomerTable, IAdjustRecordTable, IAdjustTime } from '@/views/finance/price-list/basc-price/view/components/adjust-record/interface'
 import { getAdjustCustomerColumns, getAdjustPriceColumns } from './config'
 import Template from '@/components/template'
 import { exportRebatePriceAdjust } from '@/views/finance/price-list/until'
-
 
 interface Props {
 	id: number
@@ -302,7 +303,7 @@ const adjustRecord = (props: Props) => {
 												getBtnJurisdiction(`/finance/price-list/rebate-price/approve`) && (
 													<Typography.Link
 														onClick={() =>
-															navigate('/admin/finance/price-list/rebate-price/approve', {
+															navigate('/finance/price-list/rebate-price/approve', {
 																state: {
 																	businessKey: i.id, //   调整单id
 																	processInstanceId: i.processInstanceId,

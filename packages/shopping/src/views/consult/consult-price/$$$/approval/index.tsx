@@ -1,4 +1,6 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import Approval from '../../common/approval'
 
 export default () => {

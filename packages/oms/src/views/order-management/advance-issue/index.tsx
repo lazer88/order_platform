@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { properties, getColumns, pagination } from './config'
@@ -7,7 +8,7 @@ import { Button, message, Space, TableRowSelection } from '@shared/deps/antd'
 import AsyncButton from '@shared/src/components/async-button'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import ResultModal, { ModalState } from '@/views/auth-management/common-components/result-modal'
-import { useNavigate } from 'react-router-dom'
+
 import { getBtnJurisdiction } from '@/utils/common'
 
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'

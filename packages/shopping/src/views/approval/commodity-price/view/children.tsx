@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useContext, useState, useMemo } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { completeTask, queryTaskFormFieldPermission } from '@/api/finance/price-apply'
 import { AContext } from '@/components/approval'
 import { PContext } from '.'

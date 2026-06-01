@@ -1,6 +1,9 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useCallback, useRef, useContext } from '@shared/deps/react'
+import { stripPath } from '@/const'
 import { useSelector } from 'react-redux'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useUpdateEffect, useBoolean } from '@shared/deps/ahooks'
 import { DndProvider } from '@shared/deps/react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
@@ -51,7 +54,6 @@ const Index: React.FC = () => {
 
 	// 注册关闭当前页面事件
 	ReactBus.$on('closeCurrentPage', (e?: { close?: string; to?: string }) => {
-		// navigate(`/admin${e.to}`)
 		onClose(e?.close || pathname, e?.to)
 	})
 
@@ -61,23 +63,20 @@ const Index: React.FC = () => {
 		if (l && l > 1) {
 			for (let i = 0; i < l; i++) {
 				if (submenu?.[i].path === path) {
-					// 先从页签中移除
 					setSubmenu?.(submenu.filter(e => e.path !== path))
 					if (to) {
 						const { state } = submenu?.find(e => e.path === to) ?? {}
 						navigate(to, { state })
-					}
-					// 关闭当前打开页跳转前一页
-					else if (path === pathname) {
+					} else if (path === pathname) {
 						const front = submenu?.[i === 0 ? i + 1 : i - 1]
 						navigate(front.path, { state: front.state })
 					}
 				}
 			}
 		} else {
-			const { path } = routes[0]
+			const { path: fallbackPath } = routes[0]
 			setSubmenu?.([])
-			navigate(path)
+			navigate(stripPath(fallbackPath))
 		}
 	}
 
@@ -153,18 +152,19 @@ const Index: React.FC = () => {
 
 	useEffect(() => {
 		let menulist = _.cloneDeep(submenu)
-		const current = routes?.find(e => e.path === pathname)
+		const current = routes?.find(e => stripPath(e.path) === pathname)
 		// 首次加载过滤路由不存在的菜单（权限可能发生变化）
 		if (forTheFirstTime) {
 			menulist = menulist?.filter(e => {
-				const exist = routes?.some(_e => _e.path === e.path)
+				const exist = routes?.some(_e => stripPath(_e.path) === e.path)
 				!exist && onClose(e.path)
 				return exist
 			})
 			setForTheFirstTime.setFalse()
 		}
 		if (menulist && current && !menulist.find(e => e.path === pathname)) {
-			const { label, path } = current
+			const { label, path: routePath } = current
+			const path = stripPath(routePath)
 			const obj = { label: label.replace(/.*-(.*)-(.*)/, '$1-$2'), path, state }
 			if (menulist.length === 0) {
 				setSubmenu?.([obj])
@@ -206,7 +206,6 @@ const Index: React.FC = () => {
 			const { path: currentPath, ...state } = props ?? {}
 			const { path } = item
 			if ([currentPath, pathname].includes(path)) {
-				// 更新当前菜单的state
 				if (path === pathname) {
 					navigate('', { state })
 				}

@@ -1,10 +1,13 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import React, { useState, useRef, useEffect } from '@shared/deps/react'
 import type { FormInstance } from '@shared/deps/form-render'
 import { Button, Form, Space, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import ScrollBar from 'react-custom-scrollbars'
 import { useMemoizedFn, useMount, useSetState } from '@shared/deps/ahooks'
@@ -141,7 +144,7 @@ const Index = () => {
 					if (data.result) {
 						message.success('编辑基准价格表成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/admin/finance/price-list')
+						navigate('/finance/price-list')
 					} else {
 						const applicationScopeFailList = data?.applicationScopeFailList?.map(
 							(i: any, index: number) => {
@@ -178,7 +181,7 @@ const Index = () => {
 					if (data.result) {
 						message.success('新增基准价格表成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/admin/finance/price-list')
+						navigate('/finance/price-list')
 					} else {
 						const applicationScopeFailList = data?.applicationScopeFailList?.map(
 							(i: any, index: number) => {

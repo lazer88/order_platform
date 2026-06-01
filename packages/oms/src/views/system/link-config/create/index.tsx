@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { ReactNode, createContext, useContext, useEffect, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, message } from '@shared/deps/antd'
 import { CreateLinkContext, schema, companyList, customerList, CompanyProps } from './config'

@@ -1,4 +1,5 @@
 import { exportHvac, getHvacList, receiveHvac, rejectHvac } from "@/api/consult/hvac"
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TableRender, { TableRefProps } from "@/components/table-render"
 import { useBoolean } from "@/hooks"
 import { Button, Dropdown, message, Table, TableRowSelection } from "@shared/deps/antd"
@@ -176,14 +177,14 @@ export default () => {
     const actions = [
         {
             type: 'primary',
-            src: `${location.pathname.replaceAll('/admin', '')}/receive`,
+            src: `${stripAdminPath(location.pathname)}/receive`,
             children: "接单",
             disabled: selectedRows.length == 0 || selectedRows.some(i => i.status != 124),
             onClick: () => selectedRowKeys?.length<20? handleReceive(selectedRowKeys): message.warning('批量接单每次操作不能超过20条')
         },
         {
 				type: 'html',
-				src: `${location.pathname.replaceAll('/admin', '')}/export`,
+				src: `${stripAdminPath(location.pathname)}/export`,
 				children: (
 					<Dropdown menu={{items: items() }} placement="bottom" arrow={{ pointAtCenter: true }}>
 						<Button type="primary" loading={exportLoading?? false}>

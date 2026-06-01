@@ -1,5 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Row, Col, Space, Steps, Button, Table, Form, Input } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { BASE_PATH, toPath, stripPath } from '@/const'
+
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
@@ -123,7 +126,7 @@ export default function Index(props: props) {
 					type="primary"
 					ghost
 					onClick={() => {
-						navigate(`/monthly`, { state: { tab: 3 } })
+						navigate('/monthly', { state: { tab: 3 } })
 					}}
 				>
 					取消

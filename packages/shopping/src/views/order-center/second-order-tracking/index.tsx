@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useMemo, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { message } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
+
 import { useBoolean, useCountDown, useLocalStorageState, useMemoizedFn } from '@shared/deps/ahooks'
 
 import dayjs from '@shared/deps/dayjs'

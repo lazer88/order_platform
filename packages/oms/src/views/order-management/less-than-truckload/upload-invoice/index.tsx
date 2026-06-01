@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
 import { FormInstance } from '@/components/form-render'
 import { Button, Divider, message, Space } from '@shared/deps/antd'
@@ -5,7 +6,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getTextToNode, getTopDifference } from '../../redelivery-application/upload-invoice/utils'
 import { setUploadInvoice } from '@/api/order-management/redelivery-application'
 import { Locations } from '../view/interface'
-import { useLocation } from 'react-router-dom'
+
 import ScrollBar from '@/components/scroll-bar'
 import View from '../view'
 import ReactBus from '@/utils/react-bus'

@@ -5,6 +5,7 @@ import { sendSmsCode, sendSmsCodeForCheck } from '@/api/basics/user'
 import { Input, Button, message } from '@shared/deps/antd'
 import SliderCaptcha, { ISliderCaptcha } from '@shared/src/views/login/compoents/slider-captcha'
 import { useDeviceKey } from '@shared/src/views/login/hooks/useDeviceKey'
+import { storageKey } from '@/const'
 
 interface IProps {
 	value?: string
@@ -16,8 +17,8 @@ interface IProps {
 
 const Index: React.FC<IProps> = props => {
 	const [loading, { setFalse, setTrue }] = useBoolean(false)
-	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('phone-code-verify-countdown')
-	const { deviceKey } = useDeviceKey('oms-device-key')
+	const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('phone-code-verify-countdown'))
+	const { deviceKey } = useDeviceKey(storageKey('oms-device-key'))
 	const onInput = (e: ChangeEvent<HTMLInputElement>) => {
 		e.target.value = e.target.value?.replace(/[^\d]/, '')
 		return e

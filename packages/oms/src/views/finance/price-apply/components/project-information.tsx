@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { showStringByLength } from '@/utils/common'
 import { useEffect } from '@shared/deps/react'
 import { Descriptions, Table } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { isBoolean, isNumber } from '@shared/deps/lodash'
 import { pricePathNameList } from './const'

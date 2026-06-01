@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import modules from './index.module.scss'
 import { useEffect, FC, useMemo } from '@shared/deps/react'
 
 import { getDictDetails, showStringByLength } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ScrollBar from 'react-custom-scrollbars'
 import Approve from '../components/approve'
 import { CREDIT_LIMIT_CONFIG } from './config'

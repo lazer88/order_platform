@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo } from '@shared/deps/react'
 import { TableRefProps } from '../table/interface'
 import { FCP, History } from '../interface'
 import Table from '../table'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { pagination } from '@/const'
 import { useHistoryState } from '@/hooks'
 

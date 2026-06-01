@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Table, Descriptions, Button, Modal, Form, Select, DatePicker, message, Space } from '@shared/deps/antd'
 import { useEffect, useMemo, useState, useImperativeHandle, forwardRef } from '@shared/deps/react'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
@@ -14,7 +15,7 @@ import {
 	orderApproveNumber,
 	orderInfoLineExport
 } from '@/api/order-management/order/approve'
-import { useLocation } from 'react-router-dom'
+
 import { Item, getApproveGoodsListColumns, schedulColumns, stockColumns } from './const'
 import { MyDrawerProps } from '@/views/consult/consult-order/futures'
 // import Detail from '@/views/consult/consult-order/futures/detail'

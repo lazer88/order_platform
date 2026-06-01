@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { State } from './interface'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Modal, Popover, Typography } from 'antd'
@@ -35,7 +37,7 @@ const Index: React.FC = () => {
 
 	const onView = useMemoizedFn(() => {
 		const { id = 0 } = record
-		navigate('/admin/notice/view', { state: { id } })
+		navigate('/notice/view', { state: { id } })
 		setState({ open: false })
 	})
 
@@ -50,14 +52,13 @@ const Index: React.FC = () => {
 	})
 
 	const onAllView = useMemoizedFn(() => {
-		navigate('/admin/notice', { state: { activeKey: 'notice' } })
+		navigate('/notice', { state: { activeKey: 'notice' } })
 		setState({ open: false })
 	})
 
 	const init = useMemoizedFn(() => {
 		const [firstChild] = routes ?? []
-		console.log(pathname, `/admin${firstChild.path}`)
-		if (pathname === `/admin${firstChild.path}`) {
+		if (firstChild && pathname === firstChild.path) {
 			const params = {
 				platform: 2,
 				page: 1,

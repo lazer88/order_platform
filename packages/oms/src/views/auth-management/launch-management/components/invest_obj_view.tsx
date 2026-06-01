@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Checkbox, Form, Modal, PaginationProps, Radio, RadioChangeEvent, Space, Table, message } from '@shared/deps/antd'
 import { FormInstance, WidgetProps } from '@shared/deps/form-render'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
@@ -12,7 +13,6 @@ import themeConfigToken from '@/const/theme-config-token'
 import { CounterState } from '@/store/features/counter'
 import { useSelector } from 'react-redux'
 import { directSubordinatePageList } from '@/api/auth-management'
-import { useLocation } from 'react-router-dom'
 
 interface IPageOption {
 	search: {

@@ -1,10 +1,13 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
 import { Schema } from "@/components/form-render";
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { DictHandler, getBtnJurisdiction, showStringByLength, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Popconfirm, Popover, Typography, message } from '@shared/deps/antd';
 import { ColumnsType } from '@shared/deps/antd';
 import dayjs from '@shared/deps/dayjs';
-import { Link, useNavigate } from "react-router-dom";
+;
 import { CONSULT_ORDER_PERMISSION, CONSULT_PERMISSION_PREFIX, CONSULT_PROJECT_STATUS_COLOR, CONSULT_STATUS_COLOR } from "@/views/consult/consult-order/delivery/order-delivery/config";
 import { deleteById, getConvertOrderPriceData, getDetailConsult, getReplyList } from "@/api/consult/technical";
 import OverLine from "@/components/overLine";
@@ -396,7 +399,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '修改后提交',
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: true } })
+                navigate('/consult/consult-technology/edit', { state: { type: consultType, id: record?.id, isRejected: true } })
             }
         },
         // 已完结
@@ -404,7 +407,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '再次咨询',
             show: getBtnJurisdiction('/consult/consult-technology/add'),
             onClick: () => {
-                navigate(`/consult/consult-technology/add`, { state: { type: consultType, id: record?.id, isReConsult: true } })
+                navigate('/consult/consult-technology/add', { state: { type: consultType, id: record?.id, isReConsult: true } })
             }
         },
         // 待提交 进入编辑草稿
@@ -413,7 +416,7 @@ const Operations: React.FC<OperationsProps> = props => {
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
             // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
+                navigate('/consult/consult-technology/edit', { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据
@@ -794,7 +797,6 @@ const tabColumns = ({
     ]
     return tabColumnss
 }
-
 
 export type { LocationState, Columns }
 export { searchSchema, tabColumns, projectProgessDict, dict }

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import {
 	CONSULT_ORDER_TEMPLATE_TYPE,
@@ -32,7 +33,7 @@ import {
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IResponseData } from '@/interface/api'
-import { useLocation } from 'react-router-dom'
+
 import reactBus from '@/utils/react-bus'
 import { get } from '@shared/deps/lodash'
 import { DefaultOptionType } from '@shared/deps/antd'
@@ -718,13 +719,13 @@ const CreateConsult = () => {
 					<ScrollBar>
 						<TitleBar label={'申请信息'}></TitleBar>
 						<div style={{ padding: '0 16px', marginLeft: 12, marginBottom: 64 }}>
-							<Descriptions column={3} colon={false}>
+							<Descriptions column={3} colon={false}  contentStyle={{marginBottom:'8px'}}>
 								<Descriptions.Item
 									styles={{
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -737,7 +738,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -752,7 +753,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -765,7 +766,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}
@@ -780,7 +781,7 @@ const CreateConsult = () => {
 										label: {
 											color: '#9D9D9D',
 											justifyContent: 'right',
-											width: 130,
+											width: 185,
 											fontWeight: 'bold'
 										}
 									}}

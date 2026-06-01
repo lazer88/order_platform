@@ -1,7 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { message, Modal, Table } from '@shared/deps/antd'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import HeadForm from '@/components/header-form'
 import Progress from '@/views/approval/components/progress'
 import {
@@ -120,13 +123,13 @@ export default function index() {
 	})
 
 	const goAction = (id: number) => {
-		navigate(`/admin/${permission}order-management/${permission}order/detail`, {
+		navigate(`/${permission}order-management/${permission}order/detail`, {
 			state: { businessKey: id, status: 2 }
 		})
 	}
 	const goApprove = (record: DataType) => {
 		const { id, processInstanceId } = record
-		navigate(`/admin/${permission}order-management/${permission}order/approve`, {
+		navigate(`/${permission}order-management/${permission}order/approve`, {
 			state: { businessKey: id, status: 1, processInstanceId }
 		})
 	}

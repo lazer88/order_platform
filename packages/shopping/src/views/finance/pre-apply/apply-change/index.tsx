@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { Button, message, Space, Tabs } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
@@ -10,7 +11,7 @@ import ContractInfo from '@shared/src/views/pre-apply/apply-change-approve/compo
 import ExecutionArea from '@shared/src/views/pre-apply/apply-change-approve/components/execution-area'
 import FormRender, { FormInstance } from '@/components/form-render'
 import FormApplyList from './components/form-apply-list'
-import { useLocation } from 'react-router-dom'
+
 import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { createChangeApply, getChangeApplyInfo, updateChangeApply } from '@/api/finance/apply-change'

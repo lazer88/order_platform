@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { Button, Descriptions, Form, Input, Space, Tabs, Typography, message } from '@shared/deps/antd'
 import ItemTable from './components/item-table'
@@ -5,7 +6,7 @@ import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import ReactBus from '@/utils/react-bus'
 import ChooseModal from '@/components/choose-modal'
-import { useLocation } from 'react-router-dom'
+
 import { omit } from '@shared/deps/lodash'
 import {
 	getChannelName,

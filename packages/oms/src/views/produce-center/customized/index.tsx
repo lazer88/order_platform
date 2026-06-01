@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import React, { useMemo, useRef } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
@@ -6,7 +7,7 @@ import { getBtnJurisdiction, ReactBus } from '@/utils/common'
 import MaterialBuy from './materialBuy'
 import NoPermission from '@/components/no-permission'
 import TechnologyDevelop from './technologyDevelop'
-import { useLocation } from 'react-router-dom'
+
 import { State } from './interface'
 import { MATERIA_BUY_PERMISSION, TECHNOLOGY_DEVELOP_PERMISSION } from './config'
 import styles from './index.module.scss'

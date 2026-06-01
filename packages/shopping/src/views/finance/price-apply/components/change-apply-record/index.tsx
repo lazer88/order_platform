@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Collapse, CollapseProps, theme } from "antd";
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
-import { useLocation, useNavigate } from "react-router-dom";
+;
 import { FileType, RowListType, TotalType } from "./interface";
 import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from "./const";
 import { getChangeApplyRecord, getChangeApplyItemsById } from "@/api/finance/price-apply";
@@ -147,7 +149,6 @@ const ChangeLog: React.FC<IProps> = props => {
             </div>
         </div>
     }, [])
-
 
     useEffect(() => {
         state?.id && getChangeApplyRecord(state?.id).then((res: any) => {

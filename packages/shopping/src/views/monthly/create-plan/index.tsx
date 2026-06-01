@@ -1,4 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Table,
 	Space,
@@ -15,7 +18,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { deepCopy, getDictDetails, showStringByLength } from '@/utils/common'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getMonthPlanPrompt, getMonthPlanSplitResult, monthPlanEdit, monthPlanSubmit, planForEdit } from '@/api/monthly'
 import ScrollBar from 'react-custom-scrollbars'
 import { FormDatas } from '@/views/order-center/order/detail/components/common'

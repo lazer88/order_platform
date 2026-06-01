@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
 import {
@@ -18,12 +19,13 @@ import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
 import { downloadFileFromUrl, getBtnJurisdiction, ReactBus, toPrice } from '@/utils/common'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useLocation } from 'react-router-dom'
+
 import {
 	batchUpdateBatchNum,
 	completeTask,
 	deliveryApproval,
-	deliveryApprovalStock
+	deliveryApprovalStock,
+	isCancelWpOrderLink
 } from '@/api/order-mangement/delivery'
 import dayjs from '@shared/deps/dayjs'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -457,6 +459,19 @@ export default function index() {
 					}
 				}
 			}
+			if (params?.actionType !== 2) {
+				const approvalItemDTOList = approvalConfig.approvalItemDTOList ?? []
+				const wpOrderCodeList = Array.from(
+					new Set(approvalItemDTOList.map((item: any) => item?.wpOrderCode).filter(Boolean))
+				) as string[]
+				if (wpOrderCodeList.length > 0) {
+					// 调用网批接口即可，不需要管结果，除了网络异常，都需要往后走
+					await isCancelWpOrderLink({
+						deliveryType: approvalConfig.deliveryType,
+						wpOrderCodeList
+					})
+				}
+			}
 			onSubmit(params, businessDataJson)
 		})
 	})
@@ -600,7 +615,8 @@ export default function index() {
 					title: '关联合同',
 					width: 160,
 					dataIndex: 'contractCode',
-					render: (value: string) => value || '--'
+					render: (value: string, record: any) =>
+						value ? `${value}${record.contractName ? `(${record.contractName})` : ''}` : '--'
 				},
 				{
 					title: '关联报价单',

@@ -1,5 +1,6 @@
+import Link from '@/components/link'
 import React, { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+
 import { Badge, Button } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import Icon, { CustomIconComponentProps } from '@ant-design/icons/lib/components/Icon'

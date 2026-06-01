@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { PaginationProps, Table, TableColumnsType } from '@shared/deps/antd'
 import { tabColumns, tabColumnsExpanded } from "./config"
 import { useSetState } from '@shared/deps/ahooks'
@@ -6,8 +7,6 @@ import { useEffect, useState } from '@shared/deps/react'
 import { deepCopy } from "@/utils/common"
 import modules from '../index.module.scss'
 import { listAdjustPriceInfos, listAdjustPriceInfosForApproval, listAdjustPriceInfosForApprovalCenter } from "@/api/finance/price-apply"
-import { useLocation } from 'react-router-dom'
-
 
 export default function Index(props: { type: number, hisPriceId: number }) {
     const { type: adjustType, hisPriceId } = props

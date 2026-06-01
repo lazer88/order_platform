@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useContext, useRef } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
+
 import { AContext, dict, TABS_CODE, BusinessSectorList } from '../config'
 import { Columns } from '../interface'
 import { Typography } from '@shared/deps/antd'
@@ -36,7 +38,7 @@ const Index: React.FC<Partial<Columns>> = props => {
 					: ['finance-price-application'].includes(business)
 					? { type: 'approve' }
 					: {}
-			navigate(`/admin/approval/${business}/view`, { state: { ...rest, ...params } })
+			navigate(`/approval/${business}/view`, { state: { ...rest, ...params } })
 		}
 	}
 
@@ -47,9 +49,9 @@ const Index: React.FC<Partial<Columns>> = props => {
 				? processKey ?? ''
 				: business
 			const params = { type: 'editEstimatedPrice' }
-			navigate(`/admin/approval/${getPath}/update`, { state: { ...rest, ...params } })
+			navigate(`/approval/${getPath}/update`, { state: { ...rest, ...params } })
 		} else {
-			navigate(`/admin/approval/${business}/update`, { state: { ...rest } })
+			navigate(`/approval/${business}/update`, { state: { ...rest } })
 		}
 	}
 

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
 import { DownOutlined, UpOutlined } from '@ant-design/icons'
 import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
@@ -5,7 +6,7 @@ import { Button, Divider, Space, Table, Typography } from '@shared/deps/antd'
 import { Columns, FCP, State } from './interface'
 import { pagination } from '@/const'
 import { columns, getSchema } from './config'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../../interface'
 import { TableRowSelection } from '@shared/deps/antd'
 import { getCommodityOfInvoiceTableInfo } from '@/api/finance/invoicing'
@@ -162,7 +163,7 @@ const Index: React.FC<FCP> = props => {
 					!!priceApplicationNature &&
 					priceApplicationNature === 2 &&
 					!!deliveryRefundSupplementStatus &&
-					deliveryRefundSupplementStatus !== 137
+					deliveryRefundSupplementStatus !== 37
 				return {
 					disabled:
 						appliedInvoicesQty === releaseQty ||

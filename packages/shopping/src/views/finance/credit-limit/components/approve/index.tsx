@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance } from '@/components/form-render'
 import TitleBar from '@/components/title-bar'
 import { FC, useEffect, useRef, useState } from '@shared/deps/react'
 import { Button, Popover, Space, Table, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getTodoTask, completeTask, getTaskListPage } from '@/api/finance/price-apply'
 import modules from './const.module.scss'
 import themeConfigToken from '@/const/theme-config-token'

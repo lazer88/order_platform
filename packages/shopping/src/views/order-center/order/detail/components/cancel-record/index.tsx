@@ -1,4 +1,6 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useImperativeHandle } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Button,
 	Tabs,
@@ -22,7 +24,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { refundStatusColor, statusColor } from '@/views/order-center/cancel-order/config'
 import { getOrderCancelRecord } from '@/api/order/detail'
-import { useNavigate } from 'react-router-dom'
+
 type Props = {
 	id: number
 	myRef: any
