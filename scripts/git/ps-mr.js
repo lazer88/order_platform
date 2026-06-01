@@ -6,6 +6,8 @@ const { spawnSync } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const DEFAULT_TARGET_BRANCH = 'dev';
+const PROMOTION_BRANCHES = ['qa', 'uat', 'prod'];
+const PROMOTION_BRANCH_CHAIN = [DEFAULT_TARGET_BRANCH, ...PROMOTION_BRANCHES];
 const DEFAULT_CONFIG_FILES = [
   path.resolve(__dirname, 'mr-config.local.json'),
   path.resolve(__dirname, 'mr-config.json'),
@@ -127,6 +129,7 @@ function printHelp() {
 规则:
   1. 不传分支: 当前分支 -> dev
   2. 传 1 个分支: 当前分支 -> dev -> <分支>
+     qa/uat/prod 会按发布链路补齐，例如 uat => 当前分支 -> dev -> qa -> uat
   3. 传多个分支: 按相邻分支依次创建 MR，例如 dev qa uat => dev -> qa, qa -> uat
   4. 传 --target 或 -t: 当前分支直接 -> 指定目标分支，不经过 dev
 
@@ -242,11 +245,22 @@ function normalizeBranchList(inputBranches, currentBranch, directTarget) {
   }
 
   if (inputBranches.length === 1) {
-    if (currentBranch === DEFAULT_TARGET_BRANCH) {
-      return [currentBranch, inputBranches[0]];
+    const targetBranch = inputBranches[0];
+    const promotionTargetIndex = PROMOTION_BRANCH_CHAIN.indexOf(targetBranch);
+
+    if (promotionTargetIndex >= 0) {
+      if (currentBranch === DEFAULT_TARGET_BRANCH) {
+        return [currentBranch, ...PROMOTION_BRANCH_CHAIN.slice(1, promotionTargetIndex + 1)];
+      }
+
+      return [currentBranch, ...PROMOTION_BRANCH_CHAIN.slice(0, promotionTargetIndex + 1)];
     }
 
-    return [currentBranch, DEFAULT_TARGET_BRANCH, inputBranches[0]];
+    if (currentBranch === DEFAULT_TARGET_BRANCH) {
+      return [currentBranch, targetBranch];
+    }
+
+    return [currentBranch, DEFAULT_TARGET_BRANCH, targetBranch];
   }
 
   return inputBranches;
