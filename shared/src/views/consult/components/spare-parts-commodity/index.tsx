@@ -1,6 +1,7 @@
 import {
 	Button,
 	Checkbox,
+	CheckboxChangeEvent,
 	Form,
 	Input,
 	InputNumber,
@@ -66,7 +67,7 @@ export default function index(props: Props) {
 			allMaterialListProp?.map(item => {
 				let packQty = 0
 				value?.map(val => {
-					if (val.materials?.length) {
+					if (val.hasMaterial) {
 						checkMaterial = true
 					}
 					if (val.materials?.some(m => m.consultOrderDeliveryMaterialId === item.id)) {
@@ -84,8 +85,9 @@ export default function index(props: Props) {
 				}
 			})
 		)
-		setHasMaterial(checkMaterial || hasMaterial)
+		setHasMaterial(checkMaterial )
 	}, [value])
+
 	console.log('allMaterialList', allMaterialList)
 	useEffect(() => {
 		if (value?.length) {
@@ -280,10 +282,13 @@ export default function index(props: Props) {
 				</Button>
 				<Checkbox
 					checked={hasMaterial}
-					onChange={() => {
-						setHasMaterial(!hasMaterial)
+					// value={hasMaterial}
+					onChange={(e: CheckboxChangeEvent) => {
+						console.log(hasMaterial);
+						
+						// setHasMaterial(e.target.checked)
 						console.log(addons)
-						addons.setValueByPath(addons.dataPath, tabData.map(item => ({ ...item, hasMaterial: !hasMaterial })))
+						addons.setValueByPath(addons.dataPath, tabData.map(item => ({ ...item, hasMaterial:e.target.checked })))
 					}}
 				>
 					下挂物料明细

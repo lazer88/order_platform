@@ -428,6 +428,7 @@ export default function index(props: Partial<PContextProps>) {
 					}
 				} catch (error) {}
 			}
+			console.log('res', res)
 
 			setConsultDetail({ ...res.data })
 			setLastProductTypeVal(res?.data?.deliveryReply?.productType?.toString())
@@ -456,6 +457,8 @@ export default function index(props: Partial<PContextProps>) {
 			// 审批时回填表单数据
 			if (state?.processInstanceId && state.showType == 'approval') {
 				const parsed = parseDeliveryReplyForForm(deliveryReply)
+				console.log('parsed', parsed);
+				
 				setModelOrlData({
 					referenceModel: parsed.referenceModel,
 					applicationModel: parsed.applicationModel,
@@ -464,6 +467,7 @@ export default function index(props: Partial<PContextProps>) {
 				})
 
 				// 回填咨询表单
+				
 				consultForm?.current?.setValues({
 					...parsed.consultFormValues,
 					satisfyReceiveCondition:

@@ -1,12 +1,7 @@
 import { ColumnsType } from 'antd/es/table'
 import { AllMaterialItem, CommodityItem } from '../../../components/spare-parts-commodity/config'
 import { FormInstance } from '@/components/form-render'
-import {
-	ConsultData,
-	IOpptyPermissionKeyRes,
-	TModelOrlData,
-	TPricingReplies
-} from './interface'
+import { ConsultData, IOpptyPermissionKeyRes, TModelOrlData, TPricingReplies } from './interface'
 
 export enum REPLY_TYPE {
 	/**咨询答复vo，包含产品选型、交货周期和待报价*/
@@ -215,13 +210,24 @@ export function parseSparePartsForForm(partsCommodityVOList: any[], dictMap: any
 		hasMaterial: v?.isMaterialLink === 2,
 		commodityModel: v?.commodityModel,
 		commodityId: v?.commodityId,
-		unit: dictMap?.consult_commodity_unit?.find((item: any) => item?.label == v?.unit)?.value || '',
+		unit: dictMap?.map?.consult_commodity_unit?.find((item: any) => item?.label == v?.unit)?.value || '',
 		qty: v.quantity,
-		materials: v?.replyMaterialVOList?.map((item: any) => ({
-			...item,
-			consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
-			hangingQty: item?.quantity ?? 0
-		}))
+		materialList:
+			v?.isMaterialLink === 2
+				? v?.replyMaterialVOList?.map((item: any) => ({
+						...item,
+						consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
+						hangingQty: item?.quantity ?? 0
+				  }))
+				: [],
+		materials:
+			v?.isMaterialLink === 2
+				? v?.replyMaterialVOList?.map((item: any) => ({
+						...item,
+						consultOrderDeliveryMaterialId: item?.consultOrderDeliveryMaterialId,
+						hangingQty: item?.quantity ?? 0
+				  }))
+				: []
 	}))
 }
 
@@ -261,17 +267,13 @@ export function buildDeliveryReply({
 	if (hasDeliveryEdit) {
 		const file = consultRes?.selectionReportFile ?? []
 		deliveryReply = {
-			applicationModel: applicationModel
-				? applicationModel?.commodityModel
-				: conRes_applicationModel,
+			applicationModel: applicationModel ? applicationModel?.commodityModel : conRes_applicationModel,
 			applicationModelCommodityId: applicationModel?.commodityId,
 			consultOrderDeliveryId: consultDetail?.id,
 			description: description,
 			productType: productType,
 			categoryId: referenceModel?.category,
-			referenceModel: referenceModel
-				? referenceModel?.commodityModel
-				: conRes_referenceModel,
+			referenceModel: referenceModel ? referenceModel?.commodityModel : conRes_referenceModel,
 			referenceModelCommodityId: referenceModel?.commodityId,
 			referenceModelMaterialCode: referenceModel?.productionCode
 				? referenceModel?.commodityCode + '/' + referenceModel?.productionCode
@@ -304,10 +306,7 @@ export function buildDeliveryReply({
 /**
  * 校验核价物料信息，返回错误消息或 null
  */
-export function validatePricingReplies(
-	pricingRes: any,
-	satisfyReceiveCondition?: number
-): string | null {
+export function validatePricingReplies(pricingRes: any, satisfyReceiveCondition?: number): string | null {
 	const { pricingReplies, editingKey }: { pricingReplies: TPricingReplies[]; editingKey: string } =
 		pricingRes?.pricingReplies ?? {}
 
@@ -324,9 +323,11 @@ export function validatePricingReplies(
 		4: '必须包含一个参考机型'
 	}
 
-	return Object.keys(config)
-		.map(key => (config[key] ? values[key] : undefined))
-		.find(e => e) ?? null
+	return (
+		Object.keys(config)
+			.map(key => (config[key] ? values[key] : undefined))
+			.find(e => e) ?? null
+	)
 }
 
 /**
@@ -362,11 +363,11 @@ export function buildSparePartsCommodityList(
 		quantity: item?.qty,
 		unit: item?.unit ? dictUnitMap?.[item?.unit] : '',
 		isMaterialLink: item?.hasMaterial ? 2 : 1,
-		materialList: item?.materials?.map((v: AllMaterialItem) => ({
+		materialList:item?.hasMaterial ? item?.materials?.map((v: AllMaterialItem) => ({
 			...v,
 			consultOrderDeliveryId: consultDetailId,
 			quantity: v?.hangingQty
-		}))
+		})):[]
 	}))
 }
 
@@ -395,7 +396,9 @@ export function createFormWatch(
 				deliveryReply: {
 					...deliveryReply,
 					deliveryCycle:
-						(e ?? 0) + (procurementReply?.longTermProcurementCycle ?? 0) + (technicalReply?.longTermDevCycle ?? 0)
+						(e ?? 0) +
+						(procurementReply?.longTermProcurementCycle ?? 0) +
+						(technicalReply?.longTermDevCycle ?? 0)
 				}
 			} as ConsultData)
 		},
