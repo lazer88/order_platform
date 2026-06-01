@@ -124,7 +124,7 @@ export default ({ id,status, open, onClose, onReject,onReceive, processInstanceI
             }>
             <FormRender
                 ref={formRef}
-                schema={schema}
+                schema={schema(true)}
                 readOnly
                 widgets={{optionView, evaluationForm:evaluationForm, rateReadOnly}}
             />

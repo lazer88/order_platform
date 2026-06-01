@@ -87,7 +87,7 @@ export default ({ id, open, onClose }: Props) => {
         <DrawerView width={1200} title={'查看'} open={open} footer={[{ label: '确定', onClick: onClose }]} onClose={() => onClose()}>
             <FormRender
                 ref={formRef}
-                schema={schema}
+                schema={schema(true)}
                 readOnly
                 widgets={{ optionView, replyRecord, evaluationForm:evaluationForm,rateReadOnly }}
             />

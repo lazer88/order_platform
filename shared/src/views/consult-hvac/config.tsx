@@ -313,10 +313,10 @@ export const optionView = (props: any) => {
     return <div>{value? options?.find((o: any) => o.value == value)?.label: filler}</div>
 }
 
-export const schema =({
+export const schema = (readonly: boolean) =>({
     type: 'object',
-    column: 4,
-    labelWidth: 140,
+    column: readonly? 2:3,
+    labelWidth: 180,
     colon: true,
     displayType: 'row',
     properties: {
@@ -364,13 +364,11 @@ export const schema =({
             title: '项目编号',
             widget: 'projectChoose',
             required: true,
-            span: 12
         },
         name: {
             title: '项目名称',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         participationMode: {
             title: '总部参与方式',
@@ -379,7 +377,6 @@ export const schema =({
             props: {
                 options: Object.values(PARTICIPATIONMODEMAP)
             },
-            span: 12
         },
         projectType: {
             title: '项目类型',
@@ -389,49 +386,41 @@ export const schema =({
             props: {
                 options: dict.oppty_project_type
             },
-            span: 12
         },
         contractUnit: {
             title: '合同单位',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         executiveSubject: {
             title: '执行单位',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         executiveSubjectContactName: {
             title: '执行单位联系人',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         executiveSubjectContactNo: {
             title: '联系人手机号',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         industryCategoryName: {
             title: '行业大类',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         industrySegmentationName: {
             title: '行业细分',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         projectUseName: {
             title: '项目用途',
             type: 'string',
             widget: 'html',
-            span: 12
         },
         projectProgress: {
             title: '工程项目进展',
@@ -440,14 +429,13 @@ export const schema =({
             props: {
                 options: processList
             },
-            span: 12
         },
         engineeringDescription: {
             title: '工程详细说明',
             type: 'string',
             widget: 'textArea',
             required: true,
-            span: 12,
+            span: 24,
             maxLength: 1000,
         },
         correspondingBusinessDept: {
@@ -468,7 +456,6 @@ export const schema =({
                     widget: 'select',
                     readOnlyWidget: 'optionView',
                     required: true,
-                    span: 12,
                     props: {
                         options: dict.consult_hvac_design_type
                     }
@@ -478,7 +465,6 @@ export const schema =({
                     placeholder: '请选择项目类别',
                     required: true,
                     readOnlyWidget: 'optionView',
-                    span: 12,
                     widget: 'select',
                     props: {
                         options: dict.consult_hvac_design_project_category
@@ -509,7 +495,7 @@ export const schema =({
                     title: '项目概况与设计要求',
                     widget: 'textArea',
                     readOnlyWidget: 'html',
-                    span: 12,
+                    span: 24,
                     maxLength: 500,
                 },
                 title:{

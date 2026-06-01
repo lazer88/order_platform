@@ -143,7 +143,7 @@ export default ({ id, status }: { id: number; status: number }) => {
             <FormRender
                 ref={formRef}
                 removeHiddenData={false}
-                schema={schema}
+                schema={schema(false)}
                 widgets={{ projectChoose, optionView }}
             />
             <div style={{display: 'flex', justifyContent: 'center', position: 'fixed', borderTop: '1px solid #ecebf0',zIndex:1000,bottom: 0,left: 0,right:0, background: 'white', paddingTop: '12px'}}>
