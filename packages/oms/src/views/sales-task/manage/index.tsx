@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { ACTION, columnsMerge, properties } from './config'
 import { Columns } from './interface'
@@ -15,7 +16,7 @@ const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const [modalApi, modalContext] = Modal.useModal()
 	const [messageApi, messageContext] = message.useMessage()
-	const BASE_PATH = useMemo(() => pathname.replaceAll('/admin', ''), [pathname])
+	const BASE_PATH = useMemo(() => stripAdminPath(pathname), [pathname])
 
 	const actions = useCallback((record: Partial<Columns>) => {
 		const { id = 0, statusActionList } = record

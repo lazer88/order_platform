@@ -18,6 +18,7 @@ interface IProps {
 }
 
 const CheckDrawer: FC<IProps> = ({ onClose, open, data, showFooterClose, subType, onImportOk }) => {
+	
     const importRef = useRef<ElementRef<typeof importPrice>>(null)
     
     const onOk = useMemoizedFn(async () => {

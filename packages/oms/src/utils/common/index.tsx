@@ -8,7 +8,7 @@ import { encryptData, secretKey } from '@/views/login/components/cross-system/co
 import { getProgressKeyOfConfigList } from '@/api/approval'
 import { ProgressOptions } from '../interface'
 import _ from '@shared/deps/lodash'
-import { SYSTEM_URL_MAP } from '@/const'
+import { SYSTEM_URL_MAP, storageKey, clearOmsStorage, stripAdminPath } from '@/const'
 import eventBus from '../react-bus'
 import CryptoJS from 'crypto-js'
 
@@ -34,10 +34,11 @@ const formateObjToParamStr = (paramObj: any) => {
 	return sdata.join('&')
 }
 
-// 按钮权限校验
+// 按钮权限校验（权限 key 为菜单相对路径，需剥离 ADMIN_BASE_PATH）
 const getBtnJurisdiction = (key: string) => {
 	const { counter } = store.getState()
-	return key in counter.btnGatherer
+	const permissionKey = key.startsWith('/') ? stripAdminPath(key) : key
+	return permissionKey in counter.btnGatherer
 }
 
 const downloadFileFromUrl = async (url: string, fileName?: string) => {
@@ -364,11 +365,11 @@ const getTextHash = (text: string) => {
 
 // setSession
 export const setSession = (name: string, value: any) => {
-	localStorage.setItem(name, JSON.stringify(value))
+	localStorage.setItem(storageKey(name), JSON.stringify(value))
 }
 // getSession
 export const getSession = (name: string) => {
-	const value = localStorage.getItem(name)
+	const value = localStorage.getItem(storageKey(name))
 	return value && value != 'undefined' ? JSON.parse(value) : value
 }
 

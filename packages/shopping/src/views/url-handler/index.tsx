@@ -1,4 +1,5 @@
 import { CounterState } from '@/store/features/counter'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { message } from '@shared/deps/antd'
 import React, { useEffect } from '@shared/deps/react'
 import { useSelector } from 'react-redux'
@@ -25,7 +26,7 @@ const Index: React.FC = () => {
 		if(!hasRouter && routes?.length > 0){
 			message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 			setTimeout(() => {
-				navigate(`/`)
+				navigate(toPath('/'))
 			}, 1000);
 		}else{
 			navigate(`${url.startsWith('/') ? '' : '/'}${url.replaceAll('_', '-')}`, options)

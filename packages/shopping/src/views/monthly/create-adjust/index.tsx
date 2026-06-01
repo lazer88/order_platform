@@ -1,4 +1,5 @@
 import { Row, Col, Space, Steps, Button, message } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { useNavigate } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
@@ -143,7 +144,7 @@ export default function index() {
 			.then((res: any) => {
 				const { code, data } = res
 				if (code === '00000') {
-					navigate(`/monthly/submit-adjust`, { state: { key: data } })
+					navigate(toPath('/monthly/submit-adjust'), { state: { key: data } })
 				}
 			})
 			.catch(() => {})
@@ -155,7 +156,7 @@ export default function index() {
 					type="primary"
 					ghost
 					onClick={() => {
-						navigate(`/monthly`, { state: { tab: 3 } })
+						navigate(toPath('/monthly'), { state: { tab: 3 } })
 					}}
 				>
 					取消

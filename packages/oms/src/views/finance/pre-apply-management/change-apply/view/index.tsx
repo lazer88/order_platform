@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useContext } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, message, Space, Tabs, Typography } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
@@ -52,7 +53,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         }
     })
     const navigateToView = () => {
-            navigate(`/admin/finance/pre-apply-management/pre-apply/view`, { state: { id: summary?.id } })
+            navigate(toAdminPath('/finance/pre-apply-management/pre-apply/view'), { state: { id: summary?.id } })
         }
     const getPriceList = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap?.priceList[type](id)

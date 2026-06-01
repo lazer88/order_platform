@@ -1,4 +1,5 @@
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useEffect, useRef, useState } from 'react'
 import { getSchema } from './config'
 import CommodityList from './components/commodity-list'
@@ -128,7 +129,7 @@ const Index: FC = () => {
 							return
 						}
 						message.success('已提交申请')
-						navigate('/send-out-goods/cancel-delivery')
+						navigate(toPath('/send-out-goods/cancel-delivery'))
 					}
 				})
 				.catch(e => {

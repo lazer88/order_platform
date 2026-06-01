@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -86,7 +87,7 @@ export default () => {
 
 	const [inputDrawerOpen, setInputDrawerOpen] = useBoolean()
 	const [inputDrawerData, setInputDrawerData] = useState<any>()
-	const [, setLocalValue] = useLocalStorageState(DIMENSION_TO_GROUNDING_KEY)
+	const [, setLocalValue] = useLocalStorageState(storageKey(DIMENSION_TO_GROUNDING_KEY))
 
 	const onChangeStatus = (id: number, type: boolean, record: any) => {
 		// 启用报错时候用
@@ -116,7 +117,7 @@ export default () => {
 		view: {
 			title: '查看',
 			permissionId: '/commodity/manage/detail',
-			func: (record: Item) => navigate('/admin/commodity/manage/detail', { state: { id: record.id } })
+			func: (record: Item) => navigate(toAdminPath('/commodity/manage/detail'), { state: { id: record.id } })
 		},
 		edit: {
 			title: '设置',
@@ -137,9 +138,9 @@ export default () => {
 			title: '审批单',
 			permissionId: '/commodity/manage/approval',
 			func: (record: Item) =>
-				navigate('/admin/commodity/manage/approval', {
+				navigate(toAdminPath('/commodity/manage/approval'), {
 					state: { id: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
-					// navigate('/admin/approval/commodity/view', {
+					// navigate(toAdminPath('/approval/commodity/view'), {
 					// 	state: { businessKey: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
 				})
 		},
@@ -158,9 +159,9 @@ export default () => {
 			message.error('无审批单')
 			return
 		}
-		navigate('/admin/commodity/manage/approval', {
+		navigate(toAdminPath('/commodity/manage/approval'), {
 			state: { id: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
-			// navigate('/admin/approval/commodity/view', {
+			// navigate(toAdminPath('/approval/commodity/view'), {
 			// 	state: { businessKey: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
 		})
 	})
@@ -998,27 +999,27 @@ export default () => {
 				? [
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/update-gree`,
+							src: `${stripAdminPath(location.pathname)}/update-gree`,
 							text: '更新商品(中台)',
 							onClick: () => chooseModal.on()
 						},
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/commodity-manual`,
+							src: `${stripAdminPath(location.pathname)}/commodity-manual`,
 							children: '手工录入商品',
 							onClick: () => setInputDrawerOpen.on()
 						},
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/batch-manage`,
+							src: `${stripAdminPath(location.pathname)}/batch-manage`,
 							children: '批量快捷管理',
-							onClick: () => navigate('/admin/commodity/manage/batch-manage')
+							onClick: () => navigate(toAdminPath('/commodity/manage/batch-manage'))
 						}
 				  ]
 				: [
 						{
 							type: 'primary',
-							src: `${location.pathname.replaceAll('/admin', '')}/update-nogree`,
+							src: `${stripAdminPath(location.pathname)}/update-nogree`,
 							text: '更新商品(上游权限)',
 							onClick: () => updateNonGree()
 						}
@@ -1064,7 +1065,7 @@ export default () => {
 				groundingId: data.groundingId,
 				commodityId: data.commodityId
 			})
-			navigate('/admin/commodity-management/grounding-commodity')
+			navigate(toAdminPath('/commodity-management/grounding-commodity'))
 		} else {
 			message.error('没有【商城管理-上下架管理-编辑】菜单权限')
 		}

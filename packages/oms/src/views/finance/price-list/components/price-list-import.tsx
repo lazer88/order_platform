@@ -1,4 +1,5 @@
 import { Button, Form, Modal, Radio, Select, Space, Steps, Typography } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { FC, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { dict, getImportSchema, IMPORT_TEMPLATE_FILE_NAME, PRICE_TYPE_ENUM, PRICE_TYPE_NAME } from '../config'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -170,7 +171,7 @@ const PriceListImport: FC<IProps> = ({
 			} else {
 				switch (type) {
 					case 1:
-						navigate('/admin/finance/price-list/basc-price/add', {
+						navigate(toAdminPath('/finance/price-list/basc-price/add'), {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue
@@ -178,7 +179,7 @@ const PriceListImport: FC<IProps> = ({
 						})
 						break
 					case 2:
-						navigate('/admin/finance/price-list/basc-price/add', {
+						navigate(toAdminPath('/finance/price-list/basc-price/add'), {
 							state: {
 								commodityData: commodityData,
 								businessClassification: 2,
@@ -187,7 +188,7 @@ const PriceListImport: FC<IProps> = ({
 						})
 						break
 					case 3:
-						navigate('/admin/finance/price-list/policy-price/add', {
+						navigate(toAdminPath('/finance/price-list/policy-price/add'), {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue
@@ -195,7 +196,7 @@ const PriceListImport: FC<IProps> = ({
 						})
 						break
 					case 4:
-						navigate('/admin/finance/price-list/designated-price/add', {
+						navigate(toAdminPath('/finance/price-list/designated-price/add'), {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue,
@@ -204,7 +205,7 @@ const PriceListImport: FC<IProps> = ({
 						})
 						break
 					case 5:
-						navigate('/admin/finance/price-list/designated-price/add', {
+						navigate(toAdminPath('/finance/price-list/designated-price/add'), {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue,
@@ -213,7 +214,7 @@ const PriceListImport: FC<IProps> = ({
 						})
 						break
 					case 6:
-						navigate('/admin/finance/price-list/rebate-price/add', {
+						navigate(toAdminPath('/finance/price-list/rebate-price/add'), {
 							state: {
 								commodityData: commodityData,
 								productLineValue: wholeData.current.productLineValue,

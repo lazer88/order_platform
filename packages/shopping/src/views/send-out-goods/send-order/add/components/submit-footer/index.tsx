@@ -1,4 +1,5 @@
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import style from './style.module.scss'
 import { addSchema2 } from '../../config'
 import { RefObject } from '@shared/deps/react'
@@ -58,7 +59,7 @@ const SubmitFooter: React.FC<IProps> = ({ refs, mount, submit, submitLoading, co
 					)}
 
 					<div style={{ marginLeft: 64 }}>
-						<Button ghost type="primary" onClick={() => navigate('/send-out-goods/send-order')}>
+						<Button ghost type="primary" onClick={() => navigate(toPath('/send-out-goods/send-order'))}>
 							取消
 						</Button>
 						<Button

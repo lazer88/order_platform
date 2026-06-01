@@ -1,4 +1,5 @@
 import FormRender from '@/components/form-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import React, { useState, useRef, useEffect } from '@shared/deps/react'
 import type { FormInstance } from '@shared/deps/form-render'
 import { Button, Form, Space, message } from '@shared/deps/antd'
@@ -141,7 +142,7 @@ const Index = () => {
 					if (data.result) {
 						message.success('编辑基准价格表成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/admin/finance/price-list')
+						navigate(toAdminPath('/finance/price-list'))
 					} else {
 						const applicationScopeFailList = data?.applicationScopeFailList?.map(
 							(i: any, index: number) => {
@@ -178,7 +179,7 @@ const Index = () => {
 					if (data.result) {
 						message.success('新增基准价格表成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/admin/finance/price-list')
+						navigate(toAdminPath('/finance/price-list'))
 					} else {
 						const applicationScopeFailList = data?.applicationScopeFailList?.map(
 							(i: any, index: number) => {

@@ -1,5 +1,5 @@
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN, CN_DEFAULT } from '@/const'
+import { CN_BOOLEAN, CN_DEFAULT, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ColumnsType, BaseType, Modal, Form, Input } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
@@ -310,7 +310,7 @@ const Operate: React.FC<Columns> = props => {
 			{statusActionList?.map((name, index) => {
 				const { pathname } = location
 				const { code, type, onClick } = config.find(e => e.title === name) ?? {}
-				const key = code ? pathname.replaceAll('/admin', '') + `/${code}` : ''
+				const key = code ? stripAdminPath(pathname) + `/${code}` : ''
 				return (
 					<Template path={key} key={index}>
 						<Typography.Link type={type} onClick={() => onClick?.(pathname + `/${code}`)}>
@@ -370,7 +370,7 @@ const columns: ColumnsType<Columns> = [
 			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
 			const linkContent = list?.map((key, index) => {
 				return (
-					<Link to={'/admin' + url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
+					<Link to={ADMIN_BASE_PATH + url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
 						{key}
 					</Link>
 				)
@@ -397,7 +397,7 @@ const columns: ColumnsType<Columns> = [
 				const { orderInfoCode, orderInfoId } = item
 				return (
 					<Link
-						to={`/admin${url}`}
+						to={`${ADMIN_BASE_PATH}${url}`}
 						state={{ businessKey: orderInfoId, status: 2 }}
 						style={{ display: 'block' }}
 						key={index}

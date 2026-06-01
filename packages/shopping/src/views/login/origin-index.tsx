@@ -1,4 +1,5 @@
 import { ChangeEvent, useContext, useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath, storageKey, clearShoppingStorage } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
@@ -57,11 +58,11 @@ export default () => {
 	const [isPhoneLogin, setisPhoneLogin] = useState(true)
 	const dispatch = useDispatch()
 	const navigate = useNavigate()
-	const [tokenState, setTokenState] = useLocalStorageState('shopping-token')
-	const [userState, setUserState] = useLocalStorageState<User>('shopping-user')
-	const [, setAddressState] = useLocalStorageState('shopping-address')
-	const [changeValue, setChangeValue] = useLocalStorageState<any>('shopping-change-Value')
-	const [deviceKey, setDeviceKey] = useLocalStorageState<string>('shopping-device-key')
+	const [tokenState, setTokenState] = useLocalStorageState(storageKey('shopping-token'))
+	const [userState, setUserState] = useLocalStorageState<User>(storageKey('shopping-user'))
+	const [, setAddressState] = useLocalStorageState(storageKey('shopping-address'))
+	const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('shopping-change-Value'))
+	const [deviceKey, setDeviceKey] = useLocalStorageState<string>(storageKey('shopping-device-key'))
 	const { setRoutes } = useContext(RouterContext) ?? {}
 	const [state, setState] = useSetState<CodeObject>({
 		forgotPassword: false,
@@ -79,15 +80,15 @@ export default () => {
 		doubleCodeVerifyDisabled: false
 	})
 	const searchParams = new URLSearchParams(useLocation().search)
-	const [countdown, setCountdown] = useLocalStorageState<number | undefined>('shopping-phone-code-verify-countdown')
+	const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('shopping-phone-code-verify-countdown'))
 	const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-forget-countdown'
+		storageKey('shopping-phone-code-forget-countdown')
 	)
 	const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-bind-countdown'
+		storageKey('shopping-phone-code-bind-countdown')
 	)
 	const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>(
-		'shopping-phone-code-double-countdown'
+		storageKey('shopping-phone-code-double-countdown')
 	)
 
 	const countType: Record<
@@ -364,11 +365,7 @@ export default () => {
 	// 退出登录
 	const closeLoginState = async () => {
 		await closeLogin().then(() => {
-			Object.keys(localStorage).map(key => {
-				if (/shopping/.test(key) && key !== 'shopping-device-key') {
-					localStorage.removeItem(key)
-				}
-			})
+			clearShoppingStorage()
 			dispatch(setToken(null))
 		})
 	}
@@ -536,14 +533,14 @@ export default () => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						navigate(`/`)
+						navigate(toPath('/'))
 						setLoading(false)
 					}, 1000)
 				} else {
 					navigate(`${endpath.replaceAll('_', '-')}`, history.options)
 				}
 			} else {
-				navigate('/')
+				navigate(toPath('/'))
 			}
 		} else {
 			for (let i in countType) {

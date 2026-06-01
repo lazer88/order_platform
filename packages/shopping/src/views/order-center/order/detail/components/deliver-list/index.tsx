@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Typography, Button, Space } from '@shared/deps/antd'
 import type { ColumnsType } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
@@ -75,7 +76,7 @@ export default function index(props: props) {
 			})
 	}
 	const addDeliver = () => {
-		navigate('/send-out-goods/send-order/add', {
+		navigate(toPath('/send-out-goods/send-order/add'), {
 			state: {
 				orderId: id,
 				type: 2,
@@ -88,7 +89,7 @@ export default function index(props: props) {
 		})
 	}
 	const goDetail = (record: { id: number }) => {
-		navigate('/send-out-goods/send-order/detail', { state: { id: record.id } })
+		navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: record.id } })
 	}
 	const pageChangeHandler = (page: number, pageSize: number) => {
 		setParams((res: any) => ({

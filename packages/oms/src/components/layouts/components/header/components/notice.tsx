@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Badge } from 'antd'
 import { BellOutlined } from '@ant-design/icons'
 import { useMemoizedFn } from 'ahooks'
@@ -35,7 +36,7 @@ const Index: React.FC = () => {
 				size="small"
 				icon={<BellOutlined />}
 				style={{ color: 'white' }}
-				onClick={() => navigate('/admin/notice')}
+				onClick={() => navigate(toAdminPath('/notice'))}
 			>
 				消息/公告
 			</Button>

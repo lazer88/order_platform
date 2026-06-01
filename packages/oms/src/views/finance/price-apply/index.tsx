@@ -1,4 +1,5 @@
 import { ModalTypeEnum } from './components/const'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { deepCopy, downloadFileFromStream, getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -40,7 +41,7 @@ export default () => {
 	const navigate = useNavigate()
 	const tableRef = useRef<TableRefProps>(null)
 	const { state: HistoryState } = useLocation()
-	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
+	const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>(storageKey('CustomePageSize'))
 
 	const [exportLoading, setExportLoading] = useState(false)
 
@@ -243,7 +244,7 @@ export default () => {
 			title: '查看',
 			fun: (record: Columns, tabKey?: string) => {
 				if (['prices', 'contract'].includes(tabKey ?? '')) {
-					navigate(`/admin/finance/price-apply/${tabKey}/look`, { state: { id: record?.id ?? 0, type: 'look', tabKey: tabKey } })
+					navigate(toAdminPath(`/finance/price-apply/${tabKey}/look`), { state: { id: record?.id ?? 0, type: 'look', tabKey: tabKey } })
 				} else {
 					tabKey === 'extension'
 						? setExtensionDrawerState({
@@ -266,7 +267,7 @@ export default () => {
 			title: '审批单',
 			fun: (record: Columns, tabKey?: string) => {
 				if (tabKey === 'prices') {
-					navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
+					navigate(toAdminPath(`/finance/price-apply/${tabKey}/approve`), {
 						state: {
 							id: record?.id ?? 0,
 							processInstanceId: record?.processInstanceId ?? '',
@@ -284,7 +285,7 @@ export default () => {
 							sceneType: record?.sceneType ?? 0
 						})
 						: // setAdvanceShipmentDrawerState({ type: 'approve', open: true, id: record.priceApplicationId ?? 0, processInstanceId: record?.processInstanceId?? '' })
-						navigate(`/admin/finance/price-apply/${tabKey}/approve`, {
+						navigate(toAdminPath(`/finance/price-apply/${tabKey}/approve`), {
 							state: {
 								id: record?.id ?? 0,
 								priceID: record?.priceApplicationId ?? 0,
@@ -342,7 +343,7 @@ export default () => {
 		estimatedPrice: {
 			title: '授予预估价',
 			fun: (record: Columns) => {
-				navigate('/admin/finance/price-apply/prices/estimated-price', {
+				navigate(toAdminPath('/finance/price-apply/prices/estimated-price'), {
 					state: {
 						id: record?.id ?? 0,
 						processInstanceId: record?.processInstanceId ?? '',
@@ -355,7 +356,7 @@ export default () => {
 		editEstimatedPrice: {
 			title: '编辑预估价',
 			fun: (record: Columns) =>
-				navigate('/admin/finance/price-apply/prices/edit-estimated-price', {
+				navigate(toAdminPath('/finance/price-apply/prices/edit-estimated-price'), {
 					state: { id: record?.id ?? 0, type: 'editEstimatedPrice' }
 				})
 		},
@@ -363,7 +364,7 @@ export default () => {
 			title: '查看预估价',
 			fun: (record: Columns, tabKey: string) => {
 				const id = ['prices', 'contract'].includes(tabKey) ? record?.naturePriceApplicationId ?? 0 : record?.estimatePriceApplicationId ?? 0
-				navigate('/admin/finance/price-apply/prices/look-estimated-price', {
+				navigate(toAdminPath('/finance/price-apply/prices/look-estimated-price'), {
 					state: { id, type: 'lookEstimatedPrice' }
 				})
 			}
@@ -371,14 +372,14 @@ export default () => {
 		officialPrice: {
 			title: '查看正式价',
 			fun: (record: Columns) =>
-				navigate('/admin/finance/price-apply/prices/official-price', {
+				navigate(toAdminPath('/finance/price-apply/prices/official-price'), {
 					state: { id: record?.naturePriceApplicationId ?? 0, type: 'officialPrice' }
 				})
 		},
 		priceCode: {
 			title: '价格单号',
 			fun: (record: Columns) => {
-				navigate(`/admin/finance/price-apply/prices/look`, {
+				navigate(toAdminPath('/finance/price-apply/prices/look'), {
 					state: { id: record?.priceApplicationId ?? 0, type: 'look' }
 				})
 			}

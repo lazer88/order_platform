@@ -1,5 +1,5 @@
 import { Schema, SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import type { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Columns } from './interface'
@@ -286,7 +286,7 @@ const wareHousesHandler = () => {
 				return (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`/admin${url}`}
+							to={`${ADMIN_BASE_PATH}${url}`}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { AxiosResponse } from 'axios'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
+import { clearOmsStorage } from '@/const'
 import { closeLogin, updatePassword } from '@/api/login'
 import { bindPhoneNumber, changeBindPhoneNumber, getUserDetail } from '@/api/personal'
 import { useSetState, useUpdateEffect } from '@shared/deps/ahooks'
@@ -101,9 +102,7 @@ const Index: React.FC = () => {
 						if (state.title === 1) {
 							notification.success({ message: '提示', description: '修改密码成功、3秒后自动退出系统' })
 							setTimeout(() => {
-								Object.keys(localStorage)
-									.filter(key => /oms/.test(key) && key !== 'oms-device-key')
-									.map(key => localStorage.removeItem(key))
+								clearOmsStorage()
 								location.reload()
 							}, 3000)
 						} else {

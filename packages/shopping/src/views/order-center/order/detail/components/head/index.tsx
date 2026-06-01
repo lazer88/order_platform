@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, memo } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Tooltip,
 	Row,
@@ -245,7 +246,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 				onOk: goCancel
 			})
 		} else {
-			navigate('/order-center/cancel-order/apply', {
+			navigate(toPath('/order-center/cancel-order/apply'), {
 				state: { isEdit: false, orderType: detail.orderType, id: detail.id, orderInfoCode: detail.code }
 			})
 		}
@@ -308,7 +309,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 				message.success('订单删除成功')
 				setModal_obj({ open: false })
 				reactBus.$emit('closeCurrentPage')
-				navigate('/order')
+				navigate(toPath('/order'))
 			}
 			setModal_obj({ loading: false })
 		} catch (error) {
@@ -368,7 +369,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 			permission: true,
 			func: () => {
-				navigate('/send-out-goods/send-order/change-shipping-info', {
+				navigate(toPath('/send-out-goods/send-order/change-shipping-info'), {
 					state: {
 						id: detail?.orderDeliveryInfoId,
 						status: 'create',
@@ -382,7 +383,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 			func: () => {
 				console.log('修改订单')
-				navigate('/order-center/order/edit', {
+				navigate(toPath('/order-center/order/edit'), {
 					state: {
 						isEdit: true,
 						orderType: detail.orderType,
@@ -397,7 +398,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 		// 	style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 		// 	func: () => {
 		// 		console.log('提交发货单', detail)
-		// 		navigate('/send-out-goods/send-order/add', {
+		// 		navigate(toPath('/send-out-goods/send-order/add'), {
 		// 			state: {
 		// 				orderId: detail.id,
 		// 				type: 2,

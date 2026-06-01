@@ -5,7 +5,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 
 const order_interface_event_type = await getDictInfo('order_interface_event_type')
 
@@ -171,7 +171,7 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		fixed: 'left',
 		render: (value, record) => {
 			return (
-				<Link to="/admin/order-management/delivery/look" state={{ id: record.orderDeliveryInfoId }}>
+				<Link to={toAdminPath('/order-management/delivery/look')} state={{ id: record.orderDeliveryInfoId }}>
 					{value}
 				</Link>
 			)

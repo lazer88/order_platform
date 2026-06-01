@@ -1,4 +1,5 @@
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ModalTypeEnum, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
 import ShooseCommodity from '../components/shoose-commodity'
@@ -250,7 +251,7 @@ export default () => {
 			</ScrollBar>
 			<div className={modules['bottom-bth']}>
 				<Space>
-					<Button type="primary" ghost onClick={() => navigate('/admin/finance/price-apply')}>
+					<Button type="primary" ghost onClick={() => navigate(toAdminPath('/finance/price-apply'))}>
 						取消
 					</Button>
 					<Button
@@ -275,7 +276,7 @@ export default () => {
 										}
 										const fnSun = () => {
 											message.success('预估价格申请单提交成功')
-											navigate('/admin/finance/price-apply')
+											navigate(toAdminPath('/finance/price-apply'))
 										}
 										const fnErr = (err: any) => {
 											if (err.response?.data?.popupType == 2 || err.popupType == 2) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useRef, useContext } from '@shared/deps/react'
+import { toPath, stripPath } from '@/const'
 import { useSelector } from 'react-redux'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useUpdateEffect, useBoolean } from '@shared/deps/ahooks'
@@ -26,8 +27,9 @@ const Index: React.FC = () => {
 
 	const onNavigate = (info: { path: string; state: object | null }) => {
 		const { path, state } = info
-		if (path !== pathname) {
-			navigate(path, { state })
+		const fullPath = toPath(path)
+		if (fullPath !== pathname) {
+			navigate(fullPath, { state })
 		}
 	}
 
@@ -65,12 +67,12 @@ const Index: React.FC = () => {
 					setSubmenu?.(submenu.filter(e => e.path !== path))
 					if (to) {
 						const { state } = submenu?.find(e => e.path === to) ?? {}
-						navigate(to, { state })
+						navigate(toPath(to), { state })
 					}
 					// 关闭当前打开页跳转前一页
-					else if (path === pathname) {
+					else if (toPath(path) === pathname) {
 						const front = submenu?.[i === 0 ? i + 1 : i - 1]
-						navigate(front.path, { state: front.state })
+						navigate(toPath(front.path), { state: front.state })
 					}
 				}
 			}

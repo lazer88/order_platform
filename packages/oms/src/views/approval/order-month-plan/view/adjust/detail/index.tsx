@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tooltip, Row, Col, Collapse, Descriptions, Button, Space, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from '../../plan/detail/index.module.scss'
@@ -237,7 +238,7 @@ export default function index({ type }: { type?: string }) {
 	// 			.then(() => {
 	// 				setSubmitLoading(false)
 	// 				message.success('提交成功')
-	// 				navigate(`/admin/order-management/monthly`)
+	// 				navigate(toAdminPath('/order-management/monthly'))
 	// 			})
 	// 			.finally(() => {
 	// 				setSubmitLoading(false)
@@ -245,7 +246,7 @@ export default function index({ type }: { type?: string }) {
 	// 	})
 	// }
 	const cancel = () => {
-		navigate(`/admin/order-management/monthly`)
+		navigate(toAdminPath('/order-management/monthly'))
 	}
 
 	return (
@@ -283,7 +284,7 @@ export default function index({ type }: { type?: string }) {
 								type="primary"
 								ghost
 								onClick={() =>
-									navigate('/admin/order-management/monthly/adjust/approve', {
+									navigate(toAdminPath('/order-management/monthly/adjust/approve'), {
 										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}

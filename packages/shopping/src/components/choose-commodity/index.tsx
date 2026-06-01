@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Modal, Button, Table, Space, Descriptions, message, Form, Input, InputNumber, Alert } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
@@ -271,7 +272,7 @@ const ChooseCommodity = (props: Props) => {
 				selectedQty: i.selectedQty
 			}))
 			onConfirm(state?.planMonth ? dayjs(state?.planMonth).startOf('month').valueOf() : null, commodityIdList)
-			// navigate('/send-out-goods/send-order/add', {
+			// navigate(toPath('/send-out-goods/send-order/add'), {
 			// 	state: {
 			// 		source: 'monthlyPlan',
 			// 		planMonth: state?.planMonth ? dayjs(state?.planMonth).startOf('month').valueOf() : null,
@@ -286,7 +287,7 @@ const ChooseCommodity = (props: Props) => {
 			// 			console.log(data,'data')
 			// 			const { key, supplier, supplierName, consignee  } = data
 			// 			setSubmitLoading(false)
-			// 			navigate('/monthly/create-order', {
+			// 			navigate(toPath('/monthly/create-order'), {
 			// 				state: {
 			// 					placeOrderType: 1,// 1渠道下单 2代客下单
 			// 					orderType: 3,

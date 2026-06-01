@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'
@@ -136,7 +137,7 @@ export default function index() {
 			permissionId: getBtnJurisdiction(CANCEL_ORDER_PERMISSION.DETAIL),
 			color: '#503FA6',
 			fn: (e: Columns) => {
-				navigate('/order-center/cancel-order/detail', {
+				navigate(toPath('/order-center/cancel-order/detail'), {
 					state: { id: e.id, processInstanceId: e?.processInstanceId }
 				})
 			}
@@ -146,7 +147,7 @@ export default function index() {
 			permissionId: getBtnJurisdiction(CANCEL_ORDER_PERMISSION.EDIT),
 			fn: (e: Columns) => {
 				console.log(e)
-				navigate('/order-center/cancel-order/edit', {
+				navigate(toPath('/order-center/cancel-order/edit'), {
 					state: {
 						id: e.id,
 						isEdit: true,
@@ -161,7 +162,7 @@ export default function index() {
 			key: 'approve',
 			permissionId: getBtnJurisdiction(CANCEL_ORDER_PERMISSION.APPROVE),
 			fn: (e: Columns) => {
-				navigate('/order-center/cancel-order/approve', {
+				navigate(toPath('/order-center/cancel-order/approve'), {
 					state: { id: e.id, processInstanceId: e?.processInstanceId }
 				})
 			}
@@ -192,17 +193,17 @@ export default function index() {
 			<Divider style={{ marginTop: '8px', marginBottom: '16px' }} />
 			{/* <Space>
                 <Button onClick={() => {
-                    navigate('/order-center/cancel-order/detail', {
+                    navigate(toPath('/order-center/cancel-order/detail'), {
                         state: { id: 11, processInstanceId: 'e5b9b401-3633-11f0-b825-a2ba4ee1d85e' }
                     })
                 }}>取消</Button>
                 <Button onClick={() => {
-                    navigate('/order-center/cancel-order/edit', {
+                    navigate(toPath('/order-center/cancel-order/edit'), {
                         state: { applyCode: 'TD20250523525006', id: 22, status: 23, isEdit: true, processInstanceId: 'c732aa94-37b5-11f0-b825-a2ba4ee1d85e' }
                     })
                 }}>修改</Button>
                 <Button onClick={() => {
-                    navigate('/order-center/cancel-order/apply', {
+                    navigate(toPath('/order-center/cancel-order/apply'), {
                         state: { id: 645, isEdit: false }
                     })
                 }}>申请</Button>

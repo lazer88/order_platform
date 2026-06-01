@@ -1,4 +1,5 @@
 import { Schema } from "@/components/form-render";
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { DictHandler, getBtnJurisdiction, showStringByLength, toPrice } from "@/utils/common";
 import { ObjectMapStructure } from "@/utils/dict.handler";
 import { Popconfirm, Popover, Typography, message } from '@shared/deps/antd';
@@ -343,7 +344,7 @@ const Operations: React.FC<OperationsProps> = props => {
             deleteFields.forEach(item => {
                 delete technologyReply[item]
             })
-            navigate('/consult/consult-order/delivery/create', {
+            navigate(toPath('/consult/consult-order/delivery/create'), {
                 state: {
                     // 货期3，货期+价格4
                     consultType: consultType,
@@ -396,7 +397,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '修改后提交',
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: true } })
+                navigate(toPath('/consult/consult-technology/edit'), { state: { type: consultType, id: record?.id, isRejected: true } })
             }
         },
         // 已完结
@@ -404,7 +405,7 @@ const Operations: React.FC<OperationsProps> = props => {
             title: '再次咨询',
             show: getBtnJurisdiction('/consult/consult-technology/add'),
             onClick: () => {
-                navigate(`/consult/consult-technology/add`, { state: { type: consultType, id: record?.id, isReConsult: true } })
+                navigate(toPath('/consult/consult-technology/add'), { state: { type: consultType, id: record?.id, isReConsult: true } })
             }
         },
         // 待提交 进入编辑草稿
@@ -413,7 +414,7 @@ const Operations: React.FC<OperationsProps> = props => {
             show: getBtnJurisdiction('/consult/consult-technology/edit'),
             // 待修改算驳回不显示，新增和删除
             onClick: () => {
-                navigate(`/consult/consult-technology/edit`, { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
+                navigate(toPath('/consult/consult-technology/edit'), { state: { type: consultType, id: record?.id, isRejected: +record?.status === 192 ? true : undefined} })
             }
         },
         // 待提交 删除该咨询单下的所有条目数据
@@ -446,7 +447,7 @@ const Operations: React.FC<OperationsProps> = props => {
             onClick: () => {
                 getConvertOrderPriceData(record?.id).then(({ data }) => {
                     let consultTechnologyReplyVO = data?.consultTechnologyReplyVO
-                    navigate('/consult/consult-price/create', {
+                    navigate(toPath('/consult/consult-price/create'), {
                         state: {
                             item: {
                                 ...consultTechnologyReplyVO,

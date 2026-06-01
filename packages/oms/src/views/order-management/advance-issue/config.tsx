@@ -1,5 +1,5 @@
 import { SchemaBase } from '@/components/form-render'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ColumnsType, BaseType } from '@shared/deps/antd'
 import { Item } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
@@ -234,7 +234,7 @@ const getColumns = (navigate: NavigateFunction) => {
 							copyable
 							onClick={() => {
 								if (getBtnJurisdiction('/order-management/delivery/look')) {
-									navigate('/admin/order-management/delivery/look', {
+									navigate(toAdminPath('/order-management/delivery/look'), {
 										state: { id: record?.orderDeliveryInfoId, path: '/order-management/delivery' }
 									})
 								}
@@ -258,7 +258,7 @@ const getColumns = (navigate: NavigateFunction) => {
 							copyable
 							onClick={() => {
 								if (getBtnJurisdiction('/order-management/order/detail')) {
-									navigate('/admin/order-management/order/detail', {
+									navigate(toAdminPath('/order-management/order/detail'), {
 										state: { businessKey: record?.orderInfoId, status: 2 }
 									})
 								}

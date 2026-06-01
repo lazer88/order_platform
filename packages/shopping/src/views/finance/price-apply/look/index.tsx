@@ -1,4 +1,5 @@
 import { Button, Form, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { getOrderStatusColor } from '../components/const'
 import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
@@ -294,7 +295,7 @@ export default () => {
                         key={index}
                         style={{ color: '#503FA6' }}
                         onClick={() => {
-                            navigate(`/finance/price-apply/${to}`, {
+                            navigate(toPath(`/finance/price-apply/${to}`), {
                                 state: {
                                     id,
                                     type,

@@ -2,6 +2,7 @@ import { Button, Form, Input, FormInstance, message } from '@shared/deps/antd'
 import { UserOutlined, LockOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@/assets/images/icons'
 import { ChangeEvent } from '@shared/deps/react'
 import { customRegExp } from '@/utils/common'
+import { clearOmsStorage } from '@/const'
 
 import { characterLevel, CodeObject, passwordExp, PasswordStrength, passwordStrengthValidator, setEncrypt } from "../../config"
 import { updatePassword } from "@/api/login"
@@ -47,9 +48,7 @@ export default (props: props) => {
 							setTimeout(() => {
                                 setIsFirstLogin(false)
                                 setIsNotAllowPass(false)
-                                Object.keys(localStorage)
-                                    .filter(key => /oms/.test(key) && key !== 'oms-device-key')
-                                    .map(key => localStorage.removeItem(key))
+                                clearOmsStorage()
                                 forgotPasswordForm.resetFields()
                                 nameAndPasswordForm.resetFields()
                                 setState({ forgotPassword: false })

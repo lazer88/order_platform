@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Typography, Button, InputNumber, message, Form, Space } from '@shared/deps/antd'
 import { PlusOutlined, MinusOutlined, EditOutlined, PayCircleOutlined, ShoppingCartOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -107,7 +108,7 @@ export default function Index(props: props) {
 										data
 									// placeOrderType：1-渠道下单，2-代客下单
 									// orderType：1-标准订单
-									navigate('/order-center/order/create', {
+									navigate(toPath('/order-center/order/create'), {
 										state: {
 											placeOrderType: 1,
 											orderType: getOrderType(

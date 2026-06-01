@@ -1,4 +1,5 @@
 import { Button, Cascader, Form, Space, Divider, message, Table } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useDynamicList } from '@shared/deps/ahooks'
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons'
 import { useBoolean } from '@/hooks'
@@ -216,7 +217,7 @@ export default () => {
 				list={[]}
 				formRef={ref}
 				submit={submit}
-				cancel={() => navigate('/admin/commodity/non-standard')}
+				cancel={() => navigate(toAdminPath('/commodity/non-standard'))}
 			/>
 			{chooseModalVisible && (
 				<ChooseModal

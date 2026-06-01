@@ -1,4 +1,5 @@
 import { Collapse, CollapseProps, Spin, theme } from "antd";
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
@@ -32,7 +33,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate('/consult/consult-price/device/view', {
+            navigate(toPath('/consult/consult-price/device/view'), {
                 state: {
                     id: val.id,
                     status: 90,
@@ -41,7 +42,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 }
             })
         } else {
-            navigate('/consult/consult-second-order', {
+            navigate(toPath('/consult/consult-second-order'), {
                 state: {
                     id: val.id,
                     sysCRM: true,
@@ -111,12 +112,12 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.status === 23 ? <a onClick={() => {
-                            navigate('/finance/pre-apply/apply-change', { state: { ...state, changeType: 'edit' } })
+                            navigate(toPath('/finance/pre-apply/apply-change'), { state: { ...state, changeType: 'edit' } })
                         }}>编辑</a> : <></>}
                     </div>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate('/finance/pre-apply/apply-change-approve', {
+                            navigate(toPath('/finance/pre-apply/apply-change-approve'), {
                                 state: {
                                     ...state,
                                     businessKey: item.id,

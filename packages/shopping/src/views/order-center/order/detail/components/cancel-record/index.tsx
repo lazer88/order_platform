@@ -1,4 +1,5 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Button,
 	Tabs,
@@ -71,7 +72,7 @@ export default function index(props: Props) {
 		getPaylist: getCancellist
 	}))
 	const goDetail = (record: orderColumns) => {
-		navigate('/order-center/cancel-order/detail', {
+		navigate(toPath('/order-center/cancel-order/detail'), {
 			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
 		})
 	}

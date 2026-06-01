@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Tooltip, Tabs, Button, Space, Spin } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictDetails, showStringByLength } from '@/utils/common'
@@ -166,7 +167,7 @@ export default function index() {
 								getHeadData(monthlyId)
 							}}
 							deleteSuccess={() => {
-								navigate(`/monthly`)
+								navigate(toPath('/monthly'))
 							}}
 						/>
 					</div>

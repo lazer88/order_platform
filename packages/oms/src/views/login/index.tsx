@@ -8,8 +8,9 @@ import { getCaptcha, sendSmsCode, retrievePassword, login, updatePassword, close
 import { Routes, getDynamicRoutes } from '@/router'
 import drawWatermark from '@/utils/watermark'
 import { getCurrentTime } from '@/api/utils'
-import Icon from '@/assets/images/login/icon.svg'
+import { storageKey, clearOmsStorage } from '@/const'
 import { getSession } from '@/utils/common'
+import Icon from '@/assets/images/login/icon.svg'
 import Loginn from '@shared/src/views/login'
 import { RoutesProps } from '@/router/interface'
 
@@ -24,15 +25,15 @@ const { VITE_APP_ENV } = import.meta.env
 export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
     const dispatch = useDispatch()
     const { routes } = useSelector((store: { counter: CounterState }) => store.counter)
-    const [tokenState, setTokenState] = useLocalStorageState('oms-token')
-    const [userState, setUserState] = useLocalStorageState<User>('oms-user')
-    const [address, setLocalAddress] = useLocalStorageState('oms-address')
-    const [changeValue, setChangeValue] = useLocalStorageState<any>('oms-change-Value')
-    const { deviceKey, setDeviceKey } = useDeviceKey('oms-device-key')
-    const [countdown, setCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-verify-countdown')
-    const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-forget-countdown')
-    const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-bind-countdown')
-    const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>('oms-phone-code-double-countdown')
+    const [tokenState, setTokenState] = useLocalStorageState(storageKey('oms-token'))
+    const [userState, setUserState] = useLocalStorageState<User>(storageKey('oms-user'))
+    const [address, setLocalAddress] = useLocalStorageState(storageKey('oms-address'))
+    const [changeValue, setChangeValue] = useLocalStorageState<any>(storageKey('oms-change-Value'))
+    const { deviceKey, setDeviceKey } = useDeviceKey(storageKey('oms-device-key'))
+    const [countdown, setCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-verify-countdown'))
+    const [forgetcountdown, setforgetCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-forget-countdown'))
+    const [bindcountdown, setbindCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-bind-countdown'))
+    const [doublecountdown, setdoubleCountdown] = useLocalStorageState<number | undefined>(storageKey('oms-phone-code-double-countdown'))
 
     const [windowSize, setWindowSize] = useState({
         width: window.innerWidth,
@@ -91,11 +92,7 @@ export default (props: { setRoutes: (e: Partial<Routes>[]) => void }) => {
     // 退出登录
     const closeLoginState = async () => {
         await closeLogin().then(() => {
-            Object.keys(localStorage).map(key => {
-                if (/oms/.test(key) && key !== 'oms-device-key') {
-                    localStorage.removeItem(key)
-                }
-            })
+            clearOmsStorage()
             // location.reload()
             // sessionStorage.clear()
             // localStorage.clear()

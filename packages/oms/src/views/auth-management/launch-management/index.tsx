@@ -1,4 +1,5 @@
 import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import FormRender from '@/components/form-render'
 import type { FormInstance, Schema } from '@shared/deps/form-render'
@@ -203,19 +204,19 @@ export default function index() {
 	// 新增投放
 	const addAuthProduct = () => {
 		console.log(33)
-		navigate('/admin/auth-management/launch-management/add', { state: { type: 1 } })
+		navigate(toAdminPath('/auth-management/launch-management/add'), { state: { type: 1 } })
 	}
 	//查看详情
 	const seeDetail = (e: columns) => {
 		console.log('查看详情', e)
 
-		navigate('/admin/auth-management/launch-management/detail', { state: { type: 3, disabled: true, id: e.id } })
+		navigate(toAdminPath('/auth-management/launch-management/detail'), { state: { type: 3, disabled: true, id: e.id } })
 	}
 	// 编辑权限
 	const editAuth = (e: columns) => {
 		console.log('编辑权限', e)
 
-		navigate('/admin/auth-management/launch-management/edit', { state: { type: 2, id: e.id } })
+		navigate(toAdminPath('/auth-management/launch-management/edit'), { state: { type: 2, id: e.id } })
 	}
 	// 删除授权
 	const delAuth = (e: columns) => {

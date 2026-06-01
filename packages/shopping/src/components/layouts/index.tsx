@@ -8,6 +8,7 @@ import SubMenu from './components/sub-menu'
 import Breadcrumb from './components/breadcrumb'
 import Content from './components/content'
 import style from './style.module.scss'
+import { storageKey } from '@/const'
 import _ from '@shared/deps/lodash'
 
 const MainContext = React.createContext<Partial<MainContextProps>>({})
@@ -15,7 +16,7 @@ const MainContext = React.createContext<Partial<MainContextProps>>({})
 const Index: React.FC<Partial<FCP>> = props => {
 	const scrollRef = useRef<HTMLDivElement>(null)
 	const routerContextValue = useContext(RouterContext) ?? {}
-	const [submenu, setSubmenu] = useLocalStorageState<SubmenuProps[]>('shopping-sub-menu', { defaultValue: [] })
+	const [submenu, setSubmenu] = useLocalStorageState<SubmenuProps[]>(storageKey('shopping-sub-menu'), { defaultValue: [] })
 
 	const scrollSize = useSize(scrollRef.current?.firstChild as HTMLElement | null)
 

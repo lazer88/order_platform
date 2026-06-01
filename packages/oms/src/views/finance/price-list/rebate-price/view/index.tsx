@@ -1,4 +1,5 @@
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { dict, PRICE_TYPE_ENUM, STATUS_COLOR } from '../../config'
 import modules from './index.module.scss'
 import { Tabs, Typography } from '@shared/deps/antd'
@@ -123,7 +124,7 @@ const Index = () => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate('/admin/finance/price-list/rebate-price/approve', {
+							navigate(toAdminPath('/finance/price-list/rebate-price/approve'), {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

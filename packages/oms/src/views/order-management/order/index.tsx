@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tabs, message } from '@shared/deps/antd'
 import { getBtnJurisdiction, DictHandler } from '@/utils/common'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
@@ -65,13 +66,13 @@ export default function Index() {
 		})
 	})
 	const goAction = (id: number) => {
-		navigate(`/admin/${permission}order-management/${permission}order/detail`, {
+		navigate(toAdminPath(`/${permission}order-management/${permission}order/detail`), {
 			state: { businessKey: id, status: 2 }
 		})
 	}
 	const goApprove = (record: DataType) => {
 		const { id, processInstanceId } = record
-		navigate(`/admin/${permission}order-management/${permission}order/approve`, {
+		navigate(toAdminPath(`/${permission}order-management/${permission}order/approve`), {
 			state: { businessKey: id, status: 1, processInstanceId }
 		})
 	}

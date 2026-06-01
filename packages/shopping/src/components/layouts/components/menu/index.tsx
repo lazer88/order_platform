@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { Button, Menu, MenuProps } from '@shared/deps/antd'
@@ -21,7 +22,7 @@ const Index: React.FC = () => {
 	const { pathname } = useLocation()
 	const { menus } = useSelector((store: { counter: CounterState }) => store.counter)
 	const { submenu } = useContext(MainContext)
-	const [foldMenu, setFoldMenu] = useLocalStorageState<boolean>('shopping-fold-menu', {
+	const [foldMenu, setFoldMenu] = useLocalStorageState<boolean>(storageKey('shopping-fold-menu'), {
 		defaultValue: false
 	})
 	const [state, setState] = useSetState<State>({
@@ -32,7 +33,7 @@ const Index: React.FC = () => {
 
 	// 监听菜单点击
 	const onMenuClick: MenuProps['onClick'] = ({ key, keyPath }) => {
-		navigate(key, { state: submenu?.find(e => e.path === key)?.state })
+		navigate(toPath(key), { state: submenu?.find(e => e.path === key)?.state })
 		setState({ openKeys: [keyPath.reverse()[0]], selectedKeys: keyPath })
 	}
 
@@ -102,8 +103,9 @@ const Index: React.FC = () => {
 
 	// 等待菜单数据处理完成后执行
 	useEffect(() => {
-		if (pathname !== '/') {
-			getDefaultSelectedKeys(pathname)
+		const relativePath = stripPath(pathname)
+		if (relativePath !== '/') {
+			getDefaultSelectedKeys(relativePath)
 			// 等待二级菜单打开后动画结束再计算（否则可能存在误差）
 			setTimeout(() => {
 				setSelectCenter()

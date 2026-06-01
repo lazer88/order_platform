@@ -1,4 +1,5 @@
 import TableRender, { TableRefProps } from '@/components/table-render'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { FC, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn } from 'ahooks'
@@ -29,7 +30,7 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate('/admin/order-management/cancel-delivery/detail', {
+		navigate(toAdminPath('/order-management/cancel-delivery/detail'), {
 			state: { id: record.id, processInstanceId: record.processInstanceId }
 		})
 	})
@@ -41,7 +42,7 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate('/admin/order-management/cancel-delivery/approve', {
+							navigate(toAdminPath('/order-management/cancel-delivery/approve'), {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
@@ -71,7 +72,7 @@ const Index: FC = () => {
 	})
 
     const seeDeliveryDetail = useMemoizedFn((record: IDeliveryCancelApplyListItem) => {
-		navigate('/admin/order-management/delivery/look', { state: { id: record.orderDeliveryInfoId } })
+		navigate(toAdminPath('/order-management/delivery/look'), { state: { id: record.orderDeliveryInfoId } })
 	})
 
 	return (

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef } from 'react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useLocation } from 'react-router-dom'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Flex, message, Modal, Space, Steps, Table, Typography } from 'antd'
@@ -46,7 +47,7 @@ const Index: React.FC = () => {
 	})
 
 	const onCancel = useMemoizedFn(() => {
-		eventBus.$emit('closeCurrentPage', { path: '/admin/finance/invoicing' })
+		eventBus.$emit('closeCurrentPage', { path: toAdminPath('/finance/invoicing') })
 	})
 
 	const checkLegitimacy = (commodityList: Partial<Columns>[], invoiceInfo: any) => {

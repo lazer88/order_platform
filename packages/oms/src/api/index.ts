@@ -1,4 +1,6 @@
 import axios, { AxiosError, AxiosRequestConfig } from '@shared/deps/axios'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
+import { clearOmsStorage } from '@shared/src/utils/storage'
 import { setToken } from '@/store/features/counter'
 import { OAUTH } from './request'
 import store from '@/store'
@@ -24,25 +26,22 @@ const reconnection: Record<string, number> = {}
 
 // 退出登录
 const onResetUserInfo = () => {
-	// 处理从其他系统过来 token已经过期后，存一下ChangeValue，清缓存后赋值(不清楚为什么有时候判断ChangeValue有没有值再退出这个逻辑会有问题所以暂时改成这样)
-	// if(!localStorage.getItem('oms-change-Value')){
 	let ChangeValue = null
-	if (localStorage.getItem('oms-change-Value')) {
-		ChangeValue = localStorage.getItem('oms-change-Value')
+	const changeKey = storageKey('oms-change-Value')
+	if (localStorage.getItem(changeKey)) {
+		ChangeValue = localStorage.getItem(changeKey)
 	}
-	Object.keys(localStorage)
-		.filter(key => /oms/.test(key) && key !== 'oms-device-key')
-		.map(key => localStorage.removeItem(key))
+	clearOmsStorage()
 	if (ChangeValue) {
-		localStorage.setItem('oms-change-Value', ChangeValue)
+		localStorage.setItem(changeKey, ChangeValue)
 	}
-	if (location.pathname === '/admin/login') {
+	if (location.pathname === toAdminPath('/login')) {
 		window.location.reload()
 	} else {
 		setError('登录超时、请重新登录')
 		setTimeout(() => {
-			if (location.pathname === '/admin/url-handler') {
-				location.href = `/admin/login/url-handler${location.search}`
+			if (location.pathname === toAdminPath('/url-handler')) {
+				location.href = `${toAdminPath('/login/url-handler')}${location.search}`
 			} else {
 				window.location.reload()
 			}
@@ -97,7 +96,7 @@ const onTokenRenew = async (config: AxiosRequestConfig) => {
 	}
 	if (tokenRenewStatus) {
 		// 获取token
-		const token: Record<'refresh' | 'type', string> = JSON.parse(localStorage.getItem('oms-token') ?? '{}')
+		const token: Record<'refresh' | 'type', string> = JSON.parse(localStorage.getItem(storageKey('oms-token')) ?? '{}')
 		if (token?.refresh) {
 			const { refresh, type } = token
 			// 清除已经失效的access_token
@@ -132,7 +131,7 @@ const onTokenRenew = async (config: AxiosRequestConfig) => {
 					}
 					tokenRenewStatus = true
 					store.dispatch(setToken(token))
-					localStorage.setItem('oms-token', JSON.stringify(token))
+					localStorage.setItem(storageKey('oms-token'), JSON.stringify(token))
 					// 刷新页面重新加载请求
 					const toUpperCase = ([first, ...reslut]: string) => [first.toUpperCase(), ...reslut].join('')
 					// window.location.reload()

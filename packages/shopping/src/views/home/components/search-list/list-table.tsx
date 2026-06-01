@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Form, InputNumber, Input, Typography, Button, message, Space } from '@shared/deps/antd'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import NumberControl from '@/components/number-control'
@@ -166,7 +167,7 @@ const SearchListTable = ({ list, saleType, type }: { list: DataType[]; saleType?
 		}).then((res: any) => {
 			if (res.code == '00000') {
 				// message.success('订单创建成功')
-				navigate('/order-center/order/create', {
+				navigate(toPath('/order-center/order/create'), {
 					state: {
 						key: res.data.orderSettleKey,
 						placeOrderType: 1,

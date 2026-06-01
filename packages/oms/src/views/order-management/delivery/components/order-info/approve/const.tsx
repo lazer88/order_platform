@@ -1,4 +1,5 @@
 import { ReactNode, Key } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Row, Col, Tooltip, Typography, Space } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { ColumnsType } from '@shared/deps/antd'
@@ -101,6 +102,7 @@ export type productColumns = {
 	officialPrice: number
 	priceApplicationPriceCode?: number
 	contractCode?: string
+	contractName?: string
 	priceCode?: string
 	priceCommodityCode?: string
 	priceCommodityModel?: string
@@ -161,7 +163,7 @@ export const tabColumns = (
 				text ? (
 					<a
 						onClick={() =>
-							navigate(`/admin${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']}`, { state: { businessKey: record?.orderInfoId ?? '' } })
+							navigate(`${ADMIN_BASE_PATH}${ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']}`, { state: { businessKey: record?.orderInfoId ?? '' } })
 						}
 					>
 						{text}
@@ -184,7 +186,8 @@ export const tabColumns = (
 						title: '关联合同',
 						width: 160,
 						dataIndex: 'contractCode',
-						render: (value: string) => value || '--'
+						render: (value: string, record: productColumns) =>
+							value ? `${value}${record.contractName ? `(${record.contractName})` : ''}` : '--'
 					},
 					{
 						title: '关联报价单',

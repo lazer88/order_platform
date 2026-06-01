@@ -1,4 +1,5 @@
 import FormRender, { FormInstance } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { addSchema2, CHOOSE_PRICE_TYPE_ENUM, dict, getAddSchema, POSTAGE_RESULT } from './config'
 import TitleBar from '@/components/title-bar'
@@ -47,8 +48,8 @@ const MECHANICAL_ELECTRICAL_DELIVERY_TYPES = ['1', '2', '3', '6']
 const normalizeRelatedEchoFields = (item: ICommodityTableItem): ICommodityTableItem => ({
 	...item,
 	relatedContractInfoId: item.relatedContractInfoId,
-	relatedContractCode: item.relatedContractCode,
-	relatedContractCompanyCode: item.relatedContractCompanyCode,
+	relatedContractCode: item.relatedContractNo,
+	relatedContractCompanyCode: item.relatedCompanyNo,
 	relatedQuotationPriceCode: item.quotationPriceCode,
 	relatedQuotationUnshippedQty: item.quotationCommodityUnshippedQty,
 	relatedQuotationCommodityModel: item.quotationCommodityModel,
@@ -135,12 +136,12 @@ const Index = () => {
 	// 编辑时候的orderType，传入选择商品里面，且不能更改orderType类型
 	const [editOrderType, setEditOrderType] = useState<number>()
 
-	const openErrorDeliveryTypeModal = useMemoizedFn((failList: any[]) => {
+	const openErrorDeliveryTypeModal = useMemoizedFn((failList: any[], msg?: string) => {
 		setResultModalData({
 			visible: true,
 			title: '操作失败',
 			single: true,
-			warnMsg: '以下商品的配送类型需要进行调整，请核对',
+			warnMsg: msg,
 			tableColumns: errorDeliveryTypeColumns,
 			failList,
 			width: 800,
@@ -221,7 +222,7 @@ const Index = () => {
 				} else {
 					editData = await getDeliveryEditCommodity(state?.deliveryId)
 				}
-				let editCommodityData: ICommodityTableItem[] =(editData?.data ?? []).map(
+				let editCommodityData: ICommodityTableItem[] = (editData?.data ?? []).map(
 					normalizeRelatedEchoFields
 				)
 				//  价格类型回显数据处理
@@ -568,7 +569,9 @@ const Index = () => {
 			commodityDetails,
 			deliveryType,
 			setResultModalData,
-			() => setResultModalData({ visible: false })
+			() => setResultModalData({ visible: false }),
+			undefined,
+			state?.deliveryId
 		)
 		if (!isWpValid) return
 
@@ -703,13 +706,10 @@ const Index = () => {
 			.then(({ code, data }) => {
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList?.length > 0) {
-						openErrorDeliveryTypeModal(errorDeliveryTypeList)
-						return
-					}
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
+
 					if (success) {
-						navigate('/send-out-goods/send-order/success', {
+						navigate(toPath('/send-out-goods/send-order/success'), {
 							state: {
 								oddNum: data.orderDeliveryInfoCode,
 								deliveryStatus: data.deliveryStatus,
@@ -722,6 +722,14 @@ const Index = () => {
 							}
 						})
 					} else {
+						if (errorDeliveryTypeList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')
+							return
+						}
+						if (errorWpStatusList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的所属的网批订单状态不允许提交发货，请核对')
+							return
+						}
 						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
@@ -756,16 +764,20 @@ const Index = () => {
 				const { code, data } = res
 				if (code == '00000') {
 					setSubmitLoading(false)
-					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [] } = data
-					if (errorDeliveryTypeList?.length > 0) {
-						openErrorDeliveryTypeModal(errorDeliveryTypeList)
-						return
-					}
+					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
+						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state.deliveryId } })
 					} else {
+						if (errorDeliveryTypeList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')
+							return
+						}
+						if (errorWpStatusList?.length > 0) {
+							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的所属的网批订单状态不允许提交发货，请核对')
+							return
+						}
 						updateCommodity(codeMap, deliveryDetailCodeMap, tooltip, obj)
 					}
 				}
@@ -795,7 +807,7 @@ const Index = () => {
 			const codeMapArr: IFailTableItem[] = Object.values(codeMap || deliveryDetailCodeMap)
 			const tooltipArr = codeMapArr.map((i: { tooltip: string }) => i.tooltip)
 			const isUpDate =
-				tooltipArr.includes('申请数量不能超过商品总数') || tooltipArr.includes('部分商品价格已更新')
+				tooltipArr.includes('申请数量不能超过商品总数') || tooltipArr.includes('部分商品价格已更新') || tooltipArr.includes('部分报价单未发数量已更新，无法满足使用')
 			const failData = codeMapArr.map((i: IFailTableItem) => {
 				return {
 					orderInfoCode: i.orderInfoCode,
@@ -803,7 +815,7 @@ const Index = () => {
 					tooltip: i.tooltip,
 					commoditySpecifications: i.commoditySpecifications,
 					displayName: i.displayName,
-					commodityCode: i.commodityCode
+					commodityCode: i.commodityCode,
 				}
 			})
 			const codeMapData: { key: string; requestedShipmentQty: number; notShippedQtySum: number }[] = []
@@ -823,12 +835,11 @@ const Index = () => {
 			}
 			if (
 				tooltip === '部分价格申请单可用数量已更新,无法满足使用' ||
-				tooltip === '部分价格申请单可用数量已更新，无法满足使用' ||
-				tooltip === '部分报价单未发数量已更新，无法满足使用'
+				tooltip === '部分价格申请单可用数量已更新，无法满足使用'
 			) {
 				const list = sendData?.orderDeliveryInfoDetailDTOList
 				const isRebateType = list?.some?.((i: any) => i.commodityPriceType === CHOOSE_PRICE_TYPE_ENUM.REBATE)
-				const tips = tooltip === '部分报价单未发数量已更新，无法满足使用' ? '部分报价单未发数量已更新，无法满足使用' : isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
+				const tips = isRebateType ? '部分返利价格表可用数量已更新,无法满足使用' : '部分价格申请单可用数量已更新,无法满足使用'
 				setModalData({
 					title: '操作失败',
 					visible: true,

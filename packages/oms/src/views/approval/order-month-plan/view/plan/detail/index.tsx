@@ -1,4 +1,5 @@
 import { useEffect, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tooltip, Row, Col, Tabs, Collapse, Space, Descriptions, Button } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
@@ -258,7 +259,7 @@ export default function index() {
 								type="primary"
 								ghost
 								onClick={() =>
-									navigate('/admin/order-management/monthly/plan/approve', {
+									navigate(toAdminPath('/order-management/monthly/plan/approve'), {
 										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}

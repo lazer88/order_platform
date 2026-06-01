@@ -43,7 +43,7 @@ export const getColumns: () => TableColumnProps<any>[] = () => {
 			dataIndex: 'applicationTime',
 			sorter: (a: any, b: any) => a.applicationTime - b.applicationTime,
 			render: v => {
-				return dayjs(v).format('YYYY-MM-DD HH:mm:ss')
+				return v? dayjs(v).format('YYYY-MM-DD HH:mm:ss'):'--'
 			}
 		}
 	]

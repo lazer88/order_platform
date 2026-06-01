@@ -28,7 +28,7 @@ import { MainContext } from '../layouts'
 import type { AnyObject } from '@shared/deps/antd'
 import { findOne, save } from '@/api/common/compoents/table-config'
 import { summaryArrayHandler } from './components/summary'
-import { tenantId } from '@/const'
+import { tenantId, ADMIN_BASE_PATH } from '@/const'
 import { cx } from '@shared/deps'
 import ConfigModal from './components/config-modal'
 import ResizableTitle from './components/resizable-title'
@@ -60,7 +60,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 	}, [pathname, tableId, user?.id])
 
 	const tableConfigPathName = useMemo(() => {
-		const breadcrumb = routes.find(({ path }) => `/admin${path}` === pathname)?.label.split('-') ?? []
+		const breadcrumb = routes.find(({ path }) => `${ADMIN_BASE_PATH}${path}` === pathname)?.label.split('-') ?? []
 		return breadcrumb.join('-')
 	}, [pathname])
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
 	Table,
 	Space,
@@ -138,7 +139,7 @@ export default function index() {
 	const manageData = (data: any) => {
 		const { submitResult, failType, failReason, failList, successList } = data
 		if (submitResult) {
-			navigate('/monthly/create-plan-submit', {
+			navigate(toPath('/monthly/create-plan-submit'), {
 				state: {
 					result: successList
 				}
@@ -175,7 +176,7 @@ export default function index() {
 							type: 'primary',
 							onClick: () => {
 								onShowModal.off()
-								failType == 2 ? navigate('/', { state: { key: '6' } }) : navigate('/monthly')
+								failType == 2 ? navigate(toPath('/'), { state: { key: '6' } }) : navigate(toPath('/monthly'))
 							},
 							btnText: '确定'
 						}
@@ -558,7 +559,7 @@ export default function index() {
 						<span>{getAmount('amountNum')}</span> 件
 					</div>
 					<Space>
-						<Button style={{ width: '120px' }} onClick={() => navigate('/', { state: { key: '6' } })}>
+						<Button style={{ width: '120px' }} onClick={() => navigate(toPath('/'), { state: { key: '6' } })}>
 							取消
 						</Button>
 						<Button type="primary" style={{ width: '120px' }} loading={submitLoading} onClick={submit}>

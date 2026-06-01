@@ -1,4 +1,5 @@
 import { Button, Table, message, Descriptions, Alert, Typography, Space, Row, Col, Dropdown } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import finsihPic from '@/assets/images/icons/finish.png'
@@ -108,7 +109,7 @@ const Index = () => {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate('/send-out-goods/send-order/detail',{state:{id:state?.id}})
+			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
 			setPayTime('00:00:00')
 			return
 		}
@@ -157,7 +158,7 @@ const Index = () => {
 						warn: '操作失败，请检查！'
 					},
 					onOk: () => {
-						navigate('/send-out-goods/send-order/detail', { state: { id: successInfo.id } })
+						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: successInfo.id } })
 					}
 				})
 			})
@@ -165,7 +166,7 @@ const Index = () => {
 
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate('/send-out-goods/send-order')
+		navigate(toPath('/send-out-goods/send-order'))
 	}
 
 	const handleClickDropMenu = (key: string) => {
@@ -241,14 +242,14 @@ const Index = () => {
 					</Descriptions>
 				</div>
 				<Space>
-					<Button type="primary" onClick={() => navigate('/send-out-goods/send-order')} ghost>
+					<Button type="primary" onClick={() => navigate(toPath('/send-out-goods/send-order'))} ghost>
 						继续申请发货
 					</Button>
 					<Button
 						type="primary"
 						ghost
 						onClick={() => {
-							navigate('/send-out-goods/send-order/detail', {
+							navigate(toPath('/send-out-goods/send-order/detail'), {
 								state: { id: successInfo.id }
 							})
 						}}

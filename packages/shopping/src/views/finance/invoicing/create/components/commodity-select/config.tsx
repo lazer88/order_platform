@@ -153,7 +153,7 @@ const columns: ColumnsType<Partial<Columns>> = [
 				!!priceApplicationNature &&
 				priceApplicationNature === 2 &&
 				!!deliveryRefundSupplementStatus &&
-				deliveryRefundSupplementStatus !== 137
+				deliveryRefundSupplementStatus !== 37
 			return attention ? (
 				<Typography.Text type="danger">需在【发货单】处理【退补】后才能开票</Typography.Text>
 			) : (

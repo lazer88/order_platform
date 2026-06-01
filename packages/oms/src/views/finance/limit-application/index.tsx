@@ -1,4 +1,5 @@
 import React, { useContext, useMemo } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Typography, message } from '@shared/deps/antd'
@@ -30,7 +31,7 @@ const Index: React.FC = () => {
 			const obj = {
 				state: { type: tabKey, path: '/finance/limit-application', ...config }
 			}
-			navigate(`/admin/finance/limit-application/${tabKey}/approval`, obj)
+			navigate(toAdminPath(`/finance/limit-application/${tabKey}/approval`), obj)
 		}
 		const onUpdate = () => {
 			toggle()

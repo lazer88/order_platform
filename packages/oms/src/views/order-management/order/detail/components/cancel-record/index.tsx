@@ -1,4 +1,5 @@
 import React, { useImperativeHandle } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Spin, Table, ColumnsType, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './order.module.scss'
@@ -58,7 +59,7 @@ export default function index(props: Props) {
 		getPaylist: getCancellist
 	}))
 	const goDetail = (record: orderColumns) => {
-		navigate('/admin/order-management/cancel-order/detail', {
+		navigate(toAdminPath('/order-management/cancel-order/detail'), {
 			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
 		})
 	}

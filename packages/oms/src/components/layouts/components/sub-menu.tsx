@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useRef, useContext } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useSelector } from 'react-redux'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useUpdateEffect, useBoolean } from '@shared/deps/ahooks'
@@ -81,8 +82,8 @@ const Index: React.FC = () => {
 
 	// 注册关闭当前页面事件
 	ReactBus.$on('closeCurrentPage', (e?: { close?: string; to?: string }) => {
-		// navigate(`/admin${e.to}`)
-		onClose(e?.close || pathname.replace(/\/admin/, ''), e?.to)
+		// navigate(`${ADMIN_BASE_PATH}${e.to}`)
+		onClose(e?.close || stripAdminPath(pathname), e?.to)
 	})
 
 	// 关闭子菜单
@@ -93,12 +94,12 @@ const Index: React.FC = () => {
 			setSubmenu?.(submenu?.filter(e => e.path !== path))
 			if (to) {
 				const { state } = submenu?.find(e => e.path === to) ?? {}
-				navigate(`/admin${to}`, { state })
+				navigate(`${ADMIN_BASE_PATH}${to}`, { state })
 			}
 			// 关闭当前打开页跳转前一页
-			else if (path === pathname.replaceAll('/admin', '')) {
+			else if (path === stripAdminPath(pathname)) {
 				const { path, state } = submenu?.[i + (i === 0 ? 1 : -1)] ?? {}
-				navigate(`/admin${path}`, { state })
+				navigate(`${ADMIN_BASE_PATH}${path}`, { state })
 			}
 		}
 	}
@@ -107,9 +108,9 @@ const Index: React.FC = () => {
 	const AllMenu: MenuProps['items'] = submenu?.map(e => {
 		return {
 			key: e.path,
-			className: e.path === pathname.replaceAll('/admin', '') ? 'is-active' : '',
+			className: e.path === stripAdminPath(pathname) ? 'is-active' : '',
 			label: (
-				<Link to={`/admin${e.path}`} state={e.state}>
+				<Link to={`${ADMIN_BASE_PATH}${e.path}`} state={e.state}>
 					{e.label}
 				</Link>
 			)
@@ -175,7 +176,7 @@ const Index: React.FC = () => {
 
 	useEffect(() => {
 		let menulist = lodash.cloneDeep(submenu)
-		const current = routes?.find(e => e.path === pathname.replaceAll('/admin', ''))
+		const current = routes?.find(e => e.path === stripAdminPath(pathname))
 		// 首次加载过滤路由不存在的菜单（权限可能发生变化）
 		if (forTheFirstTime) {
 			menulist = menulist?.filter(e => {
@@ -185,7 +186,7 @@ const Index: React.FC = () => {
 			})
 			setForTheFirstTime.setFalse()
 		}
-		if (menulist && current && !menulist.find(e => e.path === pathname.replaceAll('/admin', ''))) {
+		if (menulist && current && !menulist.find(e => e.path === stripAdminPath(pathname))) {
 			console.log(current)
 			const { label = '', path } = current
 			const obj = { label: label.replace(/.*-(.*)-(.*)/, '$1-$2'), path, state }
@@ -209,7 +210,7 @@ const Index: React.FC = () => {
 			}
 		} else {
 			const list = menulist?.map(e => {
-				if (e.path === pathname.replaceAll('/admin', '')) {
+				if (e.path === stripAdminPath(pathname)) {
 					e.state = state
 				}
 				return e
@@ -228,7 +229,7 @@ const Index: React.FC = () => {
 		const submenuCopy = submenu?.map(e => {
 			let { path, ...state } = props ?? {}
 			if (!path) {
-				path = pathname.replaceAll('/admin', '')
+				path = stripAdminPath(pathname)
 			}
 			if (e.path === path) {
 				// 缓存当前页面数据时存储到location、避免刷新后状态丢失
@@ -256,7 +257,7 @@ const Index: React.FC = () => {
 									.join('_')
 								return (
 									<li
-										className={item.path === pathname.replaceAll('/admin', '') ? 'is-active' : ''}
+										className={item.path === stripAdminPath(pathname) ? 'is-active' : ''}
 										data-draggable-id={key}
 										key={key}
 									>
@@ -264,8 +265,8 @@ const Index: React.FC = () => {
 											<span
 												className="name"
 												onClick={() =>
-													item.path !== pathname.replaceAll('/admin', '') &&
-													navigate(`/admin${item.path}`, { state: item.state })
+													item.path !== stripAdminPath(pathname) &&
+													navigate(`${ADMIN_BASE_PATH}${item.path}`, { state: item.state })
 												}
 											>
 												{item.label}

@@ -4,6 +4,7 @@ import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { stripAdminPath } from '@/const'
 import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
 import { getInvoiceExport, getTableInfo } from '@/api/finance/invoicing'
@@ -63,9 +64,7 @@ const Index: React.FC = () => {
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
 
-	const currentPath = useMemo(() => {
-		return pathname.replace(/\/admin/, '')
-	}, [pathname])
+	const currentPath = useMemo(() => stripAdminPath(pathname), [pathname])
 
 	const EXPORT_CONTENT = useMemo(() => {
 		return (

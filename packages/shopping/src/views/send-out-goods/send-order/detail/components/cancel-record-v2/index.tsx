@@ -1,5 +1,6 @@
 
 import { Spin, Table } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from './index.module.scss'
 import dayjs from '@shared/deps/dayjs'
@@ -95,7 +96,7 @@ export default function CancelRecordV2(props: Props) {
 
 	const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
 		if (item?.applyId && !isCancelDirectly) {
-			navigate(`/send-out-goods/cancel-delivery/detail`, {
+			navigate(toPath('/send-out-goods/cancel-delivery/detail'), {
 				state: {
 					id: item.applyId,
 					processInstanceId: item.processInstanceId

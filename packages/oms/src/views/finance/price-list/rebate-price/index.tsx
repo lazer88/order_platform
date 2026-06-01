@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo, FC } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, Space, Select, SelectProps, Input, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -85,17 +86,17 @@ const Index: React.FC<Props> = props => {
 
 	//  新增
 	const add = useMemoizedFn(() => {
-		navigate('/admin/finance/price-list/rebate-price/add')
+		navigate(toAdminPath('/finance/price-list/rebate-price/add'))
 	})
 
 	//  操作方法
 	const operateFun = (record: ITableItem, name: string) => {
 		switch (name) {
 			case '查看':
-				navigate('/admin/finance/price-list/rebate-price/view', { state: { id: record.id } })
+				navigate(toAdminPath('/finance/price-list/rebate-price/view'), { state: { id: record.id } })
 				break
 			case '编辑':
-				navigate('/admin/finance/price-list/rebate-price/edit', { state: { id: record.id } })
+				navigate(toAdminPath('/finance/price-list/rebate-price/edit'), { state: { id: record.id } })
 				break
 			case '提交':
 				setModalData({
@@ -123,7 +124,7 @@ const Index: React.FC<Props> = props => {
 				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.START })
 				break
 			case '审批单':
-				navigate('/admin/finance/price-list/rebate-price/approve', {
+				navigate(toAdminPath('/finance/price-list/rebate-price/approve'), {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,

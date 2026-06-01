@@ -1,4 +1,5 @@
 import { Button, Space } from '@shared/deps/antd'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import React, { useEffect, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
 import themeConfigToken from '@/const/theme-config-token'
@@ -35,9 +36,9 @@ export default function index() {
 	}, [])
 	const goDetail = () => {
 		if (state?.type == 1) {
-			navigate('/order-center/order/detail', { state: { id: state?.id } })
+			navigate(toPath('/order-center/order/detail'), { state: { id: state?.id } })
 		} else {
-			navigate('/send-out-goods/send-order/detail', { state: { id: state?.id } })
+			navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state?.id } })
 		}
 	}
 	return (
@@ -74,7 +75,7 @@ export default function index() {
 							<Button
 								type="primary"
 								onClick={() => {
-									state?.type == 1 ? navigate('/') : navigate('/send-out-goods/send-order')
+									state?.type == 1 ? navigate(toPath('/')) : navigate(toPath('/send-out-goods/send-order'))
 								}}
 							>
 								{state?.type == 1 ? '返回商城' : '继续申请发货单'}

@@ -194,7 +194,7 @@ const getColumns = ({
 			title: '价格类型',
 			width: 240,
 			dataIndex: 'priceType',
-			render: text => text ?? '--'
+			render: text => (text ? text : text === null ? '暂无' : '--')
 		},
 		{
 			title: '价格(元)',
@@ -235,9 +235,9 @@ const getColumns = ({
 				let keyName = keyObj?.[type as keyof typeof keyObj]
 				return (
 					<>
-						{selectedRowKeys.includes(record.quotationPriceListId) ? (
+						{selectedRowKeys.includes(record.commodityId) ? (
 							<Form.Item
-								name={[record.quotationPriceListId, 'num']}
+								name={[record.commodityId, 'num']}
 								initialValue={text}
 								rules={[
 									({ getFieldValue }) => ({
@@ -306,9 +306,11 @@ const getColumns = ({
 			align: 'right',
 			render: (text: number, record, index) => (
 				<div style={{ color: '#f1771c', fontWeight: 'bold' }}>
-					{record.price === null || record.price === '' ? (
+					{record.price === null ? (
+						'暂无'
+					) : record.price === '' ? (
 						'￥--.--'
-					) : selectedRowKeys.includes(record.quotationPriceListId) ? (
+					) : selectedRowKeys.includes(record.commodityId) ? (
 						<div style={{ color: '#F1761C' }}>
 							￥{record.commodityTotalQty === 1 ? toPrice(Number(record.price)) : toPrice(text)}
 						</div>

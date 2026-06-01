@@ -1,4 +1,5 @@
 import { closeLogin } from '@/api/login'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, clearOmsStorage } from '@/const'
 import { setLayoutsLoading } from '@/store/features/counter'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Modal } from '@shared/deps/antd'
@@ -34,11 +35,7 @@ export default function Index() {
 			closeLogin()
 				.then(() => {
 					APP_CHANNEL.postMessage('退出登录')
-					Object.keys(localStorage).map(key => {
-						if (/oms/.test(key) && key !== 'oms-device-key') {
-							localStorage.removeItem(key)
-						}
-					})
+					clearOmsStorage()
 					location.reload()
 					// 清除本地缓存
 					// localStorage.clear()
@@ -48,7 +45,7 @@ export default function Index() {
 					// dispatch(setMenus([]))
 					// 回到主页
 					// window.location.reload()
-					window.location.href = '/admin/login'
+					window.location.href = toAdminPath('/login')
 					// dispatch(setLayoutsLoading(false))
 					resolve()
 				})

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { ACTION_STATUS } from './view/config'
 import { BaseType, Form, Input, message, Modal, Space, Typography } from '@shared/deps/antd'
 import Template from '@/components/template'
-import { CN_DEFAULT } from '@/const'
+import { CN_DEFAULT, ADMIN_BASE_PATH } from '@/const'
 import { getRedeliveryApplicationReject } from '@/api/order-management/redelivery-application'
 import { TableContext } from '@/components/table-render'
 
@@ -113,7 +113,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 				const key = `/order-management/redelivery-application/${code}`
 				return (
 					<Template path={key} key={index}>
-						<Typography.Link type={type} onClick={() => onClick?.(`/admin${key}`)}>
+						<Typography.Link type={type} onClick={() => onClick?.(`${ADMIN_BASE_PATH}${key}`)}>
 							{name}
 						</Typography.Link>
 					</Template>

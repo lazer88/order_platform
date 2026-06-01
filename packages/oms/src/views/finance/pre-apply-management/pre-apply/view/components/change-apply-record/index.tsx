@@ -1,4 +1,5 @@
 import { Collapse, CollapseProps, Spin, theme } from "antd";
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
@@ -38,7 +39,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate('/admin/consult/consult-price/device/view', {
+            navigate(toAdminPath('/consult/consult-price/device/view'), {
                 state: {
                     id: val.id,
                     status: 90,
@@ -47,7 +48,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 }
             })
         } else {
-            navigate('/admin/consult/erlei-order', {
+            navigate(toAdminPath('/consult/erlei-order'), {
                 state: {
                     id: val.id,
                     sysCRM: true,
@@ -117,7 +118,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate('/admin/finance/pre-apply-management/change-apply/approval', {
+                            navigate(toAdminPath('/finance/pre-apply-management/change-apply/approval'), {
                                 state: {
                                     ...state,
                                     businessKey: item.id,

@@ -14,12 +14,13 @@ import { QuestionCircleOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { useMemoizedFn } from 'ahooks'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
+import { toAdminPath } from '@/const'
 
 export const pricePathNameList = [
-	'/admin/finance/price-apply/prices/look',
-	'/admin/finance/price-apply/prices/look-estimated-price',
-	'/admin/finance/price-apply/prices/official-price',
-	'/admin/finance/price-apply/contract/look',
+	toAdminPath('/finance/price-apply/prices/look'),
+	toAdminPath('/finance/price-apply/prices/look-estimated-price'),
+	toAdminPath('/finance/price-apply/prices/official-price'),
+	toAdminPath('/finance/price-apply/contract/look')
 ]
 
 

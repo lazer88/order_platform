@@ -106,15 +106,28 @@ const Index = React.forwardRef((props: Props, ref) => {
 
 	const rowSelection = {
 		selectedRowKeys,
+		getCheckboxProps: (record: GoodsList) => ({
+			disabled: record.canOrderNum <= 0
+		}),
 		onChange: (selectedRowKeys: React.Key[], selectedRows: GoodsList[]) => {
+			console.log('selectedRows', selectedRows, selectedRowKeys)
+
 			setSelectedRowKeys(selectedRowKeys)
-			setSelectedRows(selectedRows)
-			selectedRows.forEach(item => {
-				if (item.commodityTotalQty === 1) item.actualPaymentPrice = item.price
-				if (item.quotationBomId) {
-					item.commodityTotalQty = item.canOrderNum
-				}
-			})
+
+			setSelectedRows(
+				selectedRows.map(item => {
+					if (item.commodityTotalQty === 1) {
+						item.actualPaymentPrice = Number(item.price)
+					} else if (item.price) {
+						item.actualPaymentPrice = (Number(item.price) * item.commodityTotalQty)
+					}
+					if (item.quotationBomId) {
+						item.commodityTotalQty = item.canOrderNum
+					}
+
+					return item
+				})
+			)
 		}
 	}
 	const totalPrice = useMemo(() => {
@@ -122,7 +135,9 @@ const Index = React.forwardRef((props: Props, ref) => {
 			let price: number | string = 0
 			if (selectedRows.some(item => item.price === '')) {
 				price = '--.--'
-			} else {
+			}else if(selectedRows.some(item => item.price === null)){
+				price = '暂无'
+			}  else {
 				price = (selectedRows as GoodsList[])
 					.map(item => Number(item.actualPaymentPrice))
 					.reduce((pre, cur) => pre + cur, 0)
@@ -133,7 +148,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 		}
 	}, [selectedRowKeys, tableList])
 	useEffect(() => {
-		console.log('tableList', tableList, selectedRows)
+		console.log('tableList', tableList, selectedRows,totalPrice)
 		getTableData({
 			totalSelect: selectedRows?.length
 				? (selectedRows as GoodsList[]).map(item => item.commodityTotalQty).reduce((pre, cur) => pre + cur, 0)
@@ -157,7 +172,7 @@ const Index = React.forwardRef((props: Props, ref) => {
 						type,
 						tableList
 					})}
-					rowKey={record => record.quotationPriceListId}
+					rowKey={record => record.commodityId}
 					rowSelection={{ type: 'checkbox', ...rowSelection }}
 					// loading={tableLoading}
 					dataSource={tableList[keyName]}

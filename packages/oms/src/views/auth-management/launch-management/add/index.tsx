@@ -1,4 +1,5 @@
 import React, { useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 // import type { FormInstance, Schema } from '@shared/deps/form-render'
@@ -294,7 +295,7 @@ export default function index() {
 	}
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate('/admin/auth-management/launch-management')
+		navigate(toAdminPath('/auth-management/launch-management'))
 	}
 	return (
 		<div style={{ position: 'relative' }}>

@@ -1,4 +1,5 @@
 import React, { createRef, useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Form, message, Space, Spin } from '@shared/deps/antd'
 import { FormDatas, FormDatasColumns } from '../detail/components/common'
 import ScrollBar from 'react-custom-scrollbars'
@@ -245,7 +246,7 @@ export default function Index() {
 	})
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		// isMontyly ? navigate('/monthly') : navigate('/order-center/order')
+		// isMontyly ? navigate(toPath('/monthly')) : navigate(toPath('/order-center/order'))
 	}
 	//订单提交
 	const submit = async (isIgnore?: boolean, isSave?: boolean) => {

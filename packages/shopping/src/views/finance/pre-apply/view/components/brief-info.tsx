@@ -1,4 +1,5 @@
 import modules from '../index.module.scss'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
 import { getBtnJurisdiction } from '@/utils'
@@ -41,7 +42,7 @@ export default (props: BriefProps) => {
                 <a
                     style={{ color: '#503FA6' , lineHeight: '26px' }}
                     onClick={() => {
-                        navigate(`/finance/pre-apply/approval`, {
+                        navigate(toPath('/finance/pre-apply/approval'), {
                             state: {
                                 id: briefInfo.id,
                                 type: briefInfo.sceneType,

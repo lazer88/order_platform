@@ -1,4 +1,5 @@
 import { Schema } from '@/components/form-render'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Popconfirm, Space, Typography } from '@shared/deps/antd'
@@ -146,7 +147,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate('/order-center/cancel-order/detail', {
+							navigate(toPath('/order-center/cancel-order/detail'), {
 								state: { id: record.id, processInstanceId: record?.processInstanceId }
 							})
 						}
@@ -165,7 +166,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate('/order-center/order/detail', {
+							navigate(toPath('/order-center/order/detail'), {
 								state: { id: record.orderInfoId }
 							})
 						}

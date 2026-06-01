@@ -17,6 +17,7 @@ import {
 export interface CommodityItem {
 	id?: number
 	quantity?: any
+	hasMaterial?: boolean
 	isMaterialLink?: number
 	key: string
 	commodityModel?: string
@@ -74,7 +75,14 @@ const getOutMaterialColumns = ({
 			dataIndex: 'index',
 			width: 60,
 			align: 'center',
-			render: (_: any, __: any, index: number) => index + 1
+			render: (_: any, record: any, index: number) => (
+				<div>
+					{index + 1}
+					<Form.Item noStyle name={['sparePartsCommodityList',index, 'hasMaterial']} >
+						<Input style={{ visibility: 'hidden', position: 'absolute' }} />
+					</Form.Item>
+				</div>
+			)
 		},
 		...(!hasMaterial && isDesc
 			? []

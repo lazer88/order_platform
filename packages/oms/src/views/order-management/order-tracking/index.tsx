@@ -8,7 +8,7 @@ import {
 	getOrderTrackingTableInfo,
 	getTrackDownProgressByKey
 } from '@/api/order-management/order-tracking'
-import _ from '@shared/deps/lodash'
+import { storageKey } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import TableRender, { TableRest, TableRefProps } from '@/components/table-render'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -21,7 +21,7 @@ const Index: React.FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const { state: HistoryState } = useLocation() as { state: HistoryState | null }
 	const [messageApi, contextHolder] = message.useMessage()
-	const [targetDate, setTargetDate] = useLocalStorageState<number>('oms-order-tracking-export')
+	const [targetDate, setTargetDate] = useLocalStorageState<number>(storageKey('oms-order-tracking-export'))
 	const [loading, { setTrue, setFalse }] = useBoolean(false)
 	const filterOptions = [
 		{ value: '1', label: '全部' },

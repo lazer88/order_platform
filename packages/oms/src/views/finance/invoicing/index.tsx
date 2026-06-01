@@ -17,6 +17,7 @@ import { CloudDownloadOutlined, ExclamationCircleTwoTone } from '@ant-design/ico
 import { ACTION, Columns, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { stripAdminPath } from '@/const'
 import { columns, dict, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
 import {
@@ -171,9 +172,7 @@ const Index: React.FC = () => {
 		onStart: onApplicationStart
 	} = useCountDown({ onRequest: onApplicationExport })
 
-	const currentPath = useMemo(() => {
-		return pathname.replace(/\/admin/, '')
-	}, [pathname])
+	const currentPath = useMemo(() => stripAdminPath(pathname), [pathname])
 
 	const MANAGE_EXPORT_CONTENT = useMemo(() => {
 		return (

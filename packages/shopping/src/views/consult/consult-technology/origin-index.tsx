@@ -1,5 +1,6 @@
 // 未接入公共模板代码
 import { useEffect, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Columns, dict, LocationState, searchSchema, tabColumns } from './config'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -197,7 +198,7 @@ export default () => {
 	}
 
 	const handleMenuClick: MenuProps['onClick'] = e => {
-		navigate('/consult/consult-technology/add', { state: { type: e?.key } })
+		navigate(toPath('/consult/consult-technology/add'), { state: { type: e?.key } })
 	}
 
 	const menuProps = {

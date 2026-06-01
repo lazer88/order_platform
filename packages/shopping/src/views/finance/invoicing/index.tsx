@@ -3,7 +3,7 @@ import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, 
 import { ACTION, Columns, State } from './interface'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { pagination } from '@/const'
+import { pagination, BASE_PATH, toPath, stripPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { columns, dict, EXPORT_TYPE, properties } from './config'
 import { getSubmitInvoiceInfo, getTableInfo, onSubmitInvoice, setDeleteInvoice } from '@/api/finance/invoicing'
@@ -23,6 +23,7 @@ const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
 	const { pathname } = useLocation()
 	const navigate = useNavigate()
+	const currentPath = useMemo(() => stripPath(pathname), [pathname])
 	const [state, setState] = useSetState<Partial<State>>({ loading: false })
 
 	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
@@ -81,14 +82,14 @@ const Index: React.FC = () => {
 					</Button>
 				</Dropdown>
 			),
-			src: pathname + '/export'
+			src: currentPath + '/export'
 		},
 		{
 			type: 'primary',
 			loading: state.loading,
 			icon: <PlusOutlined />,
 			text: '新增',
-			src: pathname + '/create',
+			src: currentPath + '/create',
 			onClick: () => navigate(pathname + '/create')
 		},
 		{
@@ -97,7 +98,7 @@ const Index: React.FC = () => {
 			disabled: exportInvoicableDetail.disabled,
 			icon: <CloudDownloadOutlined />,
 			text: <>导出可开票明细{exportInvoicableDetail.timeRemain}</>,
-			src: pathname + '/export-invoicable-details',
+			src: currentPath + '/export-invoicable-details',
 			onClick: exportInvoicableDetail.onStart
 		}
 	]
@@ -116,7 +117,7 @@ const Index: React.FC = () => {
 			title: ACTION.VIEW,
 			key: '/finance/invoicing/view',
 			onClick: (values: Partial<Columns>) => {
-				navigate('/finance/invoicing/view', { state: values })
+				navigate(toPath('/finance/invoicing/view'), { state: values })
 			}
 		},
 		{
@@ -124,8 +125,8 @@ const Index: React.FC = () => {
 			key: '/finance/invoicing/approval',
 			onClick: (values: Partial<Columns>) => {
 				const { id } = values
-				navigate('/finance/invoicing/approval', {
-					state: { ...values, businessKey: id, path: '/finance/invoicing' }
+				navigate(toPath('/finance/invoicing/approval'), {
+					state: { ...values, businessKey: id, path: toPath('/finance/invoicing') }
 				})
 			}
 		},
@@ -141,7 +142,7 @@ const Index: React.FC = () => {
 			title: ACTION.UPDATE,
 			key: '/finance/invoicing/update',
 			onClick: (value: Partial<Columns>) => {
-				navigate('/finance/invoicing/update', {
+				navigate(toPath('/finance/invoicing/update'), {
 					state: { ...value, 0: { selectedRows: [{ supplierOutletsId: value?.sellerSubject }] } }
 				})
 			}
@@ -170,7 +171,7 @@ const Index: React.FC = () => {
 		},
 		{
 			title: ACTION.PROGRESS,
-			key: pathname + '/progress',
+			key: currentPath + '/progress',
 			onClick: (record: Partial<Columns>) => {
 				setState({ progress: { open: true, id: record.processInstanceId } })
 			}

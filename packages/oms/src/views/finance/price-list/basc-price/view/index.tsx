@@ -1,4 +1,5 @@
 import { Button, Tabs, Typography } from '@shared/deps/antd'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import modules from './index.module.scss'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
@@ -124,7 +125,7 @@ const Index = () => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate('/admin/finance/price-list/basc-price/approve', {
+							navigate(toAdminPath('/finance/price-list/basc-price/approve'), {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

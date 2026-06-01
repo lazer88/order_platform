@@ -1,4 +1,5 @@
 import HeaderForm from '@/components/header-form'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Col, Descriptions, Row, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { useEffect, useState } from '@shared/deps/react'
@@ -113,7 +114,7 @@ export default ({ tabName }: { tabName: TabType }) => {
     }
     
     const toApprove = () => {
-        navigate(`/consult/consult-price/${tabName}/approval`, {
+        navigate(toPath(`/consult/consult-price/${tabName}/approval`), {
 			state: { businessKey: state.id, processInstanceId: data?.processInstanceId,tabName: tabName }
 		})
     }

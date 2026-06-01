@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useMemoizedFn, useSetState, useSize } from '@shared/deps/ahooks'
 import { Alert, Button, Form, Modal, Table, Typography } from '@shared/deps/antd'
 import { toPrice } from '@/utils/common'
@@ -100,7 +101,7 @@ const Index: React.FC = () => {
 				if (orderSettleKey) {
 					const tabKey = Number(quickContextValue.tabsKey)
 					const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
-					navigate(`/order-center/order/create`, {
+					navigate(toPath('/order-center/order/create'), {
 						state: {
 							consignee,
 							customerName,

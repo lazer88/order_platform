@@ -1,5 +1,6 @@
 // 未接入通用模板代码
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { CONSULT_TECHNICAL_PERMISSION, Columns, LocationState, searchSchema, tabColumns } from './config'
 import modules from './index.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -124,7 +125,7 @@ export default () => {
 	}
 
 	const approval = (e: Columns) => {
-		navigate('/admin/consult/technical', {
+		navigate(toAdminPath('/consult/technical'), {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
 		if (e.consultType == 1) {

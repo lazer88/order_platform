@@ -5,7 +5,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import { Link } from 'react-router-dom'
 import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
-import { CN_BOOLEAN } from '@/const'
+import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { estimated_prict_update_eventList } from '../estimated-price-update-push/config'
 import { STRUCTURE } from '@/utils/dict.handler'
 
@@ -128,7 +128,7 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		fixed: 'left',
 		render: (value, record) => {
 			return (
-				<Link to="/admin/order-management/delivery/look" state={{ id: record.orderDeliveryInfoId }}>
+				<Link to={toAdminPath('/order-management/delivery/look')} state={{ id: record.orderDeliveryInfoId }}>
 					{value}
 				</Link>
 			)

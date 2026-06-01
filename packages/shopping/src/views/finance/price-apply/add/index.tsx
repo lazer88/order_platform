@@ -1,6 +1,6 @@
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { CN_RULES_BOOLEAN } from '@/const'
+import { CN_RULES_BOOLEAN, BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOptionsValue, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
@@ -994,9 +994,9 @@ export default () => {
 
 	const setStateToMenu = useMemoizedFn((val?: boolean) => {
 		if (val) {
-			navigate('/finance/price-apply')
+			navigate(toPath('/finance/price-apply'))
 		} else {
-			localStorage.removeItem(`price_apply_${state?.type}_cachesData`)
+			localStorage.removeItem(storageKey(`price_apply_${state?.type}_cachesData`))
 			reactBus.$emit('closeCurrentPage')
 		}
 	})
@@ -1004,7 +1004,7 @@ export default () => {
 	const init = useMemoizedFn(async () => {
 		const editRequestData: any = {}
 		const editStatusData: any = {}
-		const stateCachesData = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}')
+		const stateCachesData = JSON.parse(localStorage.getItem(storageKey(`price_apply_${state?.type}_cachesData`)) ?? '{}')
 		setCachesData(stateCachesData)
 		const {
 			contractId_c,
@@ -1537,8 +1537,8 @@ export default () => {
 
 	const setChangeCachesData = useMemoizedFn(() => {
 		if (Object.keys(cachesData).length !== 0) {
-			const submenu = JSON.parse(localStorage.getItem(`price_apply_${state?.type}_cachesData`) ?? '{}')
-			localStorage.setItem(`price_apply_${state?.type}_cachesData`, JSON.stringify({ ...submenu, ...cachesData }))
+			const submenu = JSON.parse(localStorage.getItem(storageKey(`price_apply_${state?.type}_cachesData`)) ?? '{}')
+			localStorage.setItem(storageKey(`price_apply_${state?.type}_cachesData`), JSON.stringify({ ...submenu, ...cachesData }))
 		}
 	})
 

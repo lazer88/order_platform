@@ -1,4 +1,5 @@
 import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
+import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useLocation, useNavigate } from 'react-router-dom'
 import FormRender from '@/components/form-render'
 import type { FormInstance, Schema } from '@shared/deps/form-render'
@@ -262,13 +263,13 @@ export default function index() {
 	const seeDetail = (e: orderColumns) => {
 		console.log(e)
 		if (getBtnJurisdiction('/order-center/order/detail')) {
-			navigate('/order-center/order/detail', { state: { id: e.id } })
+			navigate(toPath('/order-center/order/detail'), { state: { id: e.id } })
 		}
 		// window.history.pushState({id: e.id},'','http://localhost:1500/order/detail')
 	}
 	const goApprove = (e: any) => {
 		const { id, processInstanceId } = e
-		navigate('/order-center/order/approve', { state: { id, processInstanceId } })
+		navigate(toPath('/order-center/order/approve'), { state: { id, processInstanceId } })
 	}
 	// 取消订单
 	const cancelOrder = useMemoizedFn(async (e: orderColumns) => {
@@ -308,7 +309,7 @@ export default function index() {
 			let { data } = await businessCancelFinanceCheck(e.id)
 			console.log(data)
 			if (data.checkResult) {
-				navigate('/order-center/order/cancel-detail', {
+				navigate(toPath('/order-center/order/cancel-detail'), {
 					state: { isEdit: false, orderType: e.orderType, id: e.id, orderInfoCode: e.code }
 				})
 			} else {
@@ -402,7 +403,7 @@ export default function index() {
 					},
 					onOk: () => {
 						setModal_obj({ open: false })
-						navigate('/order-center/order/detail', { state: { id: orderId } })
+						navigate(toPath('/order-center/order/detail'), { state: { id: orderId } })
 					}
 				})
 			})

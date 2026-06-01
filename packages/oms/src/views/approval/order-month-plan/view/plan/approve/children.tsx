@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useContext } from '@shared/deps/react'
+import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Row, Col, Space, Button, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
@@ -209,7 +210,7 @@ export default function index(props: Partial<PContextProps>) {
 				.then(() => {
 					setSubmitLoading(false)
 					message.success('提交成功')
-					navigate(`/admin/order-management/monthly`)
+					navigate(toAdminPath('/order-management/monthly'))
 				})
 				.finally(() => {
 					setSubmitLoading(false)
@@ -217,7 +218,7 @@ export default function index(props: Partial<PContextProps>) {
 		})
 	}
 	const cancel = () => {
-		navigate(`/admin/order-management/monthly`)
+		navigate(toAdminPath('/order-management/monthly'))
 	}
 
 	return (
