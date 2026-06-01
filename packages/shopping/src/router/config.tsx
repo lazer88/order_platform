@@ -14,6 +14,7 @@ enum LAYOUT {
 // 基础路由
 const list: Partial<{ path: string; src: string; layout: LAYOUT }>[] = [
 	{ path: '', src: 'home' },
+	{ path: 'home' },
 	{ path: '*', src: 'error' },
 	{ path: 'login' },
 	{ path: 'detail' },
