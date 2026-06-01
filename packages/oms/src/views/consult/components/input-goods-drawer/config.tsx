@@ -31,8 +31,16 @@ export const inputDrawerColumns = (params: {
 			title: '操作',
 			width: 90,
 			render: (_, record, index) => {
+				const isSpareParts = record?.templateType === 4
 				return (
-					<Typography.Link type="danger" onClick={() => delFn?.(index)}>
+					<Typography.Link
+						type="danger"
+						disabled={isSpareParts}
+						onClick={() => {
+							if (isSpareParts) return
+							delFn?.(index)
+						}}
+					>
 						删除
 					</Typography.Link>
 				)
