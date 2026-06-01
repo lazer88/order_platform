@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Form, FormListFieldData, Space, Table } from '@shared/deps/antd'
 import React, { useCallback, useEffect, useMemo } from '@shared/deps/react'
 import { Columns, FCP } from './interface'
@@ -7,7 +8,7 @@ import style from '../../../../redelivery-application/view/components/redelivery
 import Template from '@/components/template'
 import { ColumnsType } from '@shared/deps/antd'
 import ColumnRender from './column-render'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../../interface'
 import { TASK_NAME, ACTION_STATUS } from '../../config'
 import { TableRowSelection } from '@shared/deps/antd'

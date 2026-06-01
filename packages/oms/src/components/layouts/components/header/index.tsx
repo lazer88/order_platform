@@ -1,6 +1,7 @@
+import Link from '@/components/link'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey, clearOmsStorage } from '@/const'
-import { Link } from 'react-router-dom'
+
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState } from '@shared/deps/ahooks'
 import { Dropdown, DropdownProps, Modal, Space, Typography } from '@shared/deps/antd'
@@ -109,14 +110,14 @@ const Index: React.FC<Partial<FCP>> = props => {
 		items: [
 			{
 				label: (
-					<Link to={toAdminPath('/personal')} state={{ setPassword: true }}>
+					<Link to={'/personal'} state={{ setPassword: true }}>
 						修改密码
 					</Link>
 				),
 				key: '1'
 			},
 			{
-				label: <Link to={toAdminPath('/personal')}>个人中心</Link>,
+				label: <Link to={'/personal'}>个人中心</Link>,
 				key: '2'
 			},
 			{
@@ -172,7 +173,7 @@ const Index: React.FC<Partial<FCP>> = props => {
 			<div className="logo" style={{ display: 'flex', alignItems: 'center', height: '100%', color: 'white' }}>
 				<TimeoutLogout></TimeoutLogout>
 				<Link
-					to={`${ADMIN_BASE_PATH}${routes?.[0]?.path}`}
+					to={routes?.[0]?.path ?? '/'}
 					state={submenu?.find(e => e.path === routes?.[0]?.path)?.state}
 					style={{ display: 'flex', alignItems: 'center', color: 'white' }}
 				>

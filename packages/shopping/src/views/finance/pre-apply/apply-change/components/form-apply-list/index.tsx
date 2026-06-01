@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Tabs, Form, Button, Space, Table } from '@shared/deps/antd'
 import type { FormInstance as AntdFormInstance } from '@shared/deps/antd'
 import React, { useState, forwardRef, useImperativeHandle, useRef, useMemo, useCallback } from 'react'
@@ -8,7 +9,7 @@ import HeaderForm from '@/components/header-form'
 import { FormInstance as FormRenderInstance } from '@/components/form-render'
 import { useBoolean, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ChooseCommodity from '../../../create/components/choose-commodity'
-import { useLocation } from 'react-router-dom'
+
 import { ApplyChangeType, renderSelectKey } from '../../const'
 import useConfirmModal from '@/hooks/use-confirm-modal'
 import { ModalData } from '@/views/finance/price-apply/components/interface'
@@ -45,8 +46,6 @@ interface FormApplyListProps {
     detail?: any
     id?: number
 }
-
-
 
 const FormApplyList = forwardRef<TableRefProps, FormApplyListProps>(({
     type,

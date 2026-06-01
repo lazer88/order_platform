@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Space, Tabs } from '@shared/deps/antd'
 import { downloadFileFromStream, eventBus, getBtnJurisdiction } from '@/utils'
-import { useLocation } from 'react-router-dom'
+
 import { getColumns, getParamsTime, getProperties, priceApplyReportsTabs } from './config'
 import { HistoryState } from './interface'
 import { IResponseData } from '@/interface/api'
@@ -18,7 +19,6 @@ export default function index() {
     const [customePageSize, setCustomePageSize] = useLocalStorageState<number | undefined>('CustomePageSize')
 
     const { state: HistoryState } = useLocation() as { state: HistoryState | null }
-
 
     const timeObject = ['applicationTime', 'startTime']
 

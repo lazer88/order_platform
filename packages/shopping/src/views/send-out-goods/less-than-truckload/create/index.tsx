@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'

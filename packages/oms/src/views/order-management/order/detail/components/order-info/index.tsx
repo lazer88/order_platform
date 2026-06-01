@@ -1,11 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useState, useEffect } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'
 import {  orderDetail, getCompanyName  } from '@/api/order-management/order/order-detail'
 import { FormDatas, FormDatasColumns } from '@/views/approval/order-info/view/approve/const'
-
 
 type props = {
 	id: number

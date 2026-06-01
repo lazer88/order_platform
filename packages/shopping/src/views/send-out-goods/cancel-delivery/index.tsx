@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useRef } from 'react'
@@ -7,7 +8,7 @@ import { ITableData } from './interface'
 import { getDeliveryCancelList, payDeliveryCancelApply } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Typography } from 'antd'
-import { useNavigate } from 'react-router-dom'
+
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 
 const Index: FC = () => {
@@ -38,7 +39,7 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate(toPath('/send-out-goods/cancel-delivery/detail'), {
+		navigate('/send-out-goods/cancel-delivery/detail', {
 			state: { id: record.id, processInstanceId: record.processInstanceId }
 		})
 	})
@@ -50,7 +51,7 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(toPath('/send-out-goods/cancel-delivery/approve'), {
+							navigate('/send-out-goods/cancel-delivery/approve', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
@@ -119,7 +120,7 @@ const Index: FC = () => {
 	})
 
 	const seeDeliveryDetail = useMemoizedFn((record: IDeliveryCancelApplyListItem) => {
-		navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: record.orderDeliveryInfoId } })
+		navigate('/send-out-goods/send-order/detail', { state: { id: record.orderDeliveryInfoId } })
 	})
 
 	return (

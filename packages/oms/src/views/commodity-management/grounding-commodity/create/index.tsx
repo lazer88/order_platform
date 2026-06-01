@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Col, Row, Steps, Space, message, Table } from '@shared/deps/antd'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import modules from '../components/create.module.scss'
 import ModelSelectCommodity from '../components/model-select-commodity'
 import { getDictInfo } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import warningIcon from '@/assets/images/icons/warning.png'
 import addSuccess from '@/assets/images/icons/addSuccess.png'
 import { FormInstance, WidgetProps, Schema } from '@shared/deps/form-render'
@@ -66,7 +68,7 @@ export default function index(props: State) {
 						type="primary"
 						ghost
 						onClick={() => {
-							navigate(toAdminPath('/commodity-management/grounding-commodity'))
+							navigate('/commodity-management/grounding-commodity')
 						}}
 					>
 						取消
@@ -128,7 +130,7 @@ export default function index(props: State) {
 					<>
 						<Button
 							onClick={() => {
-								navigate(toAdminPath('/commodity-management/grounding-commodity'))
+								navigate('/commodity-management/grounding-commodity')
 							}}
 						>
 							关闭

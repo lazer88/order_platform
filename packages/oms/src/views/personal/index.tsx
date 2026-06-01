@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { AxiosResponse } from 'axios'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'

@@ -5,7 +5,7 @@ import { round } from '@shared/deps/lodash'
 import DictHandler, { getDictDetails } from './dict.handler'
 import store from '@/store'
 import { encryptData, secretKey } from '@/views/login/components/cross-system/config'
-import { REG_EXP, SYSTEM_URL_MAP, storageKey, stripPath } from '@/const'
+import { REG_EXP, SYSTEM_URL_MAP, storageKey, BASE_PATH, stripPath } from '@/const'
 import loginClose from './login.close'
 import _ from '@shared/deps/lodash'
 import { NavigateOptions, To } from 'react-router-dom'
@@ -37,7 +37,7 @@ export const formateObjToParamStr = (paramObj: any) => {
 // 按钮权限校验（权限 key 为菜单相对路径，需剥离 BASE_PATH）
 export const getBtnJurisdiction = (key: string) => {
 	const { counter } = store.getState()
-	const permissionKey = key.startsWith('/') ? stripPath(key) : key
+	const permissionKey = BASE_PATH && key.startsWith('/') ? stripPath(key) : key
 	return permissionKey in counter.btnGatherer
 }
 

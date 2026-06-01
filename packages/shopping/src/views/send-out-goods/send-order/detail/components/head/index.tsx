@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
@@ -36,7 +38,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import ComModal from '@/components/confirm-modal'
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useSetState, useMemoizedFn } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	cancleDelivery,
 	checkDeliveryNode,
@@ -203,7 +205,7 @@ export default function index({
 		// 待付款和已驳回则进行整单取消，其他情况均进行取消申请
 		const cancelWholeStatus = [23, 77]
 		if (!cancelWholeStatus.includes(detail?.deliveryStatus as number)) {
-			navigate(toPath('/send-out-goods/cancel-delivery/add'), { state: { id: detail?.id } })
+			navigate('/send-out-goods/cancel-delivery/add', { state: { id: detail?.id } })
 		} else {
 			setModalData({
 				visible: true,
@@ -363,14 +365,14 @@ export default function index({
 	const onDropdownClick: MenuProps['onClick'] = e => {
 		if (DELIVERY_CHANGE_OPTIONS.find(i => i.key === e.key).label === LESS_THAN_NAME) {
 			//  零担申请
-			navigate(toPath('/send-out-goods/less-than-truckload/create'), {
+			navigate('/send-out-goods/less-than-truckload/create', {
 				state: {
 					warehouseCode: detail?.warehouseCodeList?.[0],
 					orderDeliveryInfoCode: detail?.code
 				}
 			})
 		} else {
-			navigate(toPath('/send-out-goods/redelivery-application/create'), {
+			navigate('/send-out-goods/redelivery-application/create', {
 				state: {
 					targetPath: pathname,
 					deliveryType: e.key,
@@ -424,7 +426,7 @@ export default function index({
 			<Template type="btn" src="/send-out-goods/send-order/edit">
 				<Button
 					onClick={() => {
-						navigate(toPath('/send-out-goods/send-order/edit'), {
+						navigate('/send-out-goods/send-order/edit', {
 							state: { deliveryId: detail?.id }
 						})
 					}}

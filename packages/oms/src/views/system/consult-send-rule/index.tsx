@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { Button, Divider, Popconfirm, Space, Spin, Table, message } from '@shared/deps/antd'
 import { getColumns, pagination, getSearchSchema, getFormSchema, detailColumns } from './config'
 import type { HistoryState, FormData, Pagination, Columns } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getAuthOrgTree } from '@/api/auth-management'
 import {
 	batchDelDispatchRule,

@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import React, { memo, useImperativeHandle, useState } from '@shared/deps/react'
 import modules from '../../index.module.scss'
 import { Button, Space } from '@shared/deps/antd'
 import { FormInstance } from '@/components/form-render'
 import { TState } from '../../interface'
-import { useLocation } from 'react-router-dom'
+
 type Props = {
 	pageHandle: any
 	submit: (isIgnore?: boolean, isSave?: boolean) => void

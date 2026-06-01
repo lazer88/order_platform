@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Cascader, Form, Space, Divider, message, Table } from '@shared/deps/antd'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useDynamicList } from '@shared/deps/ahooks'
 import { PlusOutlined, CloseOutlined } from '@ant-design/icons'
 import { useBoolean } from '@/hooks'
-import { useNavigate, useLocation } from 'react-router-dom'
+
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { addJustify, getNonStandardCategoryTree, getNonStandardDetailForAdjust } from '@/api/commodity/non-standard'
@@ -217,7 +219,7 @@ export default () => {
 				list={[]}
 				formRef={ref}
 				submit={submit}
-				cancel={() => navigate(toAdminPath('/commodity/non-standard'))}
+				cancel={() => navigate('/commodity/non-standard')}
 			/>
 			{chooseModalVisible && (
 				<ChooseModal

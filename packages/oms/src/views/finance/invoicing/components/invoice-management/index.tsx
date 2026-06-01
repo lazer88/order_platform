@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useMemo, useRef } from '@shared/deps/react'
 import { Form, Button, Dropdown, message, Space, Typography, Checkbox } from '@shared/deps/antd'
 import { CloudDownloadOutlined } from '@ant-design/icons'
 import { ACTION, Columns, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { stripAdminPath } from '@/const'
 import { columns, EXPORT_TYPE, EXPORT_TYPE_MAP, properties } from './config'
 import { useCountDown } from '@/hooks'
@@ -64,7 +66,7 @@ const Index: React.FC = () => {
 
 	const { timeRemain, loading, disabled, onStart } = useCountDown({ onRequest: onExport })
 
-	const currentPath = useMemo(() => stripAdminPath(pathname), [pathname])
+	const currentPath = useMemo(() => pathname, [pathname])
 
 	const EXPORT_CONTENT = useMemo(() => {
 		return (

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import {
 	pageForecastQuotationForPriceApplicationUsed,
 } from '@/api/finance/price-apply'
@@ -5,7 +6,7 @@ import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { getOrderStatusColor, lodashToFixed } from './const'
 import { MainContext } from '@/components/layouts'
 import { RowSelectionType } from 'antd/es/table/interface'
@@ -203,7 +204,6 @@ export default (props: props) => {
 			})
 	})
 
-
 	const init = useMemoizedFn(() => {
 		setFooterloading(false)
 		if (selectModal.visible) {
@@ -216,7 +216,6 @@ export default (props: props) => {
 	})
 
 	const { scrollSize } = useContext(MainContext)
-
 
 	useEffect(init, [selectModal, customePageSize])
 

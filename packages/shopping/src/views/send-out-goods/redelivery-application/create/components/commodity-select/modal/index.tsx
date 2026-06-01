@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useMemo, useRef } from '@shared/deps/react'
 import { useMemoizedFn, useSetState, useUpdateLayoutEffect } from '@shared/deps/ahooks'
 import { Columns, FCP, State } from './interface'
@@ -5,7 +6,7 @@ import { Alert, Button, Divider, message, Space, Table, Typography } from '@shar
 import { columns, WAREHOUSE_CODE_DEFAULT, schema } from './config'
 import { getCommodityList } from '@/api/send-out-goods/redelivery-application'
 import { space } from '@/const'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../interface'
 import Drawer from '@/components/drawer'
 import FormRender, { FormInstance } from '@/components/form-render'

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Form, Popover, Select, Spin } from '@shared/deps/antd'
 import { FC, RefObject, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { ICommodityInfo, ICommodityTableItem } from '../interface'
@@ -11,7 +12,7 @@ import {
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { FormInstance, WidgetProps } from '@/components/form-render'
 import { CHOOSE_PRICE_TYPE_ENUM, dict } from '../config'
-import { useLocation } from 'react-router-dom'
+
 import { getBasicPriceRelationId, getBasicPriceTableId } from '../until'
 import React from '@shared/deps/react'
 

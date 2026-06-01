@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useImperativeHandle } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
@@ -23,7 +24,7 @@ import { ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { refundStatusColor, statusColor } from '@/views/order-center/cancel-order/config'
 import { getOrderCancelRecord } from '@/api/order/detail'
-import { useNavigate } from 'react-router-dom'
+
 type Props = {
 	id: number
 	myRef: any
@@ -72,7 +73,7 @@ export default function index(props: Props) {
 		getPaylist: getCancellist
 	}))
 	const goDetail = (record: orderColumns) => {
-		navigate(toPath('/order-center/cancel-order/detail'), {
+		navigate('/order-center/cancel-order/detail', {
 			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
 		})
 	}

@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Space, Table, Tabs, message, Typography } from '@shared/deps/antd'
 import { DictHandler, getBtnJurisdiction, getDictDetails } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import HeadForm from '@/components/header-form'
 import dayjs from '@shared/deps/dayjs'
 import lodash from '@shared/deps/lodash'
@@ -96,21 +98,20 @@ export default function Index() {
 	// 	onShouldUpdate.on()
 	// }
 
-
 	const actionConfAdjust = {
 		view: {
 			title: '查看',
 			per: '/monthly/adjust/detail',
-			func: (record: DataType) => navigate(toPath('/monthly/adjust/detail'), { state: { id: record.id } })
+			func: (record: DataType) => navigate('/monthly/adjust/detail', { state: { id: record.id } })
 		},
 		approve: {
 			title: '审批',
 			per: '/monthly/adjust/approve',
-			func: (record: DataType) => navigate(toPath('/monthly/adjust/approve'), { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
+			func: (record: DataType) => navigate('/monthly/adjust/approve', { state: { businessKey: record.id, processInstanceId: record?.processInstanceId } })
 		},
 		edit: {
 			title: '修改',
-			func: (record: DataType) => navigate(toPath('/monthly/submit-adjust'), { state: { id: record.id } })
+			func: (record: DataType) => navigate('/monthly/submit-adjust', { state: { id: record.id } })
 		},
 		cancel: {
 			title: '取消',
@@ -118,10 +119,10 @@ export default function Index() {
 		}
 	}
 	const goCreate = (activePane: string) => {
-		; +activePane < 3 ? onShowTable.on() : navigate(toPath('/monthly/create-adjust'))
+		; +activePane < 3 ? onShowTable.on() : navigate('/monthly/create-adjust')
 	}
 	const goChooseCommodity = () => {
-		navigate(toPath('/send-out-goods/send-order/add'))
+		navigate('/send-out-goods/send-order/add')
 	}
 	const onSuccess  =()=>{
 		tableRef?.current?.tableInit?.()
@@ -133,7 +134,7 @@ export default function Index() {
 		setId(id)
 	}
 	const goSummaryAction = (record: any) => {
-		navigate(toPath('/monthly/summar/detail'), {
+		navigate('/monthly/summar/detail', {
 			state: { commodityId: record.commodityId, productLine: record.productLine }
 		})
 	}
@@ -146,7 +147,6 @@ export default function Index() {
 				tableRef?.current?.tableInit?.()
 			})
 	}
-
 
 	// useEffect(() => {
 	//     init()
@@ -219,7 +219,7 @@ export default function Index() {
 		planMonth: number,
 		commodityIdList: { commodityId: number; productLine: number; selectedQty: string }[]
 	) => {
-		navigate(toPath('/send-out-goods/send-order/add'), {
+		navigate('/send-out-goods/send-order/add', {
 			state: {
 				source: 'monthlyPlan',
 				planMonth: planMonth ? dayjs(planMonth).startOf('month').valueOf() : null,
@@ -244,7 +244,6 @@ export default function Index() {
 		},
 	]
 	
-
 
 	const tabs: Partial<TabsProps> = useMemo(() => {
 		return {

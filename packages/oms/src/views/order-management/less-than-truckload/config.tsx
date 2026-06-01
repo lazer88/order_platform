@@ -1,9 +1,11 @@
+import Link from '@/components/link'
+import useNavigate from '@/hooks/use-navigate'
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN, CN_DEFAULT, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ColumnsType, BaseType, Modal, Form, Input } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { message, Popconfirm, Space, Typography } from '@shared/deps/antd'
-import { Link, useNavigate } from 'react-router-dom'
+
 import { dict, map, ORDER_WAREHOUSE_INFO } from './view/config'
 import { useSetState } from '@shared/deps/ahooks'
 import { ACTION_STATUS } from './view/config'
@@ -310,7 +312,7 @@ const Operate: React.FC<Columns> = props => {
 			{statusActionList?.map((name, index) => {
 				const { pathname } = location
 				const { code, type, onClick } = config.find(e => e.title === name) ?? {}
-				const key = code ? stripAdminPath(pathname) + `/${code}` : ''
+				const key = code ? pathname + `/${code}` : ''
 				return (
 					<Template path={key} key={index}>
 						<Typography.Link type={type} onClick={() => onClick?.(pathname + `/${code}`)}>
@@ -370,7 +372,7 @@ const columns: ColumnsType<Columns> = [
 			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
 			const linkContent = list?.map((key, index) => {
 				return (
-					<Link to={ADMIN_BASE_PATH + url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
+					<Link to={url} state={{ id: value[key] }} style={{ display: 'block' }} key={index}>
 						{key}
 					</Link>
 				)
@@ -397,7 +399,7 @@ const columns: ColumnsType<Columns> = [
 				const { orderInfoCode, orderInfoId } = item
 				return (
 					<Link
-						to={`${ADMIN_BASE_PATH}${url}`}
+						to={url}
 						state={{ businessKey: orderInfoId, status: 2 }}
 						style={{ display: 'block' }}
 						key={index}

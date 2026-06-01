@@ -65,7 +65,7 @@ const SYSTEM_URL_MAP = {
 }
 
 export { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@shared/src/utils/path'
-export { storageKey, clearOmsStorage } from '@shared/src/utils/storage'
+export { storageKey, clearOmsStorage, clearAppLocalStorage, clearAppSessionStorage, useAppLocalStorageState } from '@shared/src/utils/storage'
 
 export {
 	REG_EXP,

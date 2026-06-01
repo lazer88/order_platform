@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import React, { useImperativeHandle, useMemo, useRef } from 'react'
 import { schema } from './config'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from 'ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { ContentRef, Location } from '../../interface'
 import {
 	getCommodityListMerge,

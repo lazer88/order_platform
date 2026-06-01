@@ -1,8 +1,9 @@
+import Link from '@/components/link'
 import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { GetColumnsProps, GetPropertiesProps } from './interface'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Badge, Popover, Typography } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
+
 import dayjs from 'dayjs'
 import { PresetStatusColorType } from 'antd/es/_util/colors'
 import { getTableInfo, getDeailTableInfo } from '@/api/interface-compensation/oms-push-records'
@@ -168,7 +169,7 @@ const getColumns: GetColumnsProps = config => [
 		render: (value, record) => {
 			const { orderDeliveryInfoId } = record
 			return (
-				<Link to={toAdminPath('/order-management/delivery/look')} state={{ id: orderDeliveryInfoId }}>
+				<Link to={'/order-management/delivery/look'} state={{ id: orderDeliveryInfoId }}>
 					{value}
 				</Link>
 			)

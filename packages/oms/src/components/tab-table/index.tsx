@@ -1,7 +1,8 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo } from '@shared/deps/react'
 import { Location, FCP, Tab } from './interface'
 import { Tabs } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn } from 'ahooks'
 import { eventBus } from '@/utils/common'
 import TableRender, { TableReference } from '@/components/table'

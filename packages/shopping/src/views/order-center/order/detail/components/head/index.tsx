@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState, useRef, memo } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
@@ -27,7 +28,7 @@ import { orderCancel, orderDelete, orderPaymentCreate } from '@/api/order/detail
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import reactBus from '@/utils/react-bus'
-import { useNavigate } from 'react-router-dom'
+
 import store from '@/store'
 import { checkCancelDirectly, getOrderPaymentAccountTypeList } from '@/api/order'
 import { checkOrderCancelDirectly } from '@/api/cancel-order'
@@ -246,7 +247,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 				onOk: goCancel
 			})
 		} else {
-			navigate(toPath('/order-center/cancel-order/apply'), {
+			navigate('/order-center/cancel-order/apply', {
 				state: { isEdit: false, orderType: detail.orderType, id: detail.id, orderInfoCode: detail.code }
 			})
 		}
@@ -309,7 +310,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 				message.success('订单删除成功')
 				setModal_obj({ open: false })
 				reactBus.$emit('closeCurrentPage')
-				navigate(toPath('/order'))
+				navigate('/order')
 			}
 			setModal_obj({ loading: false })
 		} catch (error) {
@@ -369,7 +370,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 			permission: true,
 			func: () => {
-				navigate(toPath('/send-out-goods/send-order/change-shipping-info'), {
+				navigate('/send-out-goods/send-order/change-shipping-info', {
 					state: {
 						id: detail?.orderDeliveryInfoId,
 						status: 'create',
@@ -383,7 +384,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 			style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 			func: () => {
 				console.log('修改订单')
-				navigate(toPath('/order-center/order/edit'), {
+				navigate('/order-center/order/edit', {
 					state: {
 						isEdit: true,
 						orderType: detail.orderType,
@@ -398,7 +399,7 @@ export default function index({ detail, setDetail, getDetail, dict, updateOrderL
 		// 	style: { color: themeConfigToken.colorPrimary, borderColor: themeConfigToken.colorPrimary },
 		// 	func: () => {
 		// 		console.log('提交发货单', detail)
-		// 		navigate(toPath('/send-out-goods/send-order/add'), {
+		// 		navigate('/send-out-goods/send-order/add', {
 		// 			state: {
 		// 				orderId: detail.id,
 		// 				type: 2,

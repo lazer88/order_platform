@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Collapse, CollapseProps, theme } from "antd";
 import { useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
-import { useLocation, useNavigate } from "react-router-dom";
+;
 import { RowListType, TotalType } from "./interface";
 import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from "./const";
 import { getChangeApplyRecord, getChangeApplyItemsById } from "@/api/finance/price-apply";
@@ -149,7 +151,6 @@ export default function Index(props: IProps) {
         })
     }, [activeKey, itemData, itemChildren])
 
-
     useEffect(() => {
         state?.id && getChangeApplyRecord(state?.id).then((res: any) => {
             const listId: number[] = []
@@ -208,12 +209,10 @@ export default function Index(props: IProps) {
         })
     }
 
-
     return (
         <>
             {getItems()}
         </>
     );
 }
-
 

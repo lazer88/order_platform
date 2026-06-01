@@ -1,4 +1,6 @@
 // 未接入通用模板代码
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { CONSULT_TECHNICAL_PERMISSION, Columns, LocationState, searchSchema, tabColumns } from './config'
@@ -19,7 +21,7 @@ import {
 } from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ProductSelection from './product-selection'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, receiveOrder } from '@/api/consult/technical'
@@ -125,7 +127,7 @@ export default () => {
 	}
 
 	const approval = (e: Columns) => {
-		navigate(toAdminPath('/consult/technical'), {
+		navigate('/consult/technical', {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
 		if (e.consultType == 1) {

@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Space, Typography, Pagination, Spin, App } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { getMessagePage, setMessageReadById, setAllMessageRead } from '@/api/notice/message'
@@ -53,11 +55,11 @@ const Index: React.FC<Partial<{ onCountChange: () => void }>> = props => {
 								tabs: myCreated === 'true' ? 'create' : 'approval'
 							}
 						}
-						navigate(`${ADMIN_BASE_PATH}${url}`, { state })
+						navigate(url, { state })
 					} else {
 						const state = JSON.parse(paramValue)
 						if (state instanceof Object) {
-							navigate(`${ADMIN_BASE_PATH}${url}`, { state })
+							navigate(url, { state })
 						}
 					}
 				})

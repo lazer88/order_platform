@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { Schema, SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
@@ -6,7 +7,7 @@ import { Columns } from './interface'
 import { DictHandler, getBtnJurisdiction, toPrice } from '@/utils/common'
 import { Popover, Space, Typography } from '@shared/deps/antd'
 import _ from '@shared/deps/lodash'
-import { Link } from 'react-router-dom'
+
 import Template from '@/components/template'
 import dayjs from '@shared/deps/dayjs'
 import { STRUCTURE } from '@/utils/dict.handler'

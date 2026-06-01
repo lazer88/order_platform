@@ -101,7 +101,7 @@ const Index: React.FC = () => {
 				if (orderSettleKey) {
 					const tabKey = Number(quickContextValue.tabsKey)
 					const orderType = tabKey === 3 ? 4 : tabKey // 二类订单orderType是4，但tabKey是3
-					navigate(toPath('/order-center/order/create'), {
+					navigate('/order-center/order/create', {
 						state: {
 							consignee,
 							customerName,

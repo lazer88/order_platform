@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { drawerStateType } from "../interface"
 import { useEffect, useState } from '@shared/deps/react'
 import Drawer from "@/components/drawer"
@@ -7,7 +8,6 @@ import { PContextProps } from "@/views/approval/finance-price-application/view/i
 import Children from "./children"
 import { getExtensionView, getExtensionViewForApproval, getViewForApprovalCenterExtension } from "@/api/finance/price-apply"
 import modules from '../const.module.scss';
-import { useLocation } from "react-router-dom"
 
 const applyDrawer = (props: {
     drawerState: drawerStateType,

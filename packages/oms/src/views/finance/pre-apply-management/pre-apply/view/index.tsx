@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import modules from './index.module.scss'
 import { message, Tabs } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -8,7 +9,7 @@ import { formatTime, getBtnJurisdiction } from '@/utils/common'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
 import PriceList from './components/preapply-list'
-import { useLocation } from 'react-router-dom'
+
 import ModifyRecord from './components/modify-record'
 import DetailInfo from './components/detail-info'
 import ProjectInfo from './components/project-info'
@@ -19,7 +20,6 @@ import ChangeApplyRecord from './components/change-apply-record'
 import { getAssociatedProjects, getDetail, getModificationHistory, getPreApplyInfo, getPriceCatalog, getUsage } from '@/api/finance/forecast/pre-apply'
 import { lodashToFixed } from '@/views/finance/price-apply/components/const'
 import AdjustPriceRecord from './components/adjust-price-record'
-
 
 export default () => {
     const { state } = useLocation()

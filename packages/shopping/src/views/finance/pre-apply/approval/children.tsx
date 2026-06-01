@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import { useContext, useEffect, useMemo, useState } from "react";
 import { StatusDataType, TodoTaskType } from "./interface";
 import ApprovalInfo from "./components/approval-info";
 import { useMemoizedFn, useSetState } from "ahooks";
 import { dict } from "./config";
 import { AContext } from "@/components/approval";
-import { useLocation } from "react-router-dom";
+;
 import { completeTask, getContractInfo, getContractInfoDetails, getProjectInfoByParam, queryTaskFormFieldPermission } from "@/api/finance/price-apply";
 import modules from './const.module.scss'
 import { Form, message, Tabs } from "antd";
@@ -390,7 +391,6 @@ export default function Approval(props: any) {
                 setStatusData({ submitLoading: false })
             })
     })
-
 
     const onSubmitFn = useMemoizedFn((params: object) => {
         completeTask(params)

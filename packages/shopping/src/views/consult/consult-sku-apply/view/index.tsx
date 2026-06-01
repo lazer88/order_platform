@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import Views from '@shared/src/views/consult-sku/view'
-import { useLocation } from 'react-router-dom'
+
 type Props = {
 	id: string
 }

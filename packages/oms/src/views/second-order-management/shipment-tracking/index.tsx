@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { FC, useMemo, useRef } from 'react'
 import { getSearchSchema, getTableColumns } from './config'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Alert, Form, Input, message, Modal, Space } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
+
 import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import useCountDown from '@/hooks/use-count-down'
 
@@ -16,7 +17,6 @@ const Index: FC = () => {
 	const tableRef = useRef<TableRefProps>(null)
 	const [state, setState] = useSetState<Partial<State>>({})
 	const [form] = Form.useForm()
-
 
 	const onRequest = useMemoizedFn(async (formData: any) => {
 		let { deliveryCreatedTime, plannedDeliveryTime } = formData ?? {}

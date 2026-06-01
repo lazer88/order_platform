@@ -1,7 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useState } from '@shared/deps/react'
 import { Table, Typography } from '@shared/deps/antd'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import { getDictInfo } from '@/utils/common'
 import TitleBar from '@/components/title-bar'
 import { deliverList } from '@/api/order-management/order/order-detail'

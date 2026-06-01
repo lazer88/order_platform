@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from '@shared/deps/react'
 import { StateContext, timer, columns, TABS_CODE, TABS_LIST, BusinessSectorList } from './config'
 import { Badge, Tabs, Table, Radio, Form, Input, Button, RadioChangeEvent, message, Space } from '@shared/deps/antd'
 import { useMemoizedFn, useRequest, useSetState } from '@shared/deps/ahooks'
 import { Columns, List, Locations, State } from './interface'
 import { CN_DEFAULT, pagination as paginationDefault, tenantId } from '@/const'
-import { useLocation } from 'react-router-dom'
+
 import { Tab } from 'rc-tabs/es/interface'
 import { getApprovalList, getTodoTaskQty } from '@/api/approval'
 import ReactBus from '@/utils/react-bus'

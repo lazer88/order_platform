@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import {
 	listEffectiveStandardPrice,
 	pageLeadingList,
@@ -9,7 +10,7 @@ import { showStringByLength } from '@/utils/common'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Table } from '@shared/deps/antd'
 import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { lodashToFixed } from './const'
 import { ExclamationCircleTwoTone } from '@ant-design/icons'
 import warningIcon from '@/assets/images/icons/warning.png'
@@ -357,7 +358,6 @@ export default (props: props) => {
 				setTableData({ loading: false })
 			})
 	})
-
 
 	const init = useMemoizedFn(() => {
 		setSelectionType('radio')

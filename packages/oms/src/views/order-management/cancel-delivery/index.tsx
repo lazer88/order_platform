@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { FC, useRef } from 'react'
@@ -7,7 +8,6 @@ import { ITableData } from './interface'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { getDeliveryCancelList } from '@/api/order-mangement/delivery/cancel-delivery'
 import { Typography } from 'antd'
-import { useNavigate } from 'react-router-dom'
 
 const Index: FC = () => {
 	const tableForm = useRef<TableRefProps>(null)
@@ -30,7 +30,7 @@ const Index: FC = () => {
 	})
 
 	const seeDetail = useMemoizedFn(record => {
-		navigate(toAdminPath('/order-management/cancel-delivery/detail'), {
+		navigate('/order-management/cancel-delivery/detail', {
 			state: { id: record.id, processInstanceId: record.processInstanceId }
 		})
 	})
@@ -42,7 +42,7 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(toAdminPath('/order-management/cancel-delivery/approve'), {
+							navigate('/order-management/cancel-delivery/approve', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
@@ -72,7 +72,7 @@ const Index: FC = () => {
 	})
 
     const seeDeliveryDetail = useMemoizedFn((record: IDeliveryCancelApplyListItem) => {
-		navigate(toAdminPath('/order-management/delivery/look'), { state: { id: record.orderDeliveryInfoId } })
+		navigate('/order-management/delivery/look', { state: { id: record.orderDeliveryInfoId } })
 	})
 
 	return (

@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Divider, Dropdown, Modal, PaginationProps, Popover, Table, Tooltip, message } from '@shared/deps/antd'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import FormRender, { FormInstance } from '@/components/form-render'
@@ -14,7 +16,7 @@ import {
 } from './order-delivery/config'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { IDeliveryOrderSubmitFlatGoodsItem, TabState } from './order-delivery/interface'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ReactBus from '@/utils/react-bus'
 import { MenuInfo } from 'rc-menu/lib/interface'
 import CheckDrawer from './order-delivery/components/check-drawer'
@@ -287,7 +289,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 	// 申请成品码
 	const { run: handleApplyCode } = useDebounceFn(
 		async (record: IConsultFobListItem) => {
-			navigate(toPath('/consult/consult-sku-apply/apply'), {
+			navigate('/consult/consult-sku-apply/apply', {
 				state: {
 					id: record.id,
 					consultProjectId: record?.opptyProjectId,
@@ -614,7 +616,7 @@ const OrderDelivery: FC<IOrderProps> = ({ listType }) => {
 			projectId: flatGoods[0].opptyProjectId // 项目id
 		}
 		orderSettleDeliveryConsult(params).then(res => {
-			navigate(toPath('/order-center/order/create'), {
+			navigate('/order-center/order/create', {
 				state: {
 					key: res.data.orderSettleKey,
 					placeOrderType: 1,

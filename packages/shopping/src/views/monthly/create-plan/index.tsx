@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import {
@@ -16,7 +18,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { deepCopy, getDictDetails, showStringByLength } from '@/utils/common'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getMonthPlanPrompt, getMonthPlanSplitResult, monthPlanEdit, monthPlanSubmit, planForEdit } from '@/api/monthly'
 import ScrollBar from 'react-custom-scrollbars'
 import { FormDatas } from '@/views/order-center/order/detail/components/common'
@@ -139,7 +141,7 @@ export default function index() {
 	const manageData = (data: any) => {
 		const { submitResult, failType, failReason, failList, successList } = data
 		if (submitResult) {
-			navigate(toPath('/monthly/create-plan-submit'), {
+			navigate('/monthly/create-plan-submit', {
 				state: {
 					result: successList
 				}
@@ -176,7 +178,7 @@ export default function index() {
 							type: 'primary',
 							onClick: () => {
 								onShowModal.off()
-								failType == 2 ? navigate(toPath('/'), { state: { key: '6' } }) : navigate(toPath('/monthly'))
+								failType == 2 ? navigate('/', { state: { key: '6' } }) : navigate('/monthly')
 							},
 							btnText: '确定'
 						}
@@ -559,7 +561,7 @@ export default function index() {
 						<span>{getAmount('amountNum')}</span> 件
 					</div>
 					<Space>
-						<Button style={{ width: '120px' }} onClick={() => navigate(toPath('/'), { state: { key: '6' } })}>
+						<Button style={{ width: '120px' }} onClick={() => navigate('/', { state: { key: '6' } })}>
 							取消
 						</Button>
 						<Button type="primary" style={{ width: '120px' }} loading={submitLoading} onClick={submit}>

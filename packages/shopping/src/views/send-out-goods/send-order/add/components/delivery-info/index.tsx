@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { WidgetProps } from '@/components/form-render'
 import { Button, ConfigProvider, Table, Typography } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
@@ -11,7 +12,7 @@ import {
 	getSalesCompanyWarehouseRecentConfig,
 	getSelfList
 } from '@/api/send-out-goods/send-order/add'
-import { useLocation } from 'react-router-dom'
+
 import { useEye } from './use-eye'
 
 interface Props extends Omit<WidgetProps, 'value'> {

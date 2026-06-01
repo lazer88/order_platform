@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useContext, useEffect } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'

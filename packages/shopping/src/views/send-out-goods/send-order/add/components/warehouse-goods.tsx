@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from "@/components/title-bar";
 import { Button, Col, Form, Input, Modal, PaginationProps, Row, NamePath, Space, Table, message } from '@shared/deps/antd';
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react';
 import { ICommodityInfo, ICommodityTableItem, IOrderTableItem } from '../interface'
-import { useLocation } from "react-router-dom";
+;
 import { getExternalWarehouseCustomerList, getExternalWarehouseCommodityList, getSelectedExternalWarehouseCommodityList, getExternalWarehouseCommodityListForUpdate } from "@/api/send-out-goods/send-order/add";
 import { FormInstance } from '@shared/deps/form-render'
 import { Schema } from '@/components/form-render/interface'

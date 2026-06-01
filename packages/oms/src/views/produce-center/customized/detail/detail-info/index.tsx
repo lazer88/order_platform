@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
@@ -7,7 +8,7 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import { DetailInfo } from '../interface'
 import { materialProcurementDetail, techDevDetail } from '@/api/produce-center/customized'
-import { useLocation } from 'react-router-dom'
+
 type Props = {
 	id: number
 }

@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import AuthWrapper from '@/components/auth-wrapper'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Schema } from '@/components/form-render/interface'
@@ -8,7 +9,7 @@ import { Button, Dropdown, Popover, Space, Tooltip, Typography } from '@shared/d
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { ChangeEvent, ReactElement, useState } from '@shared/deps/react'
-import { useNavigate } from 'react-router-dom'
+
 import { orederStatusColor } from '@/views/order-center/order/detail/components/head'
 import { RangePickerProps } from '@shared/deps/antd'
 import { FormDatasColumns } from '@/views/order-center/order/detail/components/common'
@@ -223,7 +224,7 @@ export const tabColumns = (
 
 	const goOrderDetail = (record: any) => {
 		console.log(record)
-		navigate(toPath('/order-center/order/detail'), { state: { id: record.id } })
+		navigate('/order-center/order/detail', { state: { id: record.id } })
 	}
 	// const getBtn = (record: orderColumns) => {
 	// 	const btnMap: Record<number, ReactElement[]> = {
@@ -278,7 +279,7 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(toPath('/send-out-goods/send-order/approve'), {
+							navigate('/send-out-goods/send-order/approve', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
@@ -334,7 +335,7 @@ export const tabColumns = (
 				content: (
 					<Typography.Link
 						onClick={async () => {
-							navigate(toPath('/send-out-goods/send-order/edit'), {
+							navigate('/send-out-goods/send-order/edit', {
 								state: { deliveryId: record.id }
 							})
 						}}

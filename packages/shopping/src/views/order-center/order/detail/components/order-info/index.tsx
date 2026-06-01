@@ -1,7 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useState, useEffect } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import TitleBar from '@/components/title-bar'
 import OverLine from '@/components/overLine'
 import { FormDatas, FormDatasColumns } from '../common'
@@ -63,7 +64,7 @@ export default function index(props: props) {
 			},
 			click: () => {
 				console.log('/order')
-				// navigate(toPath('/order'))
+				// navigate('/order')
 			}
 		},
 		{
@@ -125,7 +126,7 @@ export default function index(props: props) {
 			},
 			click: () => {
 				console.log('/order')
-				// navigate(toPath('/order'))
+				// navigate('/order')
 			}
 		},
 		{

@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from '../index.module.scss'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { BriefInfoType, BriefProps } from '../interface'
 import { detailsInfo, dict, getStatusColor } from '../config'
 import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
 
 export default (props: BriefProps) => {
     const { briefInfo, btn } = props
@@ -41,7 +42,7 @@ export default (props: BriefProps) => {
                 <a
                     style={{ color: '#503FA6', lineHeight: '26px' }}
                     onClick={() => {
-                        navigate(toAdminPath('/finance/pre-apply-management/pre-apply/approval'), {
+                        navigate('/finance/pre-apply-management/pre-apply/approval', {
                             state: {
                                 id: briefInfo.id,
                                 type: briefInfo.sceneType,

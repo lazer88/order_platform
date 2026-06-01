@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { Button, Divider, message, Modal, Space, Typography } from '@shared/deps/antd'

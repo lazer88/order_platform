@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, {
 	createContext,
 	forwardRef,
@@ -20,7 +21,7 @@ import {
 	getTableConfigColumnsMerge,
 	mergeByCode
 } from './utils'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { deepOmit, getTextHash } from '@/utils'

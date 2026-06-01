@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps } from "@/components/table-render"
 import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useEffect, useRef } from "react"
 import { Columns, dict, properties, tabColumns } from "./config"
 import { Button, Dropdown, MenuProps } from "@shared/deps/antd"
 import { DownOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from "react-router-dom"
+
 import { useLocalStorageState, useSetState } from "@shared/deps/ahooks"
 import { IProjectOpen } from "./interface"
 import ProdectSelectDraw from './see'
@@ -27,7 +29,7 @@ const Index: React.FC = () => {
     const [projectOpen, setProjectOpen] = useSetState<IProjectOpen>({ id: '', open: false, type: 'see' })
 
     const handleMenuClick: MenuProps['onClick'] = e => {
-        navigate(toPath('/consult/consult-commercial-tools/add'), { state: { type: e?.key } })
+        navigate('/consult/consult-commercial-tools/add', { state: { type: e?.key } })
     }
 
     // 重置

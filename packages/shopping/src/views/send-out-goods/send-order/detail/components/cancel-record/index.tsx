@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useImperativeHandle } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Spin } from '@shared/deps/antd'
@@ -9,7 +10,6 @@ import { getDictInfo, ObjectMapStructure } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getDeliveryCancelApplyRecord } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { useMemoizedFn } from 'ahooks'
-import { useNavigate } from 'react-router-dom'
 
 type Props = {
 	id: number
@@ -86,7 +86,7 @@ export default function CancelRecord(props: Props) {
 
 	const handleToCancelDetail = useMemoizedFn((item?: TpaymentType) => {
 		if (item?.applyId && !isCancelDirectly) {
-			navigate(toPath('/send-out-goods/cancel-delivery/detail'), {
+			navigate('/send-out-goods/cancel-delivery/detail', {
 				state: {
 					id: item.applyId,
                     processInstanceId: item.processInstanceId

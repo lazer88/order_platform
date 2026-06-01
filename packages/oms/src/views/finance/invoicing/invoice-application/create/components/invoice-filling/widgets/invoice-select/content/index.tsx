@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { Button, message, Space, Spin, Typography } from 'antd'
-import { useLocation } from 'react-router-dom'
+
 import { Location } from '../../../../../interface'
 import React, { useEffect, useMemo, useRef } from 'react'
 import ScrollBar from '@/components/scroll-bar'

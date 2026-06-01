@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { dict, STATUS_COLOR } from '../../config'
 import modules from './index.module.scss'
 import { Tabs, Typography } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useEffect, useState } from '@shared/deps/react'
 import dayjs from '@shared/deps/dayjs'
 import OverLine from '@/components/overLine'
@@ -94,7 +96,7 @@ const Index = () => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate(toAdminPath('/finance/price-list/designated-price/approve'), {
+							navigate('/finance/price-list/designated-price/approve', {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

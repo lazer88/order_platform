@@ -1,10 +1,11 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Space, Tabs } from '@shared/deps/antd'
 import React, { useEffect, useMemo, useState } from '@shared/deps/react'
 import styles from './index.module.scss'
 import { DictHandler, getBtnJurisdiction } from '@/utils/common'
 import { getBusTabs } from './config'
 import Submit from '../../sales-approval/components/submit'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getProductionTaskBriefDetailById, getProductionTaskDetailById } from '@/api/produce-center/produce-plan'
 import AuthWrapper from '@/components/auth-wrapper'

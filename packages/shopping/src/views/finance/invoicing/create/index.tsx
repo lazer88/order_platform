@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { createContext, useMemo, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Space, Steps, Table, Typography, message } from '@shared/deps/antd'
 import { FailCommodityColumns, InvoiceContextProps, Locations, State, SubmitResult } from './interface'

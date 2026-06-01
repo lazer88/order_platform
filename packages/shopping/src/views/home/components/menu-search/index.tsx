@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { Button, Cascader, Tabs } from '@shared/deps/antd'
 import { CascaderProps } from 'rc-cascader'
 import { UnorderedListOutlined } from '@ant-design/icons'

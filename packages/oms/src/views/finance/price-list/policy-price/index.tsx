@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Typography, Button, Table, message, Space, Switch, Popover } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import { ModalTypeEnum } from '../modal-type.enum'
 import { getPriceList } from '@/api/finance/price-list'
 import { getBtnJurisdiction, showStringByLength } from '@/utils/common'
@@ -51,17 +52,17 @@ const Index: React.FC<Props> = props => {
 
 	//  新增
 	const add = useMemoizedFn(() => {
-		navigate(toAdminPath('/finance/price-list/policy-price/add'))
+		navigate('/finance/price-list/policy-price/add')
 	})
 
 	//  操作方法
 	const operateFun = (record: ITableItem, name: string) => {
 		switch (name) {
 			case '查看':
-				navigate(toAdminPath('/finance/price-list/policy-price/view'), { state: { id: record.id } })
+				navigate('/finance/price-list/policy-price/view', { state: { id: record.id } })
 				break
 			case '编辑':
-				navigate(toAdminPath('/finance/price-list/policy-price/edit'), { state: { id: record.id } })
+				navigate('/finance/price-list/policy-price/edit', { state: { id: record.id } })
 				break
 			case '提交':
 				setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.SUBMIT })
@@ -82,7 +83,7 @@ const Index: React.FC<Props> = props => {
 				setAdjustDrawer({ open: true, id: record.id })
 				break
 			case '审批单':
-				navigate(toAdminPath('/finance/price-list/policy-price/approve'), {
+				navigate('/finance/price-list/policy-price/approve', {
 					state: {
 						businessKey: record.id,
 						processInstanceId: record.processInstanceId,

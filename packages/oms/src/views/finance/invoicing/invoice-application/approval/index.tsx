@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef } from '@shared/deps/react'
 import Approval, { ACP } from '@/components/approval'
 import {
@@ -8,7 +9,7 @@ import {
 	getInvoiceOfCommodityApprovalInfo,
 	getInvoiceOfCommodityApprovalCenterInfo
 } from '@/api/finance/invoicing'
-import { useLocation } from 'react-router-dom'
+
 import { Locations, Columns, InvoiceColumns, State } from '../view/interface'
 import ReactBus from '@/utils/react-bus'
 import Template from '@/components/template'

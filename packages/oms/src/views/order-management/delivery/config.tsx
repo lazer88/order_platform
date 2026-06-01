@@ -124,7 +124,7 @@ const getColumns = ({
 															})
 															break
 														case '取消审批单':
-															navigate(`${ADMIN_BASE_PATH}${ActionListRoute?.[i]?.link}`, {
+															navigate(ActionListRoute?.[i]?.link, {
 																state: {
 																	deliveryId: record.id,
 																	processInstanceId: record?.cancelProcessInstanceId,
@@ -145,7 +145,7 @@ const getColumns = ({
 															handlePushScc(record)
 															break
 														default:
-															navigate(`${ADMIN_BASE_PATH}${ActionListRoute?.[i]?.link}`, {
+															navigate(ActionListRoute?.[i]?.link, {
 																state: {
 																	id: record.id,
 																	// id: 422,
@@ -185,7 +185,7 @@ const getColumns = ({
 					style={{ color: '#333333' }}
 					onClick={() => {
 						if (getBtnJurisdiction(`${DELIVERY_PERMISSION_URL?.[endListType]}/look`)) {
-							navigate(`${ADMIN_BASE_PATH}${DELIVERY_PERMISSION_URL?.[endListType]}/look`, {
+							navigate(`${DELIVERY_PERMISSION_URL?.[endListType]}/look`, {
 								state: { id: record.id, path: `${DELIVERY_PERMISSION_URL?.[endListType]}` }
 							})
 						}
@@ -218,11 +218,9 @@ const getColumns = ({
 															)
 														) {
 															navigate(
-																`${ADMIN_BASE_PATH}${
-																	ORDER_PERMISSION_URL?.[
-																		listType ? listType : 'normalDelivery'
-																	]
-																}`,
+																ORDER_PERMISSION_URL?.[
+																	listType ? listType : 'normalDelivery'
+																],
 																{
 																	state: {
 																		id: v.id,
@@ -265,9 +263,7 @@ const getColumns = ({
 												)
 											) {
 												navigate(
-													`${ADMIN_BASE_PATH}${
-														ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery']
-													}`,
+													ORDER_PERMISSION_URL?.[listType ? listType : 'normalDelivery'],
 													{
 														state: {
 															id: v.id,

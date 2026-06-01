@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tooltip, Row, Col, Tabs, Collapse, Space, Descriptions, Button } from '@shared/deps/antd'
@@ -5,7 +7,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictInfo, showStringByLength } from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { planDetail, planDetailAdjustRecord, viewCommodityPage } from '@/api/order-management/monthly'
 import { getAdjustStatusColor, getPlanStatusColor } from '@/views/order-management/monthly/const'
@@ -259,7 +261,7 @@ export default function index() {
 								type="primary"
 								ghost
 								onClick={() =>
-									navigate(toAdminPath('/order-management/monthly/plan/approve'), {
+									navigate('/order-management/monthly/plan/approve', {
 										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}

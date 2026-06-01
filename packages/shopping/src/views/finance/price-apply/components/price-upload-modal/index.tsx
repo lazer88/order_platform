@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
 import { Modal, Steps, Button, Row, Col, message, Popover } from '@shared/deps/antd'
@@ -9,10 +10,8 @@ import { downloadFileTemplate, downloadPriceFailRecord, getPriceSuccessData, get
 import dayjs from '@shared/deps/dayjs'
 import { PAUMfailState, PAUMIProps, PAUMstates } from '../interface'
 import warningIcon from '@/assets/images/icons/warning.png'
-import { useLocation } from 'react-router-dom'
 
 const { Step } = Steps
-
 
 const UploadModal: React.FC<PAUMIProps> = props => {
 	const uploadForm = useRef<FormInstance>(null)
@@ -39,7 +38,6 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 		successNum: 0,
 		totalNum: 0
 	})
-
 
 	const [nextDisabled, setNextDisabled] = useState(true)
 

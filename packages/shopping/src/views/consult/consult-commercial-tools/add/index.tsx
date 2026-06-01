@@ -1,6 +1,7 @@
 
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import modules from './index.module.scss'
 import DefaultTools from './default-tools';
 import SpareParts from './spare-parts';

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, message, Table } from '@shared/deps/antd'
@@ -13,7 +14,7 @@ import {
 	getContractRecordsContractEstimate,
 } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
-import { useLocation } from 'react-router-dom'
+
 import { getFileCustomName, ShowLineUpload } from './const'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config';

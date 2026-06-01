@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState, useContext } from '@shared/deps/react'
 import { Table, Row, Col, Space, Button, message } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { toPath } from '@/const'
 import dayjs from '@shared/deps/dayjs'
 import { monthPlanApprovalDetail } from '@/api/monthly'
@@ -26,7 +28,6 @@ export default function index(props: Partial<PContextProps>) {
 	const { state } = useLocation()
 	const [headData, setHeadData] = useSetState<any>({})
 	const { taskKey, toggle, onAsyncInit, onCancel, getApprovalParams, setApprovalState } = useContext(AContext)
-
 
 	useEffect(() => {
 		if (state.businessKey) {
@@ -175,7 +176,7 @@ export default function index(props: Partial<PContextProps>) {
 		}
 	]
 	const cancel = () => {
-		navigate(toPath('/monthly'))
+		navigate('/monthly')
 	}
 
 	return (

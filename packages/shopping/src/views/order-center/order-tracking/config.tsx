@@ -1,5 +1,6 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
-import { Link } from 'react-router-dom'
+
 import { CN_BOOLEAN } from '@/const'
 import { rootOrgTree } from '@/const/async-resources'
 import { ColumnsType } from '@shared/deps/antd'

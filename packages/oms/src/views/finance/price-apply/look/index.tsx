@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { message, Space, Table, Tabs, Tooltip } from '@shared/deps/antd'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { getOrderStatusColor, lodashToFixed, pricePathNameList } from '../components/const'
@@ -5,7 +7,7 @@ import modules from './index.module.scss'
 import HeadForm from '@/components/header-form'
 import { useState, useEffect, useRef, useMemo } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import DetailConf from '../components/detailConf'
 import ShooseCommodity from '../components/shoose-commodity'
 import ModifyRecord from '../components/modify-record'
@@ -430,7 +432,7 @@ export default () => {
 						key={index}
 						style={{ color: '#503FA6' }}
 						onClick={() => {
-							navigate(toAdminPath(`/finance/price-apply/prices/${to}`), {
+							navigate(`/finance/price-apply/prices/${to}`, {
 								state: {
 									id,
 									type,
@@ -475,7 +477,6 @@ export default () => {
 			})
 			.finally(() => setLoading(false))
 	})
-
 
 	useEffect(() => {
 		// 简要信息

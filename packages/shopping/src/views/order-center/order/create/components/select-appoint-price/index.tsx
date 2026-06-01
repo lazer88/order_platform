@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from '@shared/deps/react'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Schema } from '@/components/form-render'
@@ -5,7 +7,7 @@ import { getAppointPriceList, getFinancePriceApplication, getPriceListForOrder, 
 import ChooseModal from '@/components/choose-modal'
 import { deepCopy } from '@/utils/common'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import modules from './index.module.scss'
 import { productColumns, TAppointPriceArr, TAppointPriceOpen, TProduct, TState } from '../../interface'
 import { WidgetAddonsType } from '@shared/deps/form-render'

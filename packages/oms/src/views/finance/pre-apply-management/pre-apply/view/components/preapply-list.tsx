@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from '../index.module.scss'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { PriceListProps } from "../interface"
@@ -6,7 +8,7 @@ import { getSubmitFilter, getTabColumns, priceListFormHead } from '../config'
 import { useCallback, useRef, useState } from 'react'
 import useMemoizedFn from 'ahooks/lib/useMemoizedFn'
 import TableConfig from '@/components/table-config'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getBtnJurisdiction } from '@/utils/common'
 import { Button, Dropdown, message, Space } from 'antd'
 import { useSetState } from 'ahooks'
@@ -18,7 +20,6 @@ import OperateModal from '@/views/finance/price-apply/components/operate-modal'
 import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
 import { getPreMenuBtnList, menuBtnFillType, menuBtnType } from '../../approval/config'
 import { getDisable, getEnable } from '@/api/finance/forecast/pre-apply'
-
 
 export default (props: PriceListProps) => {
     const { dict, detail, rowSelect, querySelect, todoTask, setQuerySelect, updatePriceList, loading } = props
@@ -59,7 +60,7 @@ export default (props: PriceListProps) => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate(toAdminPath('/consult/consult-price/device/view'), {
+            navigate('/consult/consult-price/device/view', {
                 state: {
                     id: val.id,
                     status: 90,
@@ -68,7 +69,7 @@ export default (props: PriceListProps) => {
                 }
             })
         } else {
-            navigate(toAdminPath('/consult/erlei-order'), {
+            navigate('/consult/erlei-order', {
                 state: {
                     id: val.id,
                     sysCRM: true,
@@ -80,7 +81,6 @@ export default (props: PriceListProps) => {
     const onClose = useMemoizedFn(() => {
         setModalData({ visible: false, operateType: '' })
     })
-
 
     const changeStatus = useMemoizedFn((val: boolean, record: any) => {
         if (val) {

@@ -1,6 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from 'react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { State } from './interface'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Modal, Popover, Typography } from 'antd'
@@ -55,7 +57,7 @@ const Index: React.FC = () => {
 	})
 
 	const init = useMemoizedFn(() => {
-		if (pathname === toPath('/')) {
+		if (pathname === '/') {
 			const params = {
 				platform: 3,
 				page: 1,

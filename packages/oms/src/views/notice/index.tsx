@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useEffect, useMemo } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Badge, Tabs } from 'antd'
 import { getNoticeUnreadCount } from '@/api/notice'

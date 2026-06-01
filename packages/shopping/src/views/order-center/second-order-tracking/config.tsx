@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
@@ -8,7 +9,7 @@ import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 import { CN_BOOLEAN } from '@/const'
 import { Columns } from './interface'
-import { Link } from 'react-router-dom'
+
 import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { rootOrgTree } from '@/const/async-resources'

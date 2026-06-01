@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
@@ -8,7 +9,7 @@ import Template from '@/components/template'
 import { getBtnJurisdiction } from '@/utils'
 import { CN_BOOLEAN, BASE_PATH, toPath, stripPath } from '@/const'
 import { Columns } from './interface'
-import { Link } from 'react-router-dom'
+
 import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { ChangeEvent } from '@shared/deps/react'
@@ -340,7 +341,7 @@ export const getTableColumns = () => {
 				return (
 					<Template type="link" src="/monthly/plan/detail" fillers={value || '--'}>
 						<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-							<Link to={toPath('/monthly/plan/detail')}
+							<Link to={'/monthly/plan/detail'}
 								state={{ businessKey: orderMonthPlanId }}
 							>
 								{value || '--'}

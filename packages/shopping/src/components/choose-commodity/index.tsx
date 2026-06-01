@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useState, useEffect, useRef } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Modal, Button, Table, Space, Descriptions, message, Form, Input, InputNumber, Alert } from '@shared/deps/antd'
@@ -7,7 +8,7 @@ import HeaderForm from '@/components/header-form'
 // import { monthlyCreate } from '@/api/commodity-management/monthly-plan-commodity'
 import NumberControl from '../number-control'
 import { monthPlanOrderSplit, listCommodities4MonthPlanDelivery } from '@/api/monthly'
-import { useNavigate } from 'react-router-dom'
+
 import { deepCopy } from '@/utils/common'
 import lodash from '@shared/deps/lodash'
 import dayjs from '@shared/deps/dayjs'
@@ -272,7 +273,7 @@ const ChooseCommodity = (props: Props) => {
 				selectedQty: i.selectedQty
 			}))
 			onConfirm(state?.planMonth ? dayjs(state?.planMonth).startOf('month').valueOf() : null, commodityIdList)
-			// navigate(toPath('/send-out-goods/send-order/add'), {
+			// navigate('/send-out-goods/send-order/add', {
 			// 	state: {
 			// 		source: 'monthlyPlan',
 			// 		planMonth: state?.planMonth ? dayjs(state?.planMonth).startOf('month').valueOf() : null,
@@ -287,7 +288,7 @@ const ChooseCommodity = (props: Props) => {
 			// 			console.log(data,'data')
 			// 			const { key, supplier, supplierName, consignee  } = data
 			// 			setSubmitLoading(false)
-			// 			navigate(toPath('/monthly/create-order'), {
+			// 			navigate('/monthly/create-order', {
 			// 				state: {
 			// 					placeOrderType: 1,// 1渠道下单 2代客下单
 			// 					orderType: 3,

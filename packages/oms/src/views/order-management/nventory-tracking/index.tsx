@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Modal, Table } from '@shared/deps/antd'
 import { columns, pagination, scheduledQuantityColumns, schema } from './config'

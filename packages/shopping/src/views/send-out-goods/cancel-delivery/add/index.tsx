@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useEffect, useRef, useState } from 'react'
@@ -6,7 +8,7 @@ import CommodityList from './components/commodity-list'
 import ScrollBar from '@/components/scroll-bar'
 import { Button, message, Space } from 'antd'
 import style from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useDebounceFn, useMemoizedFn, useSetState } from 'ahooks'
 import { getDeliveryCancelApplyInfo, submitDeliveryCancelApply } from '@/api/send-out-goods/send-order/cancel-delivery'
 import { pick } from 'lodash'
@@ -129,7 +131,7 @@ const Index: FC = () => {
 							return
 						}
 						message.success('已提交申请')
-						navigate(toPath('/send-out-goods/cancel-delivery'))
+						navigate('/send-out-goods/cancel-delivery')
 					}
 				})
 				.catch(e => {

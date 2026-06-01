@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useMemo, useRef } from 'react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, Divider, Flex, message, Modal, Space, Steps, Table, Typography } from 'antd'
 import { failColumns, items, request, STATUS, TITLE_NAME } from './config'

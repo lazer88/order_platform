@@ -1,4 +1,6 @@
-import { useNavigate, useLocation } from 'react-router-dom'
+
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import {
@@ -87,7 +89,7 @@ const Index = () => {
 					.then(res => {
 						if (res.data.resultFlag) {
 							message.success('编辑商品非标点成功')
-							navigate(toAdminPath('/commodity/non-standard'))
+							navigate('/commodity/non-standard')
 						} else {
 							setModalData({
 								title: '编辑失败',
@@ -206,7 +208,7 @@ const Index = () => {
 				type="create"
 				list={(detail?.itemList as NonStandardJustifyItem[]) || []}
 				submit={submit}
-				cancel={() => navigate(toAdminPath('/commodity/non-standard'))}
+				cancel={() => navigate('/commodity/non-standard')}
 				customizationSwitch={isUserCustomization}
 			/>
 

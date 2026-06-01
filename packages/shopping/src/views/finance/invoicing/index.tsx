@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { Button, Descriptions, Dropdown, Modal, Space, Spin, Table, Typography, message } from '@shared/deps/antd'
 import { ACTION, Columns, State } from './interface'
 import { PlusOutlined } from '@/assets/images/icons'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { pagination, BASE_PATH, toPath, stripPath } from '@/const'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { columns, dict, EXPORT_TYPE, properties } from './config'
 import { getSubmitInvoiceInfo, getTableInfo, onSubmitInvoice, setDeleteInvoice } from '@/api/finance/invoicing'
 import { CloudDownloadOutlined, ExclamationCircleTwoTone } from '@ant-design/icons'
@@ -23,7 +25,7 @@ const Index: React.FC = () => {
 	const form = useRef<TableRefProps>(null)
 	const { pathname } = useLocation()
 	const navigate = useNavigate()
-	const currentPath = useMemo(() => stripPath(pathname), [pathname])
+	const currentPath = useMemo(() => pathname, [pathname])
 	const [state, setState] = useSetState<Partial<State>>({ loading: false })
 
 	const onExport = (exportType: 1 | 2, invoiceApplicationIds?: React.Key[]) => {
@@ -117,7 +119,7 @@ const Index: React.FC = () => {
 			title: ACTION.VIEW,
 			key: '/finance/invoicing/view',
 			onClick: (values: Partial<Columns>) => {
-				navigate(toPath('/finance/invoicing/view'), { state: values })
+				navigate('/finance/invoicing/view', { state: values })
 			}
 		},
 		{
@@ -125,7 +127,7 @@ const Index: React.FC = () => {
 			key: '/finance/invoicing/approval',
 			onClick: (values: Partial<Columns>) => {
 				const { id } = values
-				navigate(toPath('/finance/invoicing/approval'), {
+				navigate('/finance/invoicing/approval', {
 					state: { ...values, businessKey: id, path: toPath('/finance/invoicing') }
 				})
 			}
@@ -142,7 +144,7 @@ const Index: React.FC = () => {
 			title: ACTION.UPDATE,
 			key: '/finance/invoicing/update',
 			onClick: (value: Partial<Columns>) => {
-				navigate(toPath('/finance/invoicing/update'), {
+				navigate('/finance/invoicing/update', {
 					state: { ...value, 0: { selectedRows: [{ supplierOutletsId: value?.sellerSubject }] } }
 				})
 			}

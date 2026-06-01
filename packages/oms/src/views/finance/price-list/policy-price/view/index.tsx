@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TitleBar from '@/components/title-bar'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
 import dayjs from '@shared/deps/dayjs'
 import { useEffect, useState } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import modules from './index.module.scss'
 import { dict, STATUS_COLOR } from '../../config'
 import OverLine from '@/components/overLine'
@@ -115,7 +117,7 @@ const Index: React.FC<Props> = props => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate(toAdminPath('/finance/price-list/policy-price/approve'), {
+							navigate('/finance/price-list/policy-price/approve', {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

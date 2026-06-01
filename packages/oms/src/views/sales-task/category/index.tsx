@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState, useSize } from 'ahooks'
 import { Button, Empty, Form, Input, message, Modal, Space, Spin, Tree, Typography } from 'antd'
 import { CaretDownFilled, ExclamationCircleFilled, ExclamationCircleOutlined, SearchOutlined } from '@ant-design/icons'

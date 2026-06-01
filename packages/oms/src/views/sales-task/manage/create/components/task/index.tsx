@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useImperativeHandle, useMemo } from '@shared/deps/react'
 import { Location, CRef, CFCP } from '../../interface'
-import { useLocation } from 'react-router-dom'
+
 import { schema } from './config'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { STEP } from '../../config'

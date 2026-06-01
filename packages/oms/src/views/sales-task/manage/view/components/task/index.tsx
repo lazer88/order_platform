@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useCallback, useMemo } from '@shared/deps/react'
 import { Descriptions, Form, Input, Popover, Space, Table, Tabs, Tag, Typography } from '@shared/deps/antd'
 import {
@@ -14,7 +15,7 @@ import { dict, TASK_TEMPLATE_TYPE } from '../../config'
 import { getIndicatorsSalesTaskInfo, getPeriodicitySalesTaskInfo } from '@/api/sales-task/manage'
 import Drawer from '@/components/drawer'
 import { getSalesTaskInfoById } from '@/api/sales-task/manage'
-import { useLocation } from 'react-router-dom'
+
 import { Columns as Main } from '../../../interface'
 import { SearchOutlined } from '@ant-design/icons'
 import Template from '@/components/template'

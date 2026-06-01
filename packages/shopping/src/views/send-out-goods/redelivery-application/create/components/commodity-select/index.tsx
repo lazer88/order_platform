@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { FCP, Locations, State } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Popconfirm, Space, Typography } from '@shared/deps/antd'

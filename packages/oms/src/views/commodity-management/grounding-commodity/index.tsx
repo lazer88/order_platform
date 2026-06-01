@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState, useRef, useMemo } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import dayjs from '@shared/deps/dayjs'
@@ -17,7 +19,7 @@ import modules from './components/create.module.scss'
 import { useDebounceFn, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { getDictInfo, getBtnJurisdiction, downloadFileFromStream } from '@/utils/common'
 import type { ColumnsType } from '@shared/deps/antd'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ResultModal, { IProps } from '@/components/result-modal'
 import {
 	getAuthorizationCategoryTree,
@@ -362,7 +364,7 @@ export default function index() {
 
 	// 新增
 	const onApply = () => {
-		navigate(toAdminPath('/commodity-management/grounding-commodity/create'))
+		navigate('/commodity-management/grounding-commodity/create')
 		setState({ type: 3 })
 	}
 	// 获取类目

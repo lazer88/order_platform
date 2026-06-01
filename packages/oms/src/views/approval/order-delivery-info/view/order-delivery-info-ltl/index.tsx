@@ -1,6 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useMemoizedFn } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import Element, { ACP } from '@/components/approval'
 import Approval from '@/views/order-management/less-than-truckload/approval'
 import View from '@/views/order-management/less-than-truckload/view'

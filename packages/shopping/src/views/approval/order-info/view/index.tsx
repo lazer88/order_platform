@@ -1,4 +1,5 @@
-import { useLocation } from 'react-router-dom'
+
+import useLocation from '@/hooks/use-location'
 import Approve from './approve'
 
 export default function Index() {

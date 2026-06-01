@@ -1,6 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
 import { message, Space, Table, Timeline } from '@shared/deps/antd'
-import { useNavigate, useLocation } from 'react-router-dom'
+
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import modules from './index.module.scss'
@@ -37,7 +39,6 @@ export default function index(props: Partial<PContextProps>) {
     const [submitBtn, setSubmitBtn] = useState(false)
     const [data, setData] = useState<any>({})
     const [todoTask, setTodoTask] = useSetState<Partial<todoTaskType>>({})
-
 
     // const [isSecondOrder, setIsSecondOrder] = useState<boolean>(pathname?.includes('second-order-management'))
     const orderId = state?.businessKey || state?.id

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import React, { useMemo, useRef } from '@shared/deps/react'
 import * as standard from './config'
@@ -9,7 +10,7 @@ import { PRODUCE_TASK_PERMISSION, MAINTENANCE_PERMISSION, ASSIGNBASE_PERMISSION 
 import ProductTask from './produceTask'
 import NoPermission from '@/components/no-permission'
 import Maintenance from './maintenance'
-import { useLocation } from 'react-router-dom'
+
 import Assignbase from './assignbase'
 import styles from './index.module.scss'
 interface HistoryState {

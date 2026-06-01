@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { ColumnsType } from 'antd/lib/table'
 import { Popover, Space, Typography } from 'antd'
@@ -9,7 +10,7 @@ import { getBtnJurisdiction } from '@/utils/common'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { rootOrgTree } from '@/views/order-management/shipment-tracking/compoents/delivery'
 import { Columns } from './interface'
-import { Link } from 'react-router-dom'
+
 import { BaseType } from '@shared/deps/antd'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { ChangeEvent } from '@shared/deps/react'
@@ -316,7 +317,7 @@ export const getTableColumns = () => {
 				return value ? (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`${ADMIN_BASE_PATH}${url}`}
+							to={url}
 							state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}
@@ -338,7 +339,7 @@ export const getTableColumns = () => {
 				return (
 					<Template path={url} fillers={value}>
 						<Link
-							to={`${ADMIN_BASE_PATH}${url}`}
+							to={url}
 							state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}
 						>
 							{value}
@@ -357,7 +358,7 @@ export const getTableColumns = () => {
 				return (
 					<Template path="/order-management/monthly/plan/detail" fillers={value || '--'}>
 						<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-							<Link to={toAdminPath('/order-management/monthly/plan/detail')}
+							<Link to={'/order-management/monthly/plan/detail'}
 								state={{ businessKey: orderMonthPlanId }}
 							>
 								{value || '--'}

@@ -1,8 +1,10 @@
+import Link from '@/components/link'
+import useLocation from '@/hooks/use-location'
 import Template from '@/components/template'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Divider, Popover, Spin, Tag, Typography } from '@shared/deps/antd'
 import React, { useRef } from '@shared/deps/react'
-import { Link, useLocation } from 'react-router-dom'
+
 import style from './style.module.scss'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { schema } from './config'
@@ -112,7 +114,7 @@ const Index: React.FC = () => {
 						</Template>
 					</div>
 					<Template open={HistoryState?.statusActionList?.includes(ACTION.APPROVE)}>
-						<Link to={toAdminPath('/finance/invoicing/invoice-application/approval')}
+						<Link to={'/finance/invoicing/invoice-application/approval'}
 							state={{ ...HistoryState, path: '/finance/invoicing' }}
 						>
 							审批单

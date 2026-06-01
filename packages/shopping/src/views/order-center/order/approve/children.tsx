@@ -1,6 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState, useRef, useContext, useMemo } from '@shared/deps/react'
 import { message, Space } from '@shared/deps/antd'
-import { useNavigate, useLocation } from 'react-router-dom'
+
 import TitleBar from '@/components/title-bar'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { baseColumns, getInvoiceColumns, relateColumns, payColumns, approveSchema, FormDatas } from './const'

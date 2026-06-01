@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useImperativeHandle } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Spin, Table, ColumnsType, Typography } from '@shared/deps/antd'
@@ -9,7 +10,7 @@ import DictHandler, { STRUCTURE } from '@/utils/dict.handler'
 import { useBoolean } from '@/hooks'
 import { getOrderCancelRecord } from '@/api/order-management/order/order-detail'
 import { refundStatusColor, statusColor } from '@/views/order-management/cancel-order/config'
-import { useNavigate } from 'react-router-dom'
+
 type Props = {
 	id: number
 	myRef: any
@@ -59,7 +60,7 @@ export default function index(props: Props) {
 		getPaylist: getCancellist
 	}))
 	const goDetail = (record: orderColumns) => {
-		navigate(toAdminPath('/order-management/cancel-order/detail'), {
+		navigate('/order-management/cancel-order/detail', {
 			state: { id: record.applyId, processInstanceId: record?.processInstanceId }
 		})
 	}

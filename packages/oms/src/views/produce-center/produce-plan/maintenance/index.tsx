@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -7,7 +9,7 @@ import { getColumns, getSchema, pagination } from './config'
 import { ReactBus } from '@/utils/common'
 import { Button, Divider, Drawer, Form, Table } from '@shared/deps/antd'
 import { getConsultOrderDeliveryPage } from '@/api/consult/order'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import NoticeUpload from '../components/notice-upload'
 import { MAINTENANCE_PERMISSION } from '../config'
 import { getReturnPackageMaintenanceList } from '@/api/produce-center/produce-plan'
@@ -155,7 +157,7 @@ export default function index() {
 		}
 	}
 	const see = (e: Columns) => {
-		navigate(toAdminPath('/produce-center/produce-plan/detail'), {
+		navigate('/produce-center/produce-plan/detail', {
 			state: { id: e.id }
 		})
 	}

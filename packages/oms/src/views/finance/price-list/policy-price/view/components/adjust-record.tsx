@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useState, useRef, useEffect, useMemo } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Button, Typography, Tabs, Descriptions, Row, Col, Space, Spin } from '@shared/deps/antd'
@@ -8,7 +9,7 @@ import AuthWrapper from '@/components/auth-wrapper'
 import { getAdjustDetail, getAdjustDetailForPolicyPrice } from '@/api/finance/price-list'
 import AdjustPrice from '../../components/adjust-price'
 import { ADJUST_STATUS_COLOR } from '../../../config'
-import { useNavigate } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { getBtnJurisdiction } from '@/utils/common'
 
@@ -151,7 +152,7 @@ const adjustRecord = (props: Props) => {
 												getBtnJurisdiction(`/finance/price-list/policy-price/approve`) && (
 													<Typography.Link
 														onClick={() =>
-															navigate(toAdminPath('/finance/price-list/policy-price/approve'), {
+															navigate('/finance/price-list/policy-price/approve', {
 																state: {
 																	businessKey: i.id, //   调整单id
 																	processInstanceId: i.processInstanceId,

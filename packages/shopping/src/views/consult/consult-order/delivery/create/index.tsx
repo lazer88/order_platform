@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import {
 	CONSULT_ORDER_TEMPLATE_TYPE,
@@ -32,7 +33,7 @@ import {
 import { useBoolean } from '@/hooks'
 import CompConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import { IResponseData } from '@/interface/api'
-import { useLocation } from 'react-router-dom'
+
 import reactBus from '@/utils/react-bus'
 import { get } from '@shared/deps/lodash'
 import { DefaultOptionType } from '@shared/deps/antd'

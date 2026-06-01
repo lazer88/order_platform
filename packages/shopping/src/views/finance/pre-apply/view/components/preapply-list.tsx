@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import modules from '../index.module.scss'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { PriceListProps } from "../interface"
@@ -12,8 +13,6 @@ import { useSetState } from 'ahooks'
 import CheckDrawer from '@/views/consult/consult-order/delivery/order-delivery/components/check-drawer'
 import { IConsultFobListItem } from '@/interface/consult-order'
 import { getSummary } from '../const'
-import { useNavigate } from "react-router-dom"
-
 
 export default (props: PriceListProps) => {
     const { dict, detail, rowSelect, querySelect, setQuerySelect, loading } = props
@@ -41,7 +40,7 @@ export default (props: PriceListProps) => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate(toPath('/consult/consult-price/device/view'), {
+            navigate('/consult/consult-price/device/view', {
                 state: {
                     id: val.id,
                     status: 90,
@@ -50,7 +49,7 @@ export default (props: PriceListProps) => {
                 }
             })
         } else {
-            navigate(toPath('/consult/consult-second-order'), {
+            navigate('/consult/consult-second-order', {
                 state: {
                     id: val.id,
                     sysCRM: true,

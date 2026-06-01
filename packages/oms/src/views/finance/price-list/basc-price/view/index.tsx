@@ -1,7 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Tabs, Typography } from '@shared/deps/antd'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import modules from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { getAuthorizationCategoryTree, getPriceDetails } from '@/api/finance/price-list'
 import { getBtnJurisdiction, getDictInfo, showStringByLength } from '@/utils/common'
@@ -125,7 +127,7 @@ const Index = () => {
 					<Typography.Link
 						style={{ marginLeft: 'auto', marginRight: 16 }}
 						onClick={() =>
-							navigate(toAdminPath('/finance/price-list/basc-price/approve'), {
+							navigate('/finance/price-list/basc-price/approve', {
 								state: {
 									businessKey: data.id,
 									processInstanceId: data.processInstanceId,

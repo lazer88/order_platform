@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Tooltip, Tabs, Button, Space, Spin } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictDetails, showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { monthPlanCancel, planDetail } from '@/api/monthly'
 import { getPlanStatusColor } from '../../const'
@@ -167,7 +169,7 @@ export default function index() {
 								getHeadData(monthlyId)
 							}}
 							deleteSuccess={() => {
-								navigate(toPath('/monthly'))
+								navigate('/monthly')
 							}}
 						/>
 					</div>

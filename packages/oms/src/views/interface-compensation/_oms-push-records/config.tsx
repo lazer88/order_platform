@@ -1,8 +1,9 @@
+import Link from '@/components/link'
 import { Schema } from '@/components/form-render'
 import { ReactBus, formatTime, getDictInfo } from '@/utils/common'
 import { Location, Columns, DP } from './interface'
 import { ColumnsType } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
+
 import { Badge, Popover, Typography } from '@shared/deps/antd'
 import { ChangeEvent } from '@shared/deps/react'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
@@ -128,7 +129,7 @@ const columns: (config: { onSeeErrorLog: (e: string) => void }) => ColumnsType<C
 		fixed: 'left',
 		render: (value, record) => {
 			return (
-				<Link to={toAdminPath('/order-management/delivery/look')} state={{ id: record.orderDeliveryInfoId }}>
+				<Link to={'/order-management/delivery/look'} state={{ id: record.orderDeliveryInfoId }}>
 					{value}
 				</Link>
 			)

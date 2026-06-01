@@ -1,4 +1,6 @@
-import { useNavigate, useLocation } from 'react-router-dom'
+
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import React, { useEffect, useState } from '@shared/deps/react'
 import { getNonStandardDetail } from '@/api/commodity/non-standard'
@@ -138,7 +140,7 @@ const Index = () => {
 									<Button
 										type="primary"
 										onClick={() =>
-											navigate(toAdminPath('/commodity/non-standard/justify'), {
+											navigate('/commodity/non-standard/justify', {
 												state: { id: state.id }
 											})
 										}

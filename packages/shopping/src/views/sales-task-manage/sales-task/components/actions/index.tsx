@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { RefObject, useCallback } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { Space, Typography } from '@shared/deps/antd'
 import { useSetState } from 'ahooks'
 import { PeriodicityResult, State } from './interface'

@@ -1,10 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { useBoolean } from '@/hooks'
 import { Button, Dropdown, message } from '@shared/deps/antd'
 import { useRef, useState } from '@shared/deps/react'
 import { preApplyTableColumn, formInputList } from '@shared/src/views/pre-apply/config'
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
-import { useNavigate } from 'react-router-dom'
+
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
 import { getTableInfo } from '@/api/finance/pre-apply'
 import {

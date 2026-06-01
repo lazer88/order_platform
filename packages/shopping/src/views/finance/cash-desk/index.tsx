@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { ChangeEvent, useEffect, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { EyeInvisibleOutlined, EyeTwoTone, PayCircleOutlined } from '@ant-design/icons'
 import { Button, Input, Radio, RadioChangeEvent, Space, message } from '@shared/deps/antd'
 import ScrollBar from 'react-custom-scrollbars'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { getAccountList, getToPayResponse, orderPay, paymentSendOrder } from '@/api/finance'
 import { useSetState } from '@shared/deps/ahooks'
 import { deepCopy, getDictDetails, toPrice } from '@/utils/common'
@@ -53,7 +55,7 @@ export default function index() {
 	// 发货单支付
 	const goResult = async () => {
 		if (!pwd) return message.error('请输入支付密码')
-		// navigate(toPath('/finance/cash-desk/pay-result'))
+		// navigate('/finance/cash-desk/pay-result')
 		setLoading(true)
 
 		try {
@@ -71,12 +73,12 @@ export default function index() {
 				message.success('支付成功！')
 				let myState = deepCopy(state)
 				closePage()
-				navigate(toPath('/finance/cash-desk/pay-result'), { state: myState, money: payData?.payableAmount })
+				navigate('/finance/cash-desk/pay-result', { state: myState, money: payData?.payableAmount })
 			}
 		} catch (error: any) {
 			setLoading(false)
 			console.log(error)
-			navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error?.response?.data } })
+			navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error?.response?.data } })
 		}
 	}
 	// 订单支付
@@ -99,15 +101,15 @@ export default function index() {
 				message.success('支付成功！')
 				let myState = deepCopy(state)
 				closePage()
-				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...myState, money: payData?.payableAmount } })
+				navigate('/finance/cash-desk/pay-result', { state: { ...myState, money: payData?.payableAmount } })
 			}
 		} catch (error: any) {
 			setLoading(false)
 			console.log(error)
 			if (!error.response) {
-				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error } })
+				navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error } })
 			} else {
-				navigate(toPath('/finance/cash-desk/pay-result'), { state: { ...state, ...error?.response?.data } })
+				navigate('/finance/cash-desk/pay-result', { state: { ...state, ...error?.response?.data } })
 			}
 		}
 	}
@@ -181,9 +183,9 @@ export default function index() {
 		clearInterval(time)
 
 		if (state?.type == 1) {
-			navigate(toPath('/order-center/order/detail'), { state: { id: state?.id } })
+			navigate('/order-center/order/detail', { state: { id: state?.id } })
 		} else {
-			navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state?.id } })
+			navigate('/send-out-goods/send-order/detail', { state: { id: state?.id } })
 		}
 	}
 	const fixTime = (mytime: string, nowTime: number) => {
@@ -193,7 +195,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
+			// navigate('/send-out-goods/send-order/detail', {state:{id:state?.id}})
 			setPayTime('00:00:00')
 			return
 		}

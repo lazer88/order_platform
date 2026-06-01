@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import Icon, { ExclamationCircleOutlined } from '@ant-design/icons'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
@@ -13,7 +14,7 @@ import {
 	monthPlanSubmitCheck
 } from '@/api/home'
 import dayjs from '@shared/deps/dayjs'
-import { useNavigate } from 'react-router-dom'
+
 import ComModal, { ConfirmProps } from '@/components/confirm-modal'
 import { useBoolean } from '@/hooks'
 import { getDictDetails, toPrice } from '@/utils/common'
@@ -386,7 +387,7 @@ export default ({ params }: { params: object | null }) => {
 				const { code, data } = res
 				if (code === '00000') {
 					setLoading(false)
-					navigate(toPath('/monthly/create-plan'), { state: { key: data } })
+					navigate('/monthly/create-plan', { state: { key: data } })
 				}
 			})
 			.catch(() => {

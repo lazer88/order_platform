@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { getRelationList } from '@/api/finance/price-list'
 import FormRender from '@/components/form-render'
 import HeaderForm from '@/components/header-form'
@@ -7,7 +8,6 @@ import { Table, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
 
 interface Props {
 	cateOptions: any

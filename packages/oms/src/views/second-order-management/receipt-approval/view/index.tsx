@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, {
 	createContext,
 	useCallback,
@@ -14,7 +15,7 @@ import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { Button, Divider, Space, Spin, Typography } from '@shared/deps/antd'
 import FormRender, { FormInstance, Schema, WatchProperties } from '@/components/form-render'
 import style from './style.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { AContext } from '@/components/approval'
 import ReactBus from '@/utils/react-bus'
 import TitleBar from '@/components/title-bar'

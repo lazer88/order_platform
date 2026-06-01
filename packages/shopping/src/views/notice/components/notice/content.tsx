@@ -1,5 +1,7 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { App, Divider, Form, Input, Pagination, Popover, Select, Space, Spin, Typography } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'

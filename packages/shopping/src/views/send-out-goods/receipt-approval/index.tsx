@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import TableRender, { TableRefProps } from '@/components/table-render'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { FC, useRef } from 'react'
@@ -5,7 +6,7 @@ import { getSearchSchema, getTableColumns } from './config'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { IDeliveryCancelApplyListItem } from '@/interface/send-out-goods/cancel-delivery'
 import { Typography } from 'antd'
-import { useNavigate } from 'react-router-dom'
+
 import Progress from '@/views/approval/components/progress'
 import { getReceiptApprovalPage } from '@/api/send-out-goods/receipt-approval'
 
@@ -33,7 +34,7 @@ const Index: FC = () => {
 
 	const seeDetail = useMemoizedFn((record) => {
 		// if (record.processInstanceId) {
-		// 	navigate(toPath('/send-out-goods/receipt-approval/approval'), {
+		// 	navigate('/send-out-goods/receipt-approval/approval', {
 		// 		state: {
 		// 			businessKey: record.id,
 		// 			processInstanceId: record.processInstanceId,
@@ -43,7 +44,7 @@ const Index: FC = () => {
 		// 	})
 		// 	return
 		// }
-		navigate(toPath('/send-out-goods/receipt-approval/look'), { state: { id: record.id, processInstanceId: record.processInstanceId } })
+		navigate('/send-out-goods/receipt-approval/look', { state: { id: record.id, processInstanceId: record.processInstanceId } })
 	})
 
 	const getOperate = useMemoizedFn((record: any): Record<string, { permiss: string; content: JSX.Element }> => {
@@ -53,7 +54,7 @@ const Index: FC = () => {
 				content: (
 					<Typography.Link
 						onClick={() => {
-							navigate(toPath('/send-out-goods/receipt-approval/approval'), {
+							navigate('/send-out-goods/receipt-approval/approval', {
 								state: {
 									businessKey: record.id,
 									processInstanceId: record.processInstanceId,
@@ -99,7 +100,6 @@ const Index: FC = () => {
 			}
 		}
 	})
-
 
 	return <>
 		<TableRender

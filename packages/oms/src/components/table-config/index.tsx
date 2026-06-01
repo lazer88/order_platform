@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, {
 	createContext,
 	forwardRef,
@@ -20,7 +21,7 @@ import {
 	getTableConfigColumnsMerge,
 	mergeByCode
 } from './utils'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { deepOmit, deepOmitBy, getTextHash } from '@/utils/common'
@@ -60,7 +61,7 @@ const Index = forwardRef<Reference, Partial<TableConfigProps>>((props, ref) => {
 	}, [pathname, tableId, user?.id])
 
 	const tableConfigPathName = useMemo(() => {
-		const breadcrumb = routes.find(({ path }) => `${ADMIN_BASE_PATH}${path}` === pathname)?.label.split('-') ?? []
+		const breadcrumb = routes.find(({ path }) => path === pathname)?.label.split('-') ?? []
 		return breadcrumb.join('-')
 	}, [pathname])
 

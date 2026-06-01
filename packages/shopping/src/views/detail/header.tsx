@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import modules from './header.module.scss'
 import { toPrice, getDictDetails, showStringByLength, DictHandler } from '@/utils/common'
 import noPicture from '@/assets/images/noPicture.svg'
@@ -189,7 +190,6 @@ export default function Index() {
 		)
 	}
 	const MemoizedList = useMemo(() => PriceList, [priceInfo, data]);
-
 
 	const isNumber = (str: string): boolean => {
 		return !isNaN(Number(str)) && !isNaN(parseFloat(str));

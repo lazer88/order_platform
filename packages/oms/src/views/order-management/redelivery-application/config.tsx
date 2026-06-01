@@ -1,9 +1,10 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN, ADMIN_BASE_PATH } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { Columns } from './interface'
 import { Space, Tag, Typography } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
+
 import { DELIVERY_METHOD, DELIVERY_TYPE_LIST, dict, ORDER_WAREHOUSE_INFO } from './view/config'
 import dayjs from '@shared/deps/dayjs'
 import Template from '@/components/template'
@@ -229,7 +230,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 			const content = list.length ? list.map((key, index) => <div key={index}>{key}</div>) : '--'
 			const linkContent = list?.map((key, index) => {
 				return (
-					<Link to={ADMIN_BASE_PATH + url} state={{ id: value[key] }} key={index}>
+					<Link to={url} state={{ id: value[key] }} key={index}>
 						{key}
 					</Link>
 				)
@@ -256,7 +257,7 @@ const columns: (config: Partial<{ onProgress: (id?: string) => void }>) => Colum
 				const { orderInfoCode, orderInfoId } = item
 				return (
 					<Link
-						to={`${ADMIN_BASE_PATH}${url}`}
+						to={url}
 						state={{ businessKey: orderInfoId, status: 2 }}
 						style={{ display: 'block' }}
 						key={index}

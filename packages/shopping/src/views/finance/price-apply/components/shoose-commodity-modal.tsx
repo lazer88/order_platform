@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { Button, Modal, Space, Table, TableColumnsType } from '@shared/deps/antd'
 import { useContext, useEffect, useRef, useState } from '@shared/deps/react'
 import FormRender, { Schema, FormInstance } from '@/components/form-render'
@@ -11,7 +12,7 @@ import OperateModal from './operate-modal'
 import OverLine from '@/components/overLine'
 import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons'
 import { modalDataType, PAItem } from './interface'
-import { useLocation } from 'react-router-dom'
+
 import { MainContext } from '@/components/layouts'
 import dayjs from '@shared/deps/dayjs'
 

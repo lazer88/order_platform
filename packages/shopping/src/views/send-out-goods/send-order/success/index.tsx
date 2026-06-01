@@ -1,7 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Table, message, Descriptions, Alert, Typography, Space, Row, Col, Dropdown } from '@shared/deps/antd'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { getBtnJurisdiction, getDictDetails, showStringByLength } from '@/utils/common'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import finsihPic from '@/assets/images/icons/finish.png'
 import modules from './index.module.scss'
 import { useEffect, useState } from '@shared/deps/react'
@@ -109,7 +111,7 @@ const Index = () => {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
+			// navigate('/send-out-goods/send-order/detail', {state:{id:state?.id}})
 			setPayTime('00:00:00')
 			return
 		}
@@ -158,7 +160,7 @@ const Index = () => {
 						warn: '操作失败，请检查！'
 					},
 					onOk: () => {
-						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: successInfo.id } })
+						navigate('/send-out-goods/send-order/detail', { state: { id: successInfo.id } })
 					}
 				})
 			})
@@ -166,7 +168,7 @@ const Index = () => {
 
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate(toPath('/send-out-goods/send-order'))
+		navigate('/send-out-goods/send-order')
 	}
 
 	const handleClickDropMenu = (key: string) => {
@@ -242,14 +244,14 @@ const Index = () => {
 					</Descriptions>
 				</div>
 				<Space>
-					<Button type="primary" onClick={() => navigate(toPath('/send-out-goods/send-order'))} ghost>
+					<Button type="primary" onClick={() => navigate('/send-out-goods/send-order')} ghost>
 						继续申请发货
 					</Button>
 					<Button
 						type="primary"
 						ghost
 						onClick={() => {
-							navigate(toPath('/send-out-goods/send-order/detail'), {
+							navigate('/send-out-goods/send-order/detail', {
 								state: { id: successInfo.id }
 							})
 						}}

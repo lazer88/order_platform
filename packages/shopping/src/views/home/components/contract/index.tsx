@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, message, Spin, Tabs } from '@shared/deps/antd'
@@ -13,7 +14,7 @@ import './index.scss'
 import Template from '@/components/template'
 import NoPermission from '@/components/no-permission'
 import ScrollBar from '@/components/scroll-bar'
-import { useNavigate } from 'react-router-dom'
+
 import { toPrice } from '@/utils'
 import { useSetState } from '@shared/deps/ahooks'
 import MyModal, { ModalState } from '@/views/order-center/order/components/my-modal'
@@ -453,7 +454,7 @@ export default () => {
 				})
 				return
 			}
-			navigate(toPath('/order-center/order/create'), {
+			navigate('/order-center/order/create', {
 				state: {
 					key: res.data.orderSettleKey,
 					placeOrderType: 2,

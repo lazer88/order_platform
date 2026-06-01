@@ -1,7 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useState, useMemo, useImperativeHandle } from '@shared/deps/react'
 import { Table, Form, Button, Popover } from '@shared/deps/antd'
 import { getContractOrderCommodity, orderSettleContract } from '@/api/home'
-import { useNavigate } from 'react-router-dom'
+
 import { toPrice, getDictDetails } from '@/utils/common'
 import CustomModal from './custom-modal'
 import NumberControl from '@/components/number-control'

@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Button, Modal, Space, Table, message } from '@shared/deps/antd'
@@ -10,7 +11,7 @@ import consultInfo from './components/consult-info'
 import { saveAndSubmitConsultTechnology, saveConsultTechnologyDraft } from '@/api/consult/other-consult'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { checkDispatchRuler, getConsult } from '@/api/consult/technical'
-import { useNavigate } from 'react-router-dom'
+
 import { useBoolean } from '@/hooks'
 import useCategoryOptions from '../../consult-order/delivery/order-delivery/hooks'
 import ScrollBar from '@/components/scroll-bar'
@@ -186,7 +187,7 @@ export default function index(props: Iprops) {
 				if (res?.code === '00000') {
 					setStashLoading.off()
 					message.success('存草稿成功')
-					navigate(toPath('/consult/consult-technology'))
+					navigate('/consult/consult-technology')
 				} else {
 					setStashLoading.off()
 					message.error(res?.msg)
@@ -262,7 +263,7 @@ export default function index(props: Iprops) {
 				if (res?.code === '00000') {
 					setSubmitLoading.off()
 					message.success(props?.id ? '编辑成功' : '提交成功')
-					navigate(toPath('/consult/consult-technology'))
+					navigate('/consult/consult-technology')
 				} else {
 					setSubmitLoading.off()
 					message.error(res?.msg)
@@ -297,7 +298,7 @@ export default function index(props: Iprops) {
 			/>
 			<div className={modules['other-create-footer']}>
 				<Space size={16} direction="horizontal" align="center">
-					<Button type="primary" ghost key="back" onClick={() => navigate(toPath('/consult/consult-technology'))}>
+					<Button type="primary" ghost key="back" onClick={() => navigate('/consult/consult-technology')}>
 						取消
 					</Button>
 					{/* 有单号的时候不能存草稿 */}

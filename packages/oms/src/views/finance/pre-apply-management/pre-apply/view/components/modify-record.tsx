@@ -1,6 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import { formatTime } from '@/utils/common'
 import { Table } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
 
 export default ({ recordData, dict }: { recordData: any, dict: any }) => {
     const { state: HistoryState } = useLocation()

@@ -1,6 +1,8 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { ChangeEvent, useContext, useEffect, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath, storageKey, clearShoppingStorage } from '@/const'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocalStorageState, useSetState } from '@shared/deps/ahooks'
 import { Form, FormInstance, Modal, Spin, Tabs, TabsProps, message } from '@shared/deps/antd'
@@ -533,14 +535,14 @@ export default () => {
 					setLoading(true)
 					message.error('权限与当前账户不匹配、将跳转首页，如有疑问、请联系管理员')
 					setTimeout(() => {
-						navigate(toPath('/'))
+						navigate('/')
 						setLoading(false)
 					}, 1000)
 				} else {
 					navigate(`${endpath.replaceAll('_', '-')}`, history.options)
 				}
 			} else {
-				navigate(toPath('/'))
+				navigate('/')
 			}
 		} else {
 			for (let i in countType) {

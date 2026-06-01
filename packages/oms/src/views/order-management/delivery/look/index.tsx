@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import modules from '../index.module.scss'
 import { Space, Tabs, Typography } from '@shared/deps/antd'
 import { useState, useEffect, useMemo } from '@shared/deps/react'
 import { getBtnJurisdiction, getDictInfo, showFileStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import {
 	getOrderMianDetail,
 	getPaymentRecord,

@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from '@shared/deps/react'
-import { useLocation, Location } from 'react-router-dom'
+import { Location } from 'react-router-dom'
 import OrderDeliveryInfoCommercialReceive from '@/views/order-management/delivery/approve'
 import OrderDeliveryInfoDomesticShipUpdate from './order-delivery-info-domestic-ship-update'
 import OrderDeliveryInfoLtl from './order-delivery-info-ltl'

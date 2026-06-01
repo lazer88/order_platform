@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { useMemoizedFn, useResetState, useSetState } from '@shared/deps/ahooks'
@@ -6,7 +8,7 @@ import { downloadFileFromUrl, downloadFileFromStream } from '@/utils/common'
 import module from './upload-modal.module.scss'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { UploadOutlined, CloseOutlined, DownloadOutlined } from '@ant-design/icons'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import store, { StoreState } from '@/store'
 import { downloadFailRecord, downloadFile, getCurrentOrgProductLine, getLineValue, getReceiverCompanyName, getSuccessData, getSuperiorChannelOutletsRootOrgInfo, importFile, listEffectiveStandardPrice } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
@@ -79,7 +81,7 @@ const UploadModal: React.FC<PAUMIProps> = props => {
 						})
 					})
 				}).finally(() => {
-					navigate(toPath('/finance/price-apply/add'), { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
+					navigate('/finance/price-apply/add', { state: { type: 'import', name: receiverCompanyName.name, receiverOutletsId: receiverCompanyName.id } })
 					localStorage.setItem(storageKey('price_apply_import_cachesData'), JSON.stringify(priceListData))
 				})
 			} finally {

@@ -8,7 +8,7 @@ import { encryptData, secretKey } from '@/views/login/components/cross-system/co
 import { getProgressKeyOfConfigList } from '@/api/approval'
 import { ProgressOptions } from '../interface'
 import _ from '@shared/deps/lodash'
-import { SYSTEM_URL_MAP, storageKey, clearOmsStorage, stripAdminPath } from '@/const'
+import { SYSTEM_URL_MAP, storageKey, clearOmsStorage, ADMIN_BASE_PATH, stripAdminPath } from '@/const'
 import eventBus from '../react-bus'
 import CryptoJS from 'crypto-js'
 
@@ -37,7 +37,7 @@ const formateObjToParamStr = (paramObj: any) => {
 // 按钮权限校验（权限 key 为菜单相对路径，需剥离 ADMIN_BASE_PATH）
 const getBtnJurisdiction = (key: string) => {
 	const { counter } = store.getState()
-	const permissionKey = key.startsWith('/') ? stripAdminPath(key) : key
+	const permissionKey = ADMIN_BASE_PATH && key.startsWith('/') ? stripAdminPath(key) : key
 	return permissionKey in counter.btnGatherer
 }
 

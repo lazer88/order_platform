@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import TableRender, { TableRefProps } from '@/components/table-render'
@@ -8,7 +9,7 @@ import { IApprovalView, ISelectData } from './interface'
 import { batchEvaluation, consultTechnologyPage, getConstultUserDetail, singleEvaluation } from '@/api/consult/technical'
 import { Button, Dropdown, MenuProps } from '@shared/deps/antd'
 import { DownOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+
 import ProdectSelectDraw from './product-selection/see'
 import OtherDraw from './other/see'
 import ConsultTechnology from '@/views/approval/consult/consult-technology'
@@ -78,7 +79,7 @@ const Index: React.FC = () => {
 	}
 
 	const handleMenuClick: MenuProps['onClick'] = e => {
-		navigate(toPath('/consult/consult-technology/add'), { state: { type: e?.key } })
+		navigate('/consult/consult-technology/add', { state: { type: e?.key } })
 	}
 
 	useEffect(() => {

@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender from '@/components/form-render'
 import React, { useState, useRef, useEffect } from '@shared/deps/react'
 import type { FormInstance } from '@shared/deps/form-render'
 import { Button, Form, Input, Modal, Radio, Space, Table, Typography, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
@@ -694,7 +696,7 @@ const Index = () => {
 								})
 							} else {
 								message.success('编辑保存政策价格表成功')
-								navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })
+								navigate('/finance/price-list', { state: { tabKey: '2' } })
 							}
 						})
 						.catch(res => {
@@ -731,7 +733,7 @@ const Index = () => {
 								})
 							} else {
 								message.success('新增政策价格表成功')
-								navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })
+								navigate('/finance/price-list', { state: { tabKey: '2' } })
 							}
 						})
 						.finally(() => {
@@ -1099,7 +1101,7 @@ const Index = () => {
 			<div className={modules['bottom-bth']}>
 				<Space>
 					<Button
-						onClick={() => navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '2' } })}
+						onClick={() => navigate('/finance/price-list', { state: { tabKey: '2' } })}
 						type="primary"
 						ghost
 					>

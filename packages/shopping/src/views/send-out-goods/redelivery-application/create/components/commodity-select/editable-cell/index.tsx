@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import Template from '@/components/template'
 import { Columns } from '../modal/interface'
 import { Form, InputNumber, Typography } from '@shared/deps/antd'
 import { useContext, useMemo } from '@shared/deps/react'
 import { DependentContext } from '../../order-redelivery-apply-list/config'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../interface'
 import { DELIVERY_TYPE, ORDER_SOURCE } from '../config'
 

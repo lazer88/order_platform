@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, WidgetProps } from '@/components/form-render'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { failureColumns, getSchema, goodsColumn } from './config'
@@ -6,7 +7,7 @@ import modules from './index.module.scss'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import reactBus from '@/utils/react-bus'
 import ScrollBar from '@/components/scroll-bar'
-import { useLocation } from 'react-router-dom'
+
 import { getEditOrderDetail } from '@/api/order'
 import { TProduct } from '../detail/interface'
 import { deepCopy } from '@/utils/common'

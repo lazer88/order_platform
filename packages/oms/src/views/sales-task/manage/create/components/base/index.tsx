@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import React, { useRef, useImperativeHandle } from '@shared/deps/react'
 import { App } from '@shared/deps/antd'
 import { schema } from './config'
 import { useMemo } from 'react'
-import { useLocation } from 'react-router-dom'
+
 import { eventBus } from '@/utils/common'
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { Location, CRef, CFCP } from '../../interface'

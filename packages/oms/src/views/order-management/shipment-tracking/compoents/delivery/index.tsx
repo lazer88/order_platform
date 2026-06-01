@@ -1,9 +1,10 @@
+import Link from '@/components/link'
 import { SchemaBase } from '@/components/form-render'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { ColumnsType } from '@shared/deps/antd'
 import { AdvanceBillFailColumns, Columns } from './interface'
 import { Popover } from '@shared/deps/antd'
-import { Link } from 'react-router-dom'
+
 import { getTreesFromUsageScenario } from '@/api/order-management/shipment-tracking'
 import { DictHandler } from '@/utils/common'
 import { STRUCTURE } from '@/utils/dict.handler'
@@ -342,7 +343,7 @@ const columns: ColumnsType<Columns> = [
 			const url = '/order-management/delivery/look'
 			return (
 				<Template path={url} fillers={value}>
-					<Link to={`${ADMIN_BASE_PATH}${url}`} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+					<Link to={url} state={{ id: orderDeliveryInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
 				</Template>
@@ -359,7 +360,7 @@ const columns: ColumnsType<Columns> = [
 			const url = '/order-management/order/detail'
 			return (
 				<Template path={url} fillers={value}>
-					<Link to={`${ADMIN_BASE_PATH}${url}`} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
+					<Link to={url} state={{ businessKey: orderInfoId, path: url.replace(/\/[^\/]*$/, '') }}>
 						{value}
 					</Link>
 				</Template>
@@ -376,7 +377,7 @@ const columns: ColumnsType<Columns> = [
 			return (
 				<Template path="/order-management/monthly/plan/detail" fillers={value || '--'}>
 					<Template open={!!orderMonthPlanId} fillers={value || '--'}>
-						<Link to={toAdminPath('/order-management/monthly/plan/detail')}
+						<Link to={'/order-management/monthly/plan/detail'}
 							state={{ businessKey: orderMonthPlanId }}
 						>
 							{value || '--'}

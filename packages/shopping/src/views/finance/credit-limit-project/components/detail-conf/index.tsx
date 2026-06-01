@@ -1,8 +1,9 @@
+import useLocation from '@/hooks/use-location'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downLoadFileFromID, downloadFileFromStream, showStringByLength, toPrice } from '@/utils/common'
 import { Descriptions } from '@shared/deps/antd'
-import { useLocation } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
 import { IProjectCreditApproveDetail } from '@/interface/credit-limit'

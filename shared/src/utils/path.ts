@@ -17,20 +17,21 @@ const toAdminPath = (path = '') => {
 	return `${ADMIN_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`
 }
 
-/** 从 location.pathname 剥离 BASE_PATH */
+/** 完整前缀匹配，避免 /crm 误剥 /crmtest */
 const stripPath = (pathname: string) => {
-	if (BASE_PATH && pathname.startsWith(BASE_PATH)) {
+	if (!BASE_PATH) return pathname || '/'
+	if (pathname === BASE_PATH || pathname.startsWith(`${BASE_PATH}/`)) {
 		return pathname.slice(BASE_PATH.length) || '/'
 	}
 	return pathname || '/'
 }
 
-/** 从 location.pathname 剥离 ADMIN_BASE_PATH */
+/** 完整前缀匹配；无 VITE_CONTEXT_PATH 时兼容裸 /admin 前缀 */
 const stripAdminPath = (pathname: string) => {
-	if (pathname.startsWith(ADMIN_BASE_PATH)) {
+	if (pathname === ADMIN_BASE_PATH || pathname.startsWith(`${ADMIN_BASE_PATH}/`)) {
 		return pathname.slice(ADMIN_BASE_PATH.length) || '/'
 	}
-	if (pathname.startsWith('/admin')) {
+	if (!VITE_CONTEXT_PATH && (pathname === '/admin' || pathname.startsWith('/admin/'))) {
 		return pathname.slice('/admin'.length) || '/'
 	}
 	return pathname

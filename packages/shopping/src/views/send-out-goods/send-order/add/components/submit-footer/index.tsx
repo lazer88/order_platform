@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import style from './style.module.scss'
@@ -7,7 +8,6 @@ import { ICommodityInfo, IMount } from '../../interface'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import { toPrice } from '@/utils'
 import { Button } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
 
 interface IProps {
 	refs: RefObject<FormInstance>
@@ -59,7 +59,7 @@ const SubmitFooter: React.FC<IProps> = ({ refs, mount, submit, submitLoading, co
 					)}
 
 					<div style={{ marginLeft: 64 }}>
-						<Button ghost type="primary" onClick={() => navigate(toPath('/send-out-goods/send-order'))}>
+						<Button ghost type="primary" onClick={() => navigate('/send-out-goods/send-order')}>
 							取消
 						</Button>
 						<Button

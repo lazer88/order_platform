@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import useLocation from '@/hooks/use-location'
 import { useSetState } from '@shared/deps/ahooks'
 import { SetState } from '@shared/deps/ahooks'
 import ReactBus from '@/utils/react-bus'

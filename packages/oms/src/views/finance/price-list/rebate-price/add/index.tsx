@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender from '@/components/form-render'
 import React, { useState, useRef, useEffect } from '@shared/deps/react'
 import type { FormInstance } from '@shared/deps/form-render'
 import { Button, Form, Input, InputNumber, Modal, Radio, Space, Table, Typography, message } from '@shared/deps/antd'
 import TitleBar from '@/components/title-bar'
 import modules from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { Schema } from '@/components/form-render'
 import { CN_BOOLEAN, ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
@@ -38,7 +40,6 @@ type customType = {
 	id: number
 	customName: string
 }
-
 
 const Index = () => {
 	const formHeadRef = useRef<FormInstance>(null)
@@ -644,7 +645,7 @@ const Index = () => {
 										})
 									} else {
 										message.success('编辑保存返利价格表成功')
-										navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '4' } })
+										navigate('/finance/price-list', { state: { tabKey: '4' } })
 									}
 								})
 								.catch(res => {
@@ -672,7 +673,7 @@ const Index = () => {
 							createPrice(param).then(res => {
 								if (res.data.result) {
 									message.success('新增返利价格表成功')
-									navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '4' } })
+									navigate('/finance/price-list', { state: { tabKey: '4' } })
 								} else {
 									setModalData({
 										visible: true,
@@ -707,7 +708,6 @@ const Index = () => {
 			wait: 500,
 		},
 	);
-
 
 	//  打开批量删除弹窗
 	const openBatch = (type: string) => {
@@ -1013,7 +1013,7 @@ const Index = () => {
 			<div className={modules['bottom-bth']}>
 				<Space size={16}>
 					<Button
-						onClick={() => navigate(toAdminPath('/finance/price-list'), { state: { tabKey: '4' } })}
+						onClick={() => navigate('/finance/price-list', { state: { tabKey: '4' } })}
 						type="primary"
 						ghost
 					>

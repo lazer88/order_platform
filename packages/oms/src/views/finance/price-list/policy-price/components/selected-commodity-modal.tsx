@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import HeaderForm from '@/components/header-form'
 import { Button, Modal, Space, Table, message } from '@shared/deps/antd'
 import { useEffect, useRef, useState } from '@shared/deps/react'
@@ -8,7 +9,7 @@ import OperateModal from './operate-modal'
 import { getLineValue, getCommodityList, getProductLineAuthorizationCategoryTree } from '@/api/finance/price-list'
 import store from '@/store'
 import { ModalTypeEnum } from '../../modal-type.enum'
-import { useLocation } from 'react-router-dom'
+
 import { getCurrentOrgProductLine } from '@/api/system/monthly-plan'
 import { CommodityItem, ISspecificationItem } from '../../interface'
 import { ColumnsType } from '@shared/deps/antd'

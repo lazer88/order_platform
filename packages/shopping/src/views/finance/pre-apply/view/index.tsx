@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import modules from './index.module.scss'
 import { message, Tabs } from 'antd'
 import { useMemoizedFn, useSetState } from 'ahooks'
@@ -8,7 +10,7 @@ import { formatTime } from '@/utils'
 import { dict } from './config'
 import BriefInfo from './components/brief-info'
 import PriceList from './components/preapply-list'
-import { useLocation } from 'react-router-dom'
+
 import ModifyRecord from './components/modify-record'
 import DetailInfo from './components/detail-info'
 import ProjectInfo from './components/project-info'
@@ -17,8 +19,6 @@ import UsageInfo from './components/usage-record'
 import ExecutionArea from './components/execution-area'
 import ChangeApplyRecord from './components/change-apply-record'
 import { getAssociatedProjects, getDetail, getModificationHistory, getPreApplyInfo, getPriceCatalog, getUsage } from '@/api/finance/pre-apply'
-import { useNavigate } from "react-router-dom"
-
 
 export default () => {
     const { state } = useLocation()

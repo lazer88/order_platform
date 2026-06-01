@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, Input, message, Radio, Select, TreeSelect } from '@shared/deps/antd'
 import { ChangeEvent, useEffect, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { financeFileDownLoad, getDeptOrgTree } from '@/api/finance/price-apply'
 import modules from '../index.module.scss'

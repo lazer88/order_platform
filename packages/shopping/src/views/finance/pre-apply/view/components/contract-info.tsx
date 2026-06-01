@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, message, Table } from '@shared/deps/antd'
@@ -7,7 +8,7 @@ import InlineUpload from '@/components/form-render/widgets/inline-upload'
 import { financeFileDownLoad } from '@/api/finance/price-apply'
 import dayjs from '@shared/deps/dayjs'
 import modules from '../index.module.scss'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 import { getFileCustomName } from '@/views/finance/price-apply/components/const'

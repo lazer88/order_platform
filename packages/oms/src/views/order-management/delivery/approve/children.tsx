@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { useState, useEffect, useRef, useContext, useMemo } from '@shared/deps/react'
 import {
@@ -18,7 +19,7 @@ import { DownloadOutlined } from '@ant-design/icons'
 import modules from './approve.module.scss'
 import { downloadFileFromUrl, getBtnJurisdiction, ReactBus, toPrice } from '@/utils/common'
 import FormRender, { FormInstance } from '@/components/form-render'
-import { useLocation } from 'react-router-dom'
+
 import {
 	batchUpdateBatchNum,
 	completeTask,

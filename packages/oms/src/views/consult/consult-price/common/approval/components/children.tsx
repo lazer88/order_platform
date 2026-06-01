@@ -1,7 +1,9 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { Descriptions, Form, Input, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { useState, useEffect, useContext, useRef } from '@shared/deps/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { AContext } from '@/components/approval'
 import { PriceConsultCommodityItem, PriceConsultDetailHeader } from '@/interface/price-consult'
 import { getDictInfo, showStringByLength } from '@/utils/common'

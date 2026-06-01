@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { ModalTypeEnum, lodashToFixed, visibleFieldTags } from '@/views/finance/price-apply/components/const'
 import modules from './index.module.scss'
@@ -6,7 +7,7 @@ import { useState, useEffect, useContext, useMemo } from '@shared/deps/react'
 import { Form, Tabs, message } from '@shared/deps/antd'
 import ModifyRecord from '@/views/finance/price-apply/components/modify-record'
 import { showStringByLength } from '@/utils/common'
-import { useLocation } from 'react-router-dom'
+
 import {
 	approvalsCheck,
 	completeTask,

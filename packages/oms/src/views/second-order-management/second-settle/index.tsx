@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { useMemo, useRef } from '@shared/deps/react'
 import { Button, Dropdown, Typography, message } from '@shared/deps/antd'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
@@ -17,7 +18,7 @@ import {
 import TabRender, { TableRefProps } from '@/components/table-render'
 import UploadModal from './upload-modal'
 import Template from '@/components/template'
-import { useLocation } from 'react-router-dom'
+
 import { stripAdminPath } from '@/const'
 import {
 	downloadOrderPurchasePriceErpFilesByUniqueId,
@@ -48,7 +49,7 @@ export default function Index() {
 		loading: false,
 		erpLoading: false
 	})
-	const currentPath = useMemo(() => stripAdminPath(pathname), [pathname])
+	const currentPath = useMemo(() => pathname, [pathname])
 
 	const onRequest = useMemoizedFn(params => {
 		return new Promise<{ records: Partial<DataType>[]; total: number }>((resolve, reject) => {

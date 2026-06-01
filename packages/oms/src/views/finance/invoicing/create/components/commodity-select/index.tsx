@@ -1,9 +1,10 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useImperativeHandle, useMemo, useRef } from 'react'
 import { schema } from './config'
 import FormRender, { FormInstance, WatchProperties } from '@/components/form-render'
 import { useMemoizedFn, useSetState } from 'ahooks'
 import { Button, message, Space } from 'antd'
-import { useLocation } from 'react-router-dom'
+
 import { Columns, State } from './interface'
 import { CommoditySelect, Location } from '../../interface'
 import { eventBus } from '@/utils/common'

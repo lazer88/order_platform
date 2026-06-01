@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { ChangeEvent, ReactNode, useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import FormRender from '@/components/form-render'
 import type { FormInstance, Schema } from '@shared/deps/form-render'
 import {

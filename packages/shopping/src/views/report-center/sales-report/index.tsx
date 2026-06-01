@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { Tabs, message } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'
@@ -13,7 +14,6 @@ import {
 	getOrderDownloadProgress,
 	pageList
 } from '@/api/report-center/sales-report'
-import { useLocation } from 'react-router-dom'
 
 let downTimer: NodeJS.Timeout
 

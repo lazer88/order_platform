@@ -133,7 +133,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate(toAdminPath('/order-management/cancel-order/detail'), {
+							navigate('/order-management/cancel-order/detail', {
 								state: { id: record.id, processInstanceId: record?.processInstanceId }
 							})
 						}
@@ -152,7 +152,7 @@ const getColumns = ({
 					<span
 						style={{ cursor: 'pointer' }}
 						onClick={e =>
-							navigate(toAdminPath('/order-management/order/detail'), {
+							navigate('/order-management/order/detail', {
 								state: { businessKey: record.orderInfoId }
 							})
 						}

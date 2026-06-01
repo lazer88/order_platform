@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Button, Spin, Tabs } from '@shared/deps/antd'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useState, useRef, ElementRef, useMemo, useLayoutEffect } from '@shared/deps/react'
 import { getDictDetails, showStringByLength, toPrice } from '@/utils/common'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import ResultModal, { IProps } from '@/components/result-modal'
 import { submitOrder } from '@/api/order'
 import Header from '@/components/layouts/components/header'
@@ -436,7 +438,7 @@ export default () => {
 		}).then((res: any) => {
 			if (res.code == '00000') {
 				// message.success('订单创建成功')
-				navigate(toPath('/order-center/order/create'), {
+				navigate('/order-center/order/create', {
 					state: {
 						key: res.data.orderSettleKey,
 						placeOrderType: 1,

@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance, Schema } from '@/components/form-render'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { CN_RULES_BOOLEAN, BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { Button, Form, Input, Select, Space, Table, Tabs, Typography, message } from '@shared/deps/antd'
 import { ModalTypeEnum, getOptionsValue, getOrderStatusColor, lodashToFixed } from '../components/const'
 import modules from './index.module.scss'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { useLocalStorageState, useMemoizedFn, useSetState, } from '@shared/deps/ahooks'
 import ShooseCommodity from '../components/shoose-commodity'
 import ShooseCommodityModal from '../components/shoose-commodity-modal'
@@ -994,7 +996,7 @@ export default () => {
 
 	const setStateToMenu = useMemoizedFn((val?: boolean) => {
 		if (val) {
-			navigate(toPath('/finance/price-apply'))
+			navigate('/finance/price-apply')
 		} else {
 			localStorage.removeItem(storageKey(`price_apply_${state?.type}_cachesData`))
 			reactBus.$emit('closeCurrentPage')

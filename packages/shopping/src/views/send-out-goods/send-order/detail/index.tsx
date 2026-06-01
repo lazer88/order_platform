@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState, useCallback, useRef } from '@shared/deps/react'
 import {
 	Button,
@@ -17,7 +18,7 @@ import Head from './components/head'
 import OrderInfo from './components/order-info'
 import PayOrder from './components/pay-order'
 import Track from './components/track'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { getDeliveryDetail, getDeliveryInfoTrajectory, getDeliveryInvoiceInfo } from '@/api/send-out-goods/send-order'
 import { useBoolean, useSetState } from '@shared/deps/ahooks'
 import { getDictDetails, showFileStringByLength } from '@/utils/common'

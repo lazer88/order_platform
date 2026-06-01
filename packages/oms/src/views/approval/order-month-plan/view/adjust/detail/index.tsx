@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tooltip, Row, Col, Collapse, Descriptions, Button, Space, message } from '@shared/deps/antd'
@@ -13,7 +15,7 @@ import {
 } from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
 import { completeTask, getTodoTask } from '@/api/order-mangement/delivery'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { adjustDetail, downLoadFile, viewCommodityPage } from '@/api/order-management/monthly'
 import { getAdjustStatusColor } from '@/views/order-management/monthly/const'
@@ -238,7 +240,7 @@ export default function index({ type }: { type?: string }) {
 	// 			.then(() => {
 	// 				setSubmitLoading(false)
 	// 				message.success('提交成功')
-	// 				navigate(toAdminPath('/order-management/monthly'))
+	// 				navigate('/order-management/monthly')
 	// 			})
 	// 			.finally(() => {
 	// 				setSubmitLoading(false)
@@ -246,7 +248,7 @@ export default function index({ type }: { type?: string }) {
 	// 	})
 	// }
 	const cancel = () => {
-		navigate(toAdminPath('/order-management/monthly'))
+		navigate('/order-management/monthly')
 	}
 
 	return (
@@ -284,7 +286,7 @@ export default function index({ type }: { type?: string }) {
 								type="primary"
 								ghost
 								onClick={() =>
-									navigate(toAdminPath('/order-management/monthly/adjust/approve'), {
+									navigate('/order-management/monthly/adjust/approve', {
 										state: { businessKey: state?.businessKey, processInstanceId: headData.processInstanceId }
 									})
 								}

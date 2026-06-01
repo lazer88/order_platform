@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import { ModalTypeEnum, formInputList, getColumns } from './components/const'
 import { BASE_PATH, toPath, stripPath, storageKey } from '@/const'
 import { downloadFileFromStream, getBtnJurisdiction } from '@/utils/common'
@@ -5,7 +6,7 @@ import { useMemo, useRef, useState } from '@shared/deps/react'
 import { useBoolean, useLocalStorageState, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import dayjs from '@shared/deps/dayjs'
 import { Button, Dropdown, MenuProps, Space, Table, message, Typography } from '@shared/deps/antd'
-import { useNavigate } from 'react-router-dom'
+
 import {
 	batchCreate,
 	financePriceExport,
@@ -264,10 +265,10 @@ export default () => {
 
 	const recordBntFun = {
 		[ACTION.VIEW]: (record: DataType) => {
-			navigate(toPath('/finance/price-apply/look'), { state: { id: record.id, type: 'look' } })
+			navigate('/finance/price-apply/look', { state: { id: record.id, type: 'look' } })
 		},
 		[ACTION.APPROVE]: (record: DataType) => {
-			navigate(toPath('/finance/price-apply/approve'), {
+			navigate('/finance/price-apply/approve', {
 				state: { id: record.id, processInstanceId: record.processInstanceId, type: 'approve' }
 			})
 		},
@@ -290,7 +291,7 @@ export default () => {
 		[ACTION.EDIT]: (record: DataType) => {
 			getSummary(record?.id)
 				.then(res => {
-					navigate(toPath('/finance/price-apply/edit'), { state: { id: record.id, type: 'edit', newOpen: true } })
+					navigate('/finance/price-apply/edit', { state: { id: record.id, type: 'edit', newOpen: true } })
 					localStorage.removeItem(storageKey('price_apply_edit_cachesData'))
 				})
 				.catch(({ msg, code, data }) => {
@@ -318,12 +319,12 @@ export default () => {
 			setModalData({ id: record.id, visible: true, operateType: ModalTypeEnum.DELETE })
 		},
 		[ACTION.LOOK_ESTIMATED_PRICE]: (record: DataType) => {
-			navigate(toPath('/finance/price-apply/look-estimated-price'), {
+			navigate('/finance/price-apply/look-estimated-price', {
 				state: { id: record.naturePriceApplicationId, type: 'lookEstimatedPrice' }
 			})
 		},
 		[ACTION.LOOK_OFFICIAL_PRICE]: (record: DataType) => {
-			navigate(toPath('/finance/price-apply/official-price'), {
+			navigate('/finance/price-apply/official-price', {
 				state: { id: record.naturePriceApplicationId, type: 'officialPrice' }
 			})
 		},
@@ -500,7 +501,7 @@ export default () => {
 							onClick={() => {
 								getReceiverCompanyName().then(({ data }) => {
 									if (data.id) {
-										navigate(toPath('/finance/price-apply/add'), {
+										navigate('/finance/price-apply/add', {
 											state: { type: 'add', name: data.name, receiverOutletsId: data.id }
 										})
 										localStorage.removeItem(storageKey('price_apply_add_cachesData'))

@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState, useCallback, useRef, useMemo } from '@shared/deps/react'
 import { Button, Tabs, Row, Col, Spin, Modal, Table, message, Tag, Popover, Steps, Timeline } from '@shared/deps/antd'
 import Head from './components/head'
@@ -8,7 +10,7 @@ import OrderInfo from './components/order-info'
 import DeliverList from './components/deliver-list'
 import PayRecord from './components/pay-record'
 import Invoice from './components/invoice'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	listOrderInfoTrajectory,
 	orderMainDetail,

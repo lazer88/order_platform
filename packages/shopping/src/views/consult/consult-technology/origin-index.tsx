@@ -1,4 +1,6 @@
 // 未接入公共模板代码
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Columns, dict, LocationState, searchSchema, tabColumns } from './config'
@@ -7,7 +9,7 @@ import FormRender, { FormInstance } from '@/components/form-render'
 import { Button, Cascader, Dropdown, Form, MenuProps, PaginationProps, Popover, Table, Tooltip } from '@shared/deps/antd'
 import ReactBus from '@/utils/react-bus'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { PlusOutlined } from '@/assets/images/icons'
 import { DownOutlined, UserOutlined } from '@ant-design/icons'
 import { consultTechnologyPage } from '@/api/consult/technical'
@@ -198,7 +200,7 @@ export default () => {
 	}
 
 	const handleMenuClick: MenuProps['onClick'] = e => {
-		navigate(toPath('/consult/consult-technology/add'), { state: { type: e?.key } })
+		navigate('/consult/consult-technology/add', { state: { type: e?.key } })
 	}
 
 	const menuProps = {

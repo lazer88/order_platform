@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React from 'react'
 import Title from '@/components/title'
 import { Popover, Space, Typography } from 'antd'
@@ -9,7 +10,7 @@ import { useMemoizedFn } from 'ahooks'
 import { getInvoiceInfoHander } from '../../util'
 import { getInvoiceInfoById } from '@/api/finance/invoicing'
 import { eventBus } from '@/utils/common'
-import { useLocation } from 'react-router-dom'
+
 import { Location } from '../../../../interface'
 
 const Index: React.FC<WidgetProps> = props => {

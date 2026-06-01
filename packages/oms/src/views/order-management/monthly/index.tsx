@@ -1,9 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Tabs } from '@shared/deps/antd'
 import { getBtnJurisdiction, getDictInfo } from '@/utils/common'
 import { useResetState } from '@shared/deps/ahooks'
-import { useNavigate } from 'react-router-dom'
+
 import HeadForm from '@/components/header-form'
 import dayjs from '@shared/deps/dayjs'
 import lodash from '@shared/deps/lodash'
@@ -56,10 +57,10 @@ export default function Index() {
 	// }
 
 	const goAction = (id: number, activePane: string) => {
-		navigate(toAdminPath(`/order-management/monthly/${itemsConf[activePane]?.key}/detail`), { state: { businessKey: id } })
+		navigate(`/order-management/monthly/${itemsConf[activePane]?.key}/detail`, { state: { businessKey: id } })
 	}
 	const goApprove = (record: any, activePane: string) => {
-		navigate(toAdminPath(`/order-management/monthly/${itemsConf[activePane]?.key}/approve`), {
+		navigate(`/order-management/monthly/${itemsConf[activePane]?.key}/approve`, {
 			state: { businessKey: record.id, processInstanceId: record.processInstanceId }
 		})
 	}

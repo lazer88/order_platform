@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useRef, useState, useContext } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Table, Row, Col, Space, Button, message } from '@shared/deps/antd'
@@ -5,7 +7,7 @@ import { ColumnsType } from '@shared/deps/antd'
 import modules from './index.module.scss'
 import { getDictInfo, showStringByLength } from '@/utils/common'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import dayjs from '@shared/deps/dayjs'
 import { monthPlanApprovalDetail } from '@/api/order-management/monthly'
 import TitleBar from '@/components/title-bar'
@@ -210,7 +212,7 @@ export default function index(props: Partial<PContextProps>) {
 				.then(() => {
 					setSubmitLoading(false)
 					message.success('提交成功')
-					navigate(toAdminPath('/order-management/monthly'))
+					navigate('/order-management/monthly')
 				})
 				.finally(() => {
 					setSubmitLoading(false)
@@ -218,7 +220,7 @@ export default function index(props: Partial<PContextProps>) {
 		})
 	}
 	const cancel = () => {
-		navigate(toAdminPath('/order-management/monthly'))
+		navigate('/order-management/monthly')
 	}
 
 	return (

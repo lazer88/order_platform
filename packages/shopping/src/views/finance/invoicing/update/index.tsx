@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect } from '@shared/deps/react'
 import Create from '../create'
 import {
@@ -5,7 +6,7 @@ import {
 	getInvoiceOfCustomerInfoForUpdate,
 	getInvoiceUpdateOfCommodityInfo
 } from '@/api/finance/invoicing'
-import { useLocation } from 'react-router-dom'
+
 import { Columns, Locations } from '../view/interface'
 import type { Columns as InvoiceColumns } from '../create/components/invoicing-info/invoice-select/interface'
 import { useSetState } from '@shared/deps/ahooks'

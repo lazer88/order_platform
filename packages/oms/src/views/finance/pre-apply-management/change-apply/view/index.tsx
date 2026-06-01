@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useState, useRef, useEffect, useMemo, useContext } from 'react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Button, message, Space, Tabs, Typography } from '@shared/deps/antd'
@@ -6,7 +8,7 @@ import modules from './index.module.scss'
 import { detailsInfo, dict, changeApplySchema, ApplyChangeType, applyChangeApiMap, checkApplyChangeFormFn } from './const'
 import FormRender, { FormInstance } from '@/components/form-render'
 import FormApplyList from './components/form-apply-list'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { TableRefProps } from '@/components/table-render'
 import { Form } from 'antd/lib'
 import { useMemoizedFn } from 'ahooks'
@@ -53,7 +55,7 @@ const ApplyChange = ({type = ApplyChangeType.View}: IProps) => {
         }
     })
     const navigateToView = () => {
-            navigate(toAdminPath('/finance/pre-apply-management/pre-apply/view'), { state: { id: summary?.id } })
+            navigate('/finance/pre-apply-management/pre-apply/view', { state: { id: summary?.id } })
         }
     const getPriceList = useMemoizedFn(async () => {
         const { data } = await applyChangeApiMap?.priceList[type](id)

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { useEffect, useState } from '@shared/deps/react'
 import Drawer from '@/components/drawer'
 import { useSetState } from '@shared/deps/ahooks'
@@ -5,7 +6,7 @@ import Approval from '@/components/approval'
 import { PContextProps } from '@/views/approval/finance-price-application/view/interface'
 import Children from './children'
 import { viewApproval } from '@/api/finance/price-apply'
-import { useLocation } from 'react-router-dom'
+
 import { drawerStateType } from '@/views/finance/price-apply/components/interface'
 import { DFCP } from '../../components/drawer-map/interface'
 import ReactBus from '@/utils/react-bus'

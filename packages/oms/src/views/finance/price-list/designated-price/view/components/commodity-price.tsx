@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { getAuthorizationCategoryTree, getRelationList } from '@/api/finance/price-list'
 import HeaderForm from '@/components/header-form'
 import { toPrice } from '@/utils/common'
@@ -6,7 +7,6 @@ import { Descriptions, Table } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import { Schema } from '@shared/deps/form-render'
 import { useEffect, useRef, useState } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
 
 interface Props {
 	specifiedTypeConfig: number

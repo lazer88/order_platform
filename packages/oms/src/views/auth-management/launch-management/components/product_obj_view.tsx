@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import {
 	Button,
 	Cascader,
@@ -30,7 +31,6 @@ import ScrollBar from 'react-custom-scrollbars'
 import modules from './commont.module.scss'
 import themeConfigToken from '@/const/theme-config-token'
 import { getAuthorizationCategoryTree, getProductList, getProductTree } from '@/api/auth-management'
-import { useLocation } from 'react-router-dom'
 
 interface Option {
 	value: string | number

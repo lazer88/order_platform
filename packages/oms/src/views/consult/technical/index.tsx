@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import TableRender, { TableRefProps, TabsProps } from '@/components/table-render'
 import {
@@ -15,7 +17,7 @@ import {
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { DrawerProps } from '@/components/drawer'
 import { TShowType } from '../consult-order/futures'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { Button, Cascader, Dropdown, Form, message, Tooltip } from '@shared/deps/antd'
 import { getCategoryTree } from '@/api/commodity'
 import { consultTechnologyPage, getTechnologyExport, receiveOrder } from '@/api/consult/technical'
@@ -197,7 +199,7 @@ const Index: React.FC = () => {
 	const approval = (e: Columns) => {
 		console.log(e)
 
-		navigate(toAdminPath('/consult/technical'), {
+		navigate('/consult/technical', {
 			state: { id: e?.id, processInstanceId: e?.todoTasks && e?.todoTasks[0]?.processInstanceId }
 		})
 		if (e.consultType == 1) {

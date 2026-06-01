@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import { getHvacList } from "@/api/consult/hvac"
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import TableRender, { TableRefProps, TabsProps } from "@/components/table-render"
@@ -6,7 +7,7 @@ import { Alert, Button, Checkbox, Dropdown, Form, Space, Typography } from "@sha
 import { useCallback, useMemo, useRef, useState } from "@shared/deps/react"
 import { preApplyTableColumn, formInputList, dalayApplyTableColumn } from '@shared/src/views/pre-apply/config'
 import { ITableItem } from '@shared/src/views/pre-apply/interface'
-import { useNavigate } from "react-router-dom"
+
 import { message } from "antd/lib"
 import { downloadFileFromStream, getBtnJurisdiction } from "@/utils/common"
 import { useDebounceFn, useSetState } from "@shared/deps/ahooks"
@@ -278,7 +279,6 @@ export default () => {
 				})
 		})
 	}
-
 
     const items = (key: string) => [
         {
@@ -587,7 +587,6 @@ export default () => {
             })
         }
     }, [selectedRowKeys, exportLoading, setSelectedRowKeys, navigateToView])
-
 
     return (
         <>

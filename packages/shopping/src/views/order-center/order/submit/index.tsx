@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import modules from './index.module.scss'
 import { Button, Dropdown, Space, Table, Typography, message } from '@shared/deps/antd'
 import themeConfigToken from '@/const/theme-config-token'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { ColumnsType } from '@shared/deps/antd'
 import { deepCopy, getDictDetails } from '@/utils/common'
 import { getFailType, getOrderStatusColor } from '../detail/const'
@@ -38,7 +40,6 @@ type TOrder = {
 	productLine?: number
 	customerName?: string
 }
-
 
 export default function index() {
 	console.log('dict33333', dict)
@@ -251,7 +252,7 @@ export default function index() {
 					onOk: () => {
 						setModal_obj({ open: false })
 						reactBus.$emit('closeCurrentPage')
-						navigate(toPath('/order-center/order/detail'), { state: { id: orderId } })
+						navigate('/order-center/order/detail', { state: { id: orderId } })
 					}
 				})
 			})
@@ -260,7 +261,7 @@ export default function index() {
 	const goDetail = (record: TOrder) => {
 		reactBus.$emit('closeCurrentPage')
 
-		navigate(toPath('/order-center/order/detail'), {
+		navigate('/order-center/order/detail', {
 			state: {
 				id: record.id
 			}
@@ -275,7 +276,7 @@ export default function index() {
 		if (last < 0) {
 			// message.error('已经到截止时间')
 			clearInterval(time)
-			// navigate(toPath('/send-out-goods/send-order/detail'),{state:{id:state?.id}})
+			// navigate('/send-out-goods/send-order/detail', {state:{id:state?.id}})
 			setPayTime('00:00:00')
 
 			return
@@ -297,7 +298,7 @@ export default function index() {
 	}
 	const closePage = () => {
 		reactBus.$emit('closeCurrentPage')
-		navigate(toPath('/order-center/order'))
+		navigate('/order-center/order')
 	}
 	return (
 		<div>
@@ -318,7 +319,7 @@ export default function index() {
 						pagination={false}
 					></Table>
 					{/* <div style={{ marginBottom: '28px' }}>订单已提交，请等待商家处理</div> */}
-					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate(toPath('/'))}>
+					<Button type="primary" style={{ marginTop: '28px' }} onClick={() => navigate('/')}>
 						返回商城
 					</Button>
 					{/* <div className={modules.order}>

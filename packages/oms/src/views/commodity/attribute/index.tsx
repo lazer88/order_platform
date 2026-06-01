@@ -1,5 +1,6 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef } from '@shared/deps/react'
-import { useLocation } from 'react-router-dom'
+
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Table, Typography } from '@shared/deps/antd'
 import { PlusOutlined } from '@/assets/images/icons'

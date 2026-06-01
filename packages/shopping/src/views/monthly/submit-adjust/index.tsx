@@ -1,10 +1,12 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { useEffect, useMemo, useState } from '@shared/deps/react'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { Table, Space, Button, Form, Input, Popconfirm, Typography, message, Spin } from '@shared/deps/antd'
 import modules from '../create-plan/index.module.scss'
 import { deepCopy, getDictDetails } from '@/utils/common'
 import { useResetState, useSetState } from '@shared/deps/ahooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { adjustEdit, adjustSubmit, getMonthPlanAdjustSplitResult, viewForEdit } from '@/api/monthly'
 import ScrollBar from 'react-custom-scrollbars'
 import { FormDatas } from '@/views/order-center/order/detail/components/common'
@@ -103,7 +105,7 @@ export default function index() {
 	const manageData = (data: any) => {
 		const { submitResult, failType, failReason, failList, successInfo } = data
 		if (submitResult) {
-			navigate(toPath('/monthly/submit-adjust-submit'), {
+			navigate('/monthly/submit-adjust-submit', {
 				state: {
 					result: successInfo
 				}
@@ -140,7 +142,7 @@ export default function index() {
 							type: 'primary',
 							onClick: () => {
 								onShowModal.off()
-								navigate(toPath('/monthly'), { state: { activeKey: 'adjust' } })
+								navigate('/monthly', { state: { activeKey: 'adjust' } })
 							},
 							btnText: '确定'
 						}
@@ -491,7 +493,7 @@ export default function index() {
 					变动量 <span> {amountNumber} </span>件
 				</div>
 				<Space>
-					<Button style={{ width: '120px' }} onClick={() => navigate(toPath('/monthly/create-adjust'))}>
+					<Button style={{ width: '120px' }} onClick={() => navigate('/monthly/create-adjust')}>
 						重新调整
 					</Button>
 					<Button type="primary" style={{ width: '120px' }} onClick={submit}>

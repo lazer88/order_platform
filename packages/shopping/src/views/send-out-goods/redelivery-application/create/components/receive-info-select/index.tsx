@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
 import { Button, Space, Table } from '@shared/deps/antd'
@@ -8,7 +9,7 @@ import { space } from '@/const'
 import { DELIVERY_TYPE, INFO_UPDATE_STATUS } from './modal/config'
 import Modal, { RFP } from './modal'
 import _ from '@shared/deps/lodash'
-import { useLocation } from 'react-router-dom'
+
 import { Locations } from '../../interface'
 import { COMPONENT_ACTION } from '../../config'
 

@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import { Button, Select, Tabs, message } from '@shared/deps/antd'
 import { useMemo, useState } from '@shared/deps/react'
 import modules from './index.module.scss'
@@ -5,7 +6,7 @@ import OverLine from '../overLine'
 import NumberControl from '../number-control'
 import { toPrice } from '@/utils/common'
 import { addCartBesidesCart, getCateNum } from '@/api/shopping-cart'
-import { Link } from 'react-router-dom'
+
 import { useDispatch } from 'react-redux'
 import { setShoppingCartNum } from '@/store/features/counter'
 import Icon from '@ant-design/icons'

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import HeaderForm from '@/components/header-form'
 import { Button, Form, message, Space, Table } from '@shared/deps/antd'
 import { getCommodityPriceColumns, getSelectSchema } from './config'
@@ -8,7 +9,7 @@ import { IBasicCommodityItem } from '../../../interface'
 import { IConfirmModalData } from '@/views/finance/price-list/interface'
 import { ModalTypeEnum } from '@/views/finance/price-list/modal-type.enum'
 import { dict, PRICE_TYPE_ENUM } from '@/views/finance/price-list/config'
-import { useLocation } from 'react-router-dom'
+
 import OperateModal from '@/views/finance/price-list/components/operate-modal'
 import ChooseCommodity from '../../../components/choose-commodity'
 import { checkPricingCodeReady, getRelationList } from '@/api/finance/price-list'

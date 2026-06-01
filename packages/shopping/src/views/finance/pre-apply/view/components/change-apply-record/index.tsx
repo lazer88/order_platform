@@ -1,9 +1,11 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import { Collapse, CollapseProps, Spin, theme } from "antd";
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { CSSProperties, useCallback, useEffect, useState } from "react";
 import { DownOutlined } from '@ant-design/icons';
 import TableConfig from "@/components/table-config";
-import { useLocation, useNavigate } from "react-router-dom";
+;
 import { FileType, RowListType, TotalType } from "./interface";
 import { changeStatusColors, getDataAndTotal, getSummarys, getTabColumns } from "./const";
 import { getChangeApplyItemsById, getChangeApplyRecord } from "@/api/finance/pre-apply";
@@ -33,7 +35,7 @@ const ChangeLog: React.FC<IProps> = props => {
 
     const toNavigate = useMemoizedFn((val) => {
         if (val.type === 5) {
-            navigate(toPath('/consult/consult-price/device/view'), {
+            navigate('/consult/consult-price/device/view', {
                 state: {
                     id: val.id,
                     status: 90,
@@ -42,7 +44,7 @@ const ChangeLog: React.FC<IProps> = props => {
                 }
             })
         } else {
-            navigate(toPath('/consult/consult-second-order'), {
+            navigate('/consult/consult-second-order', {
                 state: {
                     id: val.id,
                     sysCRM: true,
@@ -112,12 +114,12 @@ const ChangeLog: React.FC<IProps> = props => {
                 <div style={{ display: 'flex' }}>
                     <div style={{ marginRight: '16px' }}>
                         {item.status === 23 ? <a onClick={() => {
-                            navigate(toPath('/finance/pre-apply/apply-change'), { state: { ...state, changeType: 'edit' } })
+                            navigate('/finance/pre-apply/apply-change', { state: { ...state, changeType: 'edit' } })
                         }}>编辑</a> : <></>}
                     </div>
                     <div style={{ marginRight: '16px' }}>
                         {item.actionList?.includes('审批单') ? <a onClick={() => {
-                            navigate(toPath('/finance/pre-apply/apply-change-approve'), {
+                            navigate('/finance/pre-apply/apply-change-approve', {
                                 state: {
                                     ...state,
                                     businessKey: item.id,
@@ -200,7 +202,6 @@ const ChangeLog: React.FC<IProps> = props => {
             </div>
         </div>
     }, [])
-
 
     useEffect(() => {
         if (state?.id) {

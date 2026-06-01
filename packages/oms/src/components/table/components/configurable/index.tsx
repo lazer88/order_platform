@@ -1,12 +1,13 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef } from '@shared/deps/react'
 import { useDebounceFn, useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import { SettingOutlined } from '@ant-design/icons'
-import { useLocation } from 'react-router-dom'
+
 import { useSelector } from 'react-redux'
 import { StoreState } from '@/store'
 import { getTextHash } from '@/utils/common'
 import { findOne, save } from '@/api/common/compoents/table-config'
-import { tenantId, ADMIN_BASE_PATH, toAdminPath } from '@/const'
+import { tenantId } from '@/const'
 import { Column, ColumnsType, FCP, State } from './interface'
 import type { Reference } from 'rc-table'
 import { Button, Table } from '@shared/deps/antd'
@@ -44,7 +45,7 @@ const Index = React.forwardRef<Reference, Partial<FCP>>((props, ref) => {
 	const tableConfigPathName = useMemo(() => {
 		const breadcrumb =
 			routes
-				.find(({ path }) => (pathname.startsWith(ADMIN_BASE_PATH) ? toAdminPath(path) : path === pathname))
+				.find(({ path }) => path === pathname)
 				?.label.split('-') ?? []
 		return breadcrumb.join('-')
 	}, [pathname])

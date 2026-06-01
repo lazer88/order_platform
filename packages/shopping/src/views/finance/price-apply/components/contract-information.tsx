@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import TitleBar from '@/components/title-bar'
 import { downloadFileFromStream, showStringByLength } from '@/utils/common'
 import { Descriptions, message, Table } from '@shared/deps/antd'
@@ -8,7 +9,7 @@ import { financeFileDownLoad, getApprovalCenterContractRecords, getApprovalContr
 import dayjs from '@shared/deps/dayjs'
 import modules from './const.module.scss'
 import { getFileCustomName } from './const'
-import { useLocation } from 'react-router-dom'
+
 import { useMemoizedFn } from '@shared/deps/ahooks'
 import { downloadLargeFile } from '@shared/src/views/price-apply/config'
 

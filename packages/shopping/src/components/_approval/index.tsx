@@ -1,6 +1,7 @@
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useRef, useState } from '@shared/deps/react'
 import { useSetState } from '@shared/deps/ahooks'
-import { useLocation } from 'react-router-dom'
+
 import { Button, Spin, Table, message, notification } from '@shared/deps/antd'
 import { getUserTaskState, getTaskListPage, setUserTaskComplete } from '@/api/approval'
 import ReactBus from '@/utils/react-bus'

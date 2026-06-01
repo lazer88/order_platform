@@ -1,3 +1,4 @@
+import useNavigate from '@/hooks/use-navigate'
 import { delHvac, getHvacList, batchHvacEvaluation, singleHvacEvaluation } from "@/api/consult/hvac"
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import TableRender, { TableRefProps } from "@/components/table-render"
@@ -7,7 +8,7 @@ import { useMemoizedFn } from '@shared/deps/ahooks'
 import { useRef, useState, type Key } from "@shared/deps/react"
 import { hvacTableColumn, formInputList } from '@shared/src/views/consult-hvac/config'
 import { IHVACParam, IHVACTableItem } from '@shared/src/views/consult-hvac/interface'
-import { useNavigate } from "react-router-dom"
+
 import DetailDrawer from "./components/detail-drawer"
 import EvaluationModal from './components/evaluation-modal'
 import { message } from "antd/lib"
@@ -25,7 +26,7 @@ export default () => {
         navigate(`${location.pathname}/create`)
     }
     const navigateToEdit = (record: IHVACTableItem) => {
-        navigate(toPath('/consult/consult-hvac/edit'), { state: { id: record.id, status: record.status } })
+        navigate('/consult/consult-hvac/edit', { state: { id: record.id, status: record.status } })
     }
     const handleDel = (id: number) => {
         delHvac(id).then(res => {

@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance } from "@/components/form-render"
 import { useEffect, useMemo, useRef, useState } from "@shared/deps/react"
 import { Button, Flex, Input, Space, Table, Typography } from "@shared/deps/antd"
@@ -21,7 +22,7 @@ import modules from './index.module.scss'
 import useConfirmModal from "@/hooks/use-confirm-modal"
 import { getStatusColor } from "../view/config"
 import { getFileData } from "../../price-apply/add/const"
-import { useLocation } from "react-router-dom"
+
 import termSelect from "./components/term-select"
 import { useMemoizedFn } from "@shared/deps/ahooks"
 import warningIcon from '@/assets/images/icons/warning.png'

@@ -1,3 +1,5 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import FormRender, { FormInstance } from '@/components/form-render'
 import { BASE_PATH, toPath, stripPath } from '@/const'
 import { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
@@ -9,7 +11,7 @@ import { Button, Descriptions, Form, Modal, RadioChangeEvent, Spin, message } fr
 import { ICommodityInfo, ICommodityTableItem, IFailTableItem, IMount } from './interface'
 import { useMemoizedFn, useSetState } from '@shared/deps/ahooks'
 import ScrollBar from 'react-custom-scrollbars'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import {
 	createDeliver,
 	getDeliveryEditCommodity,
@@ -709,7 +711,7 @@ const Index = () => {
 					const { success, codeMap, deliveryDetailCodeMap, tooltip, errorDeliveryTypeList = [], errorWpStatusList = [] } = data
 
 					if (success) {
-						navigate(toPath('/send-out-goods/send-order/success'), {
+						navigate('/send-out-goods/send-order/success', {
 							state: {
 								oddNum: data.orderDeliveryInfoCode,
 								deliveryStatus: data.deliveryStatus,
@@ -768,7 +770,7 @@ const Index = () => {
 					if (success) {
 						message.success('修改成功')
 						reactBus.$emit('closeCurrentPage')
-						navigate(toPath('/send-out-goods/send-order/detail'), { state: { id: state.deliveryId } })
+						navigate('/send-out-goods/send-order/detail', { state: { id: state.deliveryId } })
 					} else {
 						if (errorDeliveryTypeList?.length > 0) {
 							openErrorDeliveryTypeModal(errorDeliveryTypeList, '以下商品的配送类型需要进行调整，请核对')

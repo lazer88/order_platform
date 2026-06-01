@@ -1,3 +1,4 @@
+import Link from '@/components/link'
 import AuthWrapper from '@/components/auth-wrapper'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath } from '@/const'
 import { Schema, SchemaBase } from '@/components/form-render'
@@ -9,7 +10,6 @@ import { Button, Popover, Space, Typography } from '@shared/deps/antd'
 import { ColumnsType } from '@shared/deps/antd'
 import dayjs from '@shared/deps/dayjs'
 import { CONSULT_COMMODITY_INSTOCK_STATUS_COLOC, CONSULT_SKUAPPLY_STATUS_COLOR } from '@shared/src/views/consult-commercial-tools/compoents/apply-children/config'
-import { Link } from 'react-router-dom'
 
 type LocationState = {
     search: object
@@ -314,7 +314,7 @@ const tabColumns = ({
 								)
 							})}
 						</Space>
-						{/* <Link to={toAdminPath('/consult/technical')} 
+						{/* <Link to={'/consult/technical'} 
                         state={{ id: 532, processInstanceId: '4b8df710-1d57-11ef-a628-2ac5eb975d0b', type: 'productSelection'}} 
                         style={{ marginRight: '8px'}}
                         onClick={() => {

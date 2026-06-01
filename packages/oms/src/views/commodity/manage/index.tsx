@@ -1,8 +1,10 @@
+import useNavigate from '@/hooks/use-navigate'
+import useLocation from '@/hooks/use-location'
 import React, { useEffect, useMemo, useRef, useState } from '@shared/deps/react'
 import { ADMIN_BASE_PATH, toAdminPath, stripAdminPath, storageKey } from '@/const'
 import { useLocalStorageState, useMemoizedFn, useMount } from '@shared/deps/ahooks'
 import { useBoolean } from '@/hooks'
-import { useLocation, useNavigate } from 'react-router-dom'
+
 import { QuestionCircleFilled, EditOutlined } from '@ant-design/icons'
 import {
 	Table,
@@ -117,7 +119,7 @@ export default () => {
 		view: {
 			title: '查看',
 			permissionId: '/commodity/manage/detail',
-			func: (record: Item) => navigate(toAdminPath('/commodity/manage/detail'), { state: { id: record.id } })
+			func: (record: Item) => navigate('/commodity/manage/detail', { state: { id: record.id } })
 		},
 		edit: {
 			title: '设置',
@@ -138,9 +140,9 @@ export default () => {
 			title: '审批单',
 			permissionId: '/commodity/manage/approval',
 			func: (record: Item) =>
-				navigate(toAdminPath('/commodity/manage/approval'), {
+				navigate('/commodity/manage/approval', {
 					state: { id: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
-					// navigate(toAdminPath('/approval/commodity/view'), {
+					// navigate('/approval/commodity/view', {
 					// 	state: { businessKey: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
 				})
 		},
@@ -159,9 +161,9 @@ export default () => {
 			message.error('无审批单')
 			return
 		}
-		navigate(toAdminPath('/commodity/manage/approval'), {
+		navigate('/commodity/manage/approval', {
 			state: { id: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
-			// navigate(toAdminPath('/approval/commodity/view'), {
+			// navigate('/approval/commodity/view', {
 			// 	state: { businessKey: record.manualEntryId, processInstanceId: record.manualEntryProcessInstanceId }
 		})
 	})
@@ -1013,7 +1015,7 @@ export default () => {
 							type: 'primary',
 							src: `${stripAdminPath(location.pathname)}/batch-manage`,
 							children: '批量快捷管理',
-							onClick: () => navigate(toAdminPath('/commodity/manage/batch-manage'))
+							onClick: () => navigate('/commodity/manage/batch-manage')
 						}
 				  ]
 				: [
@@ -1065,7 +1067,7 @@ export default () => {
 				groundingId: data.groundingId,
 				commodityId: data.commodityId
 			})
-			navigate(toAdminPath('/commodity-management/grounding-commodity'))
+			navigate('/commodity-management/grounding-commodity')
 		} else {
 			message.error('没有【商城管理-上下架管理-编辑】菜单权限')
 		}

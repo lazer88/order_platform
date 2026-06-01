@@ -1,3 +1,4 @@
+import useLocation from '@/hooks/use-location'
 import { FormInstance } from '@/components/form-render'
 import { Button, Descriptions, Form, Space, message } from '@shared/deps/antd'
 import { ICommodityInfo, ICommodityTableItem } from '../../interface'
@@ -16,7 +17,7 @@ import {
 	monthlyPlanModifyOrderInfoLineList,
 	monthlyPlanOrderInfoLineList
 } from '@/api/send-out-goods/send-order/add'
-import { useLocation } from 'react-router-dom'
+
 import ConfirmModal, { ConfirmProps } from '@/components/confirm-modal'
 import ChooseOtherWarehouse, { IInfoObj } from '../choose-other-warehouse'
 import WareHouseGoods from '../warehouse-goods'
