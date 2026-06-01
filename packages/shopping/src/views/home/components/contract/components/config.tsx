@@ -58,6 +58,7 @@ const getColumns = ({
 	const columns: ColumnsType<GoodsList> = [
 		{
 			title: '序号',
+			fixed: 'left',
 			width: 60,
 			render: (text: string, record, index) => <>{index + 1}</>
 		},
@@ -65,6 +66,7 @@ const getColumns = ({
 			? ([
 					{
 						title: '操作',
+						fixed: 'left',
 						width: 90,
 						dataIndex: 'isCustom',
 						render: (text: number, record, index) => (
@@ -94,6 +96,7 @@ const getColumns = ({
 
 		{
 			title: '报价单',
+			fixed: 'left',
 			width: 140,
 			dataIndex: 'quotationPriceCode',
 			render: text => text ?? '--'
