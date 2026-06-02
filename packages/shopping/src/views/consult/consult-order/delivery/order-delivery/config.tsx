@@ -1222,7 +1222,11 @@ export const productSelectInfoConfigList: (
 										qty: v.quantity
 									}))}
 									columns={getOutMaterialColumns({
-										hasMaterial: state?.partsCommodityVOList?.[0]?.isMaterialLink === 2,
+										hasMaterial: Boolean(
+											state?.partsCommodityVOList?.some(
+												v => v.replyMaterialVOList?.length ?? 0 > 0
+											)
+										),
 										expandedRowKeys: expandedRowKeys ?? [],
 										del: () => {},
 										toggleExpand: toggleExpand ? toggleExpand : () => {},
@@ -1232,7 +1236,11 @@ export const productSelectInfoConfigList: (
 									pagination={false}
 									rowKey={r => r.key || ''}
 									expandable={
-										state?.partsCommodityVOList?.[0]?.isMaterialLink === 2
+										Boolean(
+											state?.partsCommodityVOList?.some(
+												v => v.replyMaterialVOList?.length ?? 0 > 0
+											)
+										)
 											? {
 													expandedRowRender: (outRecord: CommodityItem, idx: number) => {
 														return (
@@ -1558,7 +1566,7 @@ export const orderFobTableColumns: (
 			title: '预计金额(万元)',
 			width: 100,
 			dataIndex: 'estimatedAmount',
-			align:'right',
+			align: 'right',
 			render: (v, record, index) => {
 				return record?.estimatedAmount ? toPrice(record?.estimatedAmount / 10000) : '--'
 			}
