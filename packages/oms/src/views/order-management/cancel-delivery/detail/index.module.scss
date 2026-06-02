@@ -2,9 +2,11 @@
 	padding-left: 16px;
 	&_info {
 		display: flex;
+		margin: 16px 0;
 		&_item {
 			min-width: 120px;
 			max-width: 300px;
+			row-gap: 16px;
 			padding: 0 16px;
 			position: relative;
 			&::before {
@@ -35,4 +37,20 @@
 			}
 		}
 	}
+}
+
+.basic_info {
+	margin-left: 48px;
+	margin-bottom: 64px;
+
+	:global {
+		.ant-descriptions-item-label {
+			min-width: 76px;
+			text-align: right;
+		}
+	}
+}
+
+.commodity_detail_table {
+	margin-bottom: 64px;
 }

@@ -19,12 +19,18 @@
     }
 
     .body {
-        padding: 14px 0 0 30px;
+        padding: 0 0 0 30px;
 
         .dot {
             background-color: #503FA6;
             border-radius: 50%;
             color: #fff
+        }
+
+        .time {
+            display: inline-block;
+            width: 160px;
+            white-space: nowrap;
         }
 
         :global {
@@ -39,16 +45,16 @@
             :global{
                 .ant-timeline-item{
                     .ant-timeline-item-label{
-                        width: 130px;
+                        width: 160px;
                     }
                     .ant-timeline-item-tail{
-                        left: 150px;
+                        left: 180px;
                     }
                     .ant-timeline-item-head{
-                        left: 150px;
+                        left: 180px;
                     }
                     .ant-timeline-item-content{
-                        left: 150px;
+                        left: 180px;
                     }
                 }
             }
