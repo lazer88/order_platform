@@ -497,7 +497,7 @@ const OperateModal = (props: Props) => {
 				description: (
 					<>
 						<div style={{ marginBottom: '8px', fontWeight: 600, fontSize: '16px' }}>{failData?.descriptionTitle}</div>
-						<div style={{ fontWeight: 500, fontSize: '14px' }}>{failData?.msg}</div>
+						<div style={{ fontWeight: 500, fontSize: '14px', color: '#333' }}>{failData?.msg}</div>
 					</>
 				),
 				warningMsg: failData?.warningMsg,

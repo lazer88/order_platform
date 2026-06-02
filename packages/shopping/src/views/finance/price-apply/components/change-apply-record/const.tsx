@@ -134,7 +134,7 @@ const totalColumns = (props: constColumnsType) => {
                 if (!record.showCheckbox && record.indexToRender === '合计') return ''
 
                 const color = getColor(record.changeType)
-                return <span style={color ? { color: color } : { color: text == 1 ? '#5790FF' : '#f59a24', fontWeight: 'bold' }}>
+                return <span style={color ? { color: color } : { color: text == 1 ? '#503FA6' : '#f59a24', fontWeight: 'bold' }}>
                     {dict?.commodity_attribute?.[`${text}`] ?? '--'}
                 </span>
 

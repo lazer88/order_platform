@@ -1,16 +1,56 @@
-.upload-modal {
-    :global {
-        .ant-steps-item-content {
-            width: 130px;
-        }
-
-        .ant-steps-item-title {
-            font-size: 14px;
-            font-weight: 500;
-        }
-    }
+/* 步骤条容器：水平居中留白 */
+.steps-wrap {
+    padding: 16px 60px;
 }
 
+.upload-modal {
+    :global {
+     .ant-steps-item-content {
+         width: 130px;
+     }
+     .ant-steps-item-title {
+         font-size: 14px;
+         font-weight: 500;
+     }
+         .ant-steps {
+             justify-content: center;
+         }
+         .ant-steps .ant-steps-item {
+             flex: 0;
+         }
+     
+         .ant-steps .ant-steps-item-wait .ant-steps-item-icon>.ant-steps-icon {
+             color: #fff;
+         }
+     
+         .ant-steps .ant-steps-item-wait .ant-steps-item-icon {
+             background-color: #d9d7e4;
+         }
+     
+         .ant-steps .ant-steps-item-wait>.ant-steps-item-container>.ant-steps-item-content>.ant-steps-item-title {
+             color: #333333
+         }
+    }
+    .rowWarning {
+     background-color: #ffe1e4;
+     padding: 4px 10px;
+     position: relative;
+     left: -16px;
+     bottom: -28px;
+ 
+     .img {
+         font-size: 15px;
+         color: #ff5f67;
+         display: inline-block;
+         margin-right: 10px;
+     }
+ 
+     >span {
+         color: #ff5f67;
+         font-size: 14px;
+     }
+     }
+ }
 .statusSpan {
     >span:nth-child(n+2) {
         margin-left: 20px;

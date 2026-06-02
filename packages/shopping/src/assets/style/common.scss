@@ -368,6 +368,11 @@ body {
 		background-color: #ececec;
 	}
 
+	// Select 多选模式下已选标签背景色（全局统一）
+	.ant-select-outlined .ant-select-multiple .ant-select-selection-item {
+		background-color: #e4e2f2;
+	}
+
 	.ant-table-column-sorters {
 		justify-content: start;
 

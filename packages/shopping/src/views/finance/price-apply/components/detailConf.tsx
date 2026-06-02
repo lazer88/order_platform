@@ -91,14 +91,14 @@ export default (props: props) => {
 					value={
 						val
 							? [
-									{
-										name: val?.name ?? '',
-										customName: getFileCustomName(val?.name),
-										size: 0,
-										id: val?.id,
-										src: ''
-									}
-							  ]
+								{
+									name: val?.name ?? '',
+									customName: getFileCustomName(val?.name),
+									size: 0,
+									id: val?.id,
+									src: ''
+								}
+							]
 							: []
 					}
 					downloadFileFromID={(id: number) => {
@@ -182,8 +182,8 @@ export default (props: props) => {
 					),
 					span:
 						state?.type === 'approve' &&
-						detailState.nature === 1 &&
-						todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')
+							detailState.nature === 1 &&
+							todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')
 							? 1
 							: 3,
 					key: 'periodOfValidity',
@@ -191,7 +191,13 @@ export default (props: props) => {
 					getTitColor: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
 					noColon: todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId,
 					render: () => (
-						<div>
+						<div style={{
+							width: state?.type === 'approve' &&
+								detailState.nature === 1 &&
+								todoTask?.visibleFieldTags?.includes('isCompanySpecialApproval')
+								? '100%'
+								: 'calc(((100% + 160px) / 3)  - 170px) '
+						}}>
 							{todoTask?.editableFieldTags?.includes('validityDuration') && todoTask?.taskId ? (
 								<>
 									<Input
@@ -210,8 +216,8 @@ export default (props: props) => {
 													Number(val.target.value) <= 1
 														? '1'
 														: Number(val.target.value) >= 365
-														? '365'
-														: val.target.value
+															? '365'
+															: val.target.value
 												setValInput && setValInput({ ...valInput, validityDuration: vals })
 												setChangeInput({
 													...changeInput,
@@ -257,7 +263,10 @@ export default (props: props) => {
 					getTitColor: todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId,
 					noColon: todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId,
 					render: () => (
-						<div>
+						<div style={{
+							width: todoTask?.visibleFieldTags?.includes('validityDuration') && todoTask?.taskId ?
+								'calc(((100% + 160px) / 2)  - 170px)' : 'calc(((100% + 160px) / 3)  - 170px)'
+						}}>
 							{todoTask?.editableFieldTags?.includes('isCompanySpecialApproval') && todoTask?.taskId ? (
 								<>
 									<Select
@@ -327,10 +336,10 @@ export default (props: props) => {
 						todoTask?.taskId &&
 						detailState?.nature === 1,
 					render: (record: { [key: string]: string }) => (
-						<div style={{ width: '100%' }}>
+						<div  style={{ width: 'calc(100% - 10px)' }}>
 							{todoTask?.editableFieldTags?.includes('correspondingBusinessDept') &&
-							todoTask?.taskId &&
-							detailState?.nature === 1 ? (
+								todoTask?.taskId &&
+								detailState?.nature === 1 ? (
 								<>
 									<TreeSelect
 										allowClear={true}
@@ -433,9 +442,9 @@ export default (props: props) => {
 					label: '业务科室',
 					span:
 						detailState.sceneType == 4 &&
-						(detailState.consignorChannelOutletsId != detailState.receiverCompanyId ||
-							(detailState.executiveSubject != detailState.consignorChannelOutletsId &&
-								detailState.executiveSubjectSource != 3))
+							(detailState.consignorChannelOutletsId != detailState.receiverCompanyId ||
+								(detailState.executiveSubject != detailState.consignorChannelOutletsId &&
+									detailState.executiveSubjectSource != 3))
 							? 1
 							: 2,
 					key: 'correspondingBusinessDeptName',
@@ -448,9 +457,9 @@ export default (props: props) => {
 					hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? '')
 						? true
 						: detailState.sceneType == 4 &&
-						  detailState.consignorChannelOutletsId != detailState.receiverCompanyId
-						? false
-						: true,
+							detailState.consignorChannelOutletsId != detailState.receiverCompanyId
+							? false
+							: true,
 					render: (record: { [key: string]: string }) => record.consignorChannelOutletsName ?? '--'
 				},
 				{
@@ -459,10 +468,10 @@ export default (props: props) => {
 					hidden: !['lookEstimatedPrice', 'officialPrice', 'look'].includes(state?.type ?? '')
 						? true
 						: detailState.sceneType == 4 &&
-						  detailState.executiveSubject != detailState.consignorChannelOutletsId &&
-						  detailState.executiveSubjectSource != 3
-						? false
-						: true,
+							detailState.executiveSubject != detailState.consignorChannelOutletsId &&
+							detailState.executiveSubjectSource != 3
+							? false
+							: true,
 					render: (record: { [key: string]: string }) => record.executiveSubjectName ?? '--'
 				},
 				{
