@@ -575,7 +575,7 @@ const UploadModal: React.FC<IProps> = props => {
 				footer={steps[current].footer}
 				className={module['upload-modal']}
 			>
-				<div style={{ padding: '16px 60px' }}>
+				<div className={module['steps-wrap']}>
 					<Steps current={current} labelPlacement="vertical">
 						{steps.map(item => (
 							<Step key={item.title} title={item.title} />

@@ -280,6 +280,9 @@ export default ({ detailState, contractTable, dict, detail }: props) => {
 															color: '#9D9D9D',
 															justifyContent: 'right',
 															width: 160
+														},
+														content: {
+															paddingBottom: '16px'
 														}
 													}}
 													span={e.span ? e.span : 1}

@@ -28,6 +28,10 @@
         }
     }
 
+    .upload-input:hover {
+        border-color: #7160b3;
+    }
+
     .upload-input-error {
         display: flex;
         border: 1px solid #ff4d4f;

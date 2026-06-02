@@ -15,6 +15,10 @@ interface TableConfigProps<RecordType = AnyObject> extends Omit<TableProps<Recor
 
 interface ColumnType<RecordType = AnyObject> extends AntdColumnType<RecordType> {
 	required?: boolean
+	/** 表头拖拽最小宽度，未传时 ResizableTitle 使用默认 70 */
+	minWidth?: number
+	/** 表头拖拽最大宽度，未传时 ResizableTitle 使用默认 500 */
+	maxWidth?: number
 }
 
 type ColumnsType<RecordType = AnyObject> = (ColumnGroupType<RecordType> | ColumnType<RecordType>)[]

@@ -482,6 +482,7 @@ const priceDetailsColumns: ColumnsType<ItemType> = [
 	{
 		title: '生产用编码',
 		width: 300,
+		minWidth: 190,
 		dataIndex: 'productionCode',
 		render: (text: string, record: ItemType) => {
 			const r = record as ItemType & Record<string, unknown>
@@ -497,7 +498,7 @@ const priceDetailsColumns: ColumnsType<ItemType> = [
 							color="#ECECEC"
 							classNames={{ root: modules.productionCodeTooltip }}
 							styles={{
-								body: { color: '#333', width: '300px' }
+								body: { color: '#333', width: 'max-content', maxWidth: 'none', whiteSpace: 'nowrap' }
 							}}>
 							<ExclamationCircleOutlined color="#F1761C" />
 							<span style={{ marginLeft: '4px' }}>已变更</span>
@@ -588,6 +589,7 @@ const orderTrackingColumns: ColumnsType<ItemType> = [
 	{
 		title: '整单执行方总额(元)',
 		width: 200,
+		minWidth: 160,
 		dataIndex: 'executorTotal',
 		align: 'right',
 		render: (text: string) => currencyCellAllowEmpty(text)
@@ -595,6 +597,7 @@ const orderTrackingColumns: ColumnsType<ItemType> = [
 	{
 		title: '整单合同总额(元)',
 		width: 200,
+		minWidth: 160,
 		dataIndex: 'contractTotal',
 		align: 'right',
 		render: (text: string) => currencyCellAllowEmpty(text)
