@@ -9,8 +9,8 @@ import 'react-resizable/css/styles.css'
 interface FCP {
 	width: number
 	paths: string[]
-	minWidth: number // 最小宽度
-	maxWidth: number // 最大宽度
+	minWidth?: number
+	maxWidth?: number
 	hasChildren: boolean
 	[key: string]: any
 }
@@ -19,14 +19,17 @@ const ResizableTitle: FC<Partial<FCP>> = props => {
 	const thRef = useRef<HTMLTableHeaderCellElement>(null)
 	const {
 		width: _width,
-		minWidth = 70,
-		maxWidth = 500,
+		minWidth: columnMinWidth,
+		maxWidth: columnMaxWidth,
 		hasChildren,
 		title,
 		paths = [],
 		onResizeHeader,
 		...restProps
 	} = props
+
+	const minWidth = columnMinWidth ?? 70
+	const maxWidth = columnMaxWidth ?? 500
 
 	const thSize = useSize(thRef)
 	const [startWidth, setStartWidth] = useState(0) // 拖拽起始宽度

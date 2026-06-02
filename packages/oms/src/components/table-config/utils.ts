@@ -178,8 +178,10 @@ const getTableConfigColumns = (
 				align: _align = 'left',
 				required,
 				children,
+				minWidth,
+				maxWidth,
 				...rest
-			} = item as ColumnGroupType<any> & { required?: boolean }
+			} = item as ColumnGroupType<any> & { required?: boolean; minWidth?: number; maxWidth?: number }
 			const {
 				width = typeof _width === 'number' ? _width : void 0,
 				fixed,
@@ -220,7 +222,9 @@ const getTableConfigColumns = (
 							id: key,
 							paths: [...paths, key],
 							hasChildren: !!children?.length, // 有内嵌标题的不显示可以移动表头
-							title: title as string
+							title: title as string,
+							minWidth,
+							maxWidth
 						}
 					},
 					...rest
