@@ -189,7 +189,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 			</div>
 			<Divider />
 			<TitleBar label="基本信息" />
-			<div style={{ marginLeft: '48px', marginBottom: '16px' }}>
+			<div className={style.basic_info}>
 				<Descriptions column={1} style={{ width: '600px' }}>
 					{/* <Descriptions.Item label="创建人" span={2}>
 						{data?.createdByName}
@@ -212,7 +212,7 @@ const Index: FC<Partial<PContextProps>> = props => {
 			<TableConfig
 				columns={getDetailColumns()}
 				pagination={false}
-				style={{ marginBottom: '16px' }}
+				className={style.commodity_detail_table}
 				dataSource={data?.orderDeliveryInfoCancelApplyDetailDTOList || []}
 				tableId="commodityDetail"
 			/>

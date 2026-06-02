@@ -19,7 +19,7 @@ const CancelTimeline = (props: props) => {
 							<Timeline.Item
 								key={index}
 								label={
-									<span style={{ width: '130px' }}>
+									<span className={modules.time}>
 										{dayjs(item.createdTime).format('YYYY-MM-DD HH:mm:ss')}
 									</span>
 								}
