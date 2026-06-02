@@ -985,10 +985,12 @@ const Index = () => {
 			<div className={modules.add} ref={contentRef}>
 				<ScrollBar
 					autoHide
-					style={{ width: 'calc(100% - 10px)', height: 'calc(var(--content-scroll-height) - 48px)' }}
+					style={{ 
+						// width: 'calc(100% - 10px)', 
+						height: 'calc(var(--content-scroll-height) - 48px)' }}
 				>
 					<TitleBar name="基本信息" />
-					<Descriptions column={1}>
+					<Descriptions column={1} className={modules['creator-info']}>
 						<Descriptions.Item
 							label="创建人"
 							styles={{

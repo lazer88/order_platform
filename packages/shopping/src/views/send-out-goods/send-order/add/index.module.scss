@@ -1,5 +1,18 @@
 .add {
 	position: relative;
+
+	.creator-info {
+		margin-bottom: 64px;
+	}
+
+	:global {
+		.ant-form-item:has(label[title='自提时间']) .ant-picker {
+			width: 195px !important;
+			max-width: 100%;
+			flex: none;
+		}
+	}
+
 	.modal {
 		:global {
 			.ant-input-group.ant-input-group-compact {
