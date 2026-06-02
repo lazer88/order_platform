@@ -32,6 +32,7 @@ import React from '@shared/deps/react'
 import { TableRowSelection } from '@shared/deps/antd'
 import { getCommodityColumns } from './config'
 import EditableCell from './editable-cell'
+import style from './style.module.scss'
 import {
 	getRelatedQuotationList,
 	normalizeRelatedContractOption,
@@ -829,7 +830,7 @@ const CommodityList: FC<IProps> = (props: IProps) => {
 					)}
 				</Space>
 			)}
-			<Descriptions column={4}>
+			<Descriptions className={style['commodity-info']} column={4}>
 				<Descriptions.Item label="客户名称" styles={{ label: { color: '#9D9D9D' } }}>
 					{commodityInfo?.customerName || '--'}
 				</Descriptions.Item>

@@ -82,6 +82,7 @@ const getAddSchema = (changeRadio: (e: RadioChangeEvent) => void) => {
 				hidden: '{{ !formData.deliveryType }}',
 				labelCol: 8,
 				span: 6,
+				fieldCol: 16,
 				placeholder: '请选择',
 				rules: [{ required: true }],
 				props: {
@@ -93,6 +94,8 @@ const getAddSchema = (changeRadio: (e: RadioChangeEvent) => void) => {
 				type: 'number',
 				widget: 'select',
 				span: 6,
+				labelCol: 8,
+				fieldCol: 16,
 				placeholder: '请选择',
 				hidden: '{{ !formData.deliveryType }}',
 				disabled: "{{formData.deliveryType === '6'}}",
@@ -110,6 +113,8 @@ const getAddSchema = (changeRadio: (e: RadioChangeEvent) => void) => {
 				type: 'array',
 				widget: 'inlineUpload',
 				span: 6,
+				labelCol: 10,
+				fieldCol: 14,
 				extra: '支持类型：pdf，图片',
 				hidden: "{{ formData.deliveryMethod !== '2'}}",
 				props: {
@@ -125,6 +130,8 @@ const getAddSchema = (changeRadio: (e: RadioChangeEvent) => void) => {
 				type: 'array',
 				widget: 'inlineUpload',
 				span: 6,
+				labelCol: 10,
+				fieldCol: 14,
 				extra: '支持类型：pdf，word文档，图片',
 				hidden: true,
 				props: {
@@ -149,9 +156,8 @@ const getAddSchema = (changeRadio: (e: RadioChangeEvent) => void) => {
 				title: '自提时间',
 				type: 'string',
 				widget: 'datePicker',
-				labelCol: 1.5,
-				span: 4,
-				fieldCol: 16,
+				labelCol: 2,
+				span: 23,
 				hidden: "{{ !['3','6'].includes(formData.deliveryType)}}",
 				rules: [
 					{ required: true },
