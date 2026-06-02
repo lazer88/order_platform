@@ -527,7 +527,7 @@ const technologylColumns = (
 	showType?: string
 ) => {
 	let showData = showType == 'see'
-
+	let templateType=consultDetail?.templateType??0
 	const columns: FormDatasColumns = [
 		{
 			value: 'isCompressorNonstandard',
@@ -535,7 +535,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['isCompressorNonstandard'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['isCompressorNonstandard'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -547,7 +547,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['compressorNonstandardDesc'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['compressorNonstandardDesc'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -559,7 +559,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['isInverterNonstandard'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['isInverterNonstandard'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -571,7 +571,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['inverterNonstandardDesc'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['inverterNonstandardDesc'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -583,7 +583,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['isShellNonstandard'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['isShellNonstandard'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value ? '是' : '否'
@@ -595,7 +595,7 @@ const technologylColumns = (
 			span: 8,
 			hidden: showData
 				? false
-				: !checkEditPermission['shellNonstandardDesc'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['shellNonstandardDesc'].check || [2, 4].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -607,7 +607,7 @@ const technologylColumns = (
 			span: 24,
 			hidden: showData
 				? false
-				: !checkEditPermission['nonstandardDescription'].check || consultDetail?.templateType === 2,
+				: !checkEditPermission['nonstandardDescription'].check || [2].includes(templateType),
 			render(value, state) {
 				if (value === null || state?.satisfyReceiveCondition === 0) return null
 				return value
@@ -713,23 +713,24 @@ const pricingColumns = (checkEditPermission: Record<any, { check: boolean; edit?
 
 // 采购信息--描述组件配置
 const procureColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, consultDetail: any) => {
+	let templateType=consultDetail?.templateType??0
 	const columns: FormDatasColumns = [
 		{
 			value: 'compressorProcurementCycle',
 			label: '压缩机采购周期:',
-			hidden: !checkEditPermission['compressorProcurementCycle'].check || consultDetail?.templateType === 2,
+			hidden: !checkEditPermission['compressorProcurementCycle'].check || [2, 4].includes(templateType),
 			span: 8
 		},
 		{
 			value: 'shellProcurementCycle',
 			label: '壳管采购周期:',
-			hidden: !checkEditPermission['shellProcurementCycle'].check || consultDetail?.templateType === 2,
+			hidden: !checkEditPermission['shellProcurementCycle'].check || [2, 4].includes(templateType),
 			span: 8
 		},
 		{
 			value: 'inverterProcurementCycle',
 			label: '变频器采购周期:',
-			hidden: !checkEditPermission['inverterProcurementCycle'].check || consultDetail?.templateType === 2,
+			hidden: !checkEditPermission['inverterProcurementCycle'].check || [2, 4].includes(templateType),
 			span: 8
 		},
 		{
@@ -744,11 +745,12 @@ const procureColumns = (checkEditPermission: Record<any, { check: boolean; edit?
 
 // 生产信息--描述组件配置
 const productColumns = (checkEditPermission: Record<any, { check: boolean; edit?: boolean }>, consultDetail: any) => {
+	let templateType=consultDetail?.templateType??0
 	const columns: FormDatasColumns = [
 		{
 			value: 'isCompressorStock',
 			label: '压缩机是否有库存:',
-			hidden: !checkEditPermission['isCompressorStock'].check || consultDetail?.templateType === 2,
+			hidden: !checkEditPermission['isCompressorStock'].check || [2, 4].includes(templateType),
 			span: 8,
 			render(value, state) {
 				if (value === null) return null
@@ -758,7 +760,7 @@ const productColumns = (checkEditPermission: Record<any, { check: boolean; edit?
 		{
 			value: 'compressorProductionDays',
 			label: '压缩机的生产天数:',
-			hidden: !checkEditPermission['compressorProductionDays'].check || consultDetail?.templateType === 2,
+			hidden: !checkEditPermission['compressorProductionDays'].check || [2, 4].includes(templateType),
 			span: 8
 		},
 		{
@@ -1334,7 +1336,7 @@ const pricingFormConfig = (
 const procureFormConfig = (
 	checkEditPermission: Record<any, Record<any, { check: boolean; edit?: boolean }>>,
 	type: string,
-	templateType?: number //=1就是大机组 =2就是通用模版
+	templateType?: number //=1就是大机组 =2就是通用模版 4就是备品备件
 ) => {
 	const schema: Schema = {
 		type: 'object',
@@ -1349,7 +1351,8 @@ const procureFormConfig = (
 				placeholder: '请输入',
 				rules: comRule(),
 				disabled: !checkEditPermission[type].compressorProcurementCycle.edit,
-				hidden: !checkEditPermission[type].compressorProcurementCycle.check || templateType === 2,
+				hidden:
+					!checkEditPermission[type].compressorProcurementCycle.check || [2, 4].includes(templateType ?? 0),
 				min: 1,
 				max: 100
 			},
@@ -1359,7 +1362,7 @@ const procureFormConfig = (
 				placeholder: '请输入',
 				rules: comRule(),
 				disabled: !checkEditPermission[type].shellProcurementCycle.edit,
-				hidden: !checkEditPermission[type].shellProcurementCycle.check || templateType === 2,
+				hidden: !checkEditPermission[type].shellProcurementCycle.check || [2, 4].includes(templateType ?? 0),
 				min: 1,
 				max: 100
 			},
@@ -1369,7 +1372,7 @@ const procureFormConfig = (
 				placeholder: '请输入',
 				rules: comRule(),
 				disabled: !checkEditPermission[type].inverterProcurementCycle.edit,
-				hidden: !checkEditPermission[type].inverterProcurementCycle.check || templateType === 2,
+				hidden: !checkEditPermission[type].inverterProcurementCycle.check || [2, 4].includes(templateType ?? 0),
 				min: 1,
 				max: 100
 			},
@@ -1430,7 +1433,39 @@ const productFormConfig = (
 				placeholder: '请输入',
 				disabled: !checkEditPermission[type].wholeMachineProductionCycle.edit,
 				hidden: !checkEditPermission[type].wholeMachineProductionCycle.check,
-				rules: comRule([2, 4].includes(consultDetail?.templateType)),
+				rules: [
+					...comRule([2, 4].includes(consultDetail?.templateType)),
+					// {
+					// 	validator: (_, value) => {
+					// 		let { graphicAndTextDevCycle, longTermDevCycle } = consultDetail?.technicalReply ?? {}
+					// 		let {
+					// 			longTermProcurementCycle,
+					// 			shellProcurementCycle,
+					// 			inverterProcurementCycle,
+					// 			compressorProcurementCycle
+					// 		} = consultDetail?.procurementReply ?? {}
+					// 		let max1 = Math.max(graphicAndTextDevCycle, longTermDevCycle)
+					// 		let max2 = Math.max(
+					// 			shellProcurementCycle,
+					// 			inverterProcurementCycle,
+					// 			compressorProcurementCycle
+					// 		)
+					// 		if (
+					// 			[2, 4].includes(consultDetail?.templateType) &&
+					// 			value < max1 + Number(longTermProcurementCycle)
+					// 		) {
+					// 			throw Error('生产周期不能小于max(长线物料开发周期,图文明细开发周期)和长线采购周期之和')
+					// 		}
+					// 		if (
+					// 			consultDetail?.templateType === 1 &&
+					// 			value < Number(max1+max2)
+					// 		) {
+					// 			throw Error('生产周期不能小于max(长线物料开发周期,图文明细开发周期)和max(压缩机采购周期,壳管采购周期,变频器采购周期)之和')
+					// 		}
+					// 		return true
+					// 	}
+					// }
+				],
 				min: 1,
 				max: 100
 			}
